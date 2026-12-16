@@ -24,7 +24,7 @@ Early. What exists so far:
 |---|---|
 | `escapement-install` | Working TUI installer: partitions, creates the pool and datasets, writes the first `config.star`, builds generation 1 with `sys` |
 | `sys` | Working: reads `config.star`, builds generations as ZFS boot environments, pairs state snapshots, switches, goes back, restores state |
-| package store | Not written yet: `packages(…)` is recorded in each generation's manifest, but nothing is installed from it |
+| package store | Working: Starlark recipes, verified downloads, network-off builds, read-only `/store`, per-generation profiles, binary caches, garbage collection. First recipes: Go, Escapement itself, zstd, GNU Hello |
 | `escapement-init` | Working PID 1: boots, mounts, unlocks swap, starts and supervises services, login prompts, clean shutdown. Not yet booted on hardware |
 | desktop, companion | Designed, not written. `sys` already writes the `desktop.json` and `companion.json` they will read |
 
@@ -52,6 +52,43 @@ still boots what it did before.
 Going back with `--with-state` never destroys anything: today's `/var` is
 snapshotted and moved to `rpool/retired/`, and a clone of `var@gen-N`
 takes its place. Your home is never rolled back by `sys back`.
+
+## Packages
+
+Every package comes from a recipe in Starlark, in `recipes/`. A package is
+either built from its upstream **source**, or, for big applications, the
+vendor's official **binary** release is unpacked as it is. There is no
+Flatpak and no other distribution underneath.
+
+```python
+package(
+    name = "zstd",
+    version = "1.5.7",
+    source = "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz",
+    sha256 = "eb33e51f…",
+    build = make(),
+)
+```
+
+Build helpers: `configure()`, `meson()`, `cmake()`, `make()`, `go_build()`,
+`unpack()` for binary releases, and `script()` for anything else. Every
+download is checked against its `sha256` (`sys hash URL` prints it), and
+builds of downloaded source run with the network cut off.
+
+Where a package's files come from, in order:
+
+1. already in `/store`;
+2. a binary cache listed in `storage(caches = […])`: prebuilt entries,
+   published with `sys cache export DIR` and uploaded anywhere that serves
+   files;
+3. built on the machine from its recipe.
+
+Each package lands read-only in `/store/<hash>-<name>-<version>`, where the
+hash covers its recipe and all its dependencies, so changing anything makes
+a new entry and never touches one a generation is using. A generation's
+`/usr` is its *profile*: one merged view of exactly its packages. Two
+packages providing the same file is an error naming both. `sys gc` removes
+entries no generation uses; `sys forget N` deletes an old generation.
 
 ## The init
 

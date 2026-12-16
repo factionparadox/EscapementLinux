@@ -22,6 +22,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -36,6 +37,11 @@ type File struct {
 	// Link, when set, makes this a symlink pointing at Link, and Contents
 	// is ignored.
 	Link string `json:"link,omitempty"`
+	// CopyFrom, when set, makes this a copy of that file (a kernel or
+	// initramfs from the store) and Contents is ignored. Store files never
+	// change, so the source path stands in for the contents when hashing
+	// and comparing, and the large file is only read when it is written.
+	CopyFrom string `json:"copy_from,omitempty"`
 	// Secret files (like /etc/shadow) never have their contents printed,
 	// not even in a diff.
 	Secret bool `json:"secret,omitempty"`
@@ -104,7 +110,7 @@ func (t Tree) Hash() string {
 		f := t[p]
 		// Each field is length-prefixed so that no combination of names and
 		// contents can be mistaken for a different one.
-		fmt.Fprintf(h, "%d:%s|%o|%d:%s|%d:", len(p), p, f.Mode, len(f.Link), f.Link, len(f.Contents))
+		fmt.Fprintf(h, "%d:%s|%o|%d:%s|%d:%s|%d:", len(p), p, f.Mode, len(f.Link), f.Link, len(f.CopyFrom), f.CopyFrom, len(f.Contents))
 		h.Write([]byte(f.Contents))
 	}
 	return hex.EncodeToString(h.Sum(nil))
@@ -116,7 +122,7 @@ func (t Tree) WithManifest(gen int, created string, packages []string) Tree {
 	files := map[string]File{}
 	for p, f := range t {
 		out[p] = f
-		files[p] = File{Mode: f.Mode, Link: f.Link, Secret: f.Secret}
+		files[p] = File{Mode: f.Mode, Link: f.Link, CopyFrom: f.CopyFrom, Secret: f.Secret}
 	}
 	m := Manifest{
 		Generation: gen,
@@ -161,6 +167,10 @@ func (t Tree) Write(root string) error {
 			if err := os.Symlink(f.Link, tmp); err != nil {
 				return err
 			}
+		} else if f.CopyFrom != "" {
+			if err := copyFile(f.CopyFrom, tmp, fs.FileMode(f.Mode)); err != nil {
+				return err
+			}
 		} else {
 			if err := os.WriteFile(tmp, []byte(f.Contents), fs.FileMode(f.Mode)); err != nil {
 				return err
@@ -196,7 +206,13 @@ func Read(root string) (Tree, *Manifest, error) {
 			return nil, nil, fmt.Errorf("manifest lists an unsafe path %q", p)
 		}
 		full := filepath.Join(root, p)
-		f := File{Mode: meta.Mode, Secret: meta.Secret}
+		f := File{Mode: meta.Mode, Secret: meta.Secret, CopyFrom: meta.CopyFrom}
+		if meta.CopyFrom != "" {
+			// Copied from the store: the manifest's record of where from is
+			// the file's identity, so there's no need to read it.
+			t[p] = f
+			continue
+		}
 		if meta.Link != "" {
 			if f.Link, err = os.Readlink(full); err != nil {
 				return nil, nil, err
@@ -211,4 +227,45 @@ func Read(root string) (Tree, *Manifest, error) {
 		t[p] = f
 	}
 	return t, &m, nil
+}
+
+// copyFile copies src to dst with the given mode.
+func copyFile(src, dst string, mode fs.FileMode) error {
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	out, err := os.OpenFile(dst, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, mode)
+	if err != nil {
+		return err
+	}
+	if _, err := io.Copy(out, in); err != nil {
+		out.Close()
+		return err
+	}
+	return out.Close()
+}
+
+// WithProfile returns a copy of the tree joined up to a profile in the
+// store: /profile points at it, /usr at its usr, and /bin, /lib and /lib64
+// at the matching directories under /usr, so programs, libraries and the
+// dynamic loader are found at their usual paths. bootFiles (kernels and
+// initramfs images, from the store) are copied into /boot, where the boot
+// menu looks for them.
+func (t Tree) WithProfile(profile string, bootFiles []string) Tree {
+	out := Tree{}
+	for p, f := range t {
+		out[p] = f
+	}
+	out["profile"] = File{Mode: 0o777, Link: profile}
+	out["usr"] = File{Mode: 0o777, Link: "profile/usr"}
+	out["bin"] = File{Mode: 0o777, Link: "usr/bin"}
+	out["lib"] = File{Mode: 0o777, Link: "usr/lib"}
+	// x86-64 programs look for their loader at /lib64/ld-linux-x86-64.so.2.
+	out["lib64"] = File{Mode: 0o777, Link: "usr/lib"}
+	for _, b := range bootFiles {
+		out["boot/"+filepath.Base(b)] = File{Mode: 0o644, CopyFrom: b}
+	}
+	return out
 }

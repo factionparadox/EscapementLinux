@@ -14,9 +14,9 @@ import (
 // package's path in the store.)
 const ZoneinfoDir = "/usr/share/zoneinfo"
 
-// InitPath is where the init program lives: in the package store's
-// profile, like every other program.
-const InitPath = "/store/profile/bin/escapement-init"
+// InitPath is where the init program lives. /usr is the generation's
+// profile, so this is the escapement package's copy, like every program.
+const InitPath = "/usr/bin/escapement-init"
 
 // header starts every generated text file, so nobody edits one by hand
 // and then wonders why their change vanished at the next switch.

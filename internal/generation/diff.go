@@ -43,13 +43,15 @@ func Diff(old, new Tree) []Change {
 			out = append(out, Change{Path: p, Kind: "added", Lines: show(n, "+ ")})
 		case !inNew:
 			out = append(out, Change{Path: p, Kind: "removed", Lines: show(o, "- ")})
-		case o.Link != n.Link || o.Contents != n.Contents || o.Mode != n.Mode:
+		case o.Link != n.Link || o.CopyFrom != n.CopyFrom || o.Contents != n.Contents || o.Mode != n.Mode:
 			c := Change{Path: p, Kind: "changed"}
 			switch {
 			case o.Secret || n.Secret:
 				c.Lines = []string{"  (contents hidden)"}
 			case o.Link != "" || n.Link != "":
 				c.Lines = []string{"- → " + o.Link, "+ → " + n.Link}
+			case o.CopyFrom != "" || n.CopyFrom != "":
+				c.Lines = []string{"- copy of " + o.CopyFrom, "+ copy of " + n.CopyFrom}
 			default:
 				c.Lines = lineDiff(o.Contents, n.Contents)
 			}
@@ -70,6 +72,8 @@ func show(f File, prefix string) []string {
 		return []string{"  (contents hidden)"}
 	case f.Link != "":
 		return []string{prefix + "→ " + f.Link}
+	case f.CopyFrom != "":
+		return []string{prefix + "copy of " + f.CopyFrom}
 	}
 	var out []string
 	for _, l := range splitLines(f.Contents) {

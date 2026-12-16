@@ -80,6 +80,9 @@ type Storage struct {
 	Pool      string // always "rpool" from the installer
 	Encrypted bool
 	Swap      string // size, e.g. "32G"; informational, set at install
+	// Caches are binary caches to fetch prebuilt packages from before
+	// building them, e.g. "https://github.com/me/cache/releases/download/v1".
+	Caches []string
 }
 
 // Power is how the laptop saves battery.

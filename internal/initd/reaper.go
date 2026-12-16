@@ -124,9 +124,10 @@ func (r *Reaper) Run(argv []string, stdio [3]*os.File) (syscall.WaitStatus, erro
 	return <-ch, nil
 }
 
-// searchPath is where the init looks for programs. The package store's
-// profile comes first, so packages from config.star win over anything else.
-var searchPath = []string{"/store/profile/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"}
+// searchPath is where the init looks for programs. /usr is the running
+// generation's profile, so /usr/bin holds exactly the programs its config
+// asked for; /sbin holds the init's own links (reboot and friends).
+var searchPath = []string{"/usr/local/bin", "/usr/bin", "/usr/sbin", "/sbin"}
 
 // lookPath finds a program the way a shell would, but without relying on
 // the environment (PID 1 starts with almost none).

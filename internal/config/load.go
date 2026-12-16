@@ -181,11 +181,17 @@ func assignUIDs(users []User) {
 
 func (l *loader) storage(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	s := l.cfg.Storage
+	var caches *starlark.List
 	if err := starlark.UnpackArgs(b.Name(), args, kwargs,
 		"pool?", &s.Pool,
 		"encrypted?", &s.Encrypted,
 		"swap?", &s.Swap,
+		"caches?", &caches,
 	); err != nil {
+		return nil, err
+	}
+	var err error
+	if s.Caches, err = strings_(caches, "caches"); err != nil {
 		return nil, err
 	}
 	if err := l.once(t, "storage"); err != nil {

@@ -1,0 +1,128 @@
+package recipe
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+const sha = "eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3"
+
+func load(t *testing.T, src string) (Set, error) {
+	t.Helper()
+	set := Set{}
+	err := LoadSource(filepath.Join(t.TempDir(), "r.star"), []byte(src), set)
+	return set, err
+}
+
+func TestHelpersWriteScripts(t *testing.T) {
+	set, err := load(t, `
+package(name = "a", version = "1", source = "https://x/a.tar.gz", sha256 = "`+sha+`", build = configure(args = ["--disable-nls"]))
+package(name = "b", version = "1", source = "https://x/b.tar.gz", sha256 = "`+sha+`", build = meson(options = {"x11": "false", "docs": "disabled"}))
+package(name = "c", version = "1", binary = "https://x/c.tar.xz", sha256 = "`+sha+`", build = unpack(to = "lib/c", link = {"bin/c": "lib/c/c"}))
+package(name = "d", version = "1", source = "https://x/d.tar.gz", sha256 = "`+sha+`", build = go_build(packages = ["./cmd/d"]))
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checks := map[string][]string{
+		"a": {"./configure --prefix=/usr", "'--disable-nls'", `make DESTDIR="$OUT" install`},
+		"b": {"meson setup _build", "'-Ddocs=disabled' '-Dx11=false'"},
+		"c": {`cp -a . "$OUT/usr/lib/c/"`, "ln -s"},
+		"d": {"CGO_ENABLED=0 go build -trimpath", "'./cmd/d'"},
+	}
+	for name, wants := range checks {
+		for _, w := range wants {
+			if !strings.Contains(set[name].Script, w) {
+				t.Errorf("%s script lacks %q:\n%s", name, w, set[name].Script)
+			}
+		}
+	}
+	if set["c"].Kind != KindBinary {
+		t.Errorf("c kind = %s", set["c"].Kind)
+	}
+}
+
+func TestRecipeMistakes(t *testing.T) {
+	cases := map[string]string{
+		`package(name = "x", version = "1", source = "https://x", build = script("true"))`:                               "sha256 must be",
+		`package(name = "x", version = "1", source = "https://x", sha256 = "abc", build = script("true"))`:               "sha256 must be",
+		`package(name = "X Y", version = "1", source = "https://x", sha256 = "` + sha + `", build = script("true"))`:     "package name",
+		`package(name = "x", version = "1", sha256 = "` + sha + `", build = script("true"))`:                             "neither source nor binary",
+		`package(name = "x", version = "1", source = "https://x", sha256 = "` + sha + `")`:                               "build = … is missing",
+		`package(name = "x", version = "1", source = "u", binary = "u", sha256 = "` + sha + `", build = script("true"))`: "not both",
+		`package(name = "x", version = "1", binary = "u", sha256 = "` + sha + `", build = unpack(to = "../../etc"))`:     "must be a path inside /usr",
+		"package(name = \"x\", version = \"1\", source = \"u\", sha256 = \"" + sha + "\", build = script(\"true\"))\n" +
+			"package(name = \"x\", version = \"2\", source = \"u\", sha256 = \"" + sha + "\", build = script(\"true\"))": "already declared",
+	}
+	for src, want := range cases {
+		if _, err := load(t, src); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("want %q, got %v\n  for %s", want, err, src)
+		}
+	}
+}
+
+func TestResolveOrderEssentialsAndLoops(t *testing.T) {
+	set, err := load(t, `
+package(name = "libc", version = "1", source = "u", sha256 = "`+sha+`", build = script("true"))
+package(name = "init", version = "1", source = "u", sha256 = "`+sha+`", deps = ["libc"], essential = True, build = script("true"))
+package(name = "app", version = "1", source = "u", sha256 = "`+sha+`", deps = ["libc"], build = script("true"))
+package(name = "unused", version = "1", source = "u", sha256 = "`+sha+`", build = script("true"))
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	order, err := set.Resolve([]string{"app"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, r := range order {
+		names = append(names, r.Recipe.Name)
+	}
+	if strings.Join(names, ",") != "libc,app,init" {
+		t.Errorf("order = %v", names)
+	}
+	if _, err := set.Resolve([]string{"ghost"}); err == nil || !strings.Contains(err.Error(), "no recipe for package \"ghost\"") {
+		t.Errorf("missing package: %v", err)
+	}
+
+	loop, _ := load(t, `
+package(name = "a", version = "1", source = "u", sha256 = "`+sha+`", deps = ["b"], build = script("true"))
+package(name = "b", version = "1", source = "u", sha256 = "`+sha+`", deps = ["a"], build = script("true"))
+`)
+	if _, err := loop.Resolve([]string{"a"}); err == nil || !strings.Contains(err.Error(), "loop") {
+		t.Errorf("loop: %v", err)
+	}
+}
+
+// Changing a dependency must change everything that depends on it.
+func TestHashFollowsDependencies(t *testing.T) {
+	src := func(v string) string {
+		return `
+package(name = "libc", version = "` + v + `", source = "u", sha256 = "` + sha + `", build = script("true"))
+package(name = "app", version = "1", source = "u", sha256 = "` + sha + `", deps = ["libc"], build = script("true"))
+`
+	}
+	s1, _ := load(t, src("1"))
+	s2, _ := load(t, src("2"))
+	o1, _ := s1.Resolve([]string{"app"})
+	o2, _ := s2.Resolve([]string{"app"})
+	if o1[1].Hash == o2[1].Hash {
+		t.Fatal("app's hash didn't change when libc did")
+	}
+}
+
+func TestEarlierDirectoryWins(t *testing.T) {
+	mine, shipped := t.TempDir(), t.TempDir()
+	os.WriteFile(filepath.Join(mine, "x.star"), []byte(`package(name = "x", version = "mine", source = "u", sha256 = "`+sha+`", build = script("true"))`), 0o644)
+	os.WriteFile(filepath.Join(shipped, "x.star"), []byte(`package(name = "x", version = "shipped", source = "u", sha256 = "`+sha+`", build = script("true"))`), 0o644)
+	set, err := LoadDirs(mine, shipped)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if set["x"].Version != "mine" {
+		t.Errorf("version = %s", set["x"].Version)
+	}
+}

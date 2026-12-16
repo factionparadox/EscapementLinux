@@ -3,7 +3,9 @@ package zfsgen
 import (
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/factionparadox/EscapementLinux/internal/generation"
@@ -157,4 +159,33 @@ func RestoreState(n int, now time.Time) []Action {
 		{Title: "Keeping the retired state out of the way",
 			Args: []string{"zfs", "set", "canmount=off", retired}},
 	}
+}
+
+// Forget returns the actions that delete generation g for good: its boot
+// environment and the state and home snapshots paired with it. It refuses
+// (by the caller's check) the running generation and the one set to boot
+// next. Snapshots that were already removed by hand are skipped quietly.
+func Forget(g Gen) []Action {
+	return []Action{
+		{Title: fmt.Sprintf("Deleting generation %d", g.N),
+			Args: []string{"zfs", "destroy", g.Dataset}},
+		{Title: "Deleting its state snapshot",
+			Fn:       func() error { return destroyIfPresent(fmt.Sprintf("%s/var@gen-%d", Pool, g.N)) },
+			Describe: fmt.Sprintf("zfs destroy %s/var@gen-%d", Pool, g.N)},
+		{Title: "Deleting its home snapshot",
+			Fn:       func() error { return destroyIfPresent(fmt.Sprintf("%s/home@gen-%d", Pool, g.N)) },
+			Describe: fmt.Sprintf("zfs destroy %s/home@gen-%d", Pool, g.N)},
+	}
+}
+
+// destroyIfPresent destroys a snapshot if it exists, and is fine if not.
+func destroyIfPresent(snap string) error {
+	if err := exec.Command("zfs", "list", "-H", "-t", "snapshot", snap).Run(); err != nil {
+		return nil // already gone
+	}
+	out, err := exec.Command("zfs", "destroy", snap).CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("%w: %s", err, strings.TrimSpace(string(out)))
+	}
+	return nil
 }
