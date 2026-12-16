@@ -1,0 +1,21 @@
+# util-macros, translated from Platinum Linux's ports/desktop/util-macros/Pkgfile.
+
+package(
+    name = "util-macros",
+    version = "1.20.2",
+    description = "X build macros",
+    homepage = "https://www.x.org",
+    sources = [
+        fetch(
+            "https://www.x.org/pub/individual/util/util-macros-1.20.2.tar.xz",
+            sha256 = "9ac269eba24f672d7d7b3574e4be5f333d13f04a7712303b1821b2a51ac82e8e",
+        ),
+    ],
+    build = pkgfile(r"""
+build() {
+	cd util-macros-$version
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-static
+	make DESTDIR=$PKG install
+}
+"""),
+)

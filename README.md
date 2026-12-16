@@ -24,7 +24,8 @@ Early. What exists so far:
 |---|---|
 | `escapement-install` | Working TUI installer: partitions, creates the pool and datasets, writes the first `config.star`, builds generation 1 with `sys` |
 | `sys` | Working: reads `config.star`, builds generations as ZFS boot environments, pairs state snapshots, switches, goes back, restores state |
-| package store | Working: Starlark recipes, verified downloads, network-off builds, read-only `/store`, per-generation profiles, binary caches, garbage collection. First recipes: Go, Escapement itself, zstd, GNU Hello |
+| package store | Working: Starlark recipes, verified downloads, network-off builds, read-only `/store`, per-generation profiles with their caches built in, USE flags, binary caches, garbage collection |
+| recipes | 257 of Platinum's Pkgfiles translated, with checksums; 58 in `recipes/pending/` (mostly GitHub downloads to checksum on a real machine). They build only inside a build root, which comes next |
 | `escapement-init` | Working PID 1: boots, mounts, unlocks swap, starts and supervises services, login prompts, clean shutdown. Not yet booted on hardware |
 | desktop, companion | Designed, not written. `sys` already writes the `desktop.json` and `companion.json` they will read |
 
@@ -71,7 +72,11 @@ package(
 ```
 
 Build helpers: `configure()`, `meson()`, `cmake()`, `make()`, `go_build()`,
-`unpack()` for binary releases, and `script()` for anything else. Every
+`unpack()` for binary releases, `script()` for anything else, and
+`pkgfile()` for the base system translated from Platinum Linux's Pkgfiles
+(about 260 of them so far; see `recipes/README.md`). Optional features are
+USE flags: `use("nls", "wayland")` in config.star, or
+`use("vulkan", package = "mesa")` for one package. Every
 download is checked against its `sha256` (`sys hash URL` prints it), and
 builds of downloaded source run with the network cut off.
 

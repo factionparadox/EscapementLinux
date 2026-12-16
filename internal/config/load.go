@@ -43,6 +43,7 @@ func LoadSource(name string, src []byte) (*Config, error) {
 		"look":      starlark.NewBuiltin("look", l.look),
 		"companion": starlark.NewBuiltin("companion", l.companion),
 		"packages":  starlark.NewBuiltin("packages", l.packages),
+		"use":       starlark.NewBuiltin("use", l.use),
 		"service":   starlark.NewBuiltin("service", l.service),
 		"timer":     starlark.NewBuiltin("timer", l.timer),
 	}
@@ -357,6 +358,38 @@ func (l *loader) packages(t *starlark.Thread, b *starlark.Builtin, args starlark
 			l.pkgSeen[n] = true
 			l.cfg.Packages = append(l.cfg.Packages, n)
 		}
+	}
+	return starlark.None, nil
+}
+
+// use turns optional build features (USE flags) on, for every package or
+// for one:
+//
+//	use("nls", "wayland")              # every package that has them
+//	use("vulkan", package = "mesa")    # mesa alone
+//	use("-nls", package = "glibc")     # but not glibc
+//
+// A package only sees the flags its recipe lists, and changing them
+// rebuilds the packages they affect.
+func (l *loader) use(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	pkg := ""
+	for _, kv := range kwargs {
+		k, _ := starlark.AsString(kv[0])
+		s, ok := starlark.AsString(kv[1])
+		if k != "package" || !ok {
+			return nil, errors.New(`use: the only setting is package = "name"`)
+		}
+		pkg = s
+	}
+	if l.cfg.Use == nil {
+		l.cfg.Use = map[string][]string{}
+	}
+	for _, a := range args {
+		s, ok := starlark.AsString(a)
+		if !ok || strings.TrimPrefix(s, "-") == "" || strings.ContainsAny(s, " \t") {
+			return nil, fmt.Errorf("use: %s isn't a flag name", a)
+		}
+		l.cfg.Use[pkg] = append(l.cfg.Use[pkg], s)
 	}
 	return starlark.None, nil
 }

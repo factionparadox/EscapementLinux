@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -40,14 +41,32 @@ var (
 // Set is every recipe that was loaded, by name.
 type Set map[string]*Recipe
 
-// LoadDirs reads every *.star file in each directory. A package declared in
-// an earlier directory wins over one of the same name in a later directory,
-// which is how /etc/escapement/recipes overrides the recipes that ship with
-// the system. Within one directory, the same name twice is an error.
+// LoadDirs reads every *.star file in each directory and the directories
+// inside it, except any directory called "pending" (recipes waiting for a
+// checksum or a fix, which would otherwise stop everything loading) and
+// hidden ones. A package declared under an earlier directory wins over one
+// of the same name under a later one, which is how /etc/escapement/recipes
+// overrides the recipes that ship with the system. Within one directory
+// tree, the same name twice is an error.
 func LoadDirs(dirs ...string) (Set, error) {
 	set := Set{}
 	for _, dir := range dirs {
-		files, err := filepath.Glob(filepath.Join(dir, "*.star"))
+		var files []string
+		err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+			if err != nil {
+				if os.IsNotExist(err) && p == dir {
+					return filepath.SkipAll // a missing directory just has no recipes
+				}
+				return err
+			}
+			if d.IsDir() && p != dir && (d.Name() == "pending" || strings.HasPrefix(d.Name(), ".")) {
+				return filepath.SkipDir
+			}
+			if !d.IsDir() && strings.HasSuffix(p, ".star") {
+				files = append(files, p)
+			}
+			return nil
+		})
 		if err != nil {
 			return nil, err
 		}
@@ -79,11 +98,14 @@ func loadFile(path string, into Set) error {
 // LoadSource runs recipe source code. name is its file path, which also
 // anchors local("…") directories.
 func LoadSource(name string, src []byte, into Set) error {
-	l := &loader{file: name, into: into}
+	l := &loader{path: name, into: into}
 	thread := &starlark.Thread{Name: name, Print: func(*starlark.Thread, string) {}}
 	predeclared := starlark.StringDict{
 		"package":   starlark.NewBuiltin("package", l.pkg),
 		"local":     starlark.NewBuiltin("local", l.local),
+		"fetch":     starlark.NewBuiltin("fetch", buildFetch),
+		"file":      starlark.NewBuiltin("file", l.file),
+		"pkgfile":   starlark.NewBuiltin("pkgfile", buildPkgfile),
 		"configure": starlark.NewBuiltin("configure", buildConfigure),
 		"meson":     starlark.NewBuiltin("meson", buildMeson),
 		"cmake":     starlark.NewBuiltin("cmake", buildCMake),
@@ -108,8 +130,9 @@ func LoadSource(name string, src []byte, into Set) error {
 	return nil
 }
 
+// loader collects the packages one recipe file declares.
 type loader struct {
-	file string
+	path string // the recipe file, for file() and local() paths
 	into Set
 }
 
@@ -129,25 +152,31 @@ func (l *loader) local(t *starlark.Thread, b *starlark.Builtin, args starlark.Tu
 		return nil, err
 	}
 	if !filepath.IsAbs(dir) {
-		dir = filepath.Join(filepath.Dir(l.file), dir)
+		dir = filepath.Join(filepath.Dir(l.path), dir)
 	}
 	return localSource{dir: filepath.Clean(dir)}, nil
 }
 
 // package(…) declares one package.
 func (l *loader) pkg(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
-	r := &Recipe{}
+	r := &Recipe{Release: 1, Shell: "sh"}
 	var source, binary starlark.Value
-	var deps *starlark.List
+	var deps, sources, flags *starlark.List
 	var build *starlarkstruct.Struct
 	if err := starlark.UnpackArgs(b.Name(), args, kwargs,
 		"name", &r.Name,
 		"version", &r.Version,
+		"release?", &r.Release,
+		"description?", &r.Description,
+		"homepage?", &r.Homepage,
 		"source?", &source,
 		"binary?", &binary,
+		"sources?", &sources,
 		"sha256?", &r.SHA256,
 		"deps?", &deps,
+		"flags?", &flags,
 		"build?", &build,
+		"post_install?", &r.PostInstall,
 		"essential?", &r.Essential,
 	); err != nil {
 		return nil, err
@@ -165,10 +194,36 @@ func (l *loader) pkg(t *starlark.Thread, b *starlark.Builtin, args starlark.Tupl
 		return nil, fmt.Errorf("package %q is already declared at %s", r.Name, prev.File)
 	}
 
-	// Exactly one of source and binary, and source may be a URL or local().
+	// Exactly one of source, binary and sources; source may be a URL or
+	// local().
+	given := 0
+	for _, v := range []starlark.Value{source, binary} {
+		if v != nil {
+			given++
+		}
+	}
+	if sources != nil {
+		given++
+	}
 	switch {
-	case source != nil && binary != nil:
-		return nil, fmt.Errorf("package %q: give source or binary, not both", r.Name)
+	case given > 1:
+		return nil, fmt.Errorf("package %q: give one of source, binary or sources, not several", r.Name)
+	case sources != nil:
+		r.Kind = KindSource
+		for i := 0; i < sources.Len(); i++ {
+			st, ok := sources.Index(i).(*starlarkstruct.Struct)
+			if !ok {
+				return nil, fmt.Errorf("package %q: sources must be fetch(…) or file(…)", r.Name)
+			}
+			src, err := sourceOf(st)
+			if err != nil {
+				return nil, fmt.Errorf("package %q: %w", r.Name, err)
+			}
+			r.Sources = append(r.Sources, src)
+		}
+		if len(r.Sources) == 0 {
+			return nil, fmt.Errorf("package %q: sources is empty", r.Name)
+		}
 	case binary != nil:
 		s, ok := binary.(starlark.String)
 		if !ok {
@@ -193,8 +248,9 @@ func (l *loader) pkg(t *starlark.Thread, b *starlark.Builtin, args starlark.Tupl
 		return nil, fmt.Errorf("package %q has neither source nor binary", r.Name)
 	}
 
-	// Downloads must carry a checksum. Local sources are hashed instead.
-	if r.Kind != KindLocal && !sha256Re.MatchString(r.SHA256) {
+	// Downloads must carry a checksum. Local sources are hashed instead,
+	// and each of sources carries its own.
+	if r.Kind != KindLocal && r.Sources == nil && !sha256Re.MatchString(r.SHA256) {
 		return nil, fmt.Errorf("package %q: sha256 must be the archive's 64-character SHA-256 (sys hash URL prints it)", r.Name)
 	}
 
@@ -208,12 +264,35 @@ func (l *loader) pkg(t *starlark.Thread, b *starlark.Builtin, args starlark.Tupl
 		}
 	}
 
+	if flags != nil {
+		for i := 0; i < flags.Len(); i++ {
+			s, ok := flags.Index(i).(starlark.String)
+			if !ok {
+				return nil, fmt.Errorf("package %q: flags must be names", r.Name)
+			}
+			r.Flags = append(r.Flags, string(s))
+		}
+	}
+
 	if build == nil {
 		return nil, fmt.Errorf("package %q: build = … is missing (for example configure(), or unpack() for a binary)", r.Name)
 	}
 	v, _ := build.Attr("script")
-	sc, _ := starlark.AsString(v)
-	r.Script = sc
+	r.Script, _ = starlark.AsString(v)
+	if v, err := build.Attr("shell"); err == nil {
+		r.Shell, _ = starlark.AsString(v)
+	}
+	if v, err := build.Attr("in_src"); err == nil {
+		r.InSrc = bool(v.Truth())
+	}
+	// A pkgfile() build also understands pkgmk's own flags.
+	if _, err := build.Attr("flags"); err == nil {
+		for _, f := range pkgfileFlags {
+			if !slices.Contains(r.Flags, f) {
+				r.Flags = append(r.Flags, f)
+			}
+		}
+	}
 
 	l.into[r.Name] = r
 	return starlark.None, nil
@@ -272,6 +351,139 @@ func HashDir(dir string) (string, error) {
 
 func step(script string) *starlarkstruct.Struct {
 	return starlarkstruct.FromStringDict(starlark.String("build"), starlark.StringDict{"script": starlark.String(script)})
+}
+
+// ── sources ────────────────────────────────────────────────────────────
+
+// fetch(url, sha256 = "…", name = "…"): one download in sources = […].
+// name saves it under a different file name, for URLs whose last part
+// isn't a useful one (download?id=123).
+func buildFetch(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	var url, sum, name string
+	if err := starlark.UnpackArgs(b.Name(), args, kwargs, "url", &url, "sha256", &sum, "name?", &name); err != nil {
+		return nil, err
+	}
+	if !sha256Re.MatchString(sum) {
+		return nil, fmt.Errorf("fetch(%q): sha256 must be the file's 64-character SHA-256 (sys hash URL prints it)", url)
+	}
+	return starlarkstruct.FromStringDict(starlark.String("fetch"), starlark.StringDict{
+		"url": starlark.String(url), "sha256": starlark.String(sum), "name": starlark.String(name),
+	}), nil
+}
+
+// file("name"): a file kept beside the recipe (a patch, a config), relative
+// to the recipe file's directory. Its contents are part of the hash.
+func (l *loader) file(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	var rel string
+	if err := starlark.UnpackPositionalArgs(b.Name(), args, kwargs, 1, &rel); err != nil {
+		return nil, err
+	}
+	p := filepath.Join(filepath.Dir(l.path), rel)
+	data, err := os.ReadFile(p)
+	if err != nil {
+		return nil, fmt.Errorf("file(%q): %w", rel, err)
+	}
+	h := sha256.Sum256(data)
+	return starlarkstruct.FromStringDict(starlark.String("file"), starlark.StringDict{
+		"path": starlark.String(p), "hash": starlark.String(hex.EncodeToString(h[:])),
+	}), nil
+}
+
+// sourceOf turns a fetch(…) or file(…) value into a Source.
+func sourceOf(st *starlarkstruct.Struct) (Source, error) {
+	get := func(k string) string {
+		v, err := st.Attr(k)
+		if err != nil {
+			return ""
+		}
+		s, _ := starlark.AsString(v)
+		return s
+	}
+	switch st.Constructor() {
+	case starlark.String("fetch"):
+		return Source{URL: get("url"), SHA256: get("sha256"), Name: get("name")}, nil
+	case starlark.String("file"):
+		return Source{Local: get("path"), LocalHash: get("hash")}, nil
+	}
+	return Source{}, errors.New("sources must be fetch(…) or file(…)")
+}
+
+// ── Pkgfile bodies ─────────────────────────────────────────────────────
+
+// pkgfilePreamble gives a build() body translated from a Platinum (CRUX)
+// Pkgfile what pkgmk gave it: $PKG and $SRC, the compiler settings Platinum
+// built with, and the USE flag helpers. It is part of every such recipe's
+// script, so changing it rebuilds them all, as it should.
+const pkgfilePreamble = `# ── pkgmk compatibility (from Escapement's pkgfile helper) ──
+# $PKG is pkgmk's name for the install directory; $SRC holds the sources.
+PKG="$OUT"
+export PKG SRC
+# Platinum's compiler settings (build.d/config): x86-64-v3, tuned for the
+# Framework 13 Pro's Panther Lake, linking only what is needed.
+export CFLAGS="-O2 -march=x86-64-v3 -mtune=pantherlake -pipe"
+export CXXFLAGS="$CFLAGS"
+export LDFLAGS="-Wl,-O1,--as-needed"
+export MAKEFLAGS="-j$JOBS"
+# USE flags: $USE lists the ones config.star turned on for this package.
+use()        { case " $USE " in *" $1 "*) return 0 ;; esac; return 1; }
+use_enable() { if use "$1"; then echo "--enable-${2:-$1}"; else echo "--disable-${2:-$1}"; fi; }
+use_with()   { if use "$1"; then echo "--with-${2:-$1}"; else echo "--without-${2:-$1}"; fi; }
+meson_use()  { if use "$1"; then echo "-D${2:-$1}=enabled"; else echo "-D${2:-$1}=disabled"; fi; }
+meson_bool() { if use "$1"; then echo "-D${2:-$1}=true"; else echo "-D${2:-$1}=false"; fi; }
+cmake_use()  { if use "$1"; then echo "-D${2}=ON"; else echo "-D${2}=OFF"; fi; }
+cd "$SRC"
+# ── the Pkgfile ──
+`
+
+// pkgfileEpilogue runs the build() the Pkgfile defined, then tidies $PKG
+// the way pkgmk did: no info index or libtool archives, documentation and
+// translations only if the doc and nls flags are on, and binaries stripped
+// unless the Pkgfile set nostrip (firmware, prebuilt programs).
+const pkgfileEpilogue = `
+# ── run it, and tidy up as pkgmk did ──
+if declare -F build >/dev/null; then (cd "$SRC" && build); fi
+cd "$PKG"
+rm -f usr/share/info/dir
+find . \( -name '*.la' -o -name perllocal.pod -o -name .packlist \) -type f -delete 2>/dev/null || true
+use doc || rm -rf usr/share/doc usr/share/gtk-doc usr/doc
+use nls || [ "$name" = glibc ] || rm -rf usr/share/locale
+if [ -z "${nostrip:-}" ] && command -v strip >/dev/null && command -v file >/dev/null; then
+	find . -type f \( -perm -u+x -o -name '*.so*' -o -name '*.a' \) -print0 2>/dev/null |
+	while IFS= read -r -d '' f; do
+		case $(file -bi "$f" 2>/dev/null) in
+			*application/x-sharedlib*|*application/x-pie-executable*|*application/x-executable*)
+				# strip rewrites the file: keep setuid and the rest of its mode
+				m=$(stat -c %a "$f")
+				strip --strip-unneeded "$f" 2>/dev/null || true
+				chmod "$m" "$f" ;;
+			*application/x-archive*)
+				strip --strip-debug "$f" 2>/dev/null || true ;;
+		esac
+	done
+fi
+find . -depth -type d -empty -delete 2>/dev/null || true
+`
+
+// pkgfileFlags are the flags every Pkgfile understands, because pkgmk
+// itself acts on them: doc keeps documentation, nls keeps translations.
+var pkgfileFlags = []string{"doc", "nls"}
+
+// pkgfile(r"""…"""): the working part of a Pkgfile (its build() function
+// and anything it needs, like _commit=…), run by bash with pkgmk's
+// variables and helpers. build() is called from $SRC; a body with no
+// build() function simply runs there. The text is kept exactly as Platinum
+// wrote it, comments and all.
+func buildPkgfile(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	var body string
+	if err := starlark.UnpackPositionalArgs(b.Name(), args, kwargs, 1, &body); err != nil {
+		return nil, err
+	}
+	return starlarkstruct.FromStringDict(starlark.String("build"), starlark.StringDict{
+		"script": starlark.String(pkgfilePreamble + strings.TrimLeft(body, "\n") + pkgfileEpilogue),
+		"shell":  starlark.String("bash"),
+		"in_src": starlark.True,
+		"flags":  starlark.True, // carries pkgfileFlags; see pkg()
+	}), nil
 }
 
 // listArg unpacks an optional list of strings, already shell-quoted and

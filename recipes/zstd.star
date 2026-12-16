@@ -1,9 +1,0 @@
-# Zstandard compression: the library ZFS, the kernel and most package
-# archives use, and the zstd command.
-package(
-    name = "zstd",
-    version = "1.5.7",
-    source = "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz",
-    sha256 = "eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3",
-    build = make(),
-)

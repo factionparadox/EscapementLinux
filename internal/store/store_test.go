@@ -216,7 +216,7 @@ func TestProfileMergesAndRefusesClashes(t *testing.T) {
 	b := mk("b", map[string]string{"usr/bin/b": "B", "usr/share/info/dir": "2"})
 	c := mk("c", map[string]string{"usr/bin/a": "not A"})
 
-	prof, err := f.store.Profile([]string{b, a})
+	prof, err := f.store.Profile([]string{b, a}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -225,7 +225,7 @@ func TestProfileMergesAndRefusesClashes(t *testing.T) {
 			t.Errorf("profile lacks %s", p)
 		}
 	}
-	again, _ := f.store.Profile([]string{a, b})
+	again, _ := f.store.Profile([]string{a, b}, nil)
 	if again != prof {
 		t.Error("same packages gave a different profile")
 	}
@@ -233,7 +233,7 @@ func TestProfileMergesAndRefusesClashes(t *testing.T) {
 	if err != nil || len(boots) != 1 || !strings.HasSuffix(boots[0], "/boot/vmlinuz-7.3") || !strings.Contains(boots[0], "h-a") {
 		t.Errorf("boot files = %v, %v", boots, err)
 	}
-	if _, err := f.store.Profile([]string{a, c}); err == nil || !strings.Contains(err.Error(), "provide /usr/bin/a") {
+	if _, err := f.store.Profile([]string{a, c}, nil); err == nil || !strings.Contains(err.Error(), "provide /usr/bin/a") {
 		t.Fatalf("clash not caught: %v", err)
 	}
 }
@@ -333,5 +333,74 @@ func TestOpenLeavesFreshScratchAlone(t *testing.T) {
 	}
 	if _, err := os.Stat(old); err == nil {
 		t.Error("abandoned scratch was kept")
+	}
+}
+
+// A recipe translated from a Pkgfile: several sources (an archive, a patch
+// that isn't one, a file kept beside the recipe), a bash build() body that
+// starts in $SRC and cds itself, pkgmk's $PKG and the USE helpers, and a
+// post_install hook run in the profile.
+func TestPkgfileRecipe(t *testing.T) {
+	f := newFixture(t)
+	f.store.HostPkgfiles = true // this recipe stays inside $OUT
+	f.files["tool-1.0.tar.gz"] = tarball(t, "tool-1.0", map[string]string{"README": "hi"})
+	f.files["fix.patch"] = []byte("--- a patch ---\n")
+
+	dir := t.TempDir()
+	os.WriteFile(filepath.Join(dir, "extra.conf"), []byte("extra\n"), 0o644)
+	src := `package(
+    name = "tool",
+    version = "1.0",
+    release = 2,
+    sources = [
+        fetch("` + f.srv.URL + `/tool-1.0.tar.gz", sha256 = "` + sum(f.files["tool-1.0.tar.gz"]) + `"),
+        fetch("` + f.srv.URL + `/fix.patch", sha256 = "` + sum(f.files["fix.patch"]) + `"),
+        file("extra.conf"),
+    ],
+    flags = ["nls", "x"],
+    build = pkgfile(r"""
+        cd $name-$version
+        test -f ../fix.patch
+        install -d $PKG/usr/share/tool
+        cat README ../extra.conf > $PKG/usr/share/tool/out
+        echo "$(use_enable nls) $(use_with x) release=$release" >> $PKG/usr/share/tool/out
+        arr=(a b)   # bash, not sh
+        echo ${arr[1]} >> $PKG/usr/share/tool/out
+    """),
+    post_install = "echo hooked > $PROFILE/usr/share/tool/hooked",
+)
+`
+	os.WriteFile(filepath.Join(dir, "tool.star"), []byte(src), 0o644)
+	set, err := recipe.LoadDirs(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	order, err := set.ResolveWith([]string{"tool"}, func(string) []string { return []string{"nls", "wayland"} })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(order[0].Use, ","); got != "nls" {
+		t.Fatalf("only flags the recipe knows should be on, got %q", got)
+	}
+	off, _ := set.Resolve([]string{"tool"})
+	if off[0].Hash == order[0].Hash {
+		t.Fatal("turning a flag on should change the hash")
+	}
+
+	entries, err := f.store.Realise(order)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, _ := os.ReadFile(filepath.Join(f.store.Path(entries["tool"]), "usr/share/tool/out"))
+	if want := "hiextra\n--enable-nls --without-x release=2\nb\n"; string(out) != want {
+		t.Fatalf("build output:\n%q\nwant\n%q", out, want)
+	}
+
+	prof, err := f.store.Profile([]string{entries["tool"]}, []Hook{{Package: "tool", Script: order[0].Recipe.PostInstall}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(filepath.Join(f.store.Path(prof), "usr/share/tool/hooked")); string(b) != "hooked\n" {
+		t.Fatalf("post_install didn't run in the profile: %q", b)
 	}
 }

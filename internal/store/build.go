@@ -2,6 +2,8 @@ package store
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"os"
 	"os/exec"
@@ -44,6 +46,13 @@ func (s *Store) Realise(order []recipe.Resolved) (map[string]string, error) {
 // /store/.logs/<name>.log, which is pointed to if the build fails.
 func (s *Store) Build(r recipe.Resolved, depEntries map[string]string) (err error) {
 	rec := r.Recipe
+	// Platinum's Pkgfiles were written to run inside the system being
+	// built, and some reach outside $PKG to set it up (glibc's moves gcc's
+	// own headers about). Run on someone's working machine, that would
+	// change their machine. So they only build inside a build root.
+	if rec.InSrc && !s.HostPkgfiles && !InBuildRoot() {
+		return fmt.Errorf("%s comes from a Platinum Pkgfile, which expects to run inside the system it builds and can change the machine it runs on; it only builds inside an Escapement build root", rec.Name)
+	}
 	s.Log("Building %s %s", rec.Name, rec.Version)
 
 	work, err := s.TempDir("build-" + rec.Name)
@@ -71,6 +80,22 @@ func (s *Store) Build(r recipe.Resolved, depEntries map[string]string) (err erro
 		if err := run(nil, "", "cp", "-a", rec.Dir+"/.", src); err != nil {
 			return fmt.Errorf("%s: copying %s: %w", rec.Name, rec.Dir, err)
 		}
+	case recipe.KindSource:
+		if len(rec.Sources) > 0 {
+			// Several files, as pkgmk handles them: each archive unpacked
+			// into src/, everything else (patches, configs) copied there.
+			from = ""
+			for _, so := range rec.Sources {
+				if err := s.fetchSource(so, src); err != nil {
+					return fmt.Errorf("%s: %w", rec.Name, err)
+				}
+				if from == "" && so.URL != "" {
+					from = so.URL // the first download names where it came from
+				}
+			}
+			break
+		}
+		fallthrough
 	default:
 		archive, err := s.Fetch(rec.URL, rec.SHA256)
 		if err != nil {
@@ -82,7 +107,12 @@ func (s *Store) Build(r recipe.Resolved, depEntries map[string]string) (err erro
 	}
 	// Most archives hold one top-level directory (zstd-1.5.7/…). Build
 	// inside it, so recipes can say ./configure rather than guessing it.
+	// Pkgfile bodies are the exception: they start in src/ and cd
+	// themselves.
 	dir := singleSubdir(src)
+	if rec.InSrc {
+		dir = src
+	}
 
 	// ── Run the build ───────────────────────────────────────────────────
 	logPath := filepath.Join(s.Root, ".logs", rec.Name+".log")
@@ -94,7 +124,20 @@ func (s *Store) Build(r recipe.Resolved, depEntries map[string]string) (err erro
 	fmt.Fprintf(logf, "# %s %s (%s), built %s\n", rec.Name, rec.Version, r.Hash, time.Now().Format(time.RFC3339))
 
 	env := s.buildEnv(out, work, depEntries, rec.Deps)
-	argv := []string{"sh", "-e", "-c", rec.Script}
+	// What the recipe knows about itself, for scripts that use it (every
+	// Pkgfile body does: cd $name-$version), and the USE flags that are on.
+	env = append(env,
+		"SRC="+src,
+		"name="+rec.Name,
+		"version="+rec.Version,
+		fmt.Sprintf("release=%d", rec.Release),
+		"USE="+strings.Join(r.Use, " "),
+	)
+	shell := rec.Shell
+	if shell == "" {
+		shell = "sh"
+	}
+	argv := []string{shell, "-e", "-c", rec.Script}
 	// Builds of downloaded sources run with no network, when that's
 	// possible (root with util-linux's unshare): a build should only use
 	// what its recipe fetched and checked, never reach out for more.
@@ -126,6 +169,17 @@ func (s *Store) Build(r recipe.Resolved, depEntries map[string]string) (err erro
 		Name: rec.Name, Version: rec.Version, Hash: r.Hash, Kind: rec.Kind,
 		From: from, Deps: deps, Made: time.Now().UTC(),
 	})
+}
+
+// BuildRootMarker is the file that marks an Escapement build root: a
+// throwaway system made for building packages in, where a build may do as
+// it likes outside $OUT.
+const BuildRootMarker = "/.escapement-buildroot"
+
+// InBuildRoot reports whether this is running inside a build root.
+func InBuildRoot() bool {
+	_, err := os.Stat(BuildRootMarker)
+	return err == nil
 }
 
 // buildEnv is the environment a build script sees. It starts from almost
@@ -184,14 +238,45 @@ func unpackInto(archive, url, dir string) error {
 	if i := strings.IndexAny(base, "?#"); i >= 0 {
 		base = base[:i]
 	}
-	for _, ext := range []string{".tar", ".tar.gz", ".tgz", ".tar.xz", ".txz", ".tar.zst", ".tar.bz2", ".tbz2"} {
+	for _, ext := range []string{".tar", ".tar.gz", ".tgz", ".tar.xz", ".txz", ".tar.zst", ".tar.bz2", ".tbz2", ".tar.lz", ".tar.lzma"} {
 		if strings.HasSuffix(base, ext) {
 			// --no-same-owner: files belong to whoever builds, not to
 			// whatever user IDs the archive's author had.
 			return run(nil, "", "tar", "-xf", archive, "-C", dir, "--no-same-owner")
 		}
 	}
+	// Zip files (fonts, mostly): bsdtar reads them as pkgmk did; unzip
+	// will do where there's no bsdtar.
+	if strings.HasSuffix(base, ".zip") {
+		if haveTool("bsdtar") {
+			return run(nil, "", "bsdtar", "-xf", archive, "-C", dir)
+		}
+		return run(nil, "", "unzip", "-q", "-o", archive, "-d", dir)
+	}
 	return run(nil, "", "cp", archive, filepath.Join(dir, base))
+}
+
+// fetchSource puts one of a recipe's sources into src: a download
+// (fetched and checked, then unpacked if it's an archive) or a file kept
+// beside the recipe (copied, after checking it still matches the hash the
+// recipe was loaded with).
+func (s *Store) fetchSource(so recipe.Source, src string) error {
+	name := so.FileName()
+	if so.Local != "" {
+		data, err := os.ReadFile(so.Local)
+		if err != nil {
+			return err
+		}
+		if sum := sha256.Sum256(data); hex.EncodeToString(sum[:]) != so.LocalHash {
+			return fmt.Errorf("%s changed while building", so.Local)
+		}
+		return os.WriteFile(filepath.Join(src, name), data, 0o644)
+	}
+	path, err := s.Fetch(so.URL, so.SHA256)
+	if err != nil {
+		return err
+	}
+	return unpackInto(path, name, src)
 }
 
 // singleSubdir returns dir/x if dir contains exactly one entry and it is a

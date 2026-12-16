@@ -1,0 +1,22 @@
+# bison, translated from Platinum Linux's ports/core/bison/Pkgfile.
+
+package(
+    name = "bison",
+    version = "3.8.2",
+    description = "Parser generator",
+    homepage = "https://www.gnu.org/software/bison/",
+    sources = [
+        fetch(
+            "https://ftpmirror.gnu.org/bison/bison-3.8.2.tar.xz",
+            sha256 = "9bba0214ccf7f1079c5d59210045227bcf619519840ebfa80cd3849cff5a5bf2",
+        ),
+    ],
+    build = pkgfile(r"""
+build() {
+	cd bison-$version
+	./configure --prefix=/usr --docdir=/usr/share/doc/bison-$version
+	make
+	make DESTDIR=$PKG install
+}
+"""),
+)

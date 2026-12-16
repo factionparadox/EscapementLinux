@@ -58,7 +58,7 @@ func planPackages(cfg *config.Config, f storeFlags) (packagePlan, error) {
 	if len(set) == 0 {
 		return packagePlan{}, fmt.Errorf("no recipes found in %s", *f.recipes)
 	}
-	order, err := set.Resolve(cfg.Packages)
+	order, err := set.ResolveWith(cfg.Packages, cfg.UseFor)
 	if err != nil {
 		return packagePlan{}, err
 	}
@@ -90,10 +90,14 @@ func realise(s *store.Store, p packagePlan) ([]string, error) {
 		return nil, err
 	}
 	var names []string
+	var hooks []store.Hook
 	for _, r := range p.order {
 		names = append(names, entries[r.Recipe.Name])
+		if r.Recipe.PostInstall != "" {
+			hooks = append(hooks, store.Hook{Package: r.Recipe.Name, Script: r.Recipe.PostInstall})
+		}
 	}
-	if _, err := s.Profile(names); err != nil {
+	if _, err := s.Profile(names, hooks); err != nil {
 		return nil, err
 	}
 	return s.BootFiles(p.profile)

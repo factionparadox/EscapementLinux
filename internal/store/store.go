@@ -49,6 +49,10 @@ type Store struct {
 	// Log receives progress lines for the person: what is being fetched or
 	// built. Build output itself goes to a log file per package.
 	Log func(format string, args ...any)
+
+	// HostPkgfiles lets Pkgfile recipes build outside a build root. Only
+	// the tests set it, for recipes known to stay inside $OUT.
+	HostPkgfiles bool
 }
 
 // staleAfter is how old a scratch directory in .tmp must be before Open

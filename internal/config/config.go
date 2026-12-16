@@ -14,6 +14,8 @@
 //	check.go   rules a config must follow beyond its types
 package config
 
+import "strings"
+
 // Config is a whole system, as described by config.star.
 type Config struct {
 	System    System
@@ -26,6 +28,11 @@ type Config struct {
 	// Packages are names of packages to put in the generation's profile,
 	// in the order they were listed. Duplicates are removed when loading.
 	Packages []string
+
+	// Use holds the USE flags (optional build features) config.star turned
+	// on or off with use(…): under "" for every package, under a package's
+	// name for that package alone. "-x" turns x off again.
+	Use map[string][]string
 
 	// Services are long-running programs the init starts and supervises.
 	Services []Service
@@ -159,4 +166,31 @@ type Timer struct {
 	Command  []string
 	User     string // "" means root
 	Line     string
+}
+
+// UseFor is the USE flags on for one package: the ones turned on for every
+// package, then that package's own, with "-x" turning x off again.
+// Recipes ignore flags they don't list, so this can be generous.
+func (c *Config) UseFor(pkg string) []string {
+	on := map[string]bool{}
+	var order []string
+	for _, list := range [][]string{c.Use[""], c.Use[pkg]} {
+		for _, f := range list {
+			if strings.HasPrefix(f, "-") {
+				delete(on, f[1:])
+				continue
+			}
+			if !on[f] {
+				order = append(order, f)
+			}
+			on[f] = true
+		}
+	}
+	var out []string
+	for _, f := range order {
+		if on[f] {
+			out = append(out, f)
+		}
+	}
+	return out
 }

@@ -132,3 +132,25 @@ user("cat", password_hash = "!", uid = 1001)
 		t.Errorf("bob got uid %d, want 1002 (1000 and 1001 are taken)", c.Users[1].UID)
 	}
 }
+
+// use() turns flags on for everything or one package, and "-x" turns one
+// off again for that package.
+func TestUseFlags(t *testing.T) {
+	cfg, err := LoadSource("config.star", []byte(minimal+`
+use("nls", "wayland")
+use("vulkan", package = "mesa")
+use("-nls", package = "glibc")
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for pkg, want := range map[string]string{
+		"mesa":  "nls wayland vulkan",
+		"glibc": "wayland",
+		"zstd":  "nls wayland",
+	} {
+		if got := strings.Join(cfg.UseFor(pkg), " "); got != want {
+			t.Errorf("%s: got %q, want %q", pkg, got, want)
+		}
+	}
+}

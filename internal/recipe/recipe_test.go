@@ -51,7 +51,7 @@ func TestRecipeMistakes(t *testing.T) {
 		`package(name = "X Y", version = "1", source = "https://x", sha256 = "` + sha + `", build = script("true"))`:     "package name",
 		`package(name = "x", version = "1", sha256 = "` + sha + `", build = script("true"))`:                             "neither source nor binary",
 		`package(name = "x", version = "1", source = "https://x", sha256 = "` + sha + `")`:                               "build = … is missing",
-		`package(name = "x", version = "1", source = "u", binary = "u", sha256 = "` + sha + `", build = script("true"))`: "not both",
+		`package(name = "x", version = "1", source = "u", binary = "u", sha256 = "` + sha + `", build = script("true"))`: "not several",
 		`package(name = "x", version = "1", binary = "u", sha256 = "` + sha + `", build = unpack(to = "../../etc"))`:     "must be a path inside /usr",
 		"package(name = \"x\", version = \"1\", source = \"u\", sha256 = \"" + sha + "\", build = script(\"true\"))\n" +
 			"package(name = \"x\", version = \"2\", source = \"u\", sha256 = \"" + sha + "\", build = script(\"true\"))": "already declared",

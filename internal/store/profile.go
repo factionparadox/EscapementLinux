@@ -42,7 +42,11 @@ func ProfileName(entries []string) string {
 // returns its entry name. Two packages providing the same file is an error
 // naming both, since quietly picking one would make which program you get
 // depend on the order packages happened to be listed in.
-func (s *Store) Profile(entries []string) (string, error) {
+//
+// Once the links are made, the caches that span packages are built inside
+// it (see caches.go), and then each package's post_install hook runs.
+// Problems there are reported through Log but don't stop the profile.
+func (s *Store) Profile(entries []string, hooks []Hook) (string, error) {
 	sorted := append([]string(nil), entries...)
 	sort.Strings(sorted)
 	name := ProfileName(sorted)
@@ -88,6 +92,10 @@ func (s *Store) Profile(entries []string) (string, error) {
 			_ = os.RemoveAll(tmp)
 			return "", err
 		}
+	}
+
+	for _, w := range s.buildCaches(tmp, hooks) {
+		s.Log("warning: %s", w)
 	}
 
 	info := Info{Name: "profile", Version: fmt.Sprint(len(sorted), " packages"), Kind: "profile", Deps: sorted, Made: time.Now().UTC()}

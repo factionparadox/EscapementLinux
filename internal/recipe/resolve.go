@@ -11,7 +11,8 @@ import (
 type Resolved struct {
 	Recipe *Recipe
 	Hash   string
-	Name   string // the store entry's directory name
+	Name   string   // the store entry's directory name
+	Use    []string // the USE flags on for this build
 }
 
 // Resolve takes the packages config.star asked for, adds every essential
@@ -19,6 +20,13 @@ type Resolved struct {
 // package after everything it depends on, so building in this order always
 // has a package's dependencies ready first.
 func (s Set) Resolve(wanted []string) ([]Resolved, error) {
+	return s.ResolveWith(wanted, nil)
+}
+
+// ResolveWith is Resolve with USE flags: use(name) says which flags
+// config.star turned on for a package (nil means none). Only flags the
+// recipe lists in flags = […] are passed on to its build.
+func (s Set) ResolveWith(wanted []string, use func(pkg string) []string) ([]Resolved, error) {
 	// Start from what was asked for plus the essentials, sorted so that the
 	// order (and so any error message) is always the same.
 	roots := append([]string(nil), wanted...)
@@ -64,9 +72,22 @@ func (s Set) Resolve(wanted []string) ([]Resolved, error) {
 		state[name] = done
 		// Dependencies are all done, so their hashes are known: this
 		// package's hash can now include them.
-		h := r.Hash(hashes)
+		var on []string
+		if use != nil {
+			asked := map[string]bool{}
+			for _, f := range use(name) {
+				asked[f] = true
+			}
+			for _, f := range r.Flags {
+				if asked[f] {
+					on = append(on, f)
+				}
+			}
+			sort.Strings(on)
+		}
+		h := r.Hash(hashes, on)
 		hashes[name] = h
-		order = append(order, Resolved{Recipe: r, Hash: h, Name: StoreName(r, h)})
+		order = append(order, Resolved{Recipe: r, Hash: h, Name: StoreName(r, h), Use: on})
 		return nil
 	}
 	for _, name := range roots {
