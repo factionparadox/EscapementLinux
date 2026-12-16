@@ -11,7 +11,12 @@ import (
 	"strings"
 )
 
+// system.go reads facts from the live machine the installer is running on.
+// Everything here only reads; nothing changes the system.
+
 // lsblkOutput is the part of `lsblk --json --bytes` the installer reads.
+// Model, FSType and Mountpoint are pointers because lsblk writes null for
+// devices that don't have one.
 type lsblkOutput struct {
 	Blockdevices []lsblkDev `json:"blockdevices"`
 }
@@ -46,6 +51,9 @@ func parseLsblk(raw []byte) ([]Disk, error) {
 	}
 	var disks []Disk
 	for _, d := range l.Blockdevices {
+		// Only whole disks (not partitions, loop devices, RAM disks or
+		// optical drives), and none smaller than 16 GB: too small to hold
+		// swap, a store and a few generations.
 		if d.Type != "disk" || d.Size < 16*1000*1000*1000 {
 			continue
 		}
@@ -67,7 +75,9 @@ func parseLsblk(raw []byte) ([]Disk, error) {
 	return disks, nil
 }
 
-// holdsLiveSystem reports whether the installer is running from this disk.
+// holdsLiveSystem reports whether the installer is running from this disk,
+// by looking for the live system's own mount points anywhere in its
+// partitions. Offering to erase the stick you booted from would end badly.
 func holdsLiveSystem(d lsblkDev) bool {
 	var walk func(lsblkDev) bool
 	walk = func(x lsblkDev) bool {
@@ -87,7 +97,8 @@ func holdsLiveSystem(d lsblkDev) bool {
 	return walk(d)
 }
 
-// countSystems counts partitions that look like they hold an OS.
+// countSystems counts partitions that look like they hold an OS, judged by
+// filesystem type. It is only a warning for the disk page, not a guarantee.
 func countSystems(d lsblkDev) int {
 	n := 0
 	for _, c := range d.Children {
@@ -102,7 +113,9 @@ func countSystems(d lsblkDev) int {
 	return n
 }
 
-// MemoryGB reads installed RAM, rounded to whole gigabytes.
+// MemoryGB reads installed RAM from /proc/meminfo, rounded to the nearest
+// whole GiB. It returns 0 if it can't tell, which the callers treat as
+// "small machine".
 func MemoryGB() int {
 	f, err := os.Open("/proc/meminfo")
 	if err != nil {
@@ -129,7 +142,10 @@ func SwapForHibernation(ramGB int) int {
 	return ramGB
 }
 
-// LocalTimezone reads the live system's zone, falling back to UTC.
+// LocalTimezone reads the live system's zone, falling back to UTC. It is
+// only the default shown on the "You" page; the person can change it.
+// /etc/localtime is normally a symlink into /usr/share/zoneinfo, so the
+// zone name is whatever follows "zoneinfo/" in its target.
 func LocalTimezone() string {
 	if tz := os.Getenv("TZ"); tz != "" {
 		return tz
@@ -143,8 +159,11 @@ func LocalTimezone() string {
 	return "UTC"
 }
 
-// RecommendedModel picks the largest companion voice that leaves room for
-// everything else on this much RAM.
+// RecommendedModel picks the companion voice to preselect for this much
+// RAM. A model qualifies when the machine has at least twice what it needs,
+// leaving the other half for everything else that's open. The largest that
+// qualifies wins, except that 14B is never the default: it is noticeably
+// slower to reply, so it's offered but has to be chosen on purpose.
 func RecommendedModel(ramGB int) string {
 	best := ""
 	for _, m := range CompanionModels {

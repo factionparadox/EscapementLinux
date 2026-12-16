@@ -10,13 +10,19 @@ import (
 	"strings"
 )
 
-// Runner carries out a plan one step at a time.
+// Runner carries out a plan one step at a time. The TUI calls Do once per
+// step, so it can show progress and stop at the first failure, rather than
+// handing the whole plan over and waiting.
 type Runner struct {
+	// DryRun logs each step and returns without doing anything.
 	DryRun bool
-	Log    io.Writer // gets every command and its output; never a passphrase
+	// Log receives every step's title, its Command() line and its output.
+	// It only ever sees Command(), never Stdin or a secret file's contents.
+	Log io.Writer
 }
 
-// Do runs a single step and returns its combined output.
+// Do runs a single step and returns its combined stdout and stderr. On
+// failure the error names the step in plain words, for the failure screen.
 func (r Runner) Do(s Step) (string, error) {
 	r.logf("» %s\n  %s\n", s.Title, s.Command())
 	if r.DryRun {
@@ -39,10 +45,14 @@ func (r Runner) Do(s Step) (string, error) {
 		}
 		return "", nil
 	}
+	// Commands run directly, never through a shell, so arguments are passed
+	// exactly as written.
 	cmd := exec.Command(s.Args[0], s.Args[1:]...)
 	if s.Stdin != "" {
 		cmd.Stdin = strings.NewReader(s.Stdin)
 	}
+	// One buffer for both streams keeps messages in the order the tool
+	// printed them, which matters when reading a failure.
 	var out bytes.Buffer
 	cmd.Stdout = &out
 	cmd.Stderr = &out

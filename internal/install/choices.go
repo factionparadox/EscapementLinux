@@ -1,5 +1,14 @@
-// Package install turns the choices made in the installer into an ordered,
-// inspectable plan of steps, and runs that plan.
+// Package install is the part of the installer that knows about disks, ZFS
+// and config files. It has no user interface: the TUI collects Choices,
+// Plan turns them into a list of Steps, and Runner carries the steps out.
+//
+// Files:
+//
+//	choices.go  what the person decides, and the rules for valid answers
+//	plan.go     choices → the exact ordered commands of an install
+//	config.go   choices → the first config.star of the new system
+//	system.go   facts read from the live machine (disks, RAM, time zone)
+//	run.go      carrying out one step, with logging that never shows secrets
 package install
 
 import (
@@ -10,10 +19,14 @@ import (
 
 // Disk is a whole disk the system could be installed on.
 type Disk struct {
-	Path      string // /dev/nvme0n1
-	Model     string
-	Size      uint64 // bytes
-	Systems   int    // partitions that look like an existing system
+	Path  string // device path, e.g. /dev/nvme0n1
+	Model string // what the drive calls itself, e.g. "WD SN850X"
+	Size  uint64 // in bytes
+	// Systems counts partitions that look like they hold an operating
+	// system, so the disk page can warn "2 systems found" before erasing.
+	Systems int
+	// Removable is set for USB sticks and card readers, which are shown
+	// (people do install to USB drives) but marked as removable.
 	Removable bool
 }
 
@@ -39,7 +52,11 @@ func (d Disk) Partition(n int) string {
 	return fmt.Sprintf("%s%d", d.Path, n)
 }
 
-// Model sizes the companion can run, smallest first.
+// CompanionModels are the sizes of local language model the companion can
+// use for its voice, smallest first. RAMGB is roughly what each needs while
+// loaded; the model is only loaded while the person is talking to it, so
+// this is a peak, not a constant cost. The first entry, with an empty ID,
+// is a companion with no voice at all.
 var CompanionModels = []CompanionModel{
 	{ID: "", Label: "No voice", RAMGB: 0, Note: "Lives on the desktop, doesn't talk"},
 	{ID: "companion-3b", Label: "Small voice (3B)", RAMGB: 3, Note: "Quick and light"},
@@ -49,16 +66,19 @@ var CompanionModels = []CompanionModel{
 
 // CompanionModel is one size of local model for the companion's voice.
 type CompanionModel struct {
-	ID    string
-	Label string
-	RAMGB int
-	Note  string
+	ID    string // package name in config.star; "" means no voice
+	Label string // shown in the installer
+	RAMGB int    // approximate memory while loaded
+	Note  string // one-line description shown beside the label
 }
 
-// Choices is everything the person decides in the installer.
+// Choices is everything the person decides in the installer. The TUI fills
+// it in page by page; Check says whether it is complete enough to install.
 type Choices struct {
 	Disk Disk
 
+	// Encrypt turns on ZFS native encryption for the pool, and LUKS for
+	// swap, both unlocked by the same Passphrase at boot.
 	Encrypt    bool
 	Passphrase string
 
@@ -70,14 +90,23 @@ type Choices struct {
 	Keyboard string
 	Locale   string
 
+	// Companion turns the desktop creature on at all; CompanionModel picks
+	// its voice, as an ID from CompanionModels ("" for no voice).
 	Companion      bool
-	CompanionModel string // an ID from CompanionModels; "" for no voice
+	CompanionModel string
 
-	SwapGB int // sized for hibernation
+	// SwapGB is the size of the swap partition, normally the size of RAM so
+	// the machine can hibernate.
+	SwapGB int
 }
 
 var (
+	// usernameRe is the portable Unix rule (as used by useradd's default
+	// NAME_REGEX): lower case, starts with a letter or _, at most 32 chars.
 	usernameRe = regexp.MustCompile(`^[a-z_][a-z0-9_-]{0,31}$`)
+	// hostnameRe is one DNS label (RFC 1123): letters, digits and hyphens,
+	// not starting or ending with a hyphen, at most 63 chars. Lower case
+	// only, so the name never changes depending on who reads it.
 	hostnameRe = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
 )
 
@@ -102,6 +131,9 @@ func ValidHostname(name string) error {
 }
 
 // SuggestUsername makes a user name from a full name: "Ada Lovelace" → "ada".
+// It takes the first word and keeps only a–z and 0–9, so accented or
+// punctuated names give something valid ("Zoë-Anne" → "zoanne"). The person
+// can always overwrite it.
 func SuggestUsername(full string) string {
 	f := strings.Fields(strings.ToLower(full))
 	if len(f) == 0 {

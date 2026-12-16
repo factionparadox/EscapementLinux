@@ -1,4 +1,17 @@
-// Package tui is the Escapement installer's terminal interface.
+// Package tui is the Escapement installer's terminal interface, built on
+// Bubble Tea (the Elm architecture: one Model, an Update that returns a new
+// Model for each event, and a View that draws it).
+//
+// The installer is a fixed sequence of pages. Each page fills in part of
+// install.Choices; nothing touches a disk until the summary page's "y".
+// After that the page switches to a progress view that runs the install
+// plan one step at a time.
+//
+// House rules for the interface, which every page follows:
+//   - yes/no questions take a single keypress (y or n), never a typed word;
+//   - esc always goes back one page, and never loses what was typed;
+//   - the disk is only ever erased after two separate y presses, one on the
+//     disk page and one on the summary.
 package tui
 
 import (
@@ -16,6 +29,8 @@ import (
 	"github.com/factionparadox/EscapementLinux/internal/install"
 )
 
+// screen is which page is showing. The order of the constants is the order
+// of the pages, which the sidebar and "step N of 6" rely on.
 type screen int
 
 const (
@@ -30,9 +45,11 @@ const (
 	scFailed
 )
 
+// stepNames label the question pages in the sidebar. Installing, Done and
+// Failed aren't questions, so they share a seventh "Install" entry.
 var stepNames = []string{"Welcome", "Disk", "Encryption", "You", "Companion", "Summary"}
 
-// Fields on the "You" screen, in order.
+// Fields on the "You" page, in the order tab moves through them.
 const (
 	fFullName = iota
 	fUsername
@@ -46,46 +63,58 @@ const (
 
 var youLabels = [nYouFields]string{"Your name", "User name", "Computer name", "Password", "Password again", "Time zone", "Keyboard layout"}
 
-// Options configures a new installer session.
+// Options configures a new installer session. Everything read from the
+// machine is passed in rather than read here, so tests can run the whole
+// installer with made-up disks and a fixed clock.
 type Options struct {
-	Disks  []install.Disk
-	DryRun bool
-	RAMGB  int
-	Log    io.Writer
-	Now    func() time.Time
+	Disks  []install.Disk   // from install.ListDisks
+	DryRun bool             // show every step, change nothing
+	RAMGB  int              // from install.MemoryGB; sizes swap and the voice
+	Log    io.Writer        // where the runner logs each step
+	Now    func() time.Time // the date written into config.star
 }
 
-// Model is the whole installer state.
+// Model is the whole installer state. Bubble Tea passes it by value, so
+// every Update returns a changed copy rather than mutating in place.
 type Model struct {
 	opt    Options
-	w, h   int
-	screen screen
-	err    string
+	w, h   int    // terminal size, from WindowSizeMsg
+	screen screen // which page is showing
+	err    string // a problem to show under the current page, cleared on the next key
 
-	c install.Choices
+	c install.Choices // filled in as the pages are answered
 
-	diskIdx      int
-	confirmErase bool
+	// Disk page.
+	diskIdx      int  // highlighted disk
+	confirmErase bool // the "Erase …? y/n" box is open
 
-	encAsked bool
+	// Encryption page: first the y/n question, then two passphrase fields.
+	encAsked bool // y was pressed, so the fields are showing
 	pass     [2]textinput.Model
-	passIdx  int
+	passIdx  int // which passphrase field has focus
 
-	you         [nYouFields]textinput.Model
-	youIdx      int
+	// "You" page.
+	you    [nYouFields]textinput.Model
+	youIdx int // which field has focus
+	// userTouched stops the user name being re-suggested from the full name
+	// once the person has typed in the user name field themselves.
 	userTouched bool
 
-	compIdx int // 0 = no companion, 1.. = CompanionModels[i-1] with voice
+	// Companion page: 0 = no companion; i > 0 = CompanionModels[i-1].
+	compIdx int
 
-	steps   []install.Step
-	cur     int
+	// Install progress.
+	steps   []install.Step // the plan, built when y is pressed on the summary
+	cur     int            // index of the step running (or that failed)
 	runner  install.Runner
 	spin    spinner.Model
-	lastOut string
-	reboot  bool
+	lastOut string // last line of output from the most recent step
+	reboot  bool   // person pressed r on the finished page
 }
 
-// New builds the installer with sensible defaults filled in.
+// New builds the installer with sensible defaults filled in: encryption on,
+// swap sized for hibernation, time zone and keyboard from the live system,
+// and the companion's voice chosen to suit the machine's RAM.
 func New(opt Options) Model {
 	if opt.Now == nil {
 		opt.Now = time.Now
@@ -133,6 +162,9 @@ func New(opt Options) Model {
 	return m
 }
 
+// defaultKeyboard guesses the layout from the live system's environment:
+// an explicit XKB layout if one is set, "gb" for British English locales,
+// otherwise "us". It is only a default on the "You" page.
 func defaultKeyboard() string {
 	if l := os.Getenv("XKB_DEFAULT_LAYOUT"); l != "" {
 		return l
@@ -148,12 +180,17 @@ func (m Model) Choices() install.Choices { return m.c }
 
 func (m Model) Init() tea.Cmd { return nil }
 
+// stepMsg reports that step i of the plan has finished.
 type stepMsg struct {
 	i   int
 	out string
 	err error
 }
 
+// runStep returns a command that runs step i in the background and reports
+// back with a stepMsg. Bubble Tea runs commands off the UI goroutine, so the
+// spinner keeps turning while a slow step (like building a generation) runs.
+// In a dry run each step pauses briefly so the progress is watchable.
 func (m Model) runStep(i int) tea.Cmd {
 	s := m.steps[i]
 	r := m.runner
@@ -182,6 +219,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case stepMsg:
 		return m.afterStep(msg)
 	case tea.KeyMsg:
+		// ctrl+c leaves from any page except mid-install, where quitting
+		// would leave a half-made disk. Failures stop the install instead,
+		// and the failure page offers q.
 		if msg.String() == "ctrl+c" && m.screen != scInstalling {
 			return m, tea.Quit
 		}
@@ -190,6 +230,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+// afterStep moves the install on after a step finishes: to the next step,
+// to the finished page after the last one, or to the failure page, where
+// the failed step can be retried with r.
 func (m Model) afterStep(msg stepMsg) (tea.Model, tea.Cmd) {
 	m.lastOut = lastLine(msg.out)
 	if msg.err != nil {
@@ -205,6 +248,8 @@ func (m Model) afterStep(msg stepMsg) (tea.Model, tea.Cmd) {
 	return m, m.runStep(m.cur)
 }
 
+// lastLine returns the final line of a command's output, which is usually
+// the most useful one to show while it runs.
 func lastLine(s string) string {
 	s = strings.TrimSpace(s)
 	if i := strings.LastIndex(s, "\n"); i >= 0 {
@@ -213,6 +258,7 @@ func lastLine(s string) string {
 	return s
 }
 
+// key handles a keypress for whichever page is showing.
 func (m Model) key(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 	m.err = ""
 	key := k.String()
@@ -228,6 +274,8 @@ func (m Model) key(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 
 	case scDisk:
+		// First press of enter only opens the confirmation; the disk is
+		// recorded as chosen on y, and n closes the box without moving on.
 		if m.confirmErase {
 			switch key {
 			case "y", "Y":
@@ -255,6 +303,8 @@ func (m Model) key(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 
 	case scEncryption:
+		// y/n answers the question in one keypress. y then shows the
+		// passphrase fields, which take over the keys until they're filled.
 		if !m.encAsked {
 			switch key {
 			case "y", "Y":
@@ -294,6 +344,8 @@ func (m Model) key(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case scSummary:
 		switch key {
 		case "y", "Y":
+			// This is the point of no return. The plan is built now, from
+			// the final choices, and the first step starts at once.
 			steps, err := install.Plan(m.c, m.opt.Now())
 			if err != nil {
 				m.err = err.Error()
@@ -330,12 +382,17 @@ func (m Model) key(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+// WantsReboot and Reboot exist because a TUI can't restart the machine
+// from inside itself: the screen has to be handed back first. So r on the
+// finished page sets a flag and quits, and the command reboots afterwards.
+
 // WantsReboot reports whether the person asked to restart at the end.
 func (m Model) WantsReboot() bool { return m.reboot }
 
 // Reboot restarts the machine; the command calls it after the TUI has closed.
 func Reboot() error { return execReboot() }
 
+// applyCompanion copies the companion page's highlighted row into Choices.
 func (m *Model) applyCompanion() {
 	if m.compIdx == 0 {
 		m.c.Companion = false
@@ -346,6 +403,8 @@ func (m *Model) applyCompanion() {
 	m.c.CompanionModel = install.CompanionModels[m.compIdx-1].ID
 }
 
+// back handles esc: one page back, or out of a sub-step (the erase box, the
+// passphrase fields) to the question that opened it. Typed values are kept.
 func (m Model) back() (tea.Model, tea.Cmd) {
 	switch m.screen {
 	case scDisk:
@@ -374,6 +433,8 @@ func (m Model) back() (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+// focusPass gives keyboard focus to the current passphrase field only.
+// Returning Focus()'s command starts its cursor blinking.
 func (m *Model) focusPass() tea.Cmd {
 	for i := range m.pass {
 		m.pass[i].Blur()
@@ -381,6 +442,8 @@ func (m *Model) focusPass() tea.Cmd {
 	return m.pass[m.passIdx].Focus()
 }
 
+// passKey handles keys while the passphrase fields are showing. Enter on the
+// first field moves to the second; enter on the second checks both.
 func (m Model) passKey(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch k.String() {
 	case "tab", "down":
@@ -414,6 +477,7 @@ func (m Model) passKey(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, cmd
 }
 
+// focusYou gives keyboard focus to the current field on the "You" page.
 func (m *Model) focusYou() tea.Cmd {
 	for i := range m.you {
 		m.you[i].Blur()
@@ -421,6 +485,8 @@ func (m *Model) focusYou() tea.Cmd {
 	return m.you[m.youIdx].Focus()
 }
 
+// youKey handles keys on the "You" page. Enter moves down the form like
+// tab does, and on the last field checks everything and moves on.
 func (m Model) youKey(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch k.String() {
 	case "tab", "down":
@@ -454,6 +520,9 @@ func (m Model) youKey(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 	if m.youIdx == fUsername {
 		m.userTouched = true
 	}
+	// Anything else is typing into the focused field. While the person is
+	// typing their full name, keep the suggested user name in step with it
+	// until they edit the user name themselves.
 	var cmd tea.Cmd
 	m.you[m.youIdx], cmd = m.you[m.youIdx].Update(k)
 	if m.youIdx == fFullName && !m.userTouched {
@@ -462,6 +531,8 @@ func (m Model) youKey(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, cmd
 }
 
+// checkYou validates the "You" page. It returns the field to put the
+// cursor back on and a message, or (0, "") when everything is fine.
 func (m Model) checkYou() (int, string) {
 	if err := install.ValidUsername(m.you[fUsername].Value()); err != nil {
 		return fUsername, "User name: " + err.Error() + "."
@@ -479,7 +550,14 @@ func (m Model) checkYou() (int, string) {
 }
 
 // ---------- view ----------
+//
+// Layout, top to bottom: a title line with "step N of 6" on the right, a
+// heavy rule, the sidebar of steps beside the current page, a light rule,
+// and a footer with the keys on the left and the egg's line on the right.
+// Width is clamped to 60–120 columns so the page reads well on anything
+// from a VM console to a wide terminal.
 
+// View draws the whole screen.
 func (m Model) View() string {
 	w := m.w
 	if w > 120 {
@@ -520,6 +598,7 @@ func (m Model) View() string {
 	return lipgloss.NewStyle().PaddingLeft(pad).Render(page)
 }
 
+// stepNumber is the 1-based page number for the header.
 func (m Model) stepNumber() int {
 	if m.screen > scSummary {
 		return len(stepNames)
@@ -527,6 +606,8 @@ func (m Model) stepNumber() int {
 	return int(m.screen) + 1
 }
 
+// sidebar lists the pages: done ones muted with a tick, the current one in
+// red, later ones plain. Once installing, a seventh entry appears.
 func (m Model) sidebar() string {
 	var rows []string
 	for i, name := range stepNames {
@@ -546,6 +627,7 @@ func (m Model) sidebar() string {
 	return lipgloss.JoinVertical(lipgloss.Left, rows...)
 }
 
+// help is the footer's key list for the current page.
 func (m Model) help() string {
 	switch m.screen {
 	case scWelcome:
@@ -579,6 +661,8 @@ func (m Model) help() string {
 	return ""
 }
 
+// petLine is the companion's egg speaking in the footer. It hatches on the
+// new system's first boot, so in the installer it is only ever an egg.
 func (m Model) petLine() string {
 	switch m.screen {
 	case scInstalling:
@@ -591,6 +675,7 @@ func (m Model) petLine() string {
 	return "an egg is waiting"
 }
 
+// body draws the current page, w columns wide, with any error under it.
 func (m Model) body(w int) string {
 	var out string
 	switch m.screen {
@@ -615,6 +700,7 @@ func (m Model) body(w int) string {
 	return out
 }
 
+// para wraps a paragraph of body text to w columns.
 func para(w int, s string) string { return lipgloss.NewStyle().Width(w).Foreground(ink).Render(s) }
 
 func (m Model) viewWelcome(w int) string {
@@ -793,6 +879,9 @@ func (m Model) viewSummary(w int) string {
 	return strings.Join(lines, "\n")
 }
 
+// viewInstalling draws the progress page, and also the finished and failed
+// pages, which are the same list with a different heading. It shows a
+// progress bar and a window of about nine steps around the current one.
 func (m Model) viewInstalling(w int) string {
 	var head string
 	switch m.screen {
@@ -840,6 +929,7 @@ func (m Model) viewInstalling(w int) string {
 	return strings.Join(lines, "\n")
 }
 
+// trunc shortens s to n characters (not bytes), ending with "…" if cut.
 func trunc(s string, n int) string {
 	r := []rune(s)
 	if len(r) <= n {

@@ -10,13 +10,22 @@ import (
 	_ "github.com/GehirnInc/crypt/sha512_crypt"
 )
 
+// config.go writes the new system's first config.star. That file is the
+// single source of truth for the system from then on: sys builds every
+// generation from it, and the person edits it to change anything. So it is
+// laid out to be read by a person, with defaults written out in full rather
+// than left implicit.
+
 // HashPassword returns a SHA-512 crypt hash ($6$…), the form /etc/shadow
-// expects. The plain password is never written anywhere.
+// expects. Only the hash goes into config.star; the plain password is
+// never written anywhere. A fresh random salt is made on every call.
 func HashPassword(password string) (string, error) {
 	return crypt.SHA512.New().Generate([]byte(password), nil)
 }
 
-// q quotes a string for Starlark. Go's quoting is a subset Starlark accepts.
+// q quotes a string for Starlark. Go's strconv.Quote produces a double-
+// quoted string using only escapes (\", \\, \n, \uXXXX…) that Starlark
+// also understands, so any name, even with quotes in it, is safe.
 func q(s string) string { return strconv.Quote(s) }
 
 // RenderConfig writes the first config.star for the new system. It is the
@@ -56,6 +65,9 @@ func RenderConfig(c Choices, now time.Time) string {
 	w("    swap = %s,\n", q(fmt.Sprintf("%dG", swapOr(c.SwapGB))))
 	w(")\n\n")
 
+	// The sections below aren't asked about in the installer. They are
+	// written out with their defaults so the person can see they exist and
+	// change them later, rather than having to know they're there.
 	w("power(\n")
 	w("    saving = True,\n")
 	w("    dim_after = \"5m\",\n")
@@ -82,6 +94,7 @@ func RenderConfig(c Choices, now time.Time) string {
 	return b.String()
 }
 
+// orDefault returns d when s is empty or only spaces.
 func orDefault(s, d string) string {
 	if strings.TrimSpace(s) == "" {
 		return d
@@ -89,6 +102,8 @@ func orDefault(s, d string) string {
 	return s
 }
 
+// swapOr matches Plan's fallback swap size, so the config always states
+// the size that was really made.
 func swapOr(gb int) int {
 	if gb <= 0 {
 		return 8
@@ -96,6 +111,7 @@ func swapOr(gb int) int {
 	return gb
 }
 
+// pyBool spells a Go bool the way Starlark does.
 func pyBool(v bool) string {
 	if v {
 		return "True"

@@ -21,6 +21,8 @@ func main() {
 	dry := flag.Bool("dry-run", false, "show every step without changing anything")
 	flag.Parse()
 
+	// Partitioning and ZFS need root. Rather than fail halfway through, a
+	// non-root run becomes a dry run from the start and says so.
 	if os.Geteuid() != 0 && !*dry {
 		fmt.Fprintln(os.Stderr, "Not running as root, so this is a dry run: nothing will be changed.")
 		*dry = true
@@ -32,6 +34,8 @@ func main() {
 		os.Exit(1)
 	}
 
+	// The log goes to /tmp, which is in RAM on the live system, and is
+	// readable only by root because it lists the disk layout and names.
 	logf, err := os.OpenFile(tui.LogPath(), os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "can't open the log:", err)
@@ -45,11 +49,14 @@ func main() {
 		RAMGB:  install.MemoryGB(),
 		Log:    logf,
 	})
+	// The alternate screen keeps the installer from scribbling over the
+	// console's scrollback, and puts it back as it was on exit.
 	final, err := tea.NewProgram(m, tea.WithAltScreen()).Run()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+	// Restart only after the TUI has handed the terminal back.
 	if fm, ok := final.(tui.Model); ok && fm.WantsReboot() {
 		if err := tui.Reboot(); err != nil {
 			fmt.Fprintln(os.Stderr, "couldn't restart:", err)

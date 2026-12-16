@@ -2,6 +2,11 @@ package tui
 
 import "github.com/charmbracelet/lipgloss"
 
+// styles.go holds every colour and text style the installer uses, so the
+// look can be changed in one place. Colours are adaptive: the first value
+// is for light terminals, the second for dark ones, and lipgloss picks by
+// asking the terminal its background colour.
+
 // The installer's look follows the desktop: titanium greys, near-black ink,
 // one Swiss red, flush-left text, no boxes for the sake of boxes.
 var (
