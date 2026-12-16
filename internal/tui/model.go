@@ -1,0 +1,858 @@
+// Package tui is the Escapement installer's terminal interface.
+package tui
+
+import (
+	"fmt"
+	"io"
+	"os"
+	"strings"
+	"time"
+
+	"github.com/charmbracelet/bubbles/spinner"
+	"github.com/charmbracelet/bubbles/textinput"
+	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/lipgloss"
+
+	"github.com/factionparadox/EscapementLinux/internal/install"
+)
+
+type screen int
+
+const (
+	scWelcome screen = iota
+	scDisk
+	scEncryption
+	scYou
+	scCompanion
+	scSummary
+	scInstalling
+	scDone
+	scFailed
+)
+
+var stepNames = []string{"Welcome", "Disk", "Encryption", "You", "Companion", "Summary"}
+
+// Fields on the "You" screen, in order.
+const (
+	fFullName = iota
+	fUsername
+	fHostname
+	fPassword
+	fPassword2
+	fTimezone
+	fKeyboard
+	nYouFields
+)
+
+var youLabels = [nYouFields]string{"Your name", "User name", "Computer name", "Password", "Password again", "Time zone", "Keyboard layout"}
+
+// Options configures a new installer session.
+type Options struct {
+	Disks  []install.Disk
+	DryRun bool
+	RAMGB  int
+	Log    io.Writer
+	Now    func() time.Time
+}
+
+// Model is the whole installer state.
+type Model struct {
+	opt    Options
+	w, h   int
+	screen screen
+	err    string
+
+	c install.Choices
+
+	diskIdx      int
+	confirmErase bool
+
+	encAsked bool
+	pass     [2]textinput.Model
+	passIdx  int
+
+	you         [nYouFields]textinput.Model
+	youIdx      int
+	userTouched bool
+
+	compIdx int // 0 = no companion, 1.. = CompanionModels[i-1] with voice
+
+	steps   []install.Step
+	cur     int
+	runner  install.Runner
+	spin    spinner.Model
+	lastOut string
+	reboot  bool
+}
+
+// New builds the installer with sensible defaults filled in.
+func New(opt Options) Model {
+	if opt.Now == nil {
+		opt.Now = time.Now
+	}
+	m := Model{opt: opt, w: 100, h: 32}
+	m.runner = install.Runner{DryRun: opt.DryRun, Log: opt.Log}
+
+	for i := range m.pass {
+		t := textinput.New()
+		t.Prompt = ""
+		t.EchoMode = textinput.EchoPassword
+		t.EchoCharacter = '•'
+		t.CharLimit = 128
+		t.Width = 40
+		m.pass[i] = t
+	}
+	for i := range m.you {
+		t := textinput.New()
+		t.Prompt = ""
+		t.CharLimit = 64
+		t.Width = 40
+		if i == fPassword || i == fPassword2 {
+			t.EchoMode = textinput.EchoPassword
+			t.EchoCharacter = '•'
+		}
+		m.you[i] = t
+	}
+	m.you[fTimezone].SetValue(install.LocalTimezone())
+	m.you[fKeyboard].SetValue(defaultKeyboard())
+
+	m.c.Encrypt = true
+	m.c.SwapGB = install.SwapForHibernation(opt.RAMGB)
+	m.c.Companion = true
+	rec := install.RecommendedModel(opt.RAMGB)
+	m.compIdx = 1 // no voice, but a companion
+	for i, cm := range install.CompanionModels {
+		if cm.ID == rec {
+			m.compIdx = i + 1
+		}
+	}
+
+	m.spin = spinner.New()
+	m.spin.Spinner = spinner.MiniDot
+	m.spin.Style = sRed
+	return m
+}
+
+func defaultKeyboard() string {
+	if l := os.Getenv("XKB_DEFAULT_LAYOUT"); l != "" {
+		return l
+	}
+	if strings.HasPrefix(os.Getenv("LANG"), "en_GB") {
+		return "gb"
+	}
+	return "us"
+}
+
+// Choices returns what has been chosen so far (used by tests).
+func (m Model) Choices() install.Choices { return m.c }
+
+func (m Model) Init() tea.Cmd { return nil }
+
+type stepMsg struct {
+	i   int
+	out string
+	err error
+}
+
+func (m Model) runStep(i int) tea.Cmd {
+	s := m.steps[i]
+	r := m.runner
+	dry := m.opt.DryRun
+	return func() tea.Msg {
+		if dry {
+			time.Sleep(120 * time.Millisecond)
+		}
+		out, err := r.Do(s)
+		return stepMsg{i: i, out: out, err: err}
+	}
+}
+
+func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	switch msg := msg.(type) {
+	case tea.WindowSizeMsg:
+		m.w, m.h = msg.Width, msg.Height
+		return m, nil
+	case spinner.TickMsg:
+		if m.screen != scInstalling {
+			return m, nil
+		}
+		var cmd tea.Cmd
+		m.spin, cmd = m.spin.Update(msg)
+		return m, cmd
+	case stepMsg:
+		return m.afterStep(msg)
+	case tea.KeyMsg:
+		if msg.String() == "ctrl+c" && m.screen != scInstalling {
+			return m, tea.Quit
+		}
+		return m.key(msg)
+	}
+	return m, nil
+}
+
+func (m Model) afterStep(msg stepMsg) (tea.Model, tea.Cmd) {
+	m.lastOut = lastLine(msg.out)
+	if msg.err != nil {
+		m.err = msg.err.Error()
+		m.screen = scFailed
+		return m, nil
+	}
+	m.cur = msg.i + 1
+	if m.cur >= len(m.steps) {
+		m.screen = scDone
+		return m, nil
+	}
+	return m, m.runStep(m.cur)
+}
+
+func lastLine(s string) string {
+	s = strings.TrimSpace(s)
+	if i := strings.LastIndex(s, "\n"); i >= 0 {
+		s = s[i+1:]
+	}
+	return s
+}
+
+func (m Model) key(k tea.KeyMsg) (tea.Model, tea.Cmd) {
+	m.err = ""
+	key := k.String()
+
+	if key == "esc" {
+		return m.back()
+	}
+
+	switch m.screen {
+	case scWelcome:
+		if key == "enter" {
+			m.screen = scDisk
+		}
+
+	case scDisk:
+		if m.confirmErase {
+			switch key {
+			case "y", "Y":
+				m.c.Disk = m.opt.Disks[m.diskIdx]
+				m.confirmErase = false
+				m.screen = scEncryption
+			case "n", "N":
+				m.confirmErase = false
+			}
+			return m, nil
+		}
+		switch key {
+		case "up", "k":
+			if m.diskIdx > 0 {
+				m.diskIdx--
+			}
+		case "down", "j":
+			if m.diskIdx < len(m.opt.Disks)-1 {
+				m.diskIdx++
+			}
+		case "enter":
+			if len(m.opt.Disks) > 0 {
+				m.confirmErase = true
+			}
+		}
+
+	case scEncryption:
+		if !m.encAsked {
+			switch key {
+			case "y", "Y":
+				m.c.Encrypt = true
+				m.encAsked = true
+				m.passIdx = 0
+				return m, m.focusPass()
+			case "n", "N":
+				m.c.Encrypt = false
+				m.c.Passphrase = ""
+				m.screen = scYou
+				return m, m.focusYou()
+			}
+			return m, nil
+		}
+		return m.passKey(k)
+
+	case scYou:
+		return m.youKey(k)
+
+	case scCompanion:
+		n := len(install.CompanionModels) + 1
+		switch key {
+		case "up", "k":
+			if m.compIdx > 0 {
+				m.compIdx--
+			}
+		case "down", "j":
+			if m.compIdx < n-1 {
+				m.compIdx++
+			}
+		case "enter":
+			m.applyCompanion()
+			m.screen = scSummary
+		}
+
+	case scSummary:
+		switch key {
+		case "y", "Y":
+			steps, err := install.Plan(m.c, m.opt.Now())
+			if err != nil {
+				m.err = err.Error()
+				return m, nil
+			}
+			m.steps = steps
+			m.cur = 0
+			m.screen = scInstalling
+			return m, tea.Batch(m.spin.Tick, m.runStep(0))
+		case "n", "N":
+			m.screen = scCompanion
+		}
+
+	case scDone:
+		switch key {
+		case "r":
+			if !m.opt.DryRun {
+				m.reboot = true
+				return m, tea.Quit
+			}
+		case "q", "enter":
+			return m, tea.Quit
+		}
+
+	case scFailed:
+		switch key {
+		case "r":
+			m.screen = scInstalling
+			return m, tea.Batch(m.spin.Tick, m.runStep(m.cur))
+		case "q":
+			return m, tea.Quit
+		}
+	}
+	return m, nil
+}
+
+// WantsReboot reports whether the person asked to restart at the end.
+func (m Model) WantsReboot() bool { return m.reboot }
+
+// Reboot restarts the machine; the command calls it after the TUI has closed.
+func Reboot() error { return execReboot() }
+
+func (m *Model) applyCompanion() {
+	if m.compIdx == 0 {
+		m.c.Companion = false
+		m.c.CompanionModel = ""
+		return
+	}
+	m.c.Companion = true
+	m.c.CompanionModel = install.CompanionModels[m.compIdx-1].ID
+}
+
+func (m Model) back() (tea.Model, tea.Cmd) {
+	switch m.screen {
+	case scDisk:
+		if m.confirmErase {
+			m.confirmErase = false
+		} else {
+			m.screen = scWelcome
+		}
+	case scEncryption:
+		if m.encAsked {
+			m.encAsked = false
+			m.pass[0].Blur()
+			m.pass[1].Blur()
+		} else {
+			m.screen = scDisk
+		}
+	case scYou:
+		m.screen = scEncryption
+		m.encAsked = false
+	case scCompanion:
+		m.screen = scYou
+		return m, m.focusYou()
+	case scSummary:
+		m.screen = scCompanion
+	}
+	return m, nil
+}
+
+func (m *Model) focusPass() tea.Cmd {
+	for i := range m.pass {
+		m.pass[i].Blur()
+	}
+	return m.pass[m.passIdx].Focus()
+}
+
+func (m Model) passKey(k tea.KeyMsg) (tea.Model, tea.Cmd) {
+	switch k.String() {
+	case "tab", "down":
+		m.passIdx = (m.passIdx + 1) % 2
+		return m, m.focusPass()
+	case "shift+tab", "up":
+		m.passIdx = (m.passIdx + 1) % 2
+		return m, m.focusPass()
+	case "enter":
+		if m.passIdx == 0 {
+			m.passIdx = 1
+			return m, m.focusPass()
+		}
+		p, p2 := m.pass[0].Value(), m.pass[1].Value()
+		switch {
+		case len(p) < 8:
+			m.err = "The passphrase needs at least 8 characters."
+			m.passIdx = 0
+			return m, m.focusPass()
+		case p != p2:
+			m.err = "The two passphrases don't match."
+			m.pass[1].SetValue("")
+			return m, m.focusPass()
+		}
+		m.c.Passphrase = p
+		m.screen = scYou
+		return m, m.focusYou()
+	}
+	var cmd tea.Cmd
+	m.pass[m.passIdx], cmd = m.pass[m.passIdx].Update(k)
+	return m, cmd
+}
+
+func (m *Model) focusYou() tea.Cmd {
+	for i := range m.you {
+		m.you[i].Blur()
+	}
+	return m.you[m.youIdx].Focus()
+}
+
+func (m Model) youKey(k tea.KeyMsg) (tea.Model, tea.Cmd) {
+	switch k.String() {
+	case "tab", "down":
+		m.youIdx = (m.youIdx + 1) % nYouFields
+		return m, m.focusYou()
+	case "shift+tab", "up":
+		m.youIdx = (m.youIdx + nYouFields - 1) % nYouFields
+		return m, m.focusYou()
+	case "enter":
+		if m.youIdx < nYouFields-1 {
+			m.youIdx++
+			return m, m.focusYou()
+		}
+		if bad, msg := m.checkYou(); msg != "" {
+			m.err = msg
+			m.youIdx = bad
+			return m, m.focusYou()
+		}
+		m.c.FullName = strings.TrimSpace(m.you[fFullName].Value())
+		m.c.Username = m.you[fUsername].Value()
+		m.c.Hostname = m.you[fHostname].Value()
+		m.c.Password = m.you[fPassword].Value()
+		m.c.Timezone = strings.TrimSpace(m.you[fTimezone].Value())
+		m.c.Keyboard = strings.TrimSpace(m.you[fKeyboard].Value())
+		for i := range m.you {
+			m.you[i].Blur()
+		}
+		m.screen = scCompanion
+		return m, nil
+	}
+	if m.youIdx == fUsername {
+		m.userTouched = true
+	}
+	var cmd tea.Cmd
+	m.you[m.youIdx], cmd = m.you[m.youIdx].Update(k)
+	if m.youIdx == fFullName && !m.userTouched {
+		m.you[fUsername].SetValue(install.SuggestUsername(m.you[fFullName].Value()))
+	}
+	return m, cmd
+}
+
+func (m Model) checkYou() (int, string) {
+	if err := install.ValidUsername(m.you[fUsername].Value()); err != nil {
+		return fUsername, "User name: " + err.Error() + "."
+	}
+	if err := install.ValidHostname(m.you[fHostname].Value()); err != nil {
+		return fHostname, "Computer name: " + err.Error() + "."
+	}
+	if m.you[fPassword].Value() == "" {
+		return fPassword, "Choose a password."
+	}
+	if m.you[fPassword].Value() != m.you[fPassword2].Value() {
+		return fPassword2, "The two passwords don't match."
+	}
+	return 0, ""
+}
+
+// ---------- view ----------
+
+func (m Model) View() string {
+	w := m.w
+	if w > 120 {
+		w = 120
+	}
+	if w < 60 {
+		w = 60
+	}
+	pad := 3
+	inner := w - pad*2
+
+	stepN, total := m.stepNumber(), len(stepNames)
+	right := fmt.Sprintf("step %d of %d", stepN, total)
+	if m.screen >= scInstalling {
+		right = "installing"
+		if m.screen == scDone {
+			right = "finished"
+		}
+	}
+	if m.opt.DryRun {
+		right = "dry run · " + right
+	}
+	title := "INSTALL ESCAPEMENT"
+	head := sTitle.Render(title) + strings.Repeat(" ", max(1, inner-lipgloss.Width(title)-lipgloss.Width(right))) + sMuted.Render(right)
+	line := sRule.Render(strings.Repeat("─", inner))
+	heavy := lipgloss.NewStyle().Foreground(ink).Render(strings.Repeat("━", inner))
+
+	side := m.sidebar()
+	bodyW := inner - lipgloss.Width(side) - 6
+	body := lipgloss.NewStyle().Width(bodyW).Render(m.body(bodyW))
+	main := lipgloss.JoinHorizontal(lipgloss.Top, side, "      ", body)
+
+	help := sMuted.Render(m.help())
+	pet := sPet.Render(m.petLine())
+	foot := help + strings.Repeat(" ", max(1, inner-lipgloss.Width(help)-lipgloss.Width(pet))) + pet
+
+	page := lipgloss.JoinVertical(lipgloss.Left, "", head, heavy, "", main, "", line, foot)
+	return lipgloss.NewStyle().PaddingLeft(pad).Render(page)
+}
+
+func (m Model) stepNumber() int {
+	if m.screen > scSummary {
+		return len(stepNames)
+	}
+	return int(m.screen) + 1
+}
+
+func (m Model) sidebar() string {
+	var rows []string
+	for i, name := range stepNames {
+		label := fmt.Sprintf("%d  %s", i+1, name)
+		switch {
+		case m.screen < scInstalling && i == int(m.screen):
+			rows = append(rows, sCurrent.Width(18).Render(label))
+		case i < int(m.screen):
+			rows = append(rows, sMuted.Render(" "+label+"  ✓"))
+		default:
+			rows = append(rows, sText.Render(" "+label))
+		}
+	}
+	if m.screen >= scInstalling {
+		rows = append(rows, "", sCurrent.Width(18).Render("7  Install"))
+	}
+	return lipgloss.JoinVertical(lipgloss.Left, rows...)
+}
+
+func (m Model) help() string {
+	switch m.screen {
+	case scWelcome:
+		return "enter begin   ctrl+c leave"
+	case scDisk:
+		if m.confirmErase {
+			return "y erase   n keep looking"
+		}
+		return "↑↓ move   enter choose   esc back"
+	case scEncryption:
+		if !m.encAsked {
+			return "y encrypt   n don't   esc back"
+		}
+		return "tab next field   enter continue   esc back"
+	case scYou:
+		return "tab next field   enter continue   esc back"
+	case scCompanion:
+		return "↑↓ move   enter choose   esc back"
+	case scSummary:
+		return "y install   n go back"
+	case scInstalling:
+		return "please don't turn the computer off"
+	case scDone:
+		if m.opt.DryRun {
+			return "q leave"
+		}
+		return "r restart   q stay here"
+	case scFailed:
+		return "r try that step again   q leave"
+	}
+	return ""
+}
+
+func (m Model) petLine() string {
+	switch m.screen {
+	case scInstalling:
+		return "the egg is warm"
+	case scDone:
+		return "it will hatch on first boot"
+	case scFailed:
+		return "the egg is safe"
+	}
+	return "an egg is waiting"
+}
+
+func (m Model) body(w int) string {
+	var out string
+	switch m.screen {
+	case scWelcome:
+		out = m.viewWelcome(w)
+	case scDisk:
+		out = m.viewDisk(w)
+	case scEncryption:
+		out = m.viewEncryption(w)
+	case scYou:
+		out = m.viewYou(w)
+	case scCompanion:
+		out = m.viewCompanion(w)
+	case scSummary:
+		out = m.viewSummary(w)
+	case scInstalling, scDone, scFailed:
+		out = m.viewInstalling(w)
+	}
+	if m.err != "" && m.screen != scFailed {
+		out += "\n\n" + sErr.Render(m.err)
+	}
+	return out
+}
+
+func para(w int, s string) string { return lipgloss.NewStyle().Width(w).Foreground(ink).Render(s) }
+
+func (m Model) viewWelcome(w int) string {
+	return strings.Join([]string{
+		sHeading.Render("Welcome to Escapement."),
+		"",
+		para(w, "This will put Escapement on one disk of this computer. It takes a few minutes and asks five questions."),
+		"",
+		para(w, "Everything after this is built from one readable config file. Every change makes a new generation, and you can always go back to an earlier one from the boot menu."),
+		"",
+		sMuted.Render("Nothing is changed until you say yes on the last page."),
+	}, "\n")
+}
+
+func (m Model) viewDisk(w int) string {
+	lines := []string{
+		sHeading.Render("Where should it go?"),
+		"",
+		para(w, "Everything on the chosen disk will be erased. Your system and your files each get their own space, so later updates never touch your files."),
+		"",
+	}
+	if len(m.opt.Disks) == 0 {
+		lines = append(lines, sErr.Render("No suitable disk found. Disks need at least 16 GB, and the one this installer runs from is left out."))
+		return strings.Join(lines, "\n")
+	}
+	for i, d := range m.opt.Disks {
+		name := strings.TrimPrefix(d.Path, "/dev/")
+		model := d.Model
+		if model == "" {
+			model = "Unnamed disk"
+		}
+		note := "empty"
+		if d.Systems == 1 {
+			note = "1 system found"
+		} else if d.Systems > 1 {
+			note = fmt.Sprintf("%d systems found", d.Systems)
+		}
+		if d.Removable {
+			note += " · removable"
+		}
+		row := fmt.Sprintf(" %-2s %-10s %-22s %-9s %s", " ", name, trunc(model, 22), d.SizeText(), note)
+		if i == m.diskIdx {
+			row = fmt.Sprintf(" %-2s %-10s %-22s %-9s %s", "›", name, trunc(model, 22), d.SizeText(), note)
+			lines = append(lines, sSelected.Width(w).Render(row))
+		} else {
+			lines = append(lines, sText.Render(row))
+		}
+	}
+	lines = append(lines, "",
+		sHeading.Render("What it will make"),
+		sText.Render("rpool/store ─ ROOT/gen-1 ─ var ─ home ─ log"),
+		sMuted.Render(fmt.Sprintf("512 MB boot · %d GB swap for hibernation · the rest for ZFS", m.c.SwapGB)),
+	)
+	if m.confirmErase {
+		d := m.opt.Disks[m.diskIdx]
+		q := fmt.Sprintf("Erase %s and continue?", strings.TrimPrefix(d.Path, "/dev/"))
+		keys := sKey.Render("y") + " yes   " + sKey.Render("n") + " go back"
+		gap := max(2, w-6-lipgloss.Width(q)-lipgloss.Width(keys))
+		lines = append(lines, "", sWarnBox.Width(w-2).Render(sHeading.Render(q)+strings.Repeat(" ", gap)+keys))
+	}
+	return strings.Join(lines, "\n")
+}
+
+func (m Model) viewEncryption(w int) string {
+	lines := []string{
+		sHeading.Render("Lock it with a passphrase?"),
+		"",
+		para(w, "Encryption keeps your files unreadable if the laptop is lost or stolen. You type the passphrase once when it starts. Swap is locked with it too, so hibernation stays private."),
+		"",
+	}
+	if !m.encAsked {
+		lines = append(lines,
+			sKey.Render("y")+"  "+sHeading.Render("Encrypt")+sMuted.Render("   recommended for a laptop"),
+			"",
+			sKey.Render("n")+"  "+sText.Render("Don't encrypt"),
+		)
+		return strings.Join(lines, "\n")
+	}
+	labels := []string{"Passphrase", "Passphrase again"}
+	for i := range m.pass {
+		l := sMuted.Render(labels[i])
+		if i == m.passIdx {
+			l = sHeading.Render(labels[i])
+		}
+		lines = append(lines, l, m.pass[i].View(), sRule.Render(strings.Repeat("─", min(44, w))), "")
+	}
+	lines = append(lines, sMuted.Render("At least 8 characters. A few unrelated words works well, and there is no way to recover it."))
+	return strings.Join(lines, "\n")
+}
+
+func (m Model) viewYou(w int) string {
+	lines := []string{sHeading.Render("Who is this computer for?"), ""}
+	for i := range m.you {
+		l := sMuted.Width(18).Render(youLabels[i])
+		if i == m.youIdx {
+			l = sHeading.Width(18).Render(youLabels[i])
+		}
+		lines = append(lines, l+m.you[i].View())
+	}
+	lines = append(lines, "", sMuted.Render("The user name is made from your name; change it if you like."))
+	return strings.Join(lines, "\n")
+}
+
+func (m Model) viewCompanion(w int) string {
+	lines := []string{
+		sHeading.Render("Your companion"),
+		"",
+		para(w, "A small creature that lives on your desktop. It grows from how you use the computer, keeps a diary of the system's life, and never dies. A voice lets it talk back; the model runs only on this computer, and nothing it hears leaves it."),
+		"",
+	}
+	opts := []struct{ label, note string }{{"No companion", "A plain desktop"}}
+	rec := install.RecommendedModel(m.opt.RAMGB)
+	for _, cm := range install.CompanionModels {
+		note := cm.Note
+		if cm.RAMGB > 0 {
+			note = fmt.Sprintf("%s · %d GB", cm.Note, cm.RAMGB)
+		}
+		if cm.ID != "" && cm.ID == rec {
+			note += " · recommended"
+		}
+		opts = append(opts, struct{ label, note string }{"Companion · " + cm.Label, note})
+	}
+	for i, o := range opts {
+		row := fmt.Sprintf(" %-2s %-30s %s", " ", o.label, o.note)
+		if i == m.compIdx {
+			row = fmt.Sprintf(" %-2s %-30s %s", "›", o.label, o.note)
+			lines = append(lines, sSelected.Width(w).Render(row))
+		} else {
+			lines = append(lines, sText.Render(row))
+		}
+	}
+	if m.opt.RAMGB > 0 {
+		lines = append(lines, "", sMuted.Render(fmt.Sprintf("This computer has %d GB of RAM. The GB figure is what a voice uses while you talk; it unloads afterwards.", m.opt.RAMGB)))
+	}
+	return strings.Join(lines, "\n")
+}
+
+func (m Model) viewSummary(w int) string {
+	c := m.c
+	enc := "No"
+	if c.Encrypt {
+		enc = "Yes, with your passphrase"
+	}
+	comp := "None"
+	if c.Companion {
+		comp = "Yes, no voice"
+		for _, cm := range install.CompanionModels {
+			if cm.ID != "" && cm.ID == c.CompanionModel {
+				comp = "Yes · " + cm.Label
+			}
+		}
+	}
+	name := c.FullName
+	if name == "" {
+		name = c.Username
+	} else {
+		name += " (" + c.Username + ")"
+	}
+	rows := [][2]string{
+		{"Disk", fmt.Sprintf("%s · %s · %s · will be erased", strings.TrimPrefix(c.Disk.Path, "/dev/"), c.Disk.Model, c.Disk.SizeText())},
+		{"Encryption", enc},
+		{"You", name},
+		{"Computer", c.Hostname},
+		{"Time and keys", c.Timezone + " · " + c.Keyboard},
+		{"Companion", comp},
+		{"Swap", fmt.Sprintf("%d GB, enough to hibernate", c.SwapGB)},
+	}
+	lines := []string{sHeading.Render("Ready when you are"), ""}
+	for _, r := range rows {
+		lines = append(lines, sMuted.Width(16).Render(r[0])+sText.Render(r[1]))
+	}
+	q := "Install Escapement now?"
+	keys := sKey.Render("y") + " yes   " + sKey.Render("n") + " go back"
+	gap := max(2, w-6-lipgloss.Width(q)-lipgloss.Width(keys))
+	lines = append(lines, "", sWarnBox.Width(w-2).Render(sHeading.Render(q)+strings.Repeat(" ", gap)+keys))
+	return strings.Join(lines, "\n")
+}
+
+func (m Model) viewInstalling(w int) string {
+	var head string
+	switch m.screen {
+	case scDone:
+		if m.opt.DryRun {
+			head = sHeading.Render("Dry run finished. Nothing was changed.")
+		} else {
+			head = sHeading.Render("Escapement is installed.") + "\n\n" + para(w, "Take out the USB stick, then restart. Generation 1 is waiting in the boot menu.")
+		}
+	case scFailed:
+		head = sErr.Render("That step didn't work.") + "\n\n" + para(w, m.err) + "\n" + sMuted.Render("Full log: "+logPath)
+	default:
+		head = sHeading.Render("Installing")
+	}
+
+	total := len(m.steps)
+	done := m.cur
+	barW := min(48, w)
+	filled := 0
+	if total > 0 {
+		filled = barW * done / total
+	}
+	bar := lipgloss.NewStyle().Foreground(ink).Render(strings.Repeat("█", filled)) + sRule.Render(strings.Repeat("░", barW-filled))
+	lines := []string{head, "", bar + sMuted.Render(fmt.Sprintf("  %d of %d", done, total)), ""}
+
+	// A window of steps around the current one.
+	start := max(0, m.cur-4)
+	end := min(total, start+9)
+	for i := start; i < end; i++ {
+		t := m.steps[i].Title
+		switch {
+		case i < m.cur:
+			lines = append(lines, sMuted.Render("✓ "+t))
+		case i == m.cur && m.screen == scInstalling:
+			lines = append(lines, m.spin.View()+" "+sHeading.Render(t))
+		case i == m.cur && m.screen == scFailed:
+			lines = append(lines, sErr.Render("✗ "+t))
+		default:
+			lines = append(lines, sText.Render("  "+t))
+		}
+	}
+	if m.lastOut != "" && m.screen == scInstalling {
+		lines = append(lines, "", sMuted.Render(trunc(m.lastOut, w)))
+	}
+	return strings.Join(lines, "\n")
+}
+
+func trunc(s string, n int) string {
+	r := []rune(s)
+	if len(r) <= n {
+		return s
+	}
+	if n <= 1 {
+		return string(r[:n])
+	}
+	return string(r[:n-1]) + "…"
+}
+
+// logPath is where the installer writes everything it ran.
+const logPath = "/tmp/escapement-install.log"
+
+// LogPath is exported for the command.
+func LogPath() string { return logPath }

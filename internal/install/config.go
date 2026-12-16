@@ -1,0 +1,104 @@
+package install
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/GehirnInc/crypt"
+	_ "github.com/GehirnInc/crypt/sha512_crypt"
+)
+
+// HashPassword returns a SHA-512 crypt hash ($6$…), the form /etc/shadow
+// expects. The plain password is never written anywhere.
+func HashPassword(password string) (string, error) {
+	return crypt.SHA512.New().Generate([]byte(password), nil)
+}
+
+// q quotes a string for Starlark. Go's quoting is a subset Starlark accepts.
+func q(s string) string { return strconv.Quote(s) }
+
+// RenderConfig writes the first config.star for the new system. It is the
+// file the person edits from then on, so it is laid out to be read.
+func RenderConfig(c Choices, now time.Time) string {
+	hash, err := HashPassword(c.Password)
+	if err != nil {
+		// Generate only fails on a broken salt source; leave a locked
+		// account rather than an open one.
+		hash = "!"
+	}
+	var b strings.Builder
+	w := func(format string, a ...any) { fmt.Fprintf(&b, format, a...) }
+
+	w("# Escapement system config\n")
+	w("# Written by the installer on %s.\n", now.Format("2 January 2006"))
+	w("# Edit this file, then run `sys switch` to build a new generation.\n\n")
+
+	w("system(\n")
+	w("    hostname = %s,\n", q(c.Hostname))
+	w("    timezone = %s,\n", q(orDefault(c.Timezone, "UTC")))
+	w("    keyboard = %s,\n", q(orDefault(c.Keyboard, "us")))
+	w("    locale = %s,\n", q(orDefault(c.Locale, "en_GB.UTF-8")))
+	w(")\n\n")
+
+	w("user(%s,\n", q(c.Username))
+	if c.FullName != "" {
+		w("    full_name = %s,\n", q(c.FullName))
+	}
+	w("    groups = [\"wheel\", \"audio\", \"video\", \"input\"],\n")
+	w("    password_hash = %s,\n", q(hash))
+	w(")\n\n")
+
+	w("storage(\n")
+	w("    pool = %s,\n", q(Pool))
+	w("    encrypted = %s,\n", pyBool(c.Encrypt))
+	w("    swap = %s,\n", q(fmt.Sprintf("%dG", swapOr(c.SwapGB))))
+	w(")\n\n")
+
+	w("power(\n")
+	w("    saving = True,\n")
+	w("    dim_after = \"5m\",\n")
+	w("    lid = \"sleep\",\n")
+	w(")\n\n")
+
+	w("desktop(\n")
+	w("    compositor = \"river\",\n")
+	w("    plane = plane(row_width = 4, gap = 8, centre_focus = True),\n")
+	w("    look = look(mode = \"light\", accent = \"#E2231A\"),\n")
+	w(")\n\n")
+
+	w("companion(\n")
+	w("    enable = %s,\n", pyBool(c.Companion))
+	if c.Companion && c.CompanionModel != "" {
+		w("    model = %s,\n", q(c.CompanionModel))
+		w("    load = \"on_demand\",\n")
+		w("    unload_after = \"5m\",\n")
+	} else {
+		w("    model = None,\n")
+	}
+	w("    diary = True,\n")
+	w(")\n")
+	return b.String()
+}
+
+func orDefault(s, d string) string {
+	if strings.TrimSpace(s) == "" {
+		return d
+	}
+	return s
+}
+
+func swapOr(gb int) int {
+	if gb <= 0 {
+		return 8
+	}
+	return gb
+}
+
+func pyBool(v bool) string {
+	if v {
+		return "True"
+	}
+	return "False"
+}
