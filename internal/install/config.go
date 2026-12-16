@@ -84,7 +84,7 @@ func RenderConfig(c Choices, now time.Time) string {
 	w("    enable = %s,\n", pyBool(c.Companion))
 	if c.Companion && c.CompanionModel != "" {
 		w("    model = %s,\n", q(c.CompanionModel))
-		w("    load = \"on_demand\",\n")
+		w("    loading = \"on_demand\",\n")
 		w("    unload_after = \"5m\",\n")
 	} else {
 		w("    model = None,\n")

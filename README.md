@@ -22,12 +22,56 @@ Early. What exists so far:
 
 | Part | State |
 |---|---|
-| `escapement-install` | Working TUI installer; partitions, creates the pool and datasets, writes the first `config.star` |
-| `sys` (builder, generations, boot menu) | Not written yet: the installer's "Building generation 1" step calls it |
-| init, desktop, companion | Designed, not written |
+| `escapement-install` | Working TUI installer: partitions, creates the pool and datasets, writes the first `config.star`, builds generation 1 with `sys` |
+| `sys` | Working: reads `config.star`, builds generations as ZFS boot environments, pairs state snapshots, switches, goes back, restores state |
+| package store | Not written yet: `packages(…)` is recorded in each generation's manifest, but nothing is installed from it |
+| init, desktop, companion | Designed, not written. `sys` already writes the rc scripts, `rc.conf`, `desktop.json` and `companion.json` they will read |
 
-Until `sys` exists, a real install stops at **Building generation 1**. Use
-`--dry-run` to walk through everything safely.
+## sys
+
+```
+sys check                 is config.star valid? (errors give the line)
+sys diff                  what would the next generation change?
+sys build [DIR]           write the next generation's files into DIR to look at
+sys switch                make the next generation; it starts at the next boot
+sys list                  every generation; ● running and default, → starts next
+sys back [N]              start generation N next boot (default: the previous one)
+sys back N --with-state   …and bring /var back as it was in generation N
+```
+
+Everything that changes the system takes `--dry-run`. Questions are
+answered with a single **y** or **n**.
+
+A switch makes a fresh boot environment, writes the generation's files into
+it, labels it with its number, date and a one-line summary, snapshots
+`/var` and `/home` as `@gen-N`, and only then points the pool's `bootfs` at
+it. If any step fails, the half-made generation is removed and the machine
+still boots what it did before.
+
+Going back with `--with-state` never destroys anything: today's `/var` is
+snapshotted and moved to `rpool/retired/`, and a clone of `var@gen-N`
+takes its place. Your home is never rolled back by `sys back`.
+
+### config.star
+
+```python
+system(hostname = "engine", timezone = "Europe/London", keyboard = "gb")
+
+user("ada",
+    full_name = "Ada Lovelace",
+    groups = ["wheel", "audio", "video"],
+    password_hash = "$6$…",
+)
+
+packages("firefox", "vesktop")
+
+service("syncthing", ["syncthing", "serve"], user = "ada", after = ["network"])
+timer("backup", "daily", "zfs snapshot rpool/home@daily")
+
+power(dim_after = "3m", lid = "hibernate")
+desktop(plane = plane(row_width = 5), look = look(mode = "dark"))
+companion(model = "companion-8b", loading = "on_demand", unload_after = "5m")
+```
 
 ## The installer
 

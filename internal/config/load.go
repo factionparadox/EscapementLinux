@@ -1,0 +1,507 @@
+package config
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"sort"
+	"strings"
+
+	"go.starlark.net/starlark"
+	"go.starlark.net/starlarkstruct"
+	"go.starlark.net/syntax"
+)
+
+// Load reads and runs the config.star at path and returns the system it
+// describes, or an error that names the line at fault.
+func Load(path string) (*Config, error) {
+	src, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	return LoadSource(path, src)
+}
+
+// LoadSource is Load for a config already in memory. name is used in error
+// messages as the file name.
+func LoadSource(name string, src []byte) (*Config, error) {
+	l := newLoader()
+
+	// print() in a config goes nowhere rather than to the terminal, so a
+	// stray debugging print can't garble sys's own output.
+	thread := &starlark.Thread{Name: name, Print: func(*starlark.Thread, string) {}}
+
+	// These are the only names a config can call. Anything else is an
+	// "undefined" error from Starlark itself, with the line number.
+	predeclared := starlark.StringDict{
+		"system":    starlark.NewBuiltin("system", l.system),
+		"user":      starlark.NewBuiltin("user", l.user),
+		"storage":   starlark.NewBuiltin("storage", l.storage),
+		"power":     starlark.NewBuiltin("power", l.power),
+		"desktop":   starlark.NewBuiltin("desktop", l.desktop),
+		"plane":     starlark.NewBuiltin("plane", l.plane),
+		"look":      starlark.NewBuiltin("look", l.look),
+		"companion": starlark.NewBuiltin("companion", l.companion),
+		"packages":  starlark.NewBuiltin("packages", l.packages),
+		"service":   starlark.NewBuiltin("service", l.service),
+		"timer":     starlark.NewBuiltin("timer", l.timer),
+	}
+
+	if _, err := starlark.ExecFileOptions(&syntax.FileOptions{}, thread, name, src, predeclared); err != nil {
+		return nil, friendly(err)
+	}
+	if !l.calledSystem {
+		return nil, fmt.Errorf("%s: system() is never called; every config needs one, with at least a hostname", name)
+	}
+	l.cfg.Lines = l.sections
+	assignUIDs(l.cfg.Users)
+	sortServiceEnv(l.cfg.Services)
+	if err := l.cfg.Check(); err != nil {
+		return nil, err
+	}
+	return &l.cfg, nil
+}
+
+// loader collects what config.star's calls describe. One loader is used for
+// one run of one file.
+type loader struct {
+	cfg Config
+
+	// sections remembers where each once-only function (system, power, …)
+	// was first called, so a second call can say where the first one was.
+	sections     map[string]string
+	calledSystem bool
+	pkgSeen      map[string]bool
+}
+
+// newLoader starts from Escapement's defaults, so a section left out of
+// config.star means "the usual", not "nothing".
+func newLoader() *loader {
+	l := &loader{sections: map[string]string{}, pkgSeen: map[string]bool{}}
+	l.cfg.Storage = Storage{Pool: "rpool"}
+	l.cfg.Power = Power{Saving: true, DimAfter: "5m", Lid: "sleep"}
+	l.cfg.Desktop = Desktop{
+		Compositor: "river",
+		Plane:      Plane{RowWidth: 4, Gap: 8, CentreFocus: true},
+		Look:       Look{Mode: "light", Accent: "#E2231A"},
+	}
+	l.cfg.Companion = Companion{Load: "on_demand", UnloadAfter: "5m", Diary: true}
+	return l
+}
+
+// caller returns "file:line" for the config line that called the builtin
+// currently running. Frame 0 is the builtin itself; frame 1 is the caller.
+func caller(t *starlark.Thread) string {
+	pos := t.CallFrame(1).Pos
+	return fmt.Sprintf("%s:%d", pos.Filename(), pos.Line)
+}
+
+// once enforces that a section is only described once. Two system() calls
+// would otherwise silently let the second win, which is the kind of thing
+// that goes unnoticed until the wrong hostname appears.
+func (l *loader) once(t *starlark.Thread, section string) error {
+	if where, ok := l.sections[section]; ok {
+		return fmt.Errorf("%s() was already called at %s", section, where)
+	}
+	l.sections[section] = caller(t)
+	return nil
+}
+
+// ── system ─────────────────────────────────────────────────────────────
+
+func (l *loader) system(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	s := System{Timezone: "UTC", Keyboard: "us", Locale: "en_GB.UTF-8"}
+	if err := starlark.UnpackArgs(b.Name(), args, kwargs,
+		"hostname", &s.Hostname,
+		"timezone?", &s.Timezone,
+		"keyboard?", &s.Keyboard,
+		"locale?", &s.Locale,
+	); err != nil {
+		return nil, err
+	}
+	if err := l.once(t, "system"); err != nil {
+		return nil, err
+	}
+	l.cfg.System = s
+	l.calledSystem = true
+	return starlark.None, nil
+}
+
+// ── user ───────────────────────────────────────────────────────────────
+
+// user can be called once per person.
+func (l *loader) user(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	var u User
+	var groups *starlark.List
+	if err := starlark.UnpackArgs(b.Name(), args, kwargs,
+		"name", &u.Name,
+		"full_name?", &u.FullName,
+		"groups?", &groups,
+		"password_hash?", &u.PasswordHash,
+		"shell?", &u.Shell,
+		"uid?", &u.UID,
+	); err != nil {
+		return nil, err
+	}
+	var err error
+	if u.Groups, err = strings_(groups, "groups"); err != nil {
+		return nil, err
+	}
+	if u.Shell == "" {
+		u.Shell = "/bin/sh"
+	}
+	u.Line = caller(t)
+	l.cfg.Users = append(l.cfg.Users, u)
+	return starlark.None, nil
+}
+
+// assignUIDs numbers users without an explicit uid from 1000 upwards,
+// skipping any number another user has claimed explicitly.
+func assignUIDs(users []User) {
+	taken := map[int]bool{}
+	for _, u := range users {
+		if u.UID != 0 {
+			taken[u.UID] = true
+		}
+	}
+	next := 1000
+	for i := range users {
+		if users[i].UID != 0 {
+			continue
+		}
+		for taken[next] {
+			next++
+		}
+		users[i].UID = next
+		taken[next] = true
+	}
+}
+
+// ── storage, power ─────────────────────────────────────────────────────
+
+func (l *loader) storage(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	s := l.cfg.Storage
+	if err := starlark.UnpackArgs(b.Name(), args, kwargs,
+		"pool?", &s.Pool,
+		"encrypted?", &s.Encrypted,
+		"swap?", &s.Swap,
+	); err != nil {
+		return nil, err
+	}
+	if err := l.once(t, "storage"); err != nil {
+		return nil, err
+	}
+	l.cfg.Storage = s
+	return starlark.None, nil
+}
+
+func (l *loader) power(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	p := l.cfg.Power
+	if err := starlark.UnpackArgs(b.Name(), args, kwargs,
+		"saving?", &p.Saving,
+		"dim_after?", &p.DimAfter,
+		"lid?", &p.Lid,
+	); err != nil {
+		return nil, err
+	}
+	if err := l.once(t, "power"); err != nil {
+		return nil, err
+	}
+	l.cfg.Power = p
+	return starlark.None, nil
+}
+
+// ── desktop, plane, look ───────────────────────────────────────────────
+//
+// plane() and look() don't record anything themselves: they return a value
+// that is passed to desktop(). That keeps related settings visibly nested
+// in the config, the way the person reads them:
+//
+//	desktop(
+//	    plane = plane(row_width = 4),
+//	    look = look(mode = "dark"),
+//	)
+
+func (l *loader) plane(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	p := Plane{RowWidth: 4, Gap: 8, CentreFocus: true}
+	if err := starlark.UnpackArgs(b.Name(), args, kwargs,
+		"row_width?", &p.RowWidth,
+		"gap?", &p.Gap,
+		"centre_focus?", &p.CentreFocus,
+	); err != nil {
+		return nil, err
+	}
+	return starlarkstruct.FromStringDict(starlark.String("plane"), starlark.StringDict{
+		"row_width":    starlark.MakeInt(p.RowWidth),
+		"gap":          starlark.MakeInt(p.Gap),
+		"centre_focus": starlark.Bool(p.CentreFocus),
+	}), nil
+}
+
+func (l *loader) look(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	k := Look{Mode: "light", Accent: "#E2231A"}
+	if err := starlark.UnpackArgs(b.Name(), args, kwargs,
+		"mode?", &k.Mode,
+		"accent?", &k.Accent,
+	); err != nil {
+		return nil, err
+	}
+	return starlarkstruct.FromStringDict(starlark.String("look"), starlark.StringDict{
+		"mode":   starlark.String(k.Mode),
+		"accent": starlark.String(k.Accent),
+	}), nil
+}
+
+func (l *loader) desktop(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	d := l.cfg.Desktop
+	var plane, look *starlarkstruct.Struct
+	if err := starlark.UnpackArgs(b.Name(), args, kwargs,
+		"compositor?", &d.Compositor,
+		"plane?", &plane,
+		"look?", &look,
+	); err != nil {
+		return nil, err
+	}
+	if err := l.once(t, "desktop"); err != nil {
+		return nil, err
+	}
+	// A plain struct would also unpack here, so check it came from the
+	// right function rather than trusting the field names.
+	if plane != nil {
+		if plane.Constructor() != starlark.String("plane") {
+			return nil, errors.New("desktop: plane must be made with plane(…)")
+		}
+		d.Plane.RowWidth = attrInt(plane, "row_width")
+		d.Plane.Gap = attrInt(plane, "gap")
+		d.Plane.CentreFocus = attrBool(plane, "centre_focus")
+	}
+	if look != nil {
+		if look.Constructor() != starlark.String("look") {
+			return nil, errors.New("desktop: look must be made with look(…)")
+		}
+		d.Look.Mode = attrString(look, "mode")
+		d.Look.Accent = attrString(look, "accent")
+	}
+	l.cfg.Desktop = d
+	return starlark.None, nil
+}
+
+// ── companion ──────────────────────────────────────────────────────────
+
+func (l *loader) companion(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	c := l.cfg.Companion
+	c.Enable = true
+	// model is a string or None, so it is unpacked as a plain Value and
+	// checked by hand.
+	var model starlark.Value = starlark.None
+	if err := starlark.UnpackArgs(b.Name(), args, kwargs,
+		"enable?", &c.Enable,
+		"model?", &model,
+		"loading?", &c.Load,
+		"unload_after?", &c.UnloadAfter,
+		"diary?", &c.Diary,
+	); err != nil {
+		return nil, err
+	}
+	switch m := model.(type) {
+	case starlark.NoneType:
+		c.Model = ""
+	case starlark.String:
+		c.Model = string(m)
+	default:
+		return nil, fmt.Errorf("companion: model must be a package name or None, not %s", model.Type())
+	}
+	if err := l.once(t, "companion"); err != nil {
+		return nil, err
+	}
+	l.cfg.Companion = c
+	return starlark.None, nil
+}
+
+// ── packages ───────────────────────────────────────────────────────────
+
+// packages can be called any number of times, and takes either a list or
+// the names directly, so both of these work:
+//
+//	packages(["firefox", "vesktop"])
+//	packages("firefox", "vesktop")
+//
+// Listing a package twice is harmless; it is only installed once.
+func (l *loader) packages(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	if len(kwargs) > 0 {
+		return nil, errors.New("packages: takes package names, not name = value")
+	}
+	var names []string
+	for _, a := range args {
+		switch v := a.(type) {
+		case starlark.String:
+			names = append(names, string(v))
+		case *starlark.List:
+			got, err := strings_(v, "packages")
+			if err != nil {
+				return nil, err
+			}
+			names = append(names, got...)
+		default:
+			return nil, fmt.Errorf("packages: expected names, got %s", a.Type())
+		}
+	}
+	for _, n := range names {
+		if !l.pkgSeen[n] {
+			l.pkgSeen[n] = true
+			l.cfg.Packages = append(l.cfg.Packages, n)
+		}
+	}
+	return starlark.None, nil
+}
+
+// ── service, timer ─────────────────────────────────────────────────────
+
+func (l *loader) service(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	s := Service{Restart: RestartOnFailure, RestartDelay: "1s"}
+	var command starlark.Value
+	var after *starlark.List
+	var env *starlark.Dict
+	if err := starlark.UnpackArgs(b.Name(), args, kwargs,
+		"name", &s.Name,
+		"command", &command,
+		"user?", &s.User,
+		"restart?", &s.Restart,
+		"restart_delay?", &s.RestartDelay,
+		"after?", &after,
+		"env?", &env,
+	); err != nil {
+		return nil, err
+	}
+	var err error
+	if s.Command, err = commandOf(command); err != nil {
+		return nil, fmt.Errorf("service %q: %w", s.Name, err)
+	}
+	if s.After, err = strings_(after, "after"); err != nil {
+		return nil, err
+	}
+	if env != nil {
+		for _, item := range env.Items() {
+			k, ok1 := item[0].(starlark.String)
+			v, ok2 := item[1].(starlark.String)
+			if !ok1 || !ok2 {
+				return nil, fmt.Errorf("service %q: env must map names to strings", s.Name)
+			}
+			s.Env = append(s.Env, string(k)+"="+string(v))
+		}
+	}
+	s.Line = caller(t)
+	l.cfg.Services = append(l.cfg.Services, s)
+	return starlark.None, nil
+}
+
+// sortServiceEnv puts each service's environment in a fixed order, so the
+// same config always builds byte-for-byte the same generation.
+func sortServiceEnv(ss []Service) {
+	for i := range ss {
+		sort.Strings(ss[i].Env)
+	}
+}
+
+func (l *loader) timer(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	var tm Timer
+	var command starlark.Value
+	if err := starlark.UnpackArgs(b.Name(), args, kwargs,
+		"name", &tm.Name,
+		"schedule", &tm.Schedule,
+		"command", &command,
+		"user?", &tm.User,
+	); err != nil {
+		return nil, err
+	}
+	var err error
+	if tm.Command, err = commandOf(command); err != nil {
+		return nil, fmt.Errorf("timer %q: %w", tm.Name, err)
+	}
+	tm.Line = caller(t)
+	l.cfg.Timers = append(l.cfg.Timers, tm)
+	return starlark.None, nil
+}
+
+// ── helpers ────────────────────────────────────────────────────────────
+
+// commandOf accepts a command as a list of strings (exact arguments) or as
+// one string, which is split on spaces. The string form has no quoting
+// rules at all, so an argument containing a space needs the list form.
+func commandOf(v starlark.Value) ([]string, error) {
+	switch c := v.(type) {
+	case starlark.String:
+		f := strings.Fields(string(c))
+		if len(f) == 0 {
+			return nil, errors.New("command is empty")
+		}
+		return f, nil
+	case *starlark.List:
+		f, err := strings_(c, "command")
+		if err != nil {
+			return nil, err
+		}
+		if len(f) == 0 {
+			return nil, errors.New("command is empty")
+		}
+		return f, nil
+	}
+	return nil, fmt.Errorf("command must be a string or a list of strings, not %s", v.Type())
+}
+
+// strings_ turns a Starlark list of strings into a Go slice. A nil list
+// (argument left out) gives nil. The trailing underscore avoids clashing
+// with the strings package.
+func strings_(l *starlark.List, what string) ([]string, error) {
+	if l == nil {
+		return nil, nil
+	}
+	out := make([]string, 0, l.Len())
+	for i := 0; i < l.Len(); i++ {
+		s, ok := l.Index(i).(starlark.String)
+		if !ok {
+			return nil, fmt.Errorf("%s: item %d is %s, not a string", what, i+1, l.Index(i).Type())
+		}
+		out = append(out, string(s))
+	}
+	return out, nil
+}
+
+// attrInt, attrBool and attrString read a field that plane() or look() is
+// known to have set, so a missing field can't happen and isn't checked.
+func attrInt(s *starlarkstruct.Struct, name string) int {
+	v, _ := s.Attr(name)
+	n, _ := starlark.AsInt32(v)
+	return n
+}
+
+func attrBool(s *starlarkstruct.Struct, name string) bool {
+	v, _ := s.Attr(name)
+	return bool(v.Truth())
+}
+
+func attrString(s *starlarkstruct.Struct, name string) string {
+	v, _ := s.Attr(name)
+	str, _ := starlark.AsString(v)
+	return str
+}
+
+// friendly rewrites a Starlark error as "file:line: message". Starlark's own
+// error carries a full backtrace, which is noise for a config file: the
+// person only needs the line in config.star that went wrong.
+func friendly(err error) error {
+	var ee *starlark.EvalError
+	if errors.As(err, &ee) {
+		// Walk out from the innermost frame to the first one that is a line
+		// of the config. Builtins (system, user, …) appear in the stack as
+		// "<builtin>", which isn't somewhere the person can look.
+		for i := len(ee.CallStack) - 1; i >= 0; i-- {
+			if pos := ee.CallStack[i].Pos; pos.IsValid() && pos.Filename() != "<builtin>" {
+				return fmt.Errorf("%s:%d: %s", pos.Filename(), pos.Line, ee.Msg)
+			}
+		}
+		return errors.New(ee.Msg)
+	}
+	// Syntax errors already read "file:line:col: message".
+	return err
+}

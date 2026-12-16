@@ -1,0 +1,159 @@
+// Package config reads an Escapement system's config.star into plain Go
+// values.
+//
+// config.star is a Starlark program. Running it calls a fixed set of
+// functions (system, user, packages, service, …) that each record one part
+// of the system; when the program finishes, those records are the Config.
+// Starlark can't read files, use the network or run commands, so loading a
+// config can never do anything except describe a system.
+//
+// Files:
+//
+//	config.go  the Config types: what a system is made of
+//	load.go    running config.star and the functions it can call
+//	check.go   rules a config must follow beyond its types
+package config
+
+// Config is a whole system, as described by config.star.
+type Config struct {
+	System    System
+	Users     []User
+	Storage   Storage
+	Power     Power
+	Desktop   Desktop
+	Companion Companion
+
+	// Packages are names of packages to put in the generation's profile,
+	// in the order they were listed. Duplicates are removed when loading.
+	Packages []string
+
+	// Services are long-running programs the init starts and supervises.
+	Services []Service
+
+	// Timers are scheduled jobs, written out as cron entries.
+	Timers []Timer
+
+	// Lines records where each once-only section (system, power, desktop,
+	// companion, storage) was called in config.star, so a problem found
+	// after loading can still point at the right line.
+	Lines map[string]string
+}
+
+// at returns "file:line: " for a section, or "" if it was never called
+// (its defaults were used), for the start of an error message.
+func (c *Config) at(section string) string {
+	if l, ok := c.Lines[section]; ok {
+		return l + ": "
+	}
+	return ""
+}
+
+// System is machine-wide identity: name, clock, language and keys.
+type System struct {
+	Hostname string // one DNS label, e.g. "engine"
+	Timezone string // an IANA zone, e.g. "Europe/London"
+	Keyboard string // console/XKB layout, e.g. "gb"
+	Locale   string // e.g. "en_GB.UTF-8"
+}
+
+// User is a person who logs in. System accounts (root, daemons) are not
+// declared in config.star; the generation builder adds those itself.
+type User struct {
+	Name     string   // login name, e.g. "ada"
+	FullName string   // shown in the lock screen and passwd's GECOS field
+	Groups   []string // extra groups, e.g. wheel for doas
+	// PasswordHash is a crypt(3) hash ($6$… for SHA-512). "!" locks the
+	// account; an empty hash is refused, so no account is ever passwordless
+	// by accident.
+	PasswordHash string
+	Shell        string // login shell; defaults to /bin/sh
+	// UID is the numeric user ID. If 0, users are numbered from 1000 in the
+	// order they appear in config.star. Give one explicitly if you ever
+	// reorder or remove users, so nobody's files change owner.
+	UID int
+	// Line is where user() was called in config.star, for error messages.
+	Line string
+}
+
+// Storage describes the ZFS pool the system lives on.
+type Storage struct {
+	Pool      string // always "rpool" from the installer
+	Encrypted bool
+	Swap      string // size, e.g. "32G"; informational, set at install
+}
+
+// Power is how the laptop saves battery.
+type Power struct {
+	Saving   bool   // prefer the efficiency cores
+	DimAfter string // idle time before dimming, e.g. "5m"; "" never dims
+	Lid      string // what closing the lid does: "sleep", "hibernate" or "nothing"
+}
+
+// Desktop is Titanium's settings, read by the window manager at start.
+type Desktop struct {
+	Compositor string // "river"
+	Plane      Plane
+	Look       Look
+}
+
+// Plane is the scrollable grid windows sit on.
+type Plane struct {
+	RowWidth    int  // cells per row before new windows wrap to the next row
+	Gap         int  // pixels between cells
+	CentreFocus bool // keep the focused window centred as you move
+}
+
+// Look is colour and mode.
+type Look struct {
+	Mode   string // "light" or "dark"
+	Accent string // hex colour, e.g. "#E2231A"
+}
+
+// Companion is the desktop creature and its voice.
+type Companion struct {
+	Enable bool
+	// Model is the voice's package name, or "" for a companion that
+	// doesn't talk.
+	Model string
+	// Load is when the voice's model is in memory: "on_demand" (only while
+	// talking) or "always". It is spelled `loading` in config.star because
+	// `load` is a reserved word in Starlark.
+	Load        string
+	UnloadAfter string // idle time before unloading the voice, e.g. "5m"
+	Diary       bool   // keep the companion's diary of the system's life
+}
+
+// Restart policies for services, matching systemd's names so units
+// converted from elsewhere keep their meaning.
+const (
+	RestartNo        = "no"
+	RestartOnFailure = "on-failure"
+	RestartAlways    = "always"
+)
+
+// Service is a long-running program, started at boot and watched by the
+// init, which restarts it according to Restart.
+type Service struct {
+	Name    string   // also the rc script's file name
+	Command []string // program and arguments; run directly, not via a shell
+	User    string   // account to run as; "" means root
+	Restart string   // RestartNo, RestartOnFailure or RestartAlways
+	// RestartDelay is how long to wait before restarting, e.g. "1s".
+	RestartDelay string
+	// After names services that must be started first.
+	After []string
+	// Env is extra environment, as NAME=value strings, sorted.
+	Env  []string
+	Line string // where service() was called, for error messages
+}
+
+// Timer is a job run on a schedule, written out as a crontab line.
+type Timer struct {
+	Name string
+	// Schedule is either a word (hourly, daily, weekly, monthly, reboot) or
+	// a five-field cron expression, e.g. "30 3 * * *".
+	Schedule string
+	Command  []string
+	User     string // "" means root
+	Line     string
+}
