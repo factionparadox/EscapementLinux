@@ -141,3 +141,12 @@ func TestManifestRefusesEscapingPaths(t *testing.T) {
 		t.Fatalf("expected unsafe path error, got %v", err)
 	}
 }
+
+func TestInitIsLinked(t *testing.T) {
+	tree := render(t, src)
+	for _, name := range []string{"init", "reboot", "poweroff", "halt"} {
+		if tree["sbin/"+name].Link != InitPath {
+			t.Errorf("sbin/%s = %+v", name, tree["sbin/"+name])
+		}
+	}
+}

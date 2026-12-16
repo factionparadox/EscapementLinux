@@ -25,7 +25,8 @@ Early. What exists so far:
 | `escapement-install` | Working TUI installer: partitions, creates the pool and datasets, writes the first `config.star`, builds generation 1 with `sys` |
 | `sys` | Working: reads `config.star`, builds generations as ZFS boot environments, pairs state snapshots, switches, goes back, restores state |
 | package store | Not written yet: `packages(…)` is recorded in each generation's manifest, but nothing is installed from it |
-| init, desktop, companion | Designed, not written. `sys` already writes the rc scripts, `rc.conf`, `desktop.json` and `companion.json` they will read |
+| `escapement-init` | Working PID 1: boots, mounts, unlocks swap, starts and supervises services, login prompts, clean shutdown. Not yet booted on hardware |
+| desktop, companion | Designed, not written. `sys` already writes the `desktop.json` and `companion.json` they will read |
 
 ## sys
 
@@ -51,6 +52,30 @@ still boots what it did before.
 Going back with `--with-state` never destroys anything: today's `/var` is
 snapshotted and moved to `rpool/retired/`, and a clone of `var@gen-N`
 takes its place. Your home is never rolled back by `sys back`.
+
+## The init
+
+`escapement-init` is process 1. It reads only what `sys` wrote
+(`/etc/escapement/rc.conf` and one rc script per service) and carries it
+out: mount the basics, set the hostname, start the device manager, restore
+state if `sys back --with-state` asked, mount the ZFS datasets, unlock and
+turn on swap, set the keymap, start services in order, put login prompts on
+tty1 to tty3.
+
+Each service runs as its own user, in its own session, with output in
+`/var/log/services/NAME.log`. Its restart policy (`no`, `on-failure`,
+`always`) is followed, and one that has to be restarted 5 times in a minute
+is given up on rather than left to crash-loop.
+
+```
+escapement-init status          every service, its state, pid and last exit
+escapement-init restart NAME    also start, stop
+reboot / poweroff / halt        stop services last-first, then shut down
+```
+
+Control goes through a root-only socket at `/run/escapement/init.sock`.
+If booting fails, the init drops to an emergency shell where `sys back`
+returns to the previous generation.
 
 ### config.star
 

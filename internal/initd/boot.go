@@ -1,0 +1,253 @@
+package initd
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"strings"
+	"syscall"
+)
+
+// boot.go is the boot sequence: everything between the kernel starting
+// PID 1 and the login prompt. The steps run in order; each is printed as
+// it finishes, with ✓ or ✗. A step marked Critical stops the boot (and
+// drops to an emergency shell) when it fails; the rest only warn, because
+// a machine with no keymap set is still far more useful than no machine.
+
+// step is one stage of boot.
+type step struct {
+	title    string
+	critical bool
+	run      func() error
+}
+
+// Boot brings the system up. It returns an error only if a critical step
+// failed, in which case the caller should offer an emergency shell.
+func (in *Init) Boot() error {
+	fmt.Fprintln(in.Console, "\nEscapement is starting.")
+
+	var rc map[string]string
+	steps := []step{
+		{"Mounting /proc", true, func() error {
+			return mount("proc", "/proc", "proc", syscall.MS_NOSUID|syscall.MS_NODEV|syscall.MS_NOEXEC, "")
+		}},
+		{"Mounting /sys", true, func() error {
+			return mount("sysfs", "/sys", "sysfs", syscall.MS_NOSUID|syscall.MS_NODEV|syscall.MS_NOEXEC, "")
+		}},
+		{"Mounting /dev", true, func() error { return mount("devtmpfs", "/dev", "devtmpfs", syscall.MS_NOSUID, "mode=0755") }},
+		// devpts gives terminals (ptys) to terminal emulators and ssh;
+		// gid=5,mode=620 is the usual "tty" group arrangement.
+		{"Mounting /dev/pts", false, func() error {
+			return mountDir("devpts", "/dev/pts", "devpts", syscall.MS_NOSUID|syscall.MS_NOEXEC, "gid=5,mode=620,ptmxmode=666")
+		}},
+		{"Mounting /dev/shm", false, func() error {
+			return mountDir("tmpfs", "/dev/shm", "tmpfs", syscall.MS_NOSUID|syscall.MS_NODEV, "mode=1777")
+		}},
+		// /run and /tmp are in RAM: they start empty every boot, and
+		// nothing written there survives a power-off.
+		{"Mounting /run", true, func() error { return mount("tmpfs", "/run", "tmpfs", syscall.MS_NOSUID|syscall.MS_NODEV, "mode=0755") }},
+		{"Mounting /tmp", false, func() error { return mount("tmpfs", "/tmp", "tmpfs", syscall.MS_NOSUID|syscall.MS_NODEV, "mode=1777") }},
+		{"Reading rc.conf", true, func() (err error) {
+			rc, err = ReadSettingsFile(RCConf)
+			return err
+		}},
+		{"Setting the hostname", false, func() error { return syscall.Sethostname([]byte(rc["hostname"])) }},
+		{"Starting the device manager", false, in.startDevices},
+		// Must come before /var is mounted: see zfsgen.RestoreState.
+		{"Restoring state, if asked", false, func() error { return in.run("sys", "boot", "restore-state") }},
+		// Mounts every dataset whose canmount allows it: /store, /var,
+		// /var/log and /home. The running generation is already at /.
+		{"Mounting ZFS datasets", true, func() error { return in.run("zfs", "mount", "-a") }},
+		{"Turning on swap", false, func() error { return in.swapOn(rc["swap_encrypted"] == "yes") }},
+		{"Setting the keyboard layout", false, func() error {
+			if rc["keymap"] == "" || !have("loadkeys") {
+				return nil
+			}
+			return in.run("loadkeys", rc["keymap"])
+		}},
+	}
+	for _, s := range steps {
+		err := s.run()
+		mark := "✓"
+		if err != nil {
+			mark = "✗"
+		}
+		fmt.Fprintf(in.Console, "  %s %s", mark, s.title)
+		if err != nil {
+			fmt.Fprintf(in.Console, ": %v", err)
+		}
+		fmt.Fprintln(in.Console)
+		if err != nil && s.critical {
+			return fmt.Errorf("%s: %w", s.title, err)
+		}
+	}
+
+	in.startServices(rc)
+	in.startLogins()
+	fmt.Fprintln(in.Console, "\nEscapement is up.")
+	return nil
+}
+
+// run is a boot step that runs a command, output to the console. A non-zero
+// exit is an error.
+func (in *Init) run(argv ...string) error {
+	con, _ := in.Console.(*os.File)
+	ws, err := in.Reaper.Run(argv, [3]*os.File{nil, con, con})
+	if err != nil {
+		return err
+	}
+	if !ws.Exited() || ws.ExitStatus() != 0 {
+		return errors.New(describeExit(ws))
+	}
+	return nil
+}
+
+// mount mounts a filesystem, treating "already mounted" as success: the
+// initramfs often mounts /proc, /sys, /dev and /run itself and moves them
+// across before starting us.
+func mount(source, target, fstype string, flags uintptr, data string) error {
+	err := syscall.Mount(source, target, fstype, flags, data)
+	if errors.Is(err, syscall.EBUSY) {
+		return nil
+	}
+	return err
+}
+
+// mountDir is mount for a mount point that may not exist yet (the ones
+// inside /dev, which starts empty).
+func mountDir(source, target, fstype string, flags uintptr, data string) error {
+	if err := os.MkdirAll(target, 0o755); err != nil {
+		return err
+	}
+	return mount(source, target, fstype, flags, data)
+}
+
+// startDevices starts udevd, which loads drivers and creates device nodes
+// as hardware appears, then asks it to process everything already present
+// and waits until it has. Without it, most hardware beyond the basics the
+// kernel sets up alone (Wi-Fi firmware, input devices' permissions) won't
+// work. udevd is run as a supervised service in the foreground, rather
+// than forking itself into the background, so it is restarted if it dies.
+func (in *Init) startDevices() error {
+	path, err := lookPath("udevd")
+	if err != nil {
+		// Some systems install it under /usr/lib/udev.
+		path = "/usr/lib/udev/udevd"
+		if _, err := os.Stat(path); err != nil {
+			return errors.New("udevd isn't installed")
+		}
+	}
+	in.Add(ServiceSpec{Name: "udevd", Script: path, User: "root", Restart: "always", RestartDelay: "1s"})
+	for _, args := range [][]string{
+		{"udevadm", "trigger", "--action=add", "--type=subsystems"},
+		{"udevadm", "trigger", "--action=add", "--type=devices"},
+		{"udevadm", "settle", "--timeout=30"},
+	} {
+		if err := in.run(args...); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// swapPartition is the swap partition the installer made, found by its GPT
+// partition name, so it doesn't matter which disk it ended up on.
+const swapPartition = "/dev/disk/by-partlabel/swap"
+
+// swapOn turns swap on. Encrypted swap is unlocked first: cryptsetup asks
+// for the passphrase on the console, the same one typed in the boot menu.
+// (Asking twice is the price of keeping swap separate from the pool; a
+// later version can hand the key over instead.)
+func (in *Init) swapOn(encrypted bool) error {
+	dev := swapPartition
+	if encrypted {
+		if err := in.runInteractive("cryptsetup", "open", swapPartition, "swap"); err != nil {
+			return err
+		}
+		dev = "/dev/mapper/swap"
+	}
+	return in.run("swapon", dev)
+}
+
+// runInteractive runs a command with the console as its stdin too, for the
+// rare boot step that has to ask the person something.
+func (in *Init) runInteractive(argv ...string) error {
+	con, _ := in.Console.(*os.File)
+	ws, err := in.Reaper.Run(argv, [3]*os.File{con, con, con})
+	if err != nil {
+		return err
+	}
+	if !ws.Exited() || ws.ExitStatus() != 0 {
+		return errors.New(describeExit(ws))
+	}
+	return nil
+}
+
+// startServices starts the services rc.conf lists, in its order (sys has
+// already put each one after everything in its "after" list).
+func (in *Init) startServices(rc map[string]string) {
+	names := strings.Fields(rc["services"])
+	if len(names) > 0 {
+		fmt.Fprintln(in.Console, "\nStarting services:")
+	}
+	for _, name := range names {
+		spec, err := ReadService(ServicesDir, name)
+		if err != nil {
+			fmt.Fprintf(in.Console, "  ✗ %s: %v\n", name, err)
+			continue
+		}
+		in.Add(spec)
+		fmt.Fprintf(in.Console, "  ✓ %s\n", name)
+	}
+	// cron runs config.star's timers. It is started whenever /etc/crontab
+	// has a job in it, so a timer() needs no service() alongside it.
+	if hasJobs("/etc/crontab") && have("crond") {
+		path, _ := lookPath("crond")
+		// -n keeps crond in the foreground, so it can be supervised.
+		in.Add(ServiceSpec{Name: "crond", Script: path, Args: []string{"-n"}, User: "root", Restart: "always", RestartDelay: "1s"})
+		fmt.Fprintln(in.Console, "  ✓ crond (for timers)")
+	}
+}
+
+// hasJobs reports whether a crontab has any line that isn't a comment.
+func hasJobs(path string) bool {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return false
+	}
+	for _, l := range strings.Split(string(b), "\n") {
+		if l = strings.TrimSpace(l); l != "" && !strings.HasPrefix(l, "#") {
+			return true
+		}
+	}
+	return false
+}
+
+// startLogins puts a login prompt on the first three virtual consoles
+// (ctrl+alt+F1 to F3). Each is a service that restarts whenever someone
+// logs out, which is what makes the prompt come back.
+func (in *Init) startLogins() {
+	getty := ""
+	for _, g := range []string{"agetty", "getty"} {
+		if p, err := lookPath(g); err == nil {
+			getty = p
+			break
+		}
+	}
+	if getty == "" {
+		fmt.Fprintln(in.Console, "  ✗ no getty installed: there will be no login prompt")
+		return
+	}
+	for _, tty := range []string{"tty1", "tty2", "tty3"} {
+		in.Add(ServiceSpec{
+			Name:   "login-" + tty,
+			Script: getty,
+			// --noclear keeps the boot messages on tty1 visible above the
+			// prompt; "linux" is the terminal type of the kernel console.
+			Args:         []string{"--noclear", tty, "linux"},
+			User:         "root",
+			Restart:      "always",
+			RestartDelay: "0s",
+		})
+	}
+}
