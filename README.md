@@ -28,7 +28,7 @@ Early. What exists so far:
 | `wind` | Reads `config.star`, builds generations as ZFS boot environments, pairs state snapshots, switches, goes back, restores state; `wind iso` builds the live image |
 | package store | Starlark recipes, verified downloads, read-only `/store`, per-generation profiles with their caches built in (icons, module lists, the initramfs), binary caches, seed stores, garbage collection. Builds that need one run in a build root: a jail made of their dependencies, network off |
 | recipes | All of Artix's ~9,700 packages as prebuilt binaries; Vesktop from the AUR; as our own: the kernel, OpenZFS (programs and kernel module) and the Chronograph (the boot menu: ZFSBootMenu, renamed) |
-| kernel | Our own: Linux from kernel.org, mainline stable, general configuration (`recipes/kernel.star`, `recipes/kernel/config`). A new version is a one-line change; ZFS's module is rebuilt to match |
+| kernel | Our own: CachyOS's BORE kernel (their 7.3.9 tree plus the BORE scheduler, 1000 Hz, full preemption, -O3), built generic for any x86-64 PC (`recipes/kernel.star`, `recipes/kernel/config`). A new version is one block of values; ZFS's module is rebuilt to match |
 | `lark-init` | PID 1: boots, mounts, unlocks swap, starts and supervises services, login prompts, clean shutdown; on the live image, starts the installer |
 | the Chronograph | The boot menu: ZFSBootMenu's release image, renamed inside, listing every generation |
 | live image | `wind iso` from `live/config.star`: squashfs of the live generation and its store, dracut live initramfs, GRUB, hybrid UEFI image |

@@ -1,33 +1,69 @@
-# Escapement's own kernel: Linux, built from kernel.org's source with our
-# configuration (recipes/kernel/config), tracking the mainline stable
-# series.
+# Escapement's own kernel: CachyOS's BORE kernel, assimilated. Linux
+# 7.3.9 as CachyOS releases it (kernel.org's source with their base
+# patches applied), plus the BORE scheduler patch, built with our
+# configuration (recipes/kernel/config). It tracks the stable series as
+# CachyOS does, a day or so behind kernel.org.
 #
 # ── Updating ───────────────────────────────────────────────────────────
 #
-# Change the one line below. The version is what kernel.org lists as
-# "stable"; the checksum is the tarball's line in kernel.org's signed
-# sha256sums.asc (or `wind hash URL`). The configuration carries over by
-# itself: `make olddefconfig` gives options new in that version their
-# default. Now and then, look over what a new version added and save the
-# result back to recipes/kernel/config.
-KERNEL = ("7.3.9", "0b4e36affa68dcfe85fee4575e1760060fbf5d47b1794d63f9509c1a5dcc34ae")
+# Change the KERNEL block below; nothing else moves.
+#
+#   version, release  CachyOS's tag for it: cachyos-<version>-<release>
+#                     on github.com/CachyOS/linux/releases. The checksum
+#                     is the tarball's (`wind hash URL` prints it).
+#   patches           a commit of github.com/CachyOS/kernel-patches that
+#                     has <major>/sched/0001-bore-cachy.patch for this
+#                     version. A commit, not "master", so the patch can't
+#                     change under the checksum. bore is that file's.
+#
+# The configuration carries over by itself: `make olddefconfig` gives
+# options new in that version their default. Now and then, look over what
+# a new version added and save the result back to recipes/kernel/config.
+KERNEL = {
+    "version": "7.3.9",
+    "release": "1",
+    "sha256": "f3542d67691f0a713ab677adafaec3398deafcd2d0d6c6c5de5a587e1b0ac4c8",
+    "patches": "8f8ba9553e088de0aafcaedc973f8921eda86cdb",
+    "bore": "314664150701d748f9dcbbd32bedc73e47a123ce492984d8cbb5a9569dc68367",
+}
 #
 # ── The configuration ──────────────────────────────────────────────────
 #
-# It started as Artix's (itself Arch's), which supports a wide range of
-# hardware, so the kernel stays general rather than tuned for one machine.
-# What we changed:
+# It is CachyOS's own config for linux-cachyos-bore (itself Arch's, with
+# their changes), with the switches their PKGBUILD sets by default
+# already applied:
+#
+#   CACHY, SCHED_BORE           their tweaks, and the BORE scheduler, which
+#                               favours tasks that run in short bursts
+#                               (input, the desktop, audio) over long
+#                               batch work, so the machine stays responsive
+#                               under load
+#   HZ 1000, NO_HZ_FULL         the scheduler ticks a thousand times a
+#                               second, and stops ticking on idle CPUs
+#   PREEMPT                     full preemption, for low latency
+#   -O3                         CC_OPTIMIZE_FOR_PERFORMANCE_O3
+#   transparent hugepages       always
+#
+# One of their defaults is not taken: CachyOS builds with -march=native,
+# tuned to whichever CPU did the compiling. Escapement's kernel is built
+# once for every machine, so it is GENERIC_CPU at x86-64 level 1, and runs
+# on any 64-bit PC. (Level 3, X86_64_VERSION=3, would suit any CPU from
+# about 2015 on, the Framework 13 Pro's included, and is a one-line change
+# in the config.)
+#
+# And ours on top:
 #
 #   LOCALVERSION "-escapement"  the release reads 7.3.9-escapement, so
 #                               uname, the boot menu and fastfetch say
 #                               whose kernel it is
 #   DEFAULT_HOSTNAME            "escapement"
-#   MODULE_SIG off              modules are not signed. Arch signs them with
-#                               a key made fresh at each build, which would
-#                               make no two builds alike; Escapement already
-#                               checks every package against its hash, and
-#                               the store is read-only. It also lets
-#                               zfs-kmod, built separately, load untainted.
+#   MODULE_SIG off              modules are not signed. Arch and CachyOS
+#                               sign them with a key made fresh at each
+#                               build, which would make no two builds
+#                               alike; Escapement already checks every
+#                               package against its hash, and the store is
+#                               read-only. It also lets zfs-kmod, built
+#                               separately, load untainted.
 #   lockdown LSM off            lockdown requires module signing (it
 #                               turns MODULE_SIG back on), and it protects
 #                               anything mainly alongside Secure Boot,
@@ -46,17 +82,23 @@ KERNEL = ("7.3.9", "0b4e36affa68dcfe85fee4575e1760060fbf5d47b1794d63f9509c1a5dcc
 #                   (recipes/zfs.star) depends on it, so a new kernel
 #                   rebuilds ZFS's module to match
 
-KERNEL_VERSION = KERNEL[0]
+KERNEL_VERSION = KERNEL["version"]
+KERNEL_TREE = "cachyos-%s-%s" % (KERNEL["version"], KERNEL["release"])
 
 package(
     name = "kernel-build",
     version = KERNEL_VERSION,
-    description = "Linux, compiled with Escapement's configuration (build-only)",
-    homepage = "https://kernel.org",
+    description = "CachyOS's BORE kernel, compiled with Escapement's configuration (build-only)",
+    homepage = "https://github.com/CachyOS/linux-cachyos",
     sources = [
         fetch(
-            "https://cdn.kernel.org/pub/linux/kernel/v%s.x/linux-%s.tar.xz" % (KERNEL_VERSION.split(".")[0], KERNEL_VERSION),
-            sha256 = KERNEL[1],
+            "https://github.com/CachyOS/linux/releases/download/%s/%s.tar.gz" % (KERNEL_TREE, KERNEL_TREE),
+            sha256 = KERNEL["sha256"],
+        ),
+        fetch(
+            "https://raw.githubusercontent.com/CachyOS/kernel-patches/%s/%s/sched/0001-bore-cachy.patch" % (
+                KERNEL["patches"], ".".join(KERNEL_VERSION.split(".")[:2])),
+            sha256 = KERNEL["bore"],
         ),
         file("kernel/config"),
     ],
@@ -68,7 +110,7 @@ package(
         "perl", "python", "rust", "rust-bindgen", "rust-src", "tar", "xz",
         "zstd", "openssl", "kmod",
     ],
-    build = pkgbuild("pkgver=" + KERNEL_VERSION + "\n" + r"""
+    build = pkgbuild("pkgver=" + KERNEL_VERSION + "\n_tree=" + KERNEL_TREE + "\n" + r"""
 # The vmlinux kept in the headers tree carries the BTF type information
 # that modules' own BTF is made from, so nothing here is stripped by
 # makepkg's tidying; modules are stripped as they are installed instead.
@@ -82,7 +124,9 @@ options=(!strip)
 export RUST_LIB_SRC=/usr/lib/rustlib/src/rust/library
 
 prepare() {
-    cd "linux-$pkgver"
+    cd "$_tree"
+    # The BORE scheduler, on top of CachyOS's tree
+    patch -Np1 < ../0001-bore-cachy.patch
     # Our configuration; olddefconfig answers anything this version added
     # that the file doesn't mention with that option's default.
     cp ../config .config
@@ -92,12 +136,12 @@ prepare() {
 }
 
 build() {
-    cd "linux-$pkgver"
+    cd "$_tree"
     make all
 }
 
 package() {
-    cd "linux-$pkgver"
+    cd "$_tree"
     local kver modulesdir builddir
     kver=$(<version)
     modulesdir="$pkgdir/usr/lib/modules/$kver"
@@ -154,7 +198,7 @@ package() {
 package(
     name = "kernel",
     version = KERNEL_VERSION,
-    description = "Escapement's Linux kernel and modules",
+    description = "Escapement's kernel (CachyOS's, with BORE) and modules",
     homepage = "https://kernel.org",
     # The configuration is this package's source only so that it has one;
     # what it ships is copied from kernel-build, which the build root holds
