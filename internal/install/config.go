@@ -114,7 +114,9 @@ func RenderConfig(c Choices, now time.Time) string {
 
 	w("desktop(\n")
 	w("    compositor = \"river\",\n")
-	w("    plane = plane(row_width = 4, gap = 8, centre_focus = True),\n")
+	// The plane as designed: rows five cells wide, 40 apart, the view
+	// moving only as far as it must to follow focus.
+	w("    plane = plane(row_width = 5, gap = 40, centre_focus = False),\n")
 	w("    look = look(mode = \"light\", accent = \"#E2231A\"),\n")
 	w(")\n\n")
 

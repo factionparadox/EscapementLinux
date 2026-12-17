@@ -87,14 +87,17 @@ func (ctx *Context) GetProxy(id uint32) Proxy { return ctx.objects[id] }
 // Close closes the connection.
 func (ctx *Context) Close() error { return ctx.conn.Close() }
 
-// Fd is the socket's file descriptor, for waiting on it with poll along
-// with other things (timers, other sockets).
+// Fd is the socket's own file descriptor, for waiting on it with poll
+// along with other things (timers). It isn't a duplicate (net.Conn's File
+// makes one, which closes when the garbage collector frees its File, after
+// which poll on it answers at once and never times out): it stays valid as
+// long as the connection is open.
 func (ctx *Context) Fd() int {
-	f, err := ctx.conn.File()
-	if err != nil {
-		return -1
+	fd := -1
+	if rc, err := ctx.conn.SyscallConn(); err == nil {
+		rc.Control(func(f uintptr) { fd = int(f) })
 	}
-	return int(f.Fd())
+	return fd
 }
 
 // Dispatch reads at least one message and hands every complete message

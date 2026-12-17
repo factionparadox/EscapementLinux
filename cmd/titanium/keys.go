@@ -4,7 +4,6 @@ import (
 	"log"
 	"os"
 	"os/exec"
-	"os/signal"
 	"syscall"
 
 	"github.com/factionparadox/EscapementLinux/internal/titanium/plane"
@@ -114,16 +113,17 @@ func (t *Titanium) closeFocused() {
 
 // spawn starts a program in its own session, through the shell so a
 // command line works, with titanium's environment (WAYLAND_DISPLAY and the
-// rest, which river set).
+// rest, which river set). A goroutine waits for it, so it doesn't linger
+// as a zombie once it exits. (Ignoring SIGCHLD instead would be inherited
+// by every program started, and breaks those that wait for their own
+// children: dbus-launch, and terminals' shells.)
 func spawn(command string) {
 	cmd := exec.Command("/bin/sh", "-c", command)
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	cmd.Stdout, cmd.Stderr = os.Stderr, os.Stderr
 	if err := cmd.Start(); err != nil {
 		log.Printf("can't start %s: %v", command, err)
+		return
 	}
+	go cmd.Wait()
 }
-
-// signalIgnoreChildren lets the kernel reap the programs titanium starts,
-// since titanium never waits for them.
-func signalIgnoreChildren() { signal.Ignore(syscall.SIGCHLD) }

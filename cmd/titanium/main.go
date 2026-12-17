@@ -111,30 +111,34 @@ func (t *Titanium) run() error {
 	if fd < 0 {
 		return fmt.Errorf("can't get the Wayland socket's descriptor")
 	}
+	// The minute the bar last showed; when the clock passes into the
+	// next, the bar is redrawn, however the loop woke up.
+	shown := time.Now().Truncate(time.Minute)
 	for !t.quit {
 		now := time.Now()
-		next := now.Truncate(time.Minute).Add(time.Minute)
+		if m := now.Truncate(time.Minute); m.After(shown) {
+			shown = m
+			t.statusChanged = true
+			t.wm.ManageDirty()
+		}
+		wait := int(shown.Add(time.Minute).Sub(now).Milliseconds()) + 1
 		fds := []unix.PollFd{{Fd: int32(fd), Events: unix.POLLIN}}
-		n, err := unix.Poll(fds, int(next.Sub(now).Milliseconds())+1)
+		n, err := unix.Poll(fds, wait)
 		if err != nil && err != unix.EINTR {
 			return err
 		}
-		if n > 0 {
+		if n > 0 && fds[0].Revents&unix.POLLIN != 0 {
 			if err := ctx.Dispatch(); err != nil {
 				return err
 			}
-		} else if time.Now().After(next) || time.Now().Equal(next) {
-			t.statusChanged = true
-			t.wm.ManageDirty()
+		} else if n > 0 {
+			return fmt.Errorf("the connection to river failed (poll: %#x)", fds[0].Revents)
 		}
 	}
 	return nil
 }
 
 func init() {
-	// Programs titanium starts shouldn't inherit its stdin, and shouldn't
-	// see a zombie: they're reaped as soon as they exit.
-	signalIgnoreChildren()
 	if len(os.Args) > 1 && (os.Args[1] == "-h" || os.Args[1] == "--help") {
 		fmt.Println("titanium: Escapement's desktop. Run by river: river -c titanium")
 		os.Exit(0)

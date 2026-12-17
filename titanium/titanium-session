@@ -19,7 +19,11 @@ export QT_QPA_PLATFORM="wayland;xcb"
 
 log="${XDG_STATE_HOME:-$HOME/.local/state}/titanium"
 mkdir -p "$log"
-river -c titanium >"$log/log" 2>&1
+# The session's own message bus (D-Bus), which most desktop programs
+# expect to find, lives as long as river does.
+bus=
+command -v dbus-run-session >/dev/null 2>&1 && bus=dbus-run-session
+$bus river -c titanium >"$log/log" 2>&1
 status=$?
 
 # river ending normally is logging out. Anything else, say so and leave a
