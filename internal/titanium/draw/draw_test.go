@@ -59,3 +59,15 @@ func TestDrawSearch(t *testing.T) {
 		}})
 	save(t, "search", s)
 }
+
+func TestDrawNotes(t *testing.T) {
+	f := fontsForTest(t)
+	c, rows := Notes(1, f, []Note{
+		{App: "wind", When: "now", Summary: "Generation 44 didn't start", Body: "Generation 43 is running instead. Nothing is lost: wind back 44 tries it again.", Urgent: true},
+		{App: "Firefox", When: "2 min", Summary: "Download finished", Body: "report.pdf"},
+	})
+	if len(rows) != 2 || rows[1][0] <= rows[0][1] {
+		t.Errorf("rows %v", rows)
+	}
+	save(t, "notes", c)
+}

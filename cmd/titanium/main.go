@@ -53,6 +53,7 @@ func main() {
 	if err := t.bindGlobals(); err != nil {
 		log.Fatal(err)
 	}
+	t.startNotes()
 	// A new session starts with a terminal open rather than a bare plane.
 	spawn("crystal")
 	if err := t.run(); err != nil {
@@ -135,17 +136,32 @@ func (t *Titanium) run() error {
 			t.statusChanged = true
 			t.wm.ManageDirty()
 		}
-		wait := int(shown.Add(time.Minute).Sub(now).Milliseconds()) + 1
+		// Wake for the next minute, or sooner for a notification's time
+		// running out (Expire closes any that have, and says when the
+		// next one will).
+		until := shown.Add(time.Minute)
+		if t.notes.center != nil {
+			if next := t.notes.center.Expire(); !next.IsZero() && next.Before(until) {
+				until = next
+			}
+		}
+		wait := int(time.Until(until).Milliseconds()) + 1
 		fds := []unix.PollFd{{Fd: int32(fd), Events: unix.POLLIN}}
-		n, err := unix.Poll(fds, wait)
+		if t.notes.center != nil {
+			fds = append(fds, unix.PollFd{Fd: int32(t.notes.wakeR), Events: unix.POLLIN})
+		}
+		n, err := unix.Poll(fds, max(wait, 0))
 		if err != nil && err != unix.EINTR {
 			return err
+		}
+		if len(fds) > 1 && fds[1].Revents&unix.POLLIN != 0 {
+			t.woken()
 		}
 		if n > 0 && fds[0].Revents&unix.POLLIN != 0 {
 			if err := ctx.Dispatch(); err != nil {
 				return err
 			}
-		} else if n > 0 {
+		} else if fds[0].Revents != 0 {
 			return fmt.Errorf("the connection to river failed (poll: %#x)", fds[0].Revents)
 		}
 	}

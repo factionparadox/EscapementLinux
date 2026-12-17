@@ -332,3 +332,62 @@ func marked(c *Canvas, x, y float64, s string, start, end int, px float64) {
 	x += c.Text(x, y, s[start:end], true, px, MarkRed)
 	c.Text(x, y, s[end:], false, px, Ink)
 }
+
+// ── Notifications ───────────────────────────────────────────────────────
+
+// Note is one notification as the stack draws it.
+type Note struct {
+	App, When, Summary, Body string
+	Urgent                   bool
+}
+
+// NotesWidth is the stack's width; it sits under the bar at the screen's
+// right, NotesMargin in from the edge.
+const (
+	NotesWidth  = 360
+	NotesMargin = 12
+)
+
+// Notes draws the stack of notifications, newest at the top, as pressed
+// panels like the bar: the program and when, small, then the summary in
+// bold and up to three lines of the body. An urgent one has Titanium's
+// red down its left edge. It returns the canvas and each card's top and
+// bottom (in points), for clicks.
+func Notes(scale float64, f *Fonts, notes []Note) (*Canvas, [][2]int) {
+	// Lay out first, to know the height.
+	type laid struct {
+		n     Note
+		body  []string
+		top   float64
+		bottm float64
+	}
+	measure := NewCanvas(1, 1, scale, f)
+	var cards []laid
+	y := 0.0
+	for _, n := range notes {
+		body := measure.Wrap(n.Body, false, 13, NotesWidth-40, 3)
+		h := 16 + 14 + 8 + 18 + float64(len(body))*18 + 14 + 4
+		cards = append(cards, laid{n, body, y, y + h})
+		y += h + 10
+	}
+	c := NewCanvas(NotesWidth, max(1, int(y)), scale, f)
+	var rows [][2]int
+	for _, k := range cards {
+		h := k.bottm - k.top
+		c.Pressed(0, k.top, NotesWidth, h-2, 12, 3)
+		if k.n.Urgent {
+			c.Rect(0, k.top+12, 4, h-2-24, Red)
+		}
+		ty := k.top + 16 + 11
+		c.Text(20, ty, strings.ToUpper(c.Fit(k.n.App, true, 11, NotesWidth-120)), true, 11, Muted)
+		c.Text(NotesWidth-20-c.Measure(k.n.When, false, 11), ty, k.n.When, false, 11, Muted)
+		ty += 8 + 18
+		c.Text(20, ty, c.Fit(k.n.Summary, true, 15, NotesWidth-40), true, 15, Ink)
+		for _, line := range k.body {
+			ty += 18
+			c.Text(20, ty, line, false, 13, Ink)
+		}
+		rows = append(rows, [2]int{int(k.top), int(k.bottm)})
+	}
+	return c, rows
+}

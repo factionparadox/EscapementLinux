@@ -32,6 +32,7 @@ const (
 	keyQ      = 0x71
 	keyEsc    = 0xff1b
 	keySpace  = 0x20
+	keyN      = 0x6e
 )
 
 // binding is one key combination and what it does. Actions run inside a
@@ -54,6 +55,7 @@ var keyBindings = []binding{
 		}
 	}},
 	{modSuper | modShift, keyEsc, func(t *Titanium) { t.wm.ExitSession() }},
+	{modSuper, keyN, func(t *Titanium) { t.dismissNewest() }},
 
 	{modSuper, keyLeft, moveFocus(plane.Left)},
 	{modSuper, keyRight, moveFocus(plane.Right)},

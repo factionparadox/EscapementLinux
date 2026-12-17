@@ -16,6 +16,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"golang.org/x/image/font"
 	"golang.org/x/image/font/opentype"
@@ -197,4 +198,33 @@ func (c *Canvas) Fit(s string, bold bool, px, w float64) string {
 		r = r[:len(r)-1]
 	}
 	return string(r) + "…"
+}
+
+// Wrap breaks s into lines no wider than w, at spaces, keeping at most
+// max lines (the last ending "…" if there was more).
+func (c *Canvas) Wrap(s string, bold bool, px, w float64, max int) []string {
+	var lines []string
+	line := ""
+	words := strings.Fields(s)
+	for i, word := range words {
+		try := word
+		if line != "" {
+			try = line + " " + word
+		}
+		if c.Measure(try, bold, px) <= w || line == "" {
+			line = try
+			continue
+		}
+		lines = append(lines, line)
+		line = word
+		if len(lines) == max {
+			rest := strings.Join(words[i:], " ")
+			lines[max-1] = c.Fit(lines[max-1]+" "+rest, bold, px, w)
+			return lines
+		}
+	}
+	if line != "" {
+		lines = append(lines, c.Fit(line, bold, px, w))
+	}
+	return lines
 }

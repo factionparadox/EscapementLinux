@@ -48,7 +48,10 @@ type Titanium struct {
 
 	shell  *shell // the background, the bar and the minimap
 	search search // Super+Space
-	quit   bool
+	notes  notes  // the notification stack
+
+	pointerY int // where the pointer is, in points down the screen
+	quit     bool
 }
 
 // window is one program's window, as river reports it.
@@ -98,6 +101,7 @@ func (t *Titanium) listen() {
 	t.wm.SetSeatHandler(func(e river.WindowManagerSeatEvent) {
 		s := &seat{s: e.Id}
 		t.seats = append(t.seats, s)
+		t.watchClicks(e.Id)
 		// Clicking a window focuses it, as everywhere.
 		e.Id.SetWindowInteractionHandler(func(ev river.SeatWindowInteractionEvent) {
 			if ev.Window != nil {
@@ -257,7 +261,8 @@ func (t *Titanium) render() {
 		}
 		t.shell.update(t, t.statusChanged)
 		t.statusChanged = false
-		t.placeSearch()
+		t.placeNotes()
+		t.placeSearch() // over the notifications
 	}
 	t.wm.RenderFinish()
 }
