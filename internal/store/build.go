@@ -378,6 +378,9 @@ func (s *Store) fetchSource(so recipe.Source, src string, makepkg bool) error {
 		}
 		return os.WriteFile(filepath.Join(src, name), data, 0o644)
 	}
+	if so.Git != "" {
+		return fetchGit(so, filepath.Join(src, name))
+	}
 	path, err := s.Fetch(so.URL, so.SHA256)
 	if err != nil {
 		return err
@@ -393,6 +396,27 @@ func (s *Store) fetchSource(so recipe.Source, src string, makepkg bool) error {
 		}
 	}
 	return unpackInto(path, name, src)
+}
+
+// fetchGit clones a git source at its ref into dir, and refuses it
+// unless what came is exactly the pinned commit. The history (.git) is
+// removed, so the build sees only the tree the commit names.
+func fetchGit(so recipe.Source, dir string) error {
+	if !haveTool("git") {
+		return fmt.Errorf("%s is a git source, and git isn't installed", so.Git)
+	}
+	if err := run(nil, "", "git", "clone", "--quiet", "--depth", "1", "--branch", so.Ref, so.Git, dir); err != nil {
+		return fmt.Errorf("cloning %s at %s: %w", so.Git, so.Ref, err)
+	}
+	out, err := exec.Command("git", "-C", dir, "rev-parse", "HEAD").Output()
+	if err != nil {
+		return err
+	}
+	if got := strings.TrimSpace(string(out)); got != so.Commit {
+		os.RemoveAll(dir)
+		return fmt.Errorf("%s at %s is commit %s, but the recipe pins %s; refusing it", so.Git, so.Ref, got, so.Commit)
+	}
+	return os.RemoveAll(filepath.Join(dir, ".git"))
 }
 
 // singleSubdir returns dir/x if dir contains exactly one entry and it is a

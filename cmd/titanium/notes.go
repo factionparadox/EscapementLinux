@@ -21,8 +21,6 @@ type notes struct {
 	rows    [][2]int // each card's top and bottom on the surface, in points
 	shown   []notify.Notification
 	dirty   bool
-	wakeR   int // the main loop polls this end
-	wakeW   int
 }
 
 // mostNotes is how many cards show at once; older ones wait their turn.
@@ -32,31 +30,40 @@ const mostNotes = 4
 // dbus-run-session), Titanium runs without notifications rather than not
 // at all.
 func (t *Titanium) startNotes() {
-	var p [2]int
-	if err := unix.Pipe2(p[:], unix.O_NONBLOCK|unix.O_CLOEXEC); err != nil {
-		log.Print(err)
-		return
-	}
-	t.notes.wakeR, t.notes.wakeW = p[0], p[1]
-	t.notes.center = notify.NewCenter(func() {
-		unix.Write(t.notes.wakeW, []byte{1}) // a full pipe already means "wake"
-	})
+	t.notes.center = notify.NewCenter(t.wake)
 	if err := t.notes.center.Serve(); err != nil {
 		log.Printf("no notifications: %v", err)
 		t.notes.center = nil
 	}
 }
 
-// woken empties the wake pipe after the main loop saw it readable, and
-// asks for a frame to draw the change in.
+// makeWake makes the pipe other goroutines (the notification service, the
+// companion's voice) wake the main loop with: it polls the read end along
+// with the Wayland socket.
+func (t *Titanium) makeWake() {
+	var p [2]int
+	if err := unix.Pipe2(p[:], unix.O_NONBLOCK|unix.O_CLOEXEC); err != nil {
+		log.Fatal(err)
+	}
+	t.wakeR, t.wakeW = p[0], p[1]
+}
+
+// wake wakes the main loop, from any goroutine.
+func (t *Titanium) wake() {
+	unix.Write(t.wakeW, []byte{1}) // a full pipe already means "wake"
+}
+
+// woken empties the wake pipe after the main loop saw it readable, takes
+// in what changed, and asks for a frame to draw it in.
 func (t *Titanium) woken() {
 	var buf [64]byte
 	for {
-		if n, _ := unix.Read(t.notes.wakeR, buf[:]); n <= 0 {
+		if n, _ := unix.Read(t.wakeR, buf[:]); n <= 0 {
 			break
 		}
 	}
 	t.notes.dirty = true
+	t.takeReply()
 	t.wm.ManageDirty()
 }
 

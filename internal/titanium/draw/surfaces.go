@@ -18,6 +18,7 @@ type BarState struct {
 	Network string // "Wi-Fi Home", "Wired", "Offline"
 	Date    string // "Wed 16 Dec"
 	Time    string // "16:47"
+	Pet     string // the companion's form, at the bar's end; "" for none
 }
 
 // BarHeight is the bar's height; it is drawn BarInset in from the screen's
@@ -46,9 +47,14 @@ func Bar(w int, scale float64, f *Fonts, st BarState) *Canvas {
 		}
 	}
 
-	// Right, laid out from the right edge inwards: the time in its block,
-	// the date, the network, the battery meter.
+	// Right, laid out from the right edge inwards: the companion, the time
+	// in its block, the date, the network, the battery meter.
 	r := bw - 8
+	if st.Pet != "" {
+		r -= PetSize(2)
+		c.Pet(r, 8, 2, st.Pet)
+		r -= 12
+	}
 	if st.Time != "" {
 		tw := c.Measure(st.Time, true, size) + 24
 		r -= tw
@@ -102,6 +108,8 @@ type MapState struct {
 	HasFocus   bool
 	OnScreen   map[[2]int]bool // cells the screen shows now
 	Windows    int
+	Pet        string // the companion's form, "" for none
+	Said       string // what it's saying
 }
 
 // MinimapWidth is the minimap card's width. It sits MinimapMargin in from
@@ -111,12 +119,19 @@ const (
 	MinimapMargin = 24
 )
 
-// MinimapHeight is the card's height for a number of rows.
-func MinimapHeight(rows int) int { return 16 + 16 + 10 + rows*29 - 3 + 16 + 4 }
+// MinimapHeight is the card's height for a number of rows, and whether
+// the companion lives in it.
+func MinimapHeight(rows int, pet bool) int {
+	h := 16 + 16 + 10 + rows*29 - 3 + 16 + 4
+	if pet {
+		h += 10 + 1 + 10 + 48
+	}
+	return h
+}
 
-// Minimap draws the minimap card.
+// Minimap draws the minimap card, with the companion along its foot.
 func Minimap(scale float64, f *Fonts, st MapState) *Canvas {
-	h := MinimapHeight(st.Rows)
+	h := MinimapHeight(st.Rows, st.Pet != "")
 	c := NewCanvas(MinimapWidth, h+2, scale, f)
 	c.Pressed(0, 0, MinimapWidth, float64(h), 20, 4)
 
@@ -143,6 +158,21 @@ func Minimap(scale float64, f *Fonts, st MapState) *Canvas {
 				c.Frame(x, y, cw, 26, 1, Rule)
 				cellLabel(c, x, y, cw, label, Muted)
 			}
+		}
+	}
+	if st.Pet != "" {
+		// The companion and what it's saying, as on the board: its LCD,
+		// and its words on a panel of the same green, in its pixel voice.
+		y := 42 + float64(st.Rows)*29 - 3 + 10
+		c.Rect(16, y, MinimapWidth-32, 1, Rule)
+		y += 11
+		c.Pet(16, y, 3, st.Pet)
+		bx, bw := 16+PetSize(3)+10, float64(MinimapWidth)-32-PetSize(3)-10
+		lines := c.WrapPixel(st.Said, 11, bw-16, 2)
+		bh := 16 + float64(len(lines))*15
+		c.RoundRect(bx, y+48-bh, bw, bh, 6, LCD)
+		for i, line := range lines {
+			c.PixelText(bx+8, y+48-bh+8+11+float64(i)*15, line, 11, LCDInk)
 		}
 	}
 	return c

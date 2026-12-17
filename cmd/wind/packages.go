@@ -90,6 +90,14 @@ func planPackages(cfg *config.Config, f storeFlags) (packagePlan, error) {
 			wanted = append(append([]string(nil), wanted...), lp)
 		}
 	}
+	// The companion's voice: companion(model = …) names a model package
+	// (recipes/companion.star), which brings llama-server with it.
+	if m := cfg.Companion.Model; cfg.Companion.Enable && m != "" {
+		if _, ok := set[m]; !ok {
+			return packagePlan{}, fmt.Errorf("companion(model = %q): there's no such model (they're in recipes/companion.star)", m)
+		}
+		wanted = append(append([]string(nil), wanted...), m)
+	}
 	order, err := set.ResolveWith(wanted, cfg.UseFor)
 	if err != nil {
 		return packagePlan{}, err

@@ -11,9 +11,11 @@ import (
 // (not in a generation: going back to an old generation doesn't make it
 // younger; it remembers the trip instead).
 type State struct {
-	Form  string    `json:"form"`  // its current form's ID
-	Born  time.Time `json:"born"`  // when it hatched
-	Diary []Entry   `json:"diary"` // what happened, oldest first
+	Form  string     `json:"form"`  // its current form's ID
+	Born  time.Time  `json:"born"`  // when it hatched
+	Diary []Entry    `json:"diary"` // what happened, oldest first
+	Talk  []TalkLine `json:"talk"`  // the conversation, its last few dozen lines
+	Life             // what it's been through (life.go)
 }
 
 // Entry is one line of the diary ("Gen 12: Became Scrib").

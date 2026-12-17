@@ -57,6 +57,8 @@ func (t *Titanium) mapState() draw.MapState {
 	st := draw.MapState{
 		Cols:     t.plane.RowWidth,
 		Rows:     min(max(t.plane.Rows()+1, 3), 6), // the rows in use, and one to grow into
+		Pet:      t.pet.Form,
+		Said:     t.pet.Said,
 		Labels:   map[[2]int]string{},
 		OnScreen: map[[2]int]bool{},
 	}

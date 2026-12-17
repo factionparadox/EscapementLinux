@@ -80,3 +80,16 @@ func TestDrawLock(t *testing.T) {
 		Typed: 8, Pet: "drowse", PetName: "Drowse", Battery: 64, Network: "Wi-Fi Home", Generation: 43})
 	save(t, "lock", c)
 }
+
+func TestDrawPanel(t *testing.T) {
+	f := fontsForTest(t)
+	PixelFontPaths = append(PixelFontPaths, "../../../brand/fonts/Silkscreen-Regular.ttf")
+	f, _ = LoadFonts()
+	c := CompanionPanel(1440, 960, 1, f, PanelState{Form: "quill", Name: "Quill", Line: "writing line", Age: "75 days · generation 43",
+		Mood: "Content, a bit sleepy", Voice: "8B · loaded · 5.6 GB", CanTalk: true,
+		Diary: [][2]string{{"Gen 1", "Hatched as Pip, 2 Oct"}, {"Gen 12", "Became Scrib"}, {"Gen 30", "Became Quill"}, {"Gen 41", "First trip back in time"}},
+		Talk: []Said{{true, "You're back! You wrote 412 words before lunch. That's more than yesterday."},
+			{false, "Didn't sleep well. Chapter two feels stuck."},
+			{true, "Sorry. Stuck chapters usually need a walk, not more staring. Go outside for twenty minutes? I'll mind the draft."}}})
+	save(t, "panel", c)
+}

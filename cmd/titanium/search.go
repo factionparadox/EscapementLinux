@@ -87,8 +87,14 @@ func (t *Titanium) bindKeyboard(seat *wl.Seat) {
 		kb.SetLeaveHandler(func(e wl.KeyboardLeaveEvent) { log.Printf("keyboard leave") })
 	}
 	kb.SetKeyHandler(func(e wl.KeyboardKeyEvent) {
-		if e.State == 1 && t.search.open { // 1: pressed
+		if e.State != 1 || t.search.keymap == nil { // 1: pressed
+			return
+		}
+		switch {
+		case t.search.open:
 			t.searchKey(e.Key)
+		case t.panel.open:
+			t.panelKey(e.Key)
 		}
 	})
 }

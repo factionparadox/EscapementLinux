@@ -75,7 +75,11 @@ func LoadFonts() (*Fonts, error) {
 			return nil, err
 		}
 	}
-	for _, p := range PixelFontPaths {
+	paths := PixelFontPaths
+	if p := os.Getenv("TITANIUM_PIXEL_FONT"); p != "" { // for development
+		paths = append([]string{p}, paths...)
+	}
+	for _, p := range paths {
 		if b, err := os.ReadFile(p); err == nil {
 			if px, err := opentype.Parse(b); err == nil {
 				f.Pixel = px
@@ -235,6 +239,38 @@ func (c *Canvas) Fit(s string, bold bool, px, w float64) string {
 // Wrap breaks s into lines no wider than w, at spaces, keeping at most
 // max lines (the last ending "…" if there was more).
 func (c *Canvas) Wrap(s string, bold bool, px, w float64, max int) []string {
+	return c.wrap(s, w, max, func(t string) float64 { return c.Measure(t, bold, px) })
+}
+
+// WrapPixel is Wrap for the companion's pixel face.
+func (c *Canvas) WrapPixel(s string, px, w float64, max int) []string {
+	return c.wrap(s, w, max, func(t string) float64 { return c.MeasurePixel(t, px) })
+}
+
+// MeasurePixel is a string's width in the companion's pixel face.
+func (c *Canvas) MeasurePixel(s string, px float64) float64 {
+	if c.fonts.Pixel == nil {
+		return c.Measure(s, false, px)
+	}
+	face, err := opentype.NewFace(c.fonts.Pixel, &opentype.FaceOptions{Size: px * c.Scale, DPI: 72, Hinting: font.HintingNone})
+	if err != nil {
+		return 0
+	}
+	defer face.Close()
+	return float64(font.MeasureString(face, s).Round()) / c.Scale
+}
+
+func (c *Canvas) wrap(s string, w float64, max int, measure func(string) float64) []string {
+	fit := func(t string) string {
+		if measure(t) <= w {
+			return t
+		}
+		r := []rune(t)
+		for len(r) > 0 && measure(string(r)+"…") > w {
+			r = r[:len(r)-1]
+		}
+		return string(r) + "…"
+	}
 	var lines []string
 	line := ""
 	words := strings.Fields(s)
@@ -243,7 +279,7 @@ func (c *Canvas) Wrap(s string, bold bool, px, w float64, max int) []string {
 		if line != "" {
 			try = line + " " + word
 		}
-		if c.Measure(try, bold, px) <= w || line == "" {
+		if measure(try) <= w || line == "" {
 			line = try
 			continue
 		}
@@ -251,12 +287,12 @@ func (c *Canvas) Wrap(s string, bold bool, px, w float64, max int) []string {
 		line = word
 		if len(lines) == max {
 			rest := strings.Join(words[i:], " ")
-			lines[max-1] = c.Fit(lines[max-1]+" "+rest, bold, px, w)
+			lines[max-1] = fit(lines[max-1] + " " + rest)
 			return lines
 		}
 	}
 	if line != "" {
-		lines = append(lines, c.Fit(line, bold, px, w))
+		lines = append(lines, fit(line))
 	}
 	return lines
 }

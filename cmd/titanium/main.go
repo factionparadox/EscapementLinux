@@ -53,7 +53,10 @@ func main() {
 	if err := t.bindGlobals(); err != nil {
 		log.Fatal(err)
 	}
+	t.makeWake()
 	t.startNotes()
+	t.startCompanion()
+	t.startVoice()
 	// A new session starts with a terminal open rather than a bare plane.
 	spawn("crystal")
 	if err := t.run(); err != nil {
@@ -115,6 +118,7 @@ func (t *Titanium) bindGlobals() error {
 	}
 	if t.idle != nil && t.wlSeat != nil {
 		t.lockWhenIdle(t.idle, t.wlSeat)
+		t.watchIdle(t.idle, t.wlSeat)
 	}
 	switch {
 	case t.wm == nil:
@@ -140,6 +144,10 @@ func (t *Titanium) run() error {
 		now := time.Now()
 		if m := now.Truncate(time.Minute); m.After(shown) {
 			shown = m
+			t.companionTick()
+			if t.panel.voice != nil {
+				t.panel.voice.Rest(false) // asleep again after its quiet spell
+			}
 			t.statusChanged = true
 			t.wm.ManageDirty()
 		}
@@ -153,15 +161,12 @@ func (t *Titanium) run() error {
 			}
 		}
 		wait := int(time.Until(until).Milliseconds()) + 1
-		fds := []unix.PollFd{{Fd: int32(fd), Events: unix.POLLIN}}
-		if t.notes.center != nil {
-			fds = append(fds, unix.PollFd{Fd: int32(t.notes.wakeR), Events: unix.POLLIN})
-		}
+		fds := []unix.PollFd{{Fd: int32(fd), Events: unix.POLLIN}, {Fd: int32(t.wakeR), Events: unix.POLLIN}}
 		n, err := unix.Poll(fds, max(wait, 0))
 		if err != nil && err != unix.EINTR {
 			return err
 		}
-		if len(fds) > 1 && fds[1].Revents&unix.POLLIN != 0 {
+		if fds[1].Revents&unix.POLLIN != 0 {
 			t.woken()
 		}
 		if n > 0 && fds[0].Revents&unix.POLLIN != 0 {

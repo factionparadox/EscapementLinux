@@ -133,6 +133,11 @@ type Source struct {
 	NoExtract bool   // leave an archive packed (makepkg's noextract)
 	Local     string // full path of a file beside the recipe
 	LocalHash string
+	// Git is a repository to clone at Ref (a tag or branch), which must
+	// then be exactly Commit: a git commit hash pins its whole tree, as a
+	// SHA-256 pins a download. For projects whose releases are only
+	// published as git tags.
+	Git, Ref, Commit string
 }
 
 // FileName is the name the source is saved under in $SRC.
@@ -142,6 +147,8 @@ func (s Source) FileName() string {
 		return s.Name
 	case s.Local != "":
 		return baseName(s.Local)
+	case s.Git != "":
+		return strings.TrimSuffix(baseName(s.Git), ".git")
 	}
 	return baseName(s.URL)
 }
@@ -158,6 +165,9 @@ func (r *Recipe) Hash(depHashes map[string]string, use []string) string {
 	// build_root doesn't change what's built, only where: not hashed.
 	for _, s := range r.Sources {
 		fmt.Fprintf(h, "source=%s|%s|%s|%s|%t\n", s.URL, s.SHA256, s.FileName(), s.LocalHash, s.NoExtract)
+		if s.Git != "" {
+			fmt.Fprintf(h, "git=%s|%s\n", s.Git, s.Commit)
+		}
 	}
 	deps := append([]string(nil), r.Deps...)
 	sort.Strings(deps)

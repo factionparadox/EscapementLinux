@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 
+	"github.com/factionparadox/EscapementLinux/internal/titanium/companion"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/draw"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/plane"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/river"
@@ -49,12 +50,19 @@ type Titanium struct {
 	shell  *shell // the background, the bar and the minimap
 	search search // Super+Space
 	notes  notes  // the notification stack
+	panel  panel  // the companion's panel (Super+C)
+
+	wakeR, wakeW int // a pipe other goroutines wake the main loop with
 
 	pointerY int // where the pointer is, in points down the screen
 
-	wlSeat *wl.Seat         // the seat as programs see it (keyboard, idle)
-	idle   *wp.IdleNotifier // for locking when idle
-	quit   bool
+	wlSeat  *wl.Seat // the seat as programs see it (keyboard, idle)
+	idleNow bool     // nobody's touched anything for two minutes
+
+	pet   companion.State // the companion, if config.star has one
+	petOn bool
+	idle  *wp.IdleNotifier // for locking when idle
+	quit  bool
 }
 
 // window is one program's window, as river reports it.
@@ -221,6 +229,10 @@ func (t *Titanium) manage() {
 		for _, s := range t.seats {
 			s.s.FocusShellSurface(t.search.column.shell)
 		}
+	} else if t.panel.open && t.panel.surface != nil {
+		for _, s := range t.seats {
+			s.s.FocusShellSurface(t.panel.surface.shell)
+		}
 	} else if focused := t.windows[t.plane.Focused()]; focused != nil {
 		for _, s := range t.seats {
 			s.s.FocusWindow(focused.w)
@@ -265,7 +277,8 @@ func (t *Titanium) render() {
 		t.shell.update(t, t.statusChanged)
 		t.statusChanged = false
 		t.placeNotes()
-		t.placeSearch() // over the notifications
+		t.placePanel()
+		t.placeSearch() // over the notifications and the panel
 	}
 	t.wm.RenderFinish()
 }

@@ -104,6 +104,7 @@ func LoadSource(name string, src []byte, into Set) error {
 		"local":     starlark.NewBuiltin("local", l.local),
 		"fetch":     starlark.NewBuiltin("fetch", buildFetch),
 		"file":      starlark.NewBuiltin("file", l.file),
+		"git":       starlark.NewBuiltin("git", buildGit),
 		"pkgbuild":  starlark.NewBuiltin("pkgbuild", buildPkgbuild),
 		"pacman":    starlark.NewBuiltin("pacman", buildPacman),
 		"configure": starlark.NewBuiltin("configure", buildConfigure),
@@ -411,6 +412,24 @@ func buildFetch(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kw
 	}), nil
 }
 
+// git(url, ref = "v1.2", commit = "…"): a repository in sources = […],
+// cloned at ref and checked to be exactly commit (its full 40-character
+// hash), which is what pins it. Its history isn't kept.
+func buildGit(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	var url, ref, commit string
+	if err := starlark.UnpackArgs(b.Name(), args, kwargs, "url", &url, "ref", &ref, "commit", &commit); err != nil {
+		return nil, err
+	}
+	if !commitRe.MatchString(commit) {
+		return nil, fmt.Errorf("git(%q): commit must be the full 40-character commit hash", url)
+	}
+	return starlarkstruct.FromStringDict(starlark.String("git"), starlark.StringDict{
+		"url": starlark.String(url), "ref": starlark.String(ref), "commit": starlark.String(commit),
+	}), nil
+}
+
+var commitRe = regexp.MustCompile(`^[0-9a-f]{40}$`)
+
 // file("name"): a file kept beside the recipe (a patch, a config), relative
 // to the recipe file's directory. Its contents are part of the hash.
 func (l *loader) file(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
@@ -445,8 +464,10 @@ func sourceOf(st *starlarkstruct.Struct) (Source, error) {
 		return Source{URL: get("url"), SHA256: get("sha256"), Name: get("name"), NoExtract: ex != nil && !bool(ex.Truth())}, nil
 	case starlark.String("file"):
 		return Source{Local: get("path"), LocalHash: get("hash")}, nil
+	case starlark.String("git"):
+		return Source{Git: get("url"), Ref: get("ref"), Commit: get("commit")}, nil
 	}
-	return Source{}, errors.New("sources must be fetch(…) or file(…)")
+	return Source{}, errors.New("sources must be fetch(…), file(…) or git(…)")
 }
 
 // ── Arch-format packages ───────────────────────────────────────────────

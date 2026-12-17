@@ -50,6 +50,7 @@ func (t *Titanium) barState() draw.BarState {
 		Network: sysinfo.Network(),
 		Date:    now.Format("Mon 2 Jan"),
 		Time:    now.Format("15:04"),
+		Pet:     t.pet.Form,
 	}
 	if w := t.windows[t.plane.Focused()]; w != nil {
 		if c, ok := t.plane.CellOf(w.id); ok {
