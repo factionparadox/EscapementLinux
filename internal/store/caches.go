@@ -46,6 +46,13 @@ if [ -d "$P/usr/lib/gio/modules" ] && command -v gio-querymodules >/dev/null; th
 	gio-querymodules "$P/usr/lib/gio/modules" || fail "GIO modules"
 fi
 
+# Titanium's tiles: every app Titanium has no icon for gets one, so each
+# generation's tiles match exactly its apps. Before the icon caches, which
+# must include them.
+if [ -z "$P" ] && command -v titanium-icons >/dev/null; then
+	titanium-icons tiles / >/dev/null || fail "Titanium's app tiles"
+fi
+
 # One icon cache per icon theme
 if command -v gtk-update-icon-cache >/dev/null; then
 	for d in "$P"/usr/share/icons/*/; do

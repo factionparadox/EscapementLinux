@@ -33,6 +33,8 @@ package(
         "zfs",
         "zfs-kmod",
         "zfsbootmenu",
+        # the system typeface: TeX Gyre Heros, a free Helvetica
+        "tex-gyre-fonts",
         # what sys and the installer run
         "dosfstools",    # mkfs.vfat for the EFI partition
         "gptfdisk",      # sgdisk
@@ -48,7 +50,10 @@ package(
     essential = True,
     build = script("""
 mkdir -p "$OUT/usr/bin" "$OUT/usr/share/escapement"
-CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$OUT/usr/bin/" ./cmd/sys ./cmd/escapement-init ./cmd/escapement-install
+CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$OUT/usr/bin/" ./cmd/sys ./cmd/escapement-init ./cmd/escapement-install ./cmd/titanium-icons
+# Titanium, the icon theme (drawn by titanium-icons; each generation adds
+# tiles for its apps)
+"$OUT/usr/bin/titanium-icons" theme "$OUT/usr/share/icons/Titanium"
 # The source travels with the system (recipes included, in src/recipes,
 # which is where sys reads them from), so a running machine can build and
 # switch generations without a copy of the repository, and this recipe,

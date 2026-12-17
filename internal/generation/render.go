@@ -46,6 +46,11 @@ func Render(c *config.Config, created time.Time) (Tree, error) {
 
 	// ── Identity, clock, language, keys ─────────────────────────────────
 	text("etc/hostname", c.System.Hostname+"\n")
+	// GTK's defaults for everyone: Titanium's icons, the system typeface.
+	// (Each person's own settings, written by Titanium, come first.)
+	gtk := "[Settings]\ngtk-icon-theme-name=Titanium\ngtk-font-name=TeX Gyre Heros 10\n"
+	text("etc/gtk-3.0/settings.ini", gtk)
+	text("etc/gtk-4.0/settings.ini", gtk)
 	// 127.0.1.1 for the hostname is the Debian convention: it lets the
 	// machine resolve its own name without the network being up.
 	text("etc/hosts", fmt.Sprintf("%s127.0.0.1\tlocalhost\n::1\t\tlocalhost\n127.0.1.1\t%s\n", header, c.System.Hostname))

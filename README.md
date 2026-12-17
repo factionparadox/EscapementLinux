@@ -22,12 +22,16 @@ Early. What exists so far:
 
 | Part | State |
 |---|---|
-| `escapement-install` | Working TUI installer: partitions, creates the pool and datasets, writes the first `config.star`, builds generation 1 with `sys` |
-| `sys` | Working: reads `config.star`, builds generations as ZFS boot environments, pairs state snapshots, switches, goes back, restores state |
-| package store | Working: Starlark recipes, verified downloads, network-off builds, read-only `/store`, per-generation profiles with their caches built in, USE flags, binary caches, garbage collection |
-| recipes | All of Artix's ~9,700 packages as prebuilt binaries (a 271-package generation with river and the kernel downloads and assembles); Vesktop from the AUR; OpenZFS as our own recipe. AUR and ZFS builds wait on the build root, which comes next |
-| `escapement-init` | Working PID 1: boots, mounts, unlocks swap, starts and supervises services, login prompts, clean shutdown. Not yet booted on hardware |
+| `escapement-install` | TUI installer: loads ZFS, partitions, creates the pool and datasets, writes the first `config.star`, builds generation 1 with `sys` (copying packages from the live image's store, so no network is needed), installs the boot menu |
+| `sys` | Reads `config.star`, builds generations as ZFS boot environments, pairs state snapshots, switches, goes back, restores state; `sys iso` builds the live image |
+| package store | Starlark recipes, verified downloads, read-only `/store`, per-generation profiles with their caches built in (icons, module lists, the initramfs), binary caches, seed stores, garbage collection. Builds that need one run in a build root: a jail made of their dependencies, network off |
+| recipes | All of Artix's ~9,700 packages as prebuilt binaries; Vesktop from the AUR; OpenZFS (programs and kernel module, built in a build root) and ZFSBootMenu as our own |
+| `escapement-init` | PID 1: boots, mounts, unlocks swap, starts and supervises services, login prompts, clean shutdown; on the live image, starts the installer |
+| live image | `sys iso` from `live/config.star`: squashfs of the live generation and its store, dracut live initramfs, GRUB, hybrid UEFI image |
+| Titanium icons | Swiss-style icon theme (`cmd/titanium-icons`), with a tile for every app it has no icon for |
 | desktop, companion | Designed, not written. `sys` already writes the `desktop.json` and `companion.json` they will read |
+
+Nothing has booted on real hardware or in a virtual machine yet.
 
 ## sys
 
