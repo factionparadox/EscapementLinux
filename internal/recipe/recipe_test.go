@@ -155,3 +155,13 @@ package(name = "libc", version = "1", binary = "u", sha256 = "`+sum+`", needs = 
 		}
 	}
 }
+
+// Store paths end up in PATH-style lists (rustc puts its own folder on the
+// linker's PATH), so a version's epoch colon must not reach the name.
+func TestStoreNameHasNoColon(t *testing.T) {
+	r := &Recipe{Name: "rust", Version: "1:1.100.1-1"}
+	got := StoreName(r, "abc")
+	if got != "abc-rust-1_1.100.1-1" {
+		t.Fatalf("StoreName = %q, want abc-rust-1_1.100.1-1", got)
+	}
+}

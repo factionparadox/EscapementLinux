@@ -9,7 +9,7 @@ import (
 )
 
 // check.go holds the rules a config must follow beyond having the right
-// types. Every rule here exists so that a mistake is caught by `sys check`
+// types. Every rule here exists so that a mistake is caught by `wind check`
 // with a line number, rather than by a generation that won't boot.
 
 var (

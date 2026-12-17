@@ -37,7 +37,7 @@ func (s Set) ResolveWith(wanted []string, use func(pkg string) []string) ([]Reso
 }
 
 // ResolveExact is Resolve without the essentials: exactly the packages
-// named and what they need. sys uses it for tool sets (the image tools),
+// named and what they need. wind uses it for tool sets (the image tools),
 // which are not a generation.
 func (s Set) ResolveExact(wanted []string) ([]Resolved, error) {
 	return s.resolve(wanted, nil, false)

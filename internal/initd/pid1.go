@@ -70,11 +70,11 @@ func RunPID1() {
 
 // emergency gives the person a root shell on the console to repair the
 // system, then reboots when they leave it. Most repairs here are choosing an
-// older generation: `sys list`, `sys back`, then exit.
+// older generation: `wind list`, `wind back`, then exit.
 func (in *Init) emergency() {
 	fmt.Fprintln(in.Console, "\nEmergency shell. To go back to an earlier generation:")
-	fmt.Fprintln(in.Console, "  sys list")
-	fmt.Fprintln(in.Console, "  sys back")
+	fmt.Fprintln(in.Console, "  wind list")
+	fmt.Fprintln(in.Console, "  wind back")
 	fmt.Fprintln(in.Console, "Leave the shell (exit) to restart.")
 	_ = in.runInteractive("sh")
 	in.Shutdown(Reboot)

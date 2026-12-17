@@ -86,7 +86,7 @@ exec 'never' 'read'
 	}
 }
 
-// What sys writes, the init must read. This renders a real config with the
+// What wind writes, the init must read. This renders a real config with the
 // generation builder and reads the result back with the init's reader.
 func TestReadsWhatSysWrites(t *testing.T) {
 	cfg, err := config.LoadSource("config.star", []byte(`

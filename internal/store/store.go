@@ -63,7 +63,7 @@ type Store struct {
 
 // staleAfter is how old a scratch directory in .tmp must be before Open
 // treats it as left over from a run that stopped part-way. Builds can run
-// for hours, and another sys command (a gc, a second switch) may open the
+// for hours, and another wind command (a gc, a second switch) may open the
 // store while one is in progress, so only clearly abandoned scratch is
 // removed, never anything that might still be in use.
 const staleAfter = 48 * time.Hour
@@ -129,7 +129,7 @@ func (s *Store) TempDir(prefix string) (string, error) {
 }
 
 // Info is written into every entry as .escapement.json, recording what it
-// is and how it was made, for people and for `sys` to read later.
+// is and how it was made, for people and for `wind` to read later.
 type Info struct {
 	Name    string    `json:"name"`
 	Version string    `json:"version"`

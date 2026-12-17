@@ -9,7 +9,7 @@ import (
 )
 
 // installerConfig is exactly what the installer writes, so these tests
-// prove sys can read the installer's output.
+// prove wind can read the installer's output.
 func installerConfig(t *testing.T) []byte {
 	t.Helper()
 	return []byte(install.RenderConfig(install.Choices{

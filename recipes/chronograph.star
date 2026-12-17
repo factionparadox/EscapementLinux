@@ -15,7 +15,7 @@
 #   the rest (the EFI stub, its command line) unchanged
 #
 # The two sections are added again after the stub's own, each on a 4 KiB
-# boundary, as tools that build such images (ukify) do. sys boot install
+# boundary, as tools that build such images (ukify) do. wind boot install
 # copies the result to the EFI system partition.
 package(
     name = "chronograph",

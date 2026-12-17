@@ -40,7 +40,7 @@ type Jail struct {
 	Binds []string
 	// Net leaves the network reachable. Builds run without it.
 	Net bool
-	// Env is the whole environment inside; nothing of sys's own leaks in.
+	// Env is the whole environment inside; nothing of wind's own leaks in.
 	Env []string
 	// Dir is the working directory inside.
 	Dir string

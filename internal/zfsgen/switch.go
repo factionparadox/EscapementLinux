@@ -111,7 +111,7 @@ func Back(g Gen, withState bool) []Action {
 	if withState {
 		// /var can't be swapped while the running system is using it, so
 		// this only leaves a note on rpool/var. Early in the next boot,
-		// before /var is mounted, the init calls `sys boot restore-state`,
+		// before /var is mounted, the init calls `wind boot restore-state`,
 		// which reads the note and does the swap.
 		actions = append(actions, Action{
 			Title: fmt.Sprintf("Asking the next boot to restore state from generation %d", g.N),
@@ -123,7 +123,7 @@ func Back(g Gen, withState bool) []Action {
 
 // RestoreState returns the actions that replace /var with its state as it
 // was when generation n was made. It must run while /var is not mounted,
-// which is why the init does it early in boot rather than sys doing it
+// which is why the init does it early in boot rather than wind doing it
 // live. Nothing is thrown away:
 //
 //  1. today's /var is snapshotted, then renamed to rpool/retired/var-<time>,

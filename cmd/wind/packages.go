@@ -19,7 +19,7 @@ import (
 // override the ones that ship with the system. Those live inside the copy
 // of Escapement's source the escapement package carries, so that the
 // escapement recipe (local("..")) finds the same source on every system
-// and comes to the same hash: a system never has to rebuild sys to know
+// and comes to the same hash: a system never has to rebuild wind to know
 // it is up to date.
 const defaultRecipes = "/etc/escapement/recipes:/usr/share/escapement/src/recipes"
 
@@ -137,7 +137,7 @@ func realise(s *store.Store, p packagePlan) ([]string, error) {
 
 // ── commands ───────────────────────────────────────────────────────────
 
-// sys packages: every package the config comes to, and whether it is
+// wind packages: every package the config comes to, and whether it is
 // already in the store or would be fetched or built.
 func cmdPackages(args []string) error {
 	fs := flag.NewFlagSet("packages", flag.ExitOnError)
@@ -186,7 +186,7 @@ func cmdPackages(args []string) error {
 	return nil
 }
 
-// sys hash URL: download a file and print its SHA-256, for a recipe.
+// wind hash URL: download a file and print its SHA-256, for a recipe.
 func cmdHash(args []string) error {
 	if len(args) != 1 {
 		return fmt.Errorf("hash needs one URL")
@@ -199,7 +199,7 @@ func cmdHash(args []string) error {
 	return nil
 }
 
-// sys gc: remove store entries no generation uses.
+// wind gc: remove store entries no generation uses.
 func cmdGC(args []string) error {
 	fs := flag.NewFlagSet("gc", flag.ExitOnError)
 	root := fs.String("store", "/store", "where the package store is")
@@ -237,11 +237,11 @@ func cmdGC(args []string) error {
 	return nil
 }
 
-// sys cache export DIR: pack the store entries every generation uses into
+// wind cache export DIR: pack the store entries every generation uses into
 // DIR as .tar.gz files, ready to publish as a binary cache.
 func cmdCache(args []string) error {
 	if len(args) < 2 || args[0] != "export" {
-		return fmt.Errorf("usage: sys cache export DIR")
+		return fmt.Errorf("usage: wind cache export DIR")
 	}
 	fs := flag.NewFlagSet("cache export", flag.ExitOnError)
 	root := fs.String("store", "/store", "where the package store is")
@@ -269,8 +269,8 @@ func cmdCache(args []string) error {
 	return nil
 }
 
-// sys forget N: delete an old generation, its paired snapshots and its
-// claim on the store (sys gc then removes packages only it used).
+// wind forget N: delete an old generation, its paired snapshots and its
+// claim on the store (wind gc then removes packages only it used).
 func cmdForget(args []string) error {
 	fs := flag.NewFlagSet("forget", flag.ExitOnError)
 	root := fs.String("store", "/store", "where the package store is")
@@ -295,7 +295,7 @@ func cmdForget(args []string) error {
 	case g.Running:
 		return fmt.Errorf("generation %d is running; it can't be forgotten", n)
 	case g.Default:
-		return fmt.Errorf("generation %d is set to start next boot; `sys back` to another first", n)
+		return fmt.Errorf("generation %d is set to start next boot; `wind back` to another first", n)
 	}
 	if !*dry && !confirm(fmt.Sprintf("Delete generation %d for good?", n)) {
 		return fmt.Errorf("stopped; nothing was deleted")
@@ -314,7 +314,7 @@ func cmdForget(args []string) error {
 	if err := s.RemoveRoot(n); err != nil {
 		return err
 	}
-	fmt.Printf("Generation %d is gone. `sys gc` removes packages nothing else uses.\n", n)
+	fmt.Printf("Generation %d is gone. `wind gc` removes packages nothing else uses.\n", n)
 	return nil
 }
 
@@ -336,7 +336,7 @@ func size(b int64) string {
 func initBinary(st *store.Store, p packagePlan) string {
 	for _, r := range p.order {
 		if r.Recipe.Name == "escapement" {
-			return filepath.Join(st.Path(r.Name), "usr/bin/escapement-init")
+			return filepath.Join(st.Path(r.Name), "usr/bin/lark-init")
 		}
 	}
 	return ""

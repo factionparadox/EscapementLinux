@@ -96,7 +96,7 @@ func download(url, dir string) (sum, path string, err error) {
 }
 
 // HashURL downloads url and returns its SHA-256, for writing recipes:
-// `sys hash URL` prints what goes in a recipe's sha256 field. The file is
+// `wind hash URL` prints what goes in a recipe's sha256 field. The file is
 // thrown away afterwards.
 func HashURL(url string) (string, error) {
 	sum, path, err := download(url, os.TempDir())

@@ -1,0 +1,51 @@
+// fastfetch, as Escapement ships it: /etc/xdg/fastfetch/config.jsonc.
+//
+// The skylark is drawn in coloured half-block characters (skylark.ansi,
+// made by tools/termlogo), so it shows in every terminal: foot, the bare
+// console, over SSH. Terminals that can show pictures can have the sharp
+// version instead with `fastfetch -c escapement-image` (the preset beside
+// this file, installed in /usr/share/fastfetch/presets).
+//
+// Colours are Titanium's, written as ANSI codes: keys in mid grey, which
+// reads on both the light and the dark terminal theme, and the palette
+// strip at the bottom in place of the usual sixteen terminal colours. Red
+// appears only where Titanium puts it.
+//
+// A person's own ~/.config/fastfetch/config.jsonc replaces this file.
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "file-raw",
+    "source": "/usr/share/escapement/brand/skylark.ansi",
+    "padding": { "top": 0, "left": 1, "right": 3 }
+  },
+  "display": {
+    "separator": "  ",
+    "key": { "width": 8 },
+    "color": { "keys": "38;2;138;143;148" }
+  },
+  "modules": [
+    "title",
+    { "type": "separator", "string": "─" },
+    { "type": "os", "key": "OS" },
+    { "type": "kernel", "key": "Kernel" },
+    // PID 1's name, which is lark-init
+    { "type": "initsystem", "key": "Init" },
+    // Which generation is running: Escapement's own line
+    { "type": "command", "key": "Gen", "text": "wind current generation" },
+    // fastfetch counts pacman's database, which Escapement doesn't have;
+    // wind counts the packages in the running profile instead
+    { "type": "command", "key": "Pkgs", "text": "printf '%s (wind)' \"$(wind current packages)\"" },
+    { "type": "wm", "key": "WM" },
+    { "type": "shell", "key": "Shell" },
+    { "type": "terminal", "key": "Term" },
+    { "type": "memory", "key": "Memory" },
+    { "type": "disk", "key": "Disk", "folders": "/" },
+    "break",
+    // Titanium's palette: red, then graphite to light grey
+    {
+      "type": "custom",
+      "format": "{#38;2;226;35;26}███ {#38;2;58;62;66}███ {#38;2;110;115;120}███ {#38;2;138;143;148}███ {#38;2;194;198;202}███"
+    }
+  ]
+}

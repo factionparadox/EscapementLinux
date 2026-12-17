@@ -52,7 +52,7 @@ type File struct {
 type Tree map[string]File
 
 // ManifestPath is where each generation records what it is. It is written
-// last, and it is how a later sys knows which files a generation manages
+// last, and it is how a later wind knows which files a generation manages
 // (so it never touches a file it didn't make).
 const ManifestPath = "etc/escapement/generation.json"
 
@@ -189,7 +189,7 @@ func (t Tree) Write(root string) error {
 
 // Read loads the tree a generation manages from the directory root, using
 // its manifest to know which files are managed. It returns the manifest
-// too. A root with no manifest (not built by sys) is an error.
+// too. A root with no manifest (not built by wind) is an error.
 func Read(root string) (Tree, *Manifest, error) {
 	b, err := os.ReadFile(filepath.Join(root, ManifestPath))
 	if err != nil {
@@ -254,7 +254,7 @@ func copyFile(src, dst string, mode fs.FileMode) error {
 // initramfs images, from the store) are copied into /boot, where the boot
 // menu looks for them.
 // WithInit puts a real copy of the init at /sbin/init, from bin (a path
-// reachable now), in place of the link to /usr/bin/escapement-init. The
+// reachable now), in place of the link to /usr/bin/lark-init. The
 // initramfs checks that the new root has an /sbin/init it can run before
 // it hands over, and it does so before the new root's /usr (a link into
 // /store) can be followed: a link would fail that check, a file passes.

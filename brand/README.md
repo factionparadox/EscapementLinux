@@ -1,0 +1,38 @@
+# The skylark
+
+Escapement's mark: a skylark standing on an escape wheel.
+
+The skylark rises almost straight up as it sings, which is Escapement's
+Z axis of time, and its name is the end of Starlark, the language
+`config.star` is written in. The escape wheel is the part of a watch that
+lets the movement go one tick at a time. Three greys and one red, as
+Titanium: the red squares are the lark's eye and the wheel's arbor. The
+init, `lark-init`, is named after it.
+
+| File | What it is | Made from |
+|---|---|---|
+| `skylark.svg` | the master drawing, on its titanium-paper tile | drawn by hand |
+| `skylark.png` | 512 × 512, for fastfetch's image preset and anything wanting a bitmap | `rsvg-convert -w 512 -h 512 skylark.svg -o skylark.png` |
+| `skylark.ansi` | the terminal version: 36 columns by 18 rows of coloured half-blocks | `go run ./tools/termlogo -in brand/skylark.png -size 36 -out brand/skylark.ansi` |
+| `fastfetch/config.jsonc` | fastfetch's system-wide config, with the block-character skylark | written by hand |
+| `fastfetch/escapement-image.jsonc` | `fastfetch -c escapement-image`: the picture, by sixel | written by hand |
+
+After changing the drawing, remake the PNG and then the terminal version
+from it, in that order. `tools/termlogo -preview FILE.png` draws what a
+terminal will show, for checking it without one.
+
+## Palette
+
+| | |
+|---|---|
+| `#EEEFF0` | titanium paper (the tile) |
+| `#C2C6CA` | light grey: the breast |
+| `#8A8F94` | mid grey: the wheel |
+| `#6E7378` | dark grey: head, wing coverts, streaks, hub |
+| `#3A3E42` | graphite: back, tail, crest, beak, legs |
+| `#E2231A` | red: eye and arbor, nothing else |
+
+## Rules
+
+Edges are straight and corners square; nothing is a dot or a pill (the
+breast streaks are dashes). Red appears only as the two squares.

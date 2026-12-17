@@ -1,27 +1,32 @@
-// Command sys builds and switches Escapement generations from config.star.
+// Command wind builds and switches Escapement generations from config.star.
 //
-//	sys check              is the config valid?
-//	sys diff               what would the next generation change?
-//	sys build [DIR]        write the next generation's files into DIR to look at
-//	sys switch             make the next generation and boot into it next time
-//	sys list               every generation, with the default and running ones marked
-//	sys back [N]           boot generation N (default: the one before) next time
+// It is named for winding a watch, which is what gives a movement its
+// power, and for what the skylark flies on. `wind back` returns to an
+// earlier generation.
+//
+//	wind check              is the config valid?
+//	wind diff               what would the next generation change?
+//	wind build [DIR]        write the next generation's files into DIR to look at
+//	wind switch             make the next generation and boot into it next time
+//	wind list               every generation, with the default and running ones marked
+//	wind current            the running generation number and package count
+//	wind back [N]           boot generation N (default: the one before) next time
 //	  --with-state         …and bring back /var as it was in generation N
-//	sys forget N           delete an old generation for good
+//	wind forget N           delete an old generation for good
 //
 // Packages:
 //
-//	sys packages           every package the config comes to, and its status
-//	sys gc                 remove store entries no generation uses
-//	sys hash URL           print a download's SHA-256, for writing a recipe
-//	sys cache export DIR   pack the store's entries for publishing as a cache
-//	sys iso                build the live image (from live/config.star)
+//	wind packages           every package the config comes to, and its status
+//	wind gc                 remove store entries no generation uses
+//	wind hash URL           print a download's SHA-256, for writing a recipe
+//	wind cache export DIR   pack the store's entries for publishing as a cache
+//	wind iso                build the live image (from live/config.star)
 //
 // Used by the installer and the init, rarely by hand:
 //
-//	sys install --root DIR --config FILE   write generation 1 into a new system
-//	sys boot install --esp DIR             put the boot menu on the EFI partition
-//	sys boot restore-state                 carry out a pending `back --with-state`
+//	wind install --root DIR --config FILE   write generation 1 into a new system
+//	wind boot install --esp DIR             put the boot menu on the EFI partition
+//	wind boot restore-state                 carry out a pending `back --with-state`
 //
 // Every command that changes anything takes --dry-run, which prints what it
 // would do instead.
@@ -69,6 +74,8 @@ func main() {
 		err = cmdBack(args)
 	case "forget":
 		err = cmdForget(args)
+	case "current":
+		err = cmdCurrent(args)
 	case "packages":
 		err = cmdPackages(args)
 	case "gc":
@@ -87,18 +94,18 @@ func main() {
 		usage()
 		return
 	default:
-		fmt.Fprintf(os.Stderr, "sys: no command %q\n\n", cmd)
+		fmt.Fprintf(os.Stderr, "wind: no command %q\n\n", cmd)
 		usage()
 		os.Exit(2)
 	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "sys:", err)
+		fmt.Fprintln(os.Stderr, "wind:", err)
 		os.Exit(1)
 	}
 }
 
 func usage() {
-	fmt.Fprint(os.Stderr, `Usage: sys COMMAND
+	fmt.Fprint(os.Stderr, `Usage: wind COMMAND
 
   check            check config.star for mistakes
   diff             show what the next generation would change
@@ -108,6 +115,7 @@ func usage() {
   back [N]         start generation N at the next boot (default: the previous one)
                    --with-state  also bring back /var as it was then
   forget N         delete an old generation for good
+  current          the running generation and how many packages it has
 
   packages         list the packages the config comes to
   gc               remove packages no generation uses
@@ -137,7 +145,7 @@ func load(path string, now time.Time) (*config.Config, generation.Tree, error) {
 }
 
 // current reads the running generation's files from /. If / wasn't built
-// by sys (say, in the installer's live system) it returns an empty tree,
+// by wind (say, in the installer's live system) it returns an empty tree,
 // so everything shows as added.
 func current() (generation.Tree, *generation.Manifest) {
 	t, m, err := generation.Read("/")
@@ -264,7 +272,7 @@ func cmdBuild(args []string) error {
 		return err
 	}
 	fmt.Printf("Wrote the next generation's %d files into %s to look at.\n", len(tree), out)
-	fmt.Println("Nothing on the system changed. `sys switch` makes it for real.")
+	fmt.Println("Nothing on the system changed. `wind switch` makes it for real.")
 	return nil
 }
 
@@ -354,7 +362,7 @@ func cmdSwitch(args []string) error {
 		return nil
 	}
 	fmt.Printf("\nGeneration %d is ready and will start at the next boot.\n", n)
-	fmt.Printf("If anything is wrong, `sys back` returns to generation %d.\n", n-1)
+	fmt.Printf("If anything is wrong, `wind back` returns to generation %d.\n", n-1)
 	return nil
 }
 
@@ -494,7 +502,7 @@ func cmdBoot(args []string) error {
 	return fmt.Errorf("boot has no command %q", args[0])
 }
 
-// bootRestoreState carries out a `sys back --with-state` request. The init
+// bootRestoreState carries out a `wind back --with-state` request. The init
 // runs it early in boot, before /var is mounted. With no request pending
 // it does nothing, so it is safe to run on every boot.
 func bootRestoreState(args []string) error {

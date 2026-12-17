@@ -1,5 +1,5 @@
 // artix2star writes Escapement recipes for every package in Artix Linux's
-// repositories, so that sys can install any of them from Artix's prebuilt
+// repositories, so that wind can install any of them from Artix's prebuilt
 // binaries.
 //
 //	go run ./tools/artix2star
@@ -19,7 +19,7 @@
 // newer one arrives; the archive never does, so a recipe written today
 // still downloads in a year and a generation can always be rebuilt.
 //
-// Only Artix's packages are used, never pacman: sys downloads, checks and
+// Only Artix's packages are used, never pacman: wind downloads, checks and
 // unpacks them into /store itself.
 package main
 

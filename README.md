@@ -3,7 +3,7 @@ Experimental Linux Distribution designed to be Immutable/Atomic/Declarative, wri
 
 - **No systemd.** Its own init with readable rc scripts and service supervision.
 - **One config, in Starlark.** The whole system is described in `config.star`.
-  Change it, run `sys switch`, and a new generation is built.
+  Change it, run `wind switch`, and a new generation is built.
 - **Generations are ZFS boot environments,** each paired with a snapshot of
   system state, so going back restores the system *and* the data it had.
   Your home and your logs are never rolled back without asking.
@@ -14,7 +14,9 @@ Experimental Linux Distribution designed to be Immutable/Atomic/Declarative, wri
   leaves the computer.
 
 The name comes from the part of a clock that lets time move forward one exact
-step at a time.
+step at a time. Its mark is a skylark standing on an escape wheel
+(`brand/`); the init, `lark-init`, is named after it, and `wind`, the tool
+that builds the system, after what winds a watch and what a lark flies on.
 
 ## Status
 
@@ -22,33 +24,36 @@ Early. What exists so far:
 
 | Part | State |
 |---|---|
-| `escapement-install` | TUI installer: loads ZFS, partitions, creates the pool and datasets, writes the first `config.star`, builds generation 1 with `sys` (copying packages from the live image's store, so no network is needed), installs the boot menu |
-| `sys` | Reads `config.star`, builds generations as ZFS boot environments, pairs state snapshots, switches, goes back, restores state; `sys iso` builds the live image |
+| `escapement-install` | TUI installer: loads ZFS, partitions, creates the pool and datasets, writes the first `config.star`, builds generation 1 with `wind` (copying packages from the live image's store, so no network is needed), installs the boot menu |
+| `wind` | Reads `config.star`, builds generations as ZFS boot environments, pairs state snapshots, switches, goes back, restores state; `wind iso` builds the live image |
 | package store | Starlark recipes, verified downloads, read-only `/store`, per-generation profiles with their caches built in (icons, module lists, the initramfs), binary caches, seed stores, garbage collection. Builds that need one run in a build root: a jail made of their dependencies, network off |
-| recipes | All of Artix's ~9,700 packages as prebuilt binaries; Vesktop from the AUR; OpenZFS (programs and kernel module, built in a build root) and the Chronograph (the boot menu: ZFSBootMenu, renamed) as our own |
-| `escapement-init` | PID 1: boots, mounts, unlocks swap, starts and supervises services, login prompts, clean shutdown; on the live image, starts the installer |
+| recipes | All of Artix's ~9,700 packages as prebuilt binaries; Vesktop from the AUR; as our own: the kernel, OpenZFS (programs and kernel module) and the Chronograph (the boot menu: ZFSBootMenu, renamed) |
+| kernel | Our own: Linux from kernel.org, mainline stable, general configuration (`recipes/kernel.star`, `recipes/kernel/config`). A new version is a one-line change; ZFS's module is rebuilt to match |
+| `lark-init` | PID 1: boots, mounts, unlocks swap, starts and supervises services, login prompts, clean shutdown; on the live image, starts the installer |
 | the Chronograph | The boot menu: ZFSBootMenu's release image, renamed inside, listing every generation |
-| live image | `sys iso` from `live/config.star`: squashfs of the live generation and its store, dracut live initramfs, GRUB, hybrid UEFI image |
+| live image | `wind iso` from `live/config.star`: squashfs of the live generation and its store, dracut live initramfs, GRUB, hybrid UEFI image |
+| the skylark | The mark (`brand/`), and fastfetch's logo: block characters in any terminal, the picture in sixel ones; fastfetch shows the running generation and package count through `wind current` |
 | Titanium icons | Swiss-style icon theme (`cmd/titanium-icons`), with a tile for every app it has no icon for |
-| desktop, companion | Designed, not written. `sys` already writes the `desktop.json` and `companion.json` they will read |
+| desktop, companion | Designed, not written. `wind` already writes the `desktop.json` and `companion.json` they will read |
 
-Tested end to end in a virtual machine (QEMU, UEFI): `sys iso` builds the
+Tested end to end in a virtual machine (QEMU, UEFI): `wind iso` builds the
 live image, it boots into the installer, the installer puts Escapement on
 a disk with no network (every package copied from the image), and the
 installed system starts through the Chronograph, mounts its datasets and
-lets its person log in, with `sys list` showing generation 1. Not yet
+lets its person log in, with `wind list` showing generation 1. Not yet
 tried on real hardware.
 
-## sys
+## wind
 
 ```
-sys check                 is config.star valid? (errors give the line)
-sys diff                  what would the next generation change?
-sys build [DIR]           write the next generation's files into DIR to look at
-sys switch                make the next generation; it starts at the next boot
-sys list                  every generation; ● running and default, → starts next
-sys back [N]              start generation N next boot (default: the previous one)
-sys back N --with-state   …and bring /var back as it was in generation N
+wind check                 is config.star valid? (errors give the line)
+wind diff                  what would the next generation change?
+wind build [DIR]           write the next generation's files into DIR to look at
+wind switch                make the next generation; it starts at the next boot
+wind list                  every generation; ● running and default, → starts next
+wind back [N]              start generation N next boot (default: the previous one)
+wind back N --with-state   …and bring /var back as it was in generation N
+wind current               the running generation and how many packages it has
 ```
 
 Everything that changes the system takes `--dry-run`. Questions are
@@ -62,11 +67,11 @@ still boots what it did before.
 
 Going back with `--with-state` never destroys anything: today's `/var` is
 snapshotted and moved to `rpool/retired/`, and a clone of `var@gen-N`
-takes its place. Your home is never rolled back by `sys back`.
+takes its place. Your home is never rolled back by `wind back`.
 
 ## Packages
 
-Every package comes from a recipe in Starlark, in `recipes/`, and `sys`
+Every package comes from a recipe in Starlark, in `recipes/`, and `wind`
 installs it into `/store` itself. pacman, makepkg and Flatpak are never on
 the system. Packages come from three places:
 
@@ -95,7 +100,7 @@ building it. Build helpers for our own recipes: `configure()`, `meson()`,
 `pkgbuild()` for PKGBUILDs, and `script()` for anything else. Optional
 features are USE flags: `use("nls", "wayland")` in config.star, or
 `use("vulkan", package = "mesa")` for one package. Every download is
-checked against its `sha256` (`sys hash URL` prints it), and builds of
+checked against its `sha256` (`wind hash URL` prints it), and builds of
 downloaded source run with the network cut off. PKGBUILDs were written to
 run inside an Arch system and can reach outside the package they build,
 so they only build inside an Escapement build root, never straight on your
@@ -105,7 +110,7 @@ Where a package's files come from, in order:
 
 1. already in `/store`;
 2. a binary cache listed in `storage(caches = […])`: prebuilt entries,
-   published with `sys cache export DIR` and uploaded anywhere that serves
+   published with `wind cache export DIR` and uploaded anywhere that serves
    files;
 3. downloaded (prebuilt packages) or built on the machine from its recipe.
    A package only used to build another (gcc, for zfs-kmod) is fetched
@@ -115,15 +120,15 @@ Each package lands read-only in `/store/<hash>-<name>-<version>`, where the
 hash covers its recipe and everything it was built with, so changing anything makes
 a new entry and never touches one a generation is using. A generation's
 `/usr` is its *profile*: one merged view of exactly its packages. Two
-packages providing the same file is an error naming both. `sys gc` removes
-entries no generation uses; `sys forget N` deletes an old generation.
+packages providing the same file is an error naming both. `wind gc` removes
+entries no generation uses; `wind forget N` deletes an old generation.
 
 ## The init
 
-`escapement-init` is process 1. It reads only what `sys` wrote
+`lark-init` is process 1. It reads only what `wind` wrote
 (`/etc/escapement/rc.conf` and one rc script per service) and carries it
 out: mount the basics, set the hostname, start the device manager, restore
-state if `sys back --with-state` asked, mount the ZFS datasets, unlock and
+state if `wind back --with-state` asked, mount the ZFS datasets, unlock and
 turn on swap, set the keymap, start services in order, put login prompts on
 tty1 to tty3.
 
@@ -133,13 +138,13 @@ Each service runs as its own user, in its own session, with output in
 is given up on rather than left to crash-loop.
 
 ```
-escapement-init status          every service, its state, pid and last exit
-escapement-init restart NAME    also start, stop
+lark-init status          every service, its state, pid and last exit
+lark-init restart NAME    also start, stop
 reboot / poweroff / halt        stop services last-first, then shut down
 ```
 
 Control goes through a root-only socket at `/run/escapement/init.sock`.
-If booting fails, the init drops to an emergency shell where `sys back`
+If booting fails, the init drops to an emergency shell where `wind back`
 returns to the previous generation.
 
 ### config.star

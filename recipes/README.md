@@ -1,6 +1,6 @@
 # Recipes
 
-Each `.star` file declares packages with `package(…)`. `sys` reads every
+Each `.star` file declares packages with `package(…)`. `wind` reads every
 `.star` file under `/etc/escapement/recipes` (yours, which win) and
 `/usr/share/escapement/src/recipes` (these, shipped with the system), folders
 included, except anything in a `pending/` folder.
@@ -36,7 +36,7 @@ PKGBUILDs only build inside an Escapement build root.
 
 ## Writing one
 
-Find the release archive, get its checksum with `sys hash URL`, and write a
+Find the release archive, get its checksum with `wind hash URL`, and write a
 recipe like `zfs.star`. `deps` are what it builds with; `needs` are what it
 needs to run, which go into the generation with it. Optional features are
 `flags = […]`, turned on in config.star with `use(…)`. The caches that span

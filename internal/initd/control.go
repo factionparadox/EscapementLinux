@@ -133,7 +133,7 @@ func roughly(d time.Duration) string {
 }
 
 // Ask sends one request to the running init and copies its reply to w.
-// This is the client side, used by `escapement-init status`, reboot and
+// This is the client side, used by `lark-init status`, reboot and
 // the rest.
 func Ask(path, req string, w io.Writer) error {
 	conn, err := net.Dial("unix", path)

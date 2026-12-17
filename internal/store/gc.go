@@ -11,7 +11,7 @@ import (
 
 // Roots: every generation records which store entries it uses in
 // /store/.roots/gen-<N>, one name per line. An entry listed in any root is
-// in use and is never removed. sys writes a generation's root when it makes
+// in use and is never removed. wind writes a generation's root when it makes
 // the generation, and deletes it when the generation is forgotten.
 
 // WriteRoot records the store entries generation n uses.
@@ -67,7 +67,7 @@ type Garbage struct {
 }
 
 // Unused lists store entries that no generation's root mentions. It finds;
-// it doesn't remove: Collect does that, so `sys gc --dry-run` can show the
+// it doesn't remove: Collect does that, so `wind gc --dry-run` can show the
 // list first.
 func (s *Store) Unused() ([]Garbage, error) {
 	used, err := s.inUse()

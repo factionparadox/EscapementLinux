@@ -192,10 +192,16 @@ func StoreName(r *Recipe, hash string) string {
 	return fmt.Sprintf("%s-%s-%s", hash, r.Name, safeVersion(r.Version))
 }
 
-// safeVersion keeps a version usable in a file name.
+// safeVersion keeps a version usable in a file name, and in a path that
+// may end up in a list. A colon in particular must go: Arch versions carry
+// an epoch (rust is 1:1.100.1-1), and a store path with a colon in it
+// breaks every PATH-style list it is joined into, which is how rustc
+// failed while building the kernel. Swapped characters become _; the hash
+// in front is what identifies the entry, so nothing depends on the exact
+// spelling.
 func safeVersion(v string) string {
 	return strings.Map(func(c rune) rune {
-		if c == '/' || c == ' ' {
+		if c == '/' || c == ' ' || c == ':' {
 			return '_'
 		}
 		return c

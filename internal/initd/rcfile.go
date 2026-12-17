@@ -4,7 +4,7 @@
 //
 // It does not decide anything itself. Every choice (hostname, keymap,
 // which services, in what order, as whom, restarted how) was made in
-// config.star and written by sys into /etc/escapement/rc.conf and one rc
+// config.star and written by wind into /etc/escapement/rc.conf and one rc
 // script per service. The init only reads those files and carries them out.
 //
 // Files:
@@ -25,7 +25,7 @@ import (
 	"strings"
 )
 
-// The files sys writes for the init, relative to the root.
+// The files wind writes for the init, relative to the root.
 const (
 	RCConf      = "/etc/escapement/rc.conf"
 	ServicesDir = "/etc/escapement/services"
@@ -37,7 +37,7 @@ const (
 // script is the "export" or "exec" lines: the init never runs or evaluates
 // anything to read settings.
 //
-// Values follow the shell rules sys writes them with: single-quoted
+// Values follow the shell rules wind writes them with: single-quoted
 // strings, where '\” stands for a quote inside the value, or plain words
 // without quotes (like yes and no).
 func ReadSettings(r io.Reader) (map[string]string, error) {
@@ -94,7 +94,7 @@ func isName(s string) bool {
 	return true
 }
 
-// unquote undoes the quoting sys's shq applies. A value is a run of pieces,
+// unquote undoes the quoting wind's shq applies. A value is a run of pieces,
 // each either '…' (taken literally) or \' (a quote) or plain characters
 // with no spaces. So 'it'\”s' is it's.
 func unquote(s string) (string, error) {

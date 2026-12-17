@@ -11,7 +11,7 @@ import (
 )
 
 // config.go writes the new system's first config.star. That file is the
-// single source of truth for the system from then on: sys builds every
+// single source of truth for the system from then on: wind builds every
 // generation from it, and the person edits it to change anything. So it is
 // laid out to be read by a person, with defaults written out in full rather
 // than left implicit.
@@ -42,7 +42,7 @@ func RenderConfig(c Choices, now time.Time) string {
 
 	w("# Escapement system config\n")
 	w("# Written by the installer on %s.\n", now.Format("2 January 2006"))
-	w("# Edit this file, then run `sys switch` to build a new generation.\n\n")
+	w("# Edit this file, then run `wind switch` to build a new generation.\n\n")
 
 	w("system(\n")
 	w("    hostname = %s,\n", q(c.Hostname))

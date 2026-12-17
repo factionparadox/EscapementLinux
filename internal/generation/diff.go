@@ -152,7 +152,7 @@ func PackageChanges(old, new []string) (added, removed []string) {
 
 // Summary is a one-line description of a generation compared with the one
 // before it, e.g. "+steam, −vesktop, 3 files changed". It is stored on the
-// boot environment so the boot menu and `sys list` can show it.
+// boot environment so the boot menu and `wind list` can show it.
 func Summary(changes []Change, oldPkgs, newPkgs []string) string {
 	added, removed := PackageChanges(oldPkgs, newPkgs)
 	var parts []string

@@ -43,7 +43,7 @@ func List() ([]Gen, error) {
 }
 
 // parseList reads `zfs list -H` output. Datasets without a generation
-// number (ROOT itself, or anything not made by sys) are skipped. ZFS prints
+// number (ROOT itself, or anything not made by wind) are skipped. ZFS prints
 // "-" for a property that isn't set, which becomes "".
 func parseList(out string) []Gen {
 	var gens []Gen
@@ -135,7 +135,7 @@ func Find(gens []Gen, n int) (Gen, error) {
 	return Gen{}, fmt.Errorf("there is no generation %d (there are: %s)", n, strings.Join(have, ", "))
 }
 
-// PendingRestore returns the generation a `sys back --with-state` asked the
+// PendingRestore returns the generation a `wind back --with-state` asked the
 // next boot to restore /var from (as "gen-N"), or "" if nothing is pending.
 func PendingRestore() (string, error) {
 	out, err := exec.Command("zfs", "get", "-H", "-o", "value", PropRestoreVar, Pool+"/var").Output()

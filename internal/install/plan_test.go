@@ -70,7 +70,7 @@ func TestPlanOrderAndTargets(t *testing.T) {
 		"rpool/ROOT/gen-1",
 		"bootfs=rpool/ROOT/gen-1",
 		"config.star",
-		"sys install",
+		"wind install",
 		"rpool/var@gen-1",
 		"rpool/home@gen-1",
 		"zpool export rpool",

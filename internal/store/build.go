@@ -338,7 +338,7 @@ func (s *Store) buildEnv(out, work string, depEntries map[string]string, deps []
 			"PKG_CONFIG_PATH="+strings.Join(pcs, ":"),
 		)
 	}
-	// Downloads in local builds go through the same proxy as sys itself.
+	// Downloads in local builds go through the same proxy as wind itself.
 	for _, k := range []string{"HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY", "https_proxy", "http_proxy", "no_proxy", "SSL_CERT_FILE"} {
 		if v := os.Getenv(k); v != "" {
 			env = append(env, k+"="+v)

@@ -14,7 +14,7 @@ import (
 	"github.com/factionparadox/EscapementLinux/internal/store"
 )
 
-// sys iso builds Escapement's live image: a USB stick or DVD image that
+// wind iso builds Escapement's live image: a USB stick or DVD image that
 // boots (UEFI) into the installer.
 //
 // The live system is an ordinary generation, made from a config.star with
@@ -32,13 +32,13 @@ import (
 //	└─ (EFI partition)       GRUB, built as one EFI file, which starts them
 //
 // The live image's /store is also what the installer copies packages from
-// (sys install --seed /store), so an install like the image's own needs no
+// (wind install --seed /store), so an install like the image's own needs no
 // network at all.
 //
 // Everything is made with tools from the store (dracut from the live
 // generation itself; squashfs-tools, xorriso, GRUB, dosfstools and mtools in
 // a jail of their own), so the machine making the image needs nothing but
-// sys, root, and a network connection for the first download.
+// wind, root, and a network connection for the first download.
 func cmdISO(args []string) error {
 	fs := flag.NewFlagSet("iso", flag.ExitOnError)
 	path := fs.String("config", "live/config.star", "the live system's config.star")
@@ -135,7 +135,7 @@ func cmdISO(args []string) error {
 	// ── The live initramfs, made by the live system's own dracut ───────
 	// dmsquash-live finds the device labelled ESCAPEMENT, mounts
 	// LiveOS/squashfs.img from it, puts an overlay in RAM on top and
-	// starts /sbin/init (escapement-init) from there.
+	// starts /sbin/init (lark-init) from there.
 	fmt.Println("Making the live initramfs")
 	jailDir := st.InJail(dir)
 	var workBind []string

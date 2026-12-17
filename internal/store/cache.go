@@ -21,7 +21,7 @@ import (
 // that recipe would have made, so the cache can be used instead of
 // building, and anyone with the same recipes gets the same packages.
 //
-// Publishing one needs nothing but files: `sys cache export DIR` writes
+// Publishing one needs nothing but files: `wind cache export DIR` writes
 // the entries a generation uses into DIR, ready to upload anywhere that
 // serves files (a GitHub release, a web server, a USB stick).
 //

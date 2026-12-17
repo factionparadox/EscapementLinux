@@ -253,7 +253,7 @@ func (l *loader) pkg(t *starlark.Thread, b *starlark.Builtin, args starlark.Tupl
 	// Downloads must carry a checksum. Local sources are hashed instead,
 	// and each of sources carries its own.
 	if r.Kind != KindLocal && r.Sources == nil && !sha256Re.MatchString(r.SHA256) {
-		return nil, fmt.Errorf("package %q: sha256 must be the archive's 64-character SHA-256 (sys hash URL prints it)", r.Name)
+		return nil, fmt.Errorf("package %q: sha256 must be the archive's 64-character SHA-256 (wind hash URL prints it)", r.Name)
 	}
 
 	if deps != nil {
@@ -341,7 +341,7 @@ func HashDir(dir string) (string, error) {
 		// Escapement's source is a profile, a tree of links into the
 		// escapement package; it must hash the same as the source tree
 		// it was copied from, or a running system would think its own
-		// sys needed rebuilding.
+		// wind needed rebuilding.
 		if info.Mode()&fs.ModeSymlink != 0 {
 			if fi, err := os.Stat(p); err == nil && fi.Mode().IsRegular() {
 				info = fi
@@ -403,7 +403,7 @@ func buildFetch(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kw
 		return nil, err
 	}
 	if !sha256Re.MatchString(sum) {
-		return nil, fmt.Errorf("fetch(%q): sha256 must be the file's 64-character SHA-256 (sys hash URL prints it)", url)
+		return nil, fmt.Errorf("fetch(%q): sha256 must be the file's 64-character SHA-256 (wind hash URL prints it)", url)
 	}
 	return starlarkstruct.FromStringDict(starlark.String("fetch"), starlark.StringDict{
 		"url": starlark.String(url), "sha256": starlark.String(sum), "name": starlark.String(name),
@@ -454,7 +454,7 @@ func sourceOf(st *starlarkstruct.Struct) (Source, error) {
 // pacmanScript installs an Arch-format package (as Artix publishes them)
 // that the store has already unpacked into $SRC. The package's files go
 // into $OUT as they are; pacman's own records (.PKGINFO, .MTREE, the
-// build details and any install script) are left behind, since sys and
+// build details and any install script) are left behind, since wind and
 // the store do their jobs. The script runs in $SRC itself: a package that
 // only has usr/ in it must not be mistaken for an archive with one
 // top-level folder.

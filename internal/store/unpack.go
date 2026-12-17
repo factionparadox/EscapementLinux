@@ -37,7 +37,7 @@ import (
 //   - hard links may only point at a file already unpacked, inside;
 //   - files keep their permissions, setuid and setgid included (passwd
 //     and su need them), but not their owner: everything belongs to root,
-//     who runs sys;
+//     who runs wind;
 //   - device files, FIFOs and anything else are skipped: no package needs
 //     them, and making them needs privileges a package shouldn't use.
 

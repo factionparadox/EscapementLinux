@@ -4,9 +4,10 @@
 #
 #   zfs       the programs (zfs, zpool, zed, mount.zfs) and libraries,
 #             plus the dracut module that lets an initramfs import the pool;
-#   zfs-kmod  the kernel module, built against Artix's kernel headers.
+#   zfs-kmod  the kernel module, built against Escapement's own kernel
+#             (recipes/kernel.star).
 #
-# zfs-kmod depends on linux-headers, so a new kernel gives it a new hash and
+# zfs-kmod depends on kernel-headers, so a new kernel gives it a new hash and
 # it is built again to match: the module always fits the kernel it boots
 # with. Both are written in PKGBUILD style and build inside an Escapement
 # build root; once built, they go into the binary cache like everything
@@ -61,16 +62,16 @@ package() {
 package(
     name = "zfs-kmod",
     version = ZFS_VERSION,
-    description = "OpenZFS's kernel module, for Artix's kernel",
+    description = "OpenZFS's kernel module, for Escapement's kernel",
     homepage = "https://openzfs.org",
     sources = [ZFS_SOURCE],
-    deps = ["base", "base-devel", "linux-headers"],
+    deps = ["base", "base-devel", "kernel-headers"],
     build = pkgbuild(r"""
 pkgname=zfs-kmod
 pkgver=2.4.5
 
 # The kernel the headers are for: the one folder in /usr/lib/modules that
-# has a build/ link (linux-headers').
+# has a build/ folder (kernel-headers').
 kver() {
     for d in /usr/lib/modules/*/build; do basename "$(dirname "$d")"; return; done
 }

@@ -78,7 +78,7 @@ func (in *Init) Boot() error {
 			if rc["live"] == "yes" {
 				return nil
 			}
-			return in.run("sys", "boot", "restore-state")
+			return in.run("wind", "boot", "restore-state")
 		}},
 		// Mounts every dataset whose canmount allows it: /store, /var,
 		// /var/log and /home. The running generation is already at /.
@@ -227,7 +227,7 @@ func (in *Init) runInteractive(argv ...string) error {
 	return nil
 }
 
-// startServices starts the services rc.conf lists, in its order (sys has
+// startServices starts the services rc.conf lists, in its order (wind has
 // already put each one after everything in its "after" list).
 func (in *Init) startServices(rc map[string]string) {
 	names := strings.Fields(rc["services"])

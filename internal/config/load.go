@@ -28,7 +28,7 @@ func LoadSource(name string, src []byte) (*Config, error) {
 	l := newLoader()
 
 	// print() in a config goes nowhere rather than to the terminal, so a
-	// stray debugging print can't garble sys's own output.
+	// stray debugging print can't garble wind's own output.
 	thread := &starlark.Thread{Name: name, Print: func(*starlark.Thread, string) {}}
 
 	// These are the only names a config can call. Anything else is an

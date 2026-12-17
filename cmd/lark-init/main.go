@@ -1,12 +1,13 @@
-// Command escapement-init is Escapement's init.
+// Command lark-init is Escapement's init, named for the skylark:
+// the first thing awake, as the init is the first thing running at boot.
 //
 // Started by the kernel as process 1, it brings the system up and watches
 // its services. Started any other way, it is the tool for talking to the
 // running init:
 //
-//	escapement-init status
-//	escapement-init start|stop|restart NAME
-//	escapement-init reboot|poweroff|halt
+//	lark-init status
+//	lark-init start|stop|restart NAME
+//	lark-init reboot|poweroff|halt
 //
 // When installed, reboot, poweroff and halt are links to this program, so
 // typing `reboot` works as anyone would expect. It tells which it was run
@@ -36,11 +37,11 @@ func main() {
 	}
 
 	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, "Usage: escapement-init status | start NAME | stop NAME | restart NAME | reboot | poweroff | halt")
+		fmt.Fprintln(os.Stderr, "Usage: lark-init status | start NAME | stop NAME | restart NAME | reboot | poweroff | halt")
 		os.Exit(2)
 	}
 	if err := initd.Ask(initd.SocketPath, strings.Join(args, " "), os.Stdout); err != nil {
-		fmt.Fprintln(os.Stderr, "escapement-init:", err)
+		fmt.Fprintln(os.Stderr, "lark-init:", err)
 		os.Exit(1)
 	}
 }

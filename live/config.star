@@ -1,6 +1,6 @@
 # The live image: what the Escapement USB stick boots into. Built with
 #
-#     sys iso
+#     wind iso
 #
 # It is an ordinary generation, made from this file the way an installed
 # system is made from its own config.star. live = True makes it boot from
@@ -9,7 +9,7 @@
 #
 # Everything the installer installs by default comes with it, in its
 # /store, so installing needs no network: the installer copies packages
-# from there (sys install --seed /store) and only downloads what isn't.
+# from there (wind install --seed /store) and only downloads what isn't.
 
 system(
     hostname = "escapement",

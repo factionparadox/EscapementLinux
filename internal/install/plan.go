@@ -23,7 +23,7 @@ import (
 const Root = "/mnt"
 
 // Pool is the ZFS pool name every Escapement system uses. Fixing it means
-// sys, the boot menu and the docs can all say "rpool" without looking it up.
+// wind, the boot menu and the docs can all say "rpool" without looking it up.
 const Pool = "rpool"
 
 // keyFile holds the encryption passphrase for the few seconds zpool needs
@@ -221,7 +221,7 @@ func Plan(c Choices, now time.Time) ([]Step, error) {
 	// ── 6. Config, then generation 1 built from it ───────────────────────
 	//
 	// The config is written first and generation 1 is built *from* it by
-	// sys, exactly as every later generation will be. There is no special
+	// wind, exactly as every later generation will be. There is no special
 	// "installed" state that differs from what the config describes.
 	s = append(s, Step{
 		Title:    "Writing your config",
@@ -232,8 +232,8 @@ func Plan(c Choices, now time.Time) ([]Step, error) {
 	// --seed /store: every package the live image itself runs from is
 	// copied from its store rather than downloaded, which is all of them
 	// for an install like the image's own. Anything else is downloaded.
-	add("Building generation 1 from your config", "sys", "install", "--root", Root, "--config", Root+"/etc/escapement/config.star", "--seed", "/store")
-	add("Installing the boot menu", "sys", "boot", "install", "--esp", Root+"/boot/efi")
+	add("Building generation 1 from your config", "wind", "install", "--root", Root, "--config", Root+"/etc/escapement/config.star", "--seed", "/store")
+	add("Installing the boot menu", "wind", "boot", "install", "--esp", Root+"/boot/efi")
 
 	// ── 7. Pair state with the first generation ──────────────────────────
 	//
