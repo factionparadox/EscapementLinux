@@ -44,7 +44,7 @@ func TestRunningRoot(t *testing.T) {
 // bootfs must be the very last thing a switch does, so a failure anywhere
 // earlier leaves the machine booting the generation it already had.
 func TestSwitchMovesBootfsLast(t *testing.T) {
-	actions, cleanup := Switch(4, generation.Tree{"etc/hostname": {Contents: "x\n", Mode: 0o644}}, "1 file changed", time.Now())
+	actions, cleanup := Switch(4, generation.Tree{"etc/hostname": {Contents: "x\n", Mode: 0o644}}, "1 file changed", time.Now(), Origin{Parent: 3, Fallback: "rpool/ROOT/gen-3"})
 	last := actions[len(actions)-1].Line()
 	if last != "zpool set bootfs=rpool/ROOT/gen-4 rpool" {
 		t.Fatalf("last action = %q", last)
@@ -59,7 +59,10 @@ func TestSwitchMovesBootfsLast(t *testing.T) {
 		all = append(all, a.Line())
 	}
 	joined := strings.Join(all, "\n")
-	for _, want := range []string{"zfs create -o mountpoint=/ -o canmount=noauto rpool/ROOT/gen-4", "rpool/var@gen-4", "rpool/home@gen-4", "escapement:generation=4"} {
+	for _, want := range []string{"zfs create -o mountpoint=/ -o canmount=noauto rpool/ROOT/gen-4", "rpool/var@gen-4", "rpool/home@gen-4", "escapement:generation=4",
+		"zfs set escapement:parent=3 rpool/ROOT/gen-4",
+		"zfs set escapement:fallback=rpool/ROOT/gen-3 rpool/ROOT/gen-4",
+		"zfs set escapement:trial=pending rpool/ROOT/gen-4"} {
 		if !strings.Contains(joined, want) {
 			t.Errorf("missing %q", want)
 		}
@@ -71,14 +74,14 @@ func TestSwitchMovesBootfsLast(t *testing.T) {
 
 func TestBackOnlyTouchesStateWhenAsked(t *testing.T) {
 	g := Gen{N: 2, Dataset: "rpool/ROOT/gen-2"}
-	if len(Back(g, false)) != 1 {
+	if len(Back(g, false, "rpool/ROOT/gen-3")) != 1 {
 		t.Error("plain back should only move bootfs")
 	}
-	with := Back(g, true)
+	with := Back(g, true, "rpool/ROOT/gen-3")
 	if !strings.Contains(with[1].Line(), "escapement:restore-var=gen-2 rpool/var") {
 		t.Errorf("with-state = %v", with[1].Line())
 	}
-	for _, a := range append(Back(g, true), RestoreState(2, time.Now())...) {
+	for _, a := range append(Back(g, true, "rpool/ROOT/gen-3"), RestoreState(2, time.Now())...) {
 		if strings.Contains(a.Line(), "rpool/home") && !strings.Contains(a.Line(), "snapshot") {
 			t.Errorf("going back touched home: %s", a.Line())
 		}
@@ -120,5 +123,42 @@ func TestDryRunPrintsAndChangesNothing(t *testing.T) {
 	err := r.Run([]Action{{Title: "Thing", Fn: func() error { ran = true; return nil }, Describe: "do the thing"}}, nil)
 	if err != nil || ran || !strings.Contains(out.String(), "do the thing") {
 		t.Fatalf("err=%v ran=%v out=%q", err, ran, out.String())
+	}
+}
+
+// From the live system nothing is running, so a generation made there has
+// no parent and nothing to fall back to, and isn't put on a trial it
+// couldn't fall back from.
+func TestSwitchWithoutOrigin(t *testing.T) {
+	actions, _ := Switch(1, generation.Tree{}, "first", time.Now(), Origin{})
+	for _, a := range actions {
+		if strings.Contains(a.Line(), "escapement:trial") || strings.Contains(a.Line(), "escapement:parent") {
+			t.Errorf("unexpected %s", a.Line())
+		}
+	}
+}
+
+// Going back to a generation that failed its trial gives it another one,
+// falling back to the running generation, before bootfs moves.
+func TestBackRetriesAFailedGeneration(t *testing.T) {
+	g := Gen{N: 5, Dataset: "rpool/ROOT/gen-5", Trial: TrialFailed}
+	a := Back(g, false, "rpool/ROOT/gen-4")
+	if len(a) != 3 {
+		t.Fatalf("actions = %d", len(a))
+	}
+	if a[0].Line() != "zfs set escapement:fallback=rpool/ROOT/gen-4 rpool/ROOT/gen-5" ||
+		a[1].Line() != "zfs set escapement:trial=pending rpool/ROOT/gen-5" ||
+		!strings.Contains(a[2].Line(), "bootfs=rpool/ROOT/gen-5") {
+		t.Errorf("got %v / %v / %v", a[0].Line(), a[1].Line(), a[2].Line())
+	}
+}
+
+// Listings carry each generation's parent and trial when they're set.
+func TestParseListParentAndTrial(t *testing.T) {
+	out := "rpool/ROOT/gen-44\t44\t2026-12-13T10:00:00Z\tniri off\t41\tok\n" +
+		"rpool/ROOT/gen-41\t41\t2026-12-11T10:00:00Z\ttheme\t40\t-\n"
+	gens := parseList(out)
+	if gens[1].Parent != 41 || gens[1].Trial != TrialOK || gens[0].Parent != 40 || gens[0].Trial != "" {
+		t.Fatalf("%+v", gens)
 	}
 }

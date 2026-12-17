@@ -30,3 +30,15 @@ packages("device-mapper", "squashfs-tools")
 # screen, mesa to draw, and Terminus for the console if there are no
 # graphics.
 packages("sway", "seatd", "mesa", "terminus-font")
+
+# What the installer adds for the hardware it finds (internal/install,
+# hardware.go) rides along in the image's store, outside the live system,
+# so installing on any of these machines needs no network either. Keep
+# this list and hardware.go in step: a test checks they agree.
+carry(
+    "intel-ucode", "amd-ucode",                 # processor microcode
+    "vulkan-intel", "intel-media-driver",       # Intel graphics
+    "vulkan-radeon",                            # AMD graphics
+    "sof-firmware", "alsa-ucm-conf",            # laptop sound
+    "fprintd", "iio-sensor-proxy",              # Framework laptops
+)

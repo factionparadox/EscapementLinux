@@ -59,10 +59,15 @@ const ManifestPath = "etc/escapement/generation.json"
 // Manifest describes a generation. It is stored at ManifestPath inside the
 // generation itself.
 type Manifest struct {
-	Generation int      `json:"generation"`
-	Created    string   `json:"created"` // RFC 3339, UTC
-	Hash       string   `json:"hash"`    // see Tree.Hash
-	Packages   []string `json:"packages"`
+	Generation int `json:"generation"`
+	// Parent is the generation this one grew from (the one running when
+	// it was made); 0 for the first, or one made from outside a running
+	// generation. Kept here as well as on the dataset (zfsgen.PropParent)
+	// so the tree survives the dataset's properties being lost.
+	Parent   int      `json:"parent,omitempty"`
+	Created  string   `json:"created"` // RFC 3339, UTC
+	Hash     string   `json:"hash"`    // see Tree.Hash
+	Packages []string `json:"packages"`
 	// Files lists every managed path with its mode and link, so the tree
 	// can be read back exactly.
 	Files map[string]File `json:"files"`
@@ -117,7 +122,7 @@ func (t Tree) Hash() string {
 }
 
 // WithManifest returns a copy of the tree with its manifest added.
-func (t Tree) WithManifest(gen int, created string, packages []string) Tree {
+func (t Tree) WithManifest(gen, parent int, created string, packages []string) Tree {
 	out := Tree{}
 	files := map[string]File{}
 	for p, f := range t {
@@ -126,6 +131,7 @@ func (t Tree) WithManifest(gen int, created string, packages []string) Tree {
 	}
 	m := Manifest{
 		Generation: gen,
+		Parent:     parent,
 		Created:    created,
 		Hash:       t.Hash(),
 		Packages:   packages,

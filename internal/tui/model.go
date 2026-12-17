@@ -11,7 +11,14 @@
 //   - yes/no questions take a single keypress (y or n), never a typed word;
 //   - esc always goes back one page, and never loses what was typed;
 //   - the disk is only ever erased after two separate y presses, one on the
-//     disk page and one on the summary.
+//     disk page and one on the summary;
+//   - language and keyboard come before anything is typed, and the keyboard
+//     takes effect as it's chosen, so passwords are typed with the layout
+//     they'll be typed with at login.
+//
+// Files: model.go has the flow, the shared drawing and the original pages;
+// pages.go has the language and network pages; picker.go the searchable
+// list they use.
 package tui
 
 import (
@@ -35,6 +42,8 @@ type screen int
 
 const (
 	scWelcome screen = iota
+	scRegion
+	scNetwork
 	scDisk
 	scEncryption
 	scYou
@@ -46,8 +55,8 @@ const (
 )
 
 // stepNames label the question pages in the sidebar. Installing, Done and
-// Failed aren't questions, so they share a seventh "Install" entry.
-var stepNames = []string{"Welcome", "Disk", "Encryption", "You", "Companion", "Summary"}
+// Failed aren't questions, so they share a last "Install" entry.
+var stepNames = []string{"Welcome", "Language", "Network", "Disk", "Encryption", "You", "Companion", "Summary"}
 
 // Fields on the "You" page, in the order tab moves through them.
 const (
@@ -56,12 +65,10 @@ const (
 	fHostname
 	fPassword
 	fPassword2
-	fTimezone
-	fKeyboard
 	nYouFields
 )
 
-var youLabels = [nYouFields]string{"Your name", "User name", "Computer name", "Password", "Password again", "Time zone", "Keyboard layout"}
+var youLabels = [nYouFields]string{"Your name", "User name", "Computer name", "Password", "Password again"}
 
 // Options configures a new installer session. Everything read from the
 // machine is passed in rather than read here, so tests can run the whole
@@ -72,6 +79,24 @@ type Options struct {
 	RAMGB  int              // from install.MemoryGB; sizes swap and the voice
 	Log    io.Writer        // where the runner logs each step
 	Now    func() time.Time // the date written into config.star
+
+	Firmware install.Firmware // from install.CheckFirmware
+	Hardware install.Hardware // from install.DetectHardware
+
+	// The lists the language page offers (install.Languages, Timezones,
+	// Keyboards), and the live system's layout setter (ApplyKeyboard).
+	Languages, Timezones, Keyboards []install.Option
+	ApplyKeyboard                   func(layout string) error
+
+	// The network page's view of the world (install.Online, WifiDevice,
+	// Scan, Connect). Nil Online means "offline, no Wi-Fi".
+	Online     func() bool
+	WifiDevice string
+	Scan       func(dev string) ([]install.Network, error)
+	Connect    func(dev string, n install.Network, passphrase string) error
+
+	// LogFile is the install log, which the progress page can show.
+	LogFile string
 }
 
 // Model is the whole installer state. Bubble Tea passes it by value, so
@@ -84,9 +109,22 @@ type Model struct {
 
 	c install.Choices // filled in as the pages are answered
 
+	// Language page: language, time zone and keyboard, one open at a time.
+	region    [3]picker
+	regionIdx int
+
+	// Network page (see pages.go).
+	net      netState
+	networks []install.Network
+	netIdx   int             // highlighted network
+	netPass  textinput.Model // the Wi-Fi passphrase field
+	netVia   string          // how the machine is online, for the summary
+
 	// Disk page.
 	diskIdx      int  // highlighted disk
+	askMode      bool // the "erase or beside?" question is open
 	confirmErase bool // the "Erase …? y/n" box is open
+	smallSwap    bool // s on the disk page: 4 GB swap rather than hibernation-sized
 
 	// Encryption page: first the y/n question, then two passphrase fields.
 	encAsked bool // y was pressed, so the fields are showing
@@ -110,6 +148,7 @@ type Model struct {
 	spin    spinner.Model
 	lastOut string // last line of output from the most recent step
 	reboot  bool   // person pressed r on the finished page
+	showLog bool   // l on the progress page: the log's last lines instead of the step list
 }
 
 // New builds the installer with sensible defaults filled in: encryption on,
@@ -126,7 +165,7 @@ func New(opt Options) Model {
 		t := textinput.New()
 		t.Prompt = ""
 		t.EchoMode = textinput.EchoPassword
-		t.EchoCharacter = '•'
+		t.EchoCharacter = '■' // a square, as everywhere in Titanium: no dots
 		t.CharLimit = 128
 		t.Width = 40
 		m.pass[i] = t
@@ -138,12 +177,32 @@ func New(opt Options) Model {
 		t.Width = 40
 		if i == fPassword || i == fPassword2 {
 			t.EchoMode = textinput.EchoPassword
-			t.EchoCharacter = '•'
+			t.EchoCharacter = '■'
 		}
 		m.you[i] = t
 	}
-	m.you[fTimezone].SetValue(install.LocalTimezone())
-	m.you[fKeyboard].SetValue(defaultKeyboard())
+
+	// The language page's three lists, each starting on the live system's
+	// own setting (or British English, Escapement's default).
+	lang := os.Getenv("LANG")
+	if lang == "" || lang == "C" || lang == "C.UTF-8" {
+		lang = "en_GB.UTF-8"
+	}
+	m.region[0] = newPicker("Language", opt.Languages, lang)
+	m.region[0].codes = true
+	m.region[1] = newPicker("Time zone", opt.Timezones, install.LocalTimezone())
+	m.region[2] = newPicker("Keyboard", opt.Keyboards, defaultKeyboard(lang, opt.Keyboards))
+	m.region[2].codes = true
+
+	p := textinput.New()
+	p.Prompt = ""
+	p.EchoMode = textinput.EchoPassword
+	p.EchoCharacter = '■'
+	p.CharLimit = 128
+	p.Width = 40
+	m.netPass = p
+
+	m.c.Hardware = opt.Hardware
 
 	m.c.Encrypt = true
 	m.c.SwapGB = install.SwapForHibernation(opt.RAMGB)
@@ -157,20 +216,30 @@ func New(opt Options) Model {
 	}
 
 	m.spin = spinner.New()
-	m.spin.Spinner = spinner.MiniDot
+	// A small square stepping round its four corners, like an escape
+	// wheel ticking: squares, not dots (Titanium has no dot motifs).
+	m.spin.Spinner = spinner.Spinner{Frames: []string{"▘", "▝", "▗", "▖"}, FPS: time.Second / 4}
 	m.spin.Style = sRed
 	return m
 }
 
-// defaultKeyboard guesses the layout from the live system's environment:
-// an explicit XKB layout if one is set, "gb" for British English locales,
-// otherwise "us". It is only a default on the "You" page.
-func defaultKeyboard() string {
+// defaultKeyboard guesses the layout the keyboard list starts on: an
+// explicit XKB layout if the session sets one, otherwise the one named
+// for the default language's country. It's only where the list starts.
+func defaultKeyboard(lang string, opts []install.Option) string {
 	if l := os.Getenv("XKB_DEFAULT_LAYOUT"); l != "" {
 		return l
 	}
-	if strings.HasPrefix(os.Getenv("LANG"), "en_GB") {
-		return "gb"
+	// The language's country, as a layout: en_GB → gb, fr_FR → fr,
+	// de_AT → at. Most countries' layouts are named this way; where one
+	// isn't in the list, US it is.
+	if i := strings.IndexByte(lang, '_'); i >= 0 && len(lang) >= i+3 {
+		want := strings.ToLower(lang[i+1 : i+3])
+		for _, o := range opts {
+			if o.Value == want {
+				return want
+			}
+		}
 	}
 	return "us"
 }
@@ -210,7 +279,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.w, m.h = msg.Width, msg.Height
 		return m, nil
 	case spinner.TickMsg:
-		if m.screen != scInstalling {
+		busy := m.screen == scInstalling || (m.screen == scNetwork && (m.net == netScanning || m.net == netJoining))
+		if !busy {
 			return m, nil
 		}
 		var cmd tea.Cmd
@@ -218,6 +288,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, cmd
 	case stepMsg:
 		return m.afterStep(msg)
+	case scanMsg:
+		return m.afterScan(msg)
+	case joinMsg:
+		return m.afterJoin(msg)
 	case tea.KeyMsg:
 		// ctrl+c leaves from any page except mid-install, where quitting
 		// would leave a half-made disk. Failures stop the install instead,
@@ -269,17 +343,40 @@ func (m Model) key(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 
 	switch m.screen {
 	case scWelcome:
-		if key == "enter" {
-			m.screen = scDisk
+		// Without UEFI nothing Escapement installs could start, so the
+		// welcome page says so and goes no further.
+		if key == "enter" && (m.opt.Firmware.UEFI || m.opt.DryRun) {
+			m.screen = scRegion
+			return m, m.region[m.regionIdx].focus()
 		}
 
+	case scRegion:
+		return m.regionKey(k)
+
+	case scNetwork:
+		return m.networkKey(k)
+
 	case scDisk:
-		// First press of enter only opens the confirmation; the disk is
-		// recorded as chosen on y, and n closes the box without moving on.
+		// Enter on a disk opens a question: on a disk with room beside
+		// what's there, whether to erase it or keep it; then the y/n
+		// confirmation. The disk is recorded as chosen only on y, and n
+		// closes the box without moving on.
+		if m.askMode {
+			switch key {
+			case "e", "E":
+				m.c.Alongside = false
+				m.askMode, m.confirmErase = false, true
+			case "b", "B":
+				m.c.Alongside = true
+				m.askMode, m.confirmErase = false, true
+			}
+			return m, nil
+		}
 		if m.confirmErase {
 			switch key {
 			case "y", "Y":
 				m.c.Disk = m.opt.Disks[m.diskIdx]
+				m.c.SwapGB = m.swapGB()
 				m.confirmErase = false
 				m.screen = scEncryption
 			case "n", "N":
@@ -288,6 +385,8 @@ func (m Model) key(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		switch key {
+		case "s", "S":
+			m.smallSwap = !m.smallSwap
 		case "up", "k":
 			if m.diskIdx > 0 {
 				m.diskIdx--
@@ -298,7 +397,12 @@ func (m Model) key(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 			}
 		case "enter":
 			if len(m.opt.Disks) > 0 {
-				m.confirmErase = true
+				if m.opt.Disks[m.diskIdx].CanGoAlongside() {
+					m.askMode = true
+				} else {
+					m.c.Alongside = false
+					m.confirmErase = true
+				}
 			}
 		}
 
@@ -370,16 +474,32 @@ func (m Model) key(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return m, tea.Quit
 		}
 
+	case scInstalling:
+		// l swaps the list of steps for the log's last lines, and back.
+		if key == "l" {
+			m.showLog = !m.showLog
+		}
+
 	case scFailed:
 		switch key {
 		case "r":
 			m.screen = scInstalling
+			m.showLog = false
 			return m, tea.Batch(m.spin.Tick, m.runStep(m.cur))
 		case "q":
 			return m, tea.Quit
 		}
 	}
 	return m, nil
+}
+
+// swapGB is the swap size the disk page has settled on: enough to hold all
+// of RAM, so the machine can hibernate, or a small 4 GB that can't.
+func (m Model) swapGB() int {
+	if m.smallSwap {
+		return 4
+	}
+	return install.SwapForHibernation(m.opt.RAMGB)
 }
 
 // WantsReboot and Reboot exist because a TUI can't restart the machine
@@ -407,11 +527,25 @@ func (m *Model) applyCompanion() {
 // passphrase fields) to the question that opened it. Typed values are kept.
 func (m Model) back() (tea.Model, tea.Cmd) {
 	switch m.screen {
+	case scRegion:
+		m.region[m.regionIdx].blur()
+		m.screen = scWelcome
+	case scNetwork:
+		if m.net == netPassphrase {
+			m.net = netList
+			m.netPass.Blur()
+			return m, nil
+		}
+		m.screen = scRegion
+		return m, m.region[m.regionIdx].focus()
 	case scDisk:
-		if m.confirmErase {
+		switch {
+		case m.askMode:
+			m.askMode = false
+		case m.confirmErase:
 			m.confirmErase = false
-		} else {
-			m.screen = scWelcome
+		default:
+			m.screen = scNetwork
 		}
 	case scEncryption:
 		if m.encAsked {
@@ -509,8 +643,6 @@ func (m Model) youKey(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.c.Username = m.you[fUsername].Value()
 		m.c.Hostname = m.you[fHostname].Value()
 		m.c.Password = m.you[fPassword].Value()
-		m.c.Timezone = strings.TrimSpace(m.you[fTimezone].Value())
-		m.c.Keyboard = strings.TrimSpace(m.you[fKeyboard].Value())
 		for i := range m.you {
 			m.you[i].Blur()
 		}
@@ -615,6 +747,20 @@ func (m Model) View() string {
 	return lipgloss.NewStyle().PaddingLeft(left).Render(page)
 }
 
+// chromeLines is how many lines View puts around the page: a blank line,
+// the header and its rule, two blank lines above; the rule, the keys and a
+// blank line below; and at least one line of space between.
+const chromeLines = 9
+
+// bodyHeight is how many lines the page itself can use before the screen
+// scrolls, or 0 when the window's size isn't known yet.
+func (m Model) bodyHeight() int {
+	if m.h == 0 {
+		return 0
+	}
+	return m.h - chromeLines
+}
+
 // stepNumber is the 1-based page number for the header.
 func (m Model) stepNumber() int {
 	if m.screen > scSummary {
@@ -654,7 +800,7 @@ func (m Model) sidebar() string {
 		if m.screen == scDone {
 			state = 1
 		}
-		rows = append(rows, "", row(7, "Install", state))
+		rows = append(rows, "", row(len(stepNames)+1, "Install", state))
 	}
 	return lipgloss.NewStyle().Width(20).Render(lipgloss.JoinVertical(lipgloss.Left, rows...))
 }
@@ -687,12 +833,30 @@ func (m Model) help() string {
 func (m Model) helpKeys() [][2]string {
 	switch m.screen {
 	case scWelcome:
-		return [][2]string{{"enter", "begin"}, {"ctrl+c", "leave"}}
-	case scDisk:
-		if m.confirmErase {
-			return [][2]string{{"y", "erase"}, {"n", "keep looking"}}
+		if !m.opt.Firmware.UEFI && !m.opt.DryRun {
+			return [][2]string{{"ctrl+c", "leave"}}
 		}
-		return [][2]string{{"↑↓", "move"}, {"enter", "choose"}, {"esc", "back"}}
+		return [][2]string{{"enter", "begin"}, {"ctrl+c", "leave"}}
+	case scRegion:
+		return [][2]string{{"type", "search"}, {"↑↓", "move"}, {"enter", "choose"}, {"tab", "next list"}, {"esc", "back"}}
+	case scNetwork:
+		switch m.net {
+		case netList:
+			return [][2]string{{"↑↓", "move"}, {"enter", "join"}, {"r", "look again"}, {"s", "skip"}, {"esc", "back"}}
+		case netPassphrase:
+			return [][2]string{{"enter", "join"}, {"esc", "back"}}
+		case netScanning, netJoining:
+			return [][2]string{{"", "a moment…"}}
+		}
+		return [][2]string{{"enter", "continue"}, {"esc", "back"}}
+	case scDisk:
+		if m.askMode {
+			return [][2]string{{"b", "install beside"}, {"e", "erase it all"}, {"esc", "back"}}
+		}
+		if m.confirmErase {
+			return [][2]string{{"y", "yes"}, {"n", "keep looking"}}
+		}
+		return [][2]string{{"↑↓", "move"}, {"enter", "choose"}, {"s", "swap size"}, {"esc", "back"}}
 	case scEncryption:
 		if !m.encAsked {
 			return [][2]string{{"y", "encrypt"}, {"n", "don't"}, {"esc", "back"}}
@@ -705,7 +869,11 @@ func (m Model) helpKeys() [][2]string {
 	case scSummary:
 		return [][2]string{{"y", "install"}, {"n", "go back"}}
 	case scInstalling:
-		return [][2]string{{"", "please don't turn the computer off"}}
+		l := "show the log"
+		if m.showLog {
+			l = "show the steps"
+		}
+		return [][2]string{{"l", l}, {"", "please don't turn the computer off"}}
 	case scDone:
 		if m.opt.DryRun {
 			return [][2]string{{"q", "leave"}}
@@ -737,6 +905,10 @@ func (m Model) body(w int) string {
 	switch m.screen {
 	case scWelcome:
 		out = m.viewWelcome(w)
+	case scRegion:
+		out = m.viewRegion(w)
+	case scNetwork:
+		out = m.viewNetwork(w)
 	case scDisk:
 		out = m.viewDisk(w)
 	case scEncryption:
@@ -759,23 +931,11 @@ func (m Model) body(w int) string {
 // para wraps a paragraph of body text to w columns.
 func para(w int, s string) string { return lipgloss.NewStyle().Width(w).Foreground(ink).Render(s) }
 
-func (m Model) viewWelcome(w int) string {
-	return strings.Join([]string{
-		sHeading.Render("Welcome to Escapement."),
-		"",
-		para(w, "This will put Escapement on one disk of this computer. It takes a few minutes and asks five questions."),
-		"",
-		para(w, "Everything after this is built from one readable config file. Every change makes a new generation, and you can always go back to an earlier one from the boot menu."),
-		"",
-		sMuted.Render("Nothing is changed until you say yes on the last page."),
-	}, "\n")
-}
-
 func (m Model) viewDisk(w int) string {
 	lines := []string{
 		sHeading.Render("Where should it go?"),
 		"",
-		para(w, "Everything on the chosen disk will be erased. Your system and your files each get their own space, so later updates never touch your files."),
+		para(w, "Your system and your files each get their own space, so later updates never touch your files."),
 		"",
 	}
 	if len(m.opt.Disks) == 0 {
@@ -784,11 +944,10 @@ func (m Model) viewDisk(w int) string {
 	}
 	for i, d := range m.opt.Disks {
 		name := strings.TrimPrefix(d.Path, "/dev/")
-		model := d.Model
-		if model == "" {
-			model = "Unnamed disk"
-		}
 		note := "empty"
+		if len(d.Parts) > 0 {
+			note = fmt.Sprintf("%d partitions", len(d.Parts))
+		}
 		if d.Systems == 1 {
 			note = "1 system found"
 		} else if d.Systems > 1 {
@@ -797,27 +956,69 @@ func (m Model) viewDisk(w int) string {
 		if d.Removable {
 			note += " · removable"
 		}
-		row := fmt.Sprintf(" %-2s %-10s %-22s %-9s %s", " ", name, trunc(model, 22), d.SizeText(), note)
+		mark := " "
 		if i == m.diskIdx {
-			row = fmt.Sprintf(" %-2s %-10s %-22s %-9s %s", "›", name, trunc(model, 22), d.SizeText(), note)
+			mark = "›"
+		}
+		row := fmt.Sprintf(" %-2s %-10s %-22s %-9s %s", mark, name, trunc(d.Model, 22), d.SizeText(), note)
+		if i == m.diskIdx {
 			lines = append(lines, sSelected.Width(w).Render(row))
 		} else {
 			lines = append(lines, sText.Render(row))
 		}
 	}
+
+	// What's on the highlighted disk now, so nothing is erased unseen.
+	d := m.opt.Disks[m.diskIdx]
+	lines = append(lines, "", sHeading.Render("On "+strings.TrimPrefix(d.Path, "/dev/")+" now"))
+	if len(d.Parts) == 0 {
+		lines = append(lines, sMuted.Render("Nothing: no partitions."))
+	}
+	for _, p := range d.Parts {
+		lines = append(lines, sText.Render(fmt.Sprintf("   %-14s %-9s %s", strings.TrimPrefix(p.Path, "/dev/"), install.HumanSize(p.Size), trunc(p.What(), w-30))))
+	}
+	if d.FreeBytes >= 1e9 && len(d.Parts) > 0 {
+		lines = append(lines, sMuted.Render(fmt.Sprintf("   %s not in any partition", install.HumanSize(d.FreeBytes))))
+	}
+
+	swap := fmt.Sprintf("%d GB swap, enough to hibernate", install.SwapForHibernation(m.opt.RAMGB))
+	if m.smallSwap {
+		swap = "4 GB swap, no hibernation"
+	}
 	lines = append(lines, "",
 		sHeading.Render("What it will make"),
 		sText.Render("rpool/store ─ ROOT/gen-1 ─ var ─ home ─ log"),
-		sMuted.Render(fmt.Sprintf("512 MB boot · %d GB swap for hibernation · the rest for ZFS", m.c.SwapGB)),
+		sMuted.Render("512 MB boot · "+swap+" · the rest for ZFS"),
 	)
-	if m.confirmErase {
-		d := m.opt.Disks[m.diskIdx]
-		q := fmt.Sprintf("Erase %s and continue?", strings.TrimPrefix(d.Path, "/dev/"))
+
+	name := strings.TrimPrefix(d.Path, "/dev/")
+	switch {
+	case m.askMode:
+		q := sHeading.Render(fmt.Sprintf("%s has %s free.", name, install.HumanSize(d.FreeBytes))) + "\n\n" +
+			sKey.Render("b") + "  " + sText.Render("Install beside what's there, keeping it") + "\n" +
+			sKey.Render("e") + "  " + sText.Render("Erase the whole disk")
+		lines = append(lines, "", sWarnBox.Width(w-2).Render(q))
+	case m.confirmErase:
+		q := fmt.Sprintf("Erase %s and continue?", name)
+		if m.c.Alongside {
+			q = fmt.Sprintf("Use the %s free on %s, keeping what's there?", install.HumanSize(d.FreeBytes), name)
+		}
 		keys := sKey.Render("y") + " yes   " + sKey.Render("n") + " go back"
-		gap := max(2, w-6-lipgloss.Width(q)-lipgloss.Width(keys))
-		lines = append(lines, "", sWarnBox.Width(w-2).Render(sHeading.Render(q)+strings.Repeat(" ", gap)+keys))
+		// The question and its keys share a line when they fit; otherwise
+		// the keys go underneath rather than wrapping mid-phrase.
+		box := sHeading.Render(q) + "\n\n" + keys
+		if gap := w - 8 - lipgloss.Width(q) - lipgloss.Width(keys); gap >= 2 {
+			box = sHeading.Render(q) + strings.Repeat(" ", gap) + keys
+		}
+		lines = append(lines, "", sWarnBox.Width(w-2).Render(box))
 	}
-	return strings.Join(lines, "\n")
+	page := strings.Join(lines, "\n")
+	// With a question open the page can outgrow a short window, pushing the
+	// header off the top; the introduction goes first, as it's been read.
+	if room := m.bodyHeight(); room > 0 && lipgloss.Height(page) > room {
+		page = strings.Join(append(lines[:2:2], lines[4:]...), "\n")
+	}
+	return page
 }
 
 func (m Model) viewEncryption(w int) string {
@@ -915,18 +1116,60 @@ func (m Model) viewSummary(w int) string {
 	} else {
 		name += " (" + c.Username + ")"
 	}
+	disk := fmt.Sprintf("%s · %s · %s · will be erased", strings.TrimPrefix(c.Disk.Path, "/dev/"), c.Disk.Model, c.Disk.SizeText())
+	if c.Alongside {
+		disk = fmt.Sprintf("%s · %s · %s free used, the rest kept", strings.TrimPrefix(c.Disk.Path, "/dev/"), c.Disk.Model, install.HumanSize(c.Disk.FreeBytes))
+	}
+	swap := fmt.Sprintf("%d GB, enough to hibernate", c.SwapGB)
+	if c.SwapGB < install.SwapForHibernation(m.opt.RAMGB) {
+		swap = fmt.Sprintf("%d GB, no hibernation", c.SwapGB)
+	}
+	network := "none; everything comes from the stick"
+	if m.netVia != "" {
+		network = m.netVia
+		if c.Wifi != nil {
+			network += ", remembered"
+		}
+	}
+	machine := c.Hardware.Machine
+	if machine == "" {
+		machine = "this computer"
+	}
+	if len(c.Hardware.Parts) > 0 {
+		machine += " · " + strings.Join(c.Hardware.Parts, " · ")
+	}
+	var extra, later []string
+	for _, p := range c.Hardware.Packages {
+		if p.Later {
+			later = append(later, p.Name)
+		} else {
+			extra = append(extra, p.Name)
+		}
+	}
 	rows := [][2]string{
-		{"Disk", fmt.Sprintf("%s · %s · %s · will be erased", strings.TrimPrefix(c.Disk.Path, "/dev/"), c.Disk.Model, c.Disk.SizeText())},
+		{"Disk", disk},
 		{"Encryption", enc},
 		{"You", name},
 		{"Computer", c.Hostname},
-		{"Time and keys", c.Timezone + " · " + c.Keyboard},
+		{"Language", m.region[0].label()},
+		{"Time and keys", c.Timezone + " · " + m.region[2].label()},
+		{"Network", network},
+		{"Hardware", machine},
 		{"Companion", comp},
-		{"Swap", fmt.Sprintf("%d GB, enough to hibernate", c.SwapGB)},
+		{"Swap", swap},
+	}
+	if len(extra) > 0 {
+		rows = append(rows, [2]string{"For it", strings.Join(extra, ", ")})
+	}
+	if len(later) > 0 {
+		rows = append(rows, [2]string{"Once online", strings.Join(later, ", ") + " (not on this stick; ready to add in config.star)"})
 	}
 	lines := []string{sHeading.Render("Ready when you are"), ""}
 	for _, r := range rows {
-		lines = append(lines, sMuted.Width(16).Render(r[0])+sText.Render(r[1]))
+		// A long value (a machine's full name, say) wraps inside its own
+		// column, so it never runs back under the labels.
+		value := sText.Width(max(10, w-16)).Render(r[1])
+		lines = append(lines, lipgloss.JoinHorizontal(lipgloss.Top, sMuted.Width(16).Render(r[0]), value))
 	}
 	q := "Install Escapement now?"
 	keys := sKey.Render("y") + " yes   " + sKey.Render("n") + " go back"
@@ -939,18 +1182,15 @@ func (m Model) viewSummary(w int) string {
 // pages, which are the same list with a different heading. It shows a
 // progress bar and a window of about nine steps around the current one.
 func (m Model) viewInstalling(w int) string {
-	var head string
-	switch m.screen {
-	case scDone:
-		if m.opt.DryRun {
-			head = sHeading.Render("Dry run finished. Nothing was changed.")
-		} else {
-			head = sHeading.Render("Escapement is installed.") + "\n\n" + para(w, "Take out the USB stick, then restart. Generation 1 is waiting in the boot menu.")
+	// fit gives a log view as many lines as the window has left once the
+	// rest of the page (drawn by page with the log left out) is in place:
+	// between 3 and most, so the header never scrolls off the top.
+	fit := func(most int, page func(logLines int) string) string {
+		n := most
+		if room := m.bodyHeight(); room > 0 {
+			n = max(3, min(most, room-lipgloss.Height(page(0))))
 		}
-	case scFailed:
-		head = sErr.Render("That step didn't work.") + "\n\n" + para(w, m.err) + "\n" + sMuted.Render("Full log: "+logPath)
-	default:
-		head = sHeading.Render("Installing")
+		return page(n)
 	}
 
 	total := len(m.steps)
@@ -960,8 +1200,54 @@ func (m Model) viewInstalling(w int) string {
 	if total > 0 {
 		filled = barW * done / total
 	}
-	bar := lipgloss.NewStyle().Foreground(ink).Render(strings.Repeat("█", filled)) + sRule.Render(strings.Repeat("░", barW-filled))
-	lines := []string{head, "", bar + sMuted.Render(fmt.Sprintf("  %d of %d", done, total)), ""}
+	// The bar: ink for what's done, a solid pale track for what isn't (a
+	// flat tone, not a dotted shade: no dot motifs).
+	bar := lipgloss.NewStyle().Foreground(ink).Render(strings.Repeat("█", filled)) + lipgloss.NewStyle().Foreground(track).Render(strings.Repeat("█", barW-filled))
+	progress := bar + sMuted.Render(fmt.Sprintf("  %d of %d", done, total))
+
+	switch {
+	case m.screen == scFailed:
+		// What failed, in its own words: the step, the error, the log's
+		// last lines and what to do. The list of other steps is left out;
+		// the log is what's worth the room.
+		failed := ""
+		if m.cur < total {
+			failed = sErr.Render("■ " + m.steps[m.cur].Title)
+		}
+		return fit(10, func(n int) string {
+			lines := []string{
+				sErr.Render("That step didn't work."), "",
+				failed, para(w, m.err), "",
+				sMuted.Render("The log's last lines (" + logPath + "):"),
+			}
+			if n > 0 {
+				lines = append(lines, sText.Render(m.logTail(n, w)))
+			}
+			return strings.Join(append(lines, "",
+				para(w, "Nothing has been half-installed that can't be redone: r tries that step again, after you've fixed what it says (a cable, say). q leaves."),
+				"", progress), "\n")
+		})
+	case m.showLog && m.screen == scInstalling:
+		return fit(14, func(n int) string {
+			lines := []string{sHeading.Render("Installing"), "", progress, "", sMuted.Render("The log, as it's written (" + logPath + "):")}
+			if n > 0 {
+				lines = append(lines, sText.Render(m.logTail(n, w)))
+			}
+			return strings.Join(lines, "\n")
+		})
+	}
+
+	var head string
+	if m.screen == scDone {
+		if m.opt.DryRun {
+			head = sHeading.Render("Dry run finished. Nothing was changed.")
+		} else {
+			head = sHeading.Render("Escapement is installed.") + "\n\n" + para(w, "Take out the USB stick, then restart. Generation 1 is waiting in the boot menu.")
+		}
+	} else {
+		head = sHeading.Render("Installing")
+	}
+	lines := []string{head, "", progress, ""}
 
 	// A window of steps around the current one.
 	start := max(0, m.cur-4)
@@ -973,8 +1259,6 @@ func (m Model) viewInstalling(w int) string {
 			lines = append(lines, sRule.Render("■ ")+sMuted.Render(t))
 		case i == m.cur && m.screen == scInstalling:
 			lines = append(lines, m.spin.View()+" "+sHeading.Render(t))
-		case i == m.cur && m.screen == scFailed:
-			lines = append(lines, sErr.Render("■ "+t))
 		default:
 			lines = append(lines, sText.Render("  "+t))
 		}
@@ -983,6 +1267,26 @@ func (m Model) viewInstalling(w int) string {
 		lines = append(lines, "", sMuted.Render(trunc(m.lastOut, w)))
 	}
 	return strings.Join(lines, "\n")
+}
+
+// logTail returns the install log's last n lines, each cut to w columns.
+// It's read when the screen is drawn, which is when the spinner ticks (four
+// times a second) and when each step ends.
+func (m Model) logTail(n, w int) string {
+	path := m.opt.LogFile
+	if path == "" {
+		path = logPath
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return "(no log yet)"
+	}
+	all := strings.Split(strings.TrimRight(string(b), "\n"), "\n")
+	all = all[max(0, len(all)-n):]
+	for i := range all {
+		all[i] = trunc(all[i], w)
+	}
+	return strings.Join(all, "\n")
 }
 
 // trunc shortens s to n characters (not bytes), ending with "…" if cut.

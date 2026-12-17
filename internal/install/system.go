@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -30,18 +31,96 @@ type lsblkDev struct {
 	RM         bool       `json:"rm"`
 	FSType     *string    `json:"fstype"`
 	Mountpoint *string    `json:"mountpoint"`
+	Label      *string    `json:"label"`
+	PartLabel  *string    `json:"partlabel"`
+	PTType     *string    `json:"pttype"`
 	Children   []lsblkDev `json:"children"`
+}
+
+// str reads one of lsblk's maybe-null strings.
+func str(p *string) string {
+	if p == nil {
+		return ""
+	}
+	return strings.TrimSpace(*p)
 }
 
 // ListDisks finds whole disks worth installing to. It leaves out loop and
 // RAM devices, optical drives, and the disk the installer itself runs from.
 func ListDisks() ([]Disk, error) {
 	out, err := exec.Command("lsblk", "--json", "--bytes", "--output",
-		"NAME,PATH,TYPE,SIZE,MODEL,RM,FSTYPE,MOUNTPOINT").Output()
+		"NAME,PATH,TYPE,SIZE,MODEL,RM,FSTYPE,MOUNTPOINT,LABEL,PARTLABEL,PTTYPE").Output()
 	if err != nil {
 		return nil, fmt.Errorf("listing disks: %w", err)
 	}
-	return parseLsblk(out)
+	disks, err := parseLsblk(out)
+	if err != nil {
+		return nil, err
+	}
+	// Where the free space is, for installing beside what's there.
+	for i := range disks {
+		if raw, err := exec.Command("sfdisk", "--json", disks[i].Path).Output(); err == nil {
+			disks[i].FreeBytes, disks[i].NextNumbers = parseFree(raw)
+		}
+	}
+	return disks, nil
+}
+
+// parseFree reads `sfdisk --json` and returns the largest stretch of
+// unpartitioned space between the table's first and last usable sectors,
+// and the three lowest partition numbers not in use.
+func parseFree(raw []byte) (uint64, [3]int) {
+	var t struct {
+		Table struct {
+			FirstLBA   uint64 `json:"firstlba"`
+			LastLBA    uint64 `json:"lastlba"`
+			SectorSize uint64 `json:"sectorsize"`
+			Partitions []struct {
+				Node  string `json:"node"`
+				Start uint64 `json:"start"`
+				Size  uint64 `json:"size"`
+			} `json:"partitions"`
+		} `json:"partitiontable"`
+	}
+	var next [3]int
+	if json.Unmarshal(raw, &t) != nil || t.Table.LastLBA == 0 {
+		return 0, next
+	}
+	sector := t.Table.SectorSize
+	if sector == 0 {
+		sector = 512
+	}
+	parts := t.Table.Partitions
+	sort.Slice(parts, func(i, j int) bool { return parts[i].Start < parts[j].Start })
+	var largest uint64
+	at := t.Table.FirstLBA
+	used := map[int]bool{}
+	for _, p := range parts {
+		if p.Start > at && p.Start-at > largest {
+			largest = p.Start - at
+		}
+		if end := p.Start + p.Size; end > at {
+			at = end
+		}
+		// The partition's number is the digits its node ends with.
+		i := len(p.Node)
+		for i > 0 && p.Node[i-1] >= '0' && p.Node[i-1] <= '9' {
+			i--
+		}
+		if n, err := strconv.Atoi(p.Node[i:]); err == nil {
+			used[n] = true
+		}
+	}
+	if t.Table.LastLBA+1 > at && t.Table.LastLBA+1-at > largest {
+		largest = t.Table.LastLBA + 1 - at
+	}
+	for n, k := 1, 0; k < 3; n++ {
+		if !used[n] {
+			next[k] = n
+			k++
+		}
+	}
+	return largest * sector, next
 }
 
 func parseLsblk(raw []byte) ([]Disk, error) {
@@ -60,19 +139,42 @@ func parseLsblk(raw []byte) ([]Disk, error) {
 		if holdsLiveSystem(d) {
 			continue
 		}
-		model := ""
-		if d.Model != nil {
-			model = strings.TrimSpace(*d.Model)
+		var parts []Part
+		for _, c := range d.Children {
+			label := str(c.Label)
+			if label == "" {
+				label = str(c.PartLabel)
+			}
+			parts = append(parts, Part{Path: c.Path, Size: c.Size, FSType: str(c.FSType), Label: label})
 		}
 		disks = append(disks, Disk{
 			Path:      d.Path,
-			Model:     model,
+			Model:     diskModel(d),
 			Size:      d.Size,
 			Systems:   countSystems(d),
 			Removable: d.RM,
+			Table:     str(d.PTType),
+			Parts:     parts,
 		})
 	}
 	return disks, nil
+}
+
+// diskModel is what the drive calls itself, or, for drives that don't say
+// (virtual disks, some card readers), what kind of disk it is by its name.
+func diskModel(d lsblkDev) string {
+	if m := str(d.Model); m != "" {
+		return m
+	}
+	switch {
+	case strings.HasPrefix(d.Name, "vd"):
+		return "Virtual disk"
+	case strings.HasPrefix(d.Name, "mmcblk"):
+		return "Memory card"
+	case strings.HasPrefix(d.Name, "nvme"):
+		return "NVMe drive"
+	}
+	return "Disk"
 }
 
 // holdsLiveSystem reports whether the installer is running from this disk,

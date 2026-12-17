@@ -43,6 +43,8 @@ func bootInstall(args []string) error {
 	esp := fs.String("esp", "/boot/efi", "where the EFI system partition is mounted")
 	efi := fs.String("efi", "", "the boot menu's EFI image (searched for if not given)")
 	dry := fs.Bool("dry-run", false, "show what would happen, change nothing")
+	disk := fs.String("disk", "", "the disk the EFI partition is on, for the firmware boot entry")
+	part := fs.Int("part", 0, "the EFI partition's number on that disk")
 	fs.Parse(args)
 
 	src := *efi
@@ -90,8 +92,57 @@ func bootInstall(args []string) error {
 		Args:  []string{"zfs", "set", "org.zfsbootmenu:commandline=" + cmdline, zfsgen.Pool + "/ROOT"},
 	})
 
+	// A firmware boot entry for the Chronograph, first in the boot order.
+	// The fallback path above is only used by firmware with nothing else to
+	// start; a machine that already has an entry (Windows, an earlier
+	// system) keeps starting that one unless Escapement has its own.
+	if *disk != "" && *part > 0 {
+		actions = append(actions, zfsgen.Action{
+			Title:    "Adding Escapement to the firmware's boot list",
+			Fn:       func() error { return firmwareEntry(*disk, *part) },
+			Describe: fmt.Sprintf("efibootmgr --create --disk %s --part %d --label Escapement --loader %s", *disk, *part, chronographLoader),
+		})
+	}
+
 	r := zfsgen.Runner{DryRun: *dry, Out: os.Stdout}
 	return r.Run(actions, nil)
+}
+
+// chronographLoader is the Chronograph's path on the EFI partition, as the
+// firmware writes paths.
+const chronographLoader = `\EFI\escapement\chronograph.efi`
+
+// firmwareEntry replaces any earlier "Escapement" boot entries with one
+// for the Chronograph on disk's partition part, which efibootmgr puts
+// first in the boot order. It never fails the install: some firmware
+// won't accept new entries, and the fallback path still boots those.
+func firmwareEntry(disk string, part int) error {
+	// efibootmgr talks to the firmware through efivarfs; mount it if the
+	// live system hasn't.
+	vars := "/sys/firmware/efi/efivars"
+	if entries, err := os.ReadDir(vars); err == nil && len(entries) == 0 {
+		_ = exec.Command("mount", "-t", "efivarfs", "efivarfs", vars).Run()
+	}
+	out, err := exec.Command("efibootmgr").Output()
+	if err != nil {
+		fmt.Println("  (the firmware's boot list can't be read; the fallback path will boot Escapement)")
+		return nil
+	}
+	// Lines look like "Boot0003* Escapement\tHD(…)": remove each of ours.
+	for _, line := range strings.Split(string(out), "\n") {
+		num, rest, ok := strings.Cut(strings.TrimPrefix(line, "Boot"), "* ")
+		if !ok || !strings.HasPrefix(line, "Boot") || len(num) != 4 {
+			continue
+		}
+		if label, _, _ := strings.Cut(rest, "\t"); strings.TrimSpace(label) == "Escapement" {
+			_ = exec.Command("efibootmgr", "--quiet", "--bootnum", num, "--delete-bootnum").Run()
+		}
+	}
+	if err := exec.Command("efibootmgr", "--quiet", "--create", "--disk", disk, "--part", fmt.Sprint(part),
+		"--label", "Escapement", "--loader", chronographLoader).Run(); err != nil {
+		fmt.Println("  (the firmware didn't accept a boot entry; the fallback path will boot Escapement)")
+	}
+	return nil
 }
 
 // copyFile copies src to dst, making dst's directory if needed. It writes

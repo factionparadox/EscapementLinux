@@ -43,6 +43,7 @@ func LoadSource(name string, src []byte) (*Config, error) {
 		"look":      starlark.NewBuiltin("look", l.look),
 		"companion": starlark.NewBuiltin("companion", l.companion),
 		"packages":  starlark.NewBuiltin("packages", l.packages),
+		"carry":     starlark.NewBuiltin("carry", l.carry),
 		"use":       starlark.NewBuiltin("use", l.use),
 		"service":   starlark.NewBuiltin("service", l.service),
 		"timer":     starlark.NewBuiltin("timer", l.timer),
@@ -342,23 +343,9 @@ func (l *loader) companion(t *starlark.Thread, b *starlark.Builtin, args starlar
 //
 // Listing a package twice is harmless; it is only installed once.
 func (l *loader) packages(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
-	if len(kwargs) > 0 {
-		return nil, errors.New("packages: takes package names, not name = value")
-	}
-	var names []string
-	for _, a := range args {
-		switch v := a.(type) {
-		case starlark.String:
-			names = append(names, string(v))
-		case *starlark.List:
-			got, err := strings_(v, "packages")
-			if err != nil {
-				return nil, err
-			}
-			names = append(names, got...)
-		default:
-			return nil, fmt.Errorf("packages: expected names, got %s", a.Type())
-		}
+	names, err := packageNames("packages", args, kwargs)
+	if err != nil {
+		return nil, err
 	}
 	for _, n := range names {
 		if !l.pkgSeen[n] {
@@ -367,6 +354,51 @@ func (l *loader) packages(t *starlark.Thread, b *starlark.Builtin, args starlark
 		}
 	}
 	return starlark.None, nil
+}
+
+// carry(…) names packages to put in a live image's store without putting
+// them in its profile, for the installer to copy (see Config.Carry). It only
+// means something with system(live = True).
+func (l *loader) carry(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	names, err := packageNames("carry", args, kwargs)
+	if err != nil {
+		return nil, err
+	}
+	seen := map[string]bool{}
+	for _, n := range l.cfg.Carry {
+		seen[n] = true
+	}
+	for _, n := range names {
+		if !seen[n] {
+			seen[n] = true
+			l.cfg.Carry = append(l.cfg.Carry, n)
+		}
+	}
+	return starlark.None, nil
+}
+
+// packageNames reads the arguments of packages(…) and carry(…): names, or
+// lists of names, and nothing given as name = value.
+func packageNames(fn string, args starlark.Tuple, kwargs []starlark.Tuple) ([]string, error) {
+	if len(kwargs) > 0 {
+		return nil, fmt.Errorf("%s: takes package names, not name = value", fn)
+	}
+	var names []string
+	for _, a := range args {
+		switch v := a.(type) {
+		case starlark.String:
+			names = append(names, string(v))
+		case *starlark.List:
+			got, err := strings_(v, fn)
+			if err != nil {
+				return nil, err
+			}
+			names = append(names, got...)
+		default:
+			return nil, fmt.Errorf("%s: expected names, got %s", fn, a.Type())
+		}
+	}
+	return names, nil
 }
 
 // use turns optional build features (USE flags) on, for every package or

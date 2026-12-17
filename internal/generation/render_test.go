@@ -81,7 +81,7 @@ func TestRenderIsRepeatable(t *testing.T) {
 
 func TestWriteAndReadBack(t *testing.T) {
 	dir := t.TempDir()
-	tree := render(t, src).WithManifest(3, "2026-12-16T18:00:00Z", []string{"firefox"})
+	tree := render(t, src).WithManifest(3, 2, "2026-12-16T18:00:00Z", []string{"firefox"})
 	if err := tree.Write(dir); err != nil {
 		t.Fatal(err)
 	}

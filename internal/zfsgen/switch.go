@@ -30,7 +30,11 @@ const BuildDir = "/run/escapement/build"
 // A fresh dataset, rather than a clone of the running one, means each
 // generation holds exactly what its config describes and nothing left over
 // from before, and old generations can be deleted in any order.
-func Switch(n int, tree generation.Tree, summary string, created time.Time) (actions, cleanup []Action) {
+//
+// from says where it grew from: its parent generation and the boot
+// environment to fall back to if its first boot doesn't finish. A new
+// generation always starts on trial (see PropTrial).
+func Switch(n int, tree generation.Tree, summary string, created time.Time, from Origin) (actions, cleanup []Action) {
 	ds := Dataset(n)
 	mnt := filepath.Join(BuildDir, fmt.Sprintf("gen-%d", n))
 
@@ -51,6 +55,7 @@ func Switch(n int, tree generation.Tree, summary string, created time.Time) (act
 			Args: []string{"umount", mnt}},
 	}
 	actions = append(actions, label(ds, n, summary, created)...)
+	actions = append(actions, from.actions(ds)...)
 	actions = append(actions,
 		Action{Title: "Pairing system state with it",
 			Args: []string{"zfs", "snapshot", fmt.Sprintf("%s/var@gen-%d", Pool, n)}},
@@ -72,6 +77,35 @@ func Switch(n int, tree generation.Tree, summary string, created time.Time) (act
 		{Title: "Removing its home snapshot", Args: []string{"zfs", "destroy", fmt.Sprintf("%s/home@gen-%d", Pool, n)}},
 	}
 	return actions, cleanup
+}
+
+// Origin is where a new generation grew from.
+type Origin struct {
+	// Parent is the generation that was running when it was made; 0 if
+	// none was (wind run from the installer's live system).
+	Parent int
+	// Fallback is the boot environment to start if the new generation's
+	// first boot doesn't finish: the running one, which has proved it
+	// works by running. "" means there is nothing to fall back to.
+	Fallback string
+}
+
+// actions records the origin on the new boot environment and puts it on
+// trial.
+func (o Origin) actions(ds string) []Action {
+	var a []Action
+	if o.Parent > 0 {
+		a = append(a, Action{Title: fmt.Sprintf("Noting it grew from generation %d", o.Parent),
+			Args: []string{"zfs", "set", fmt.Sprintf("%s=%d", PropParent, o.Parent), ds}})
+	}
+	if o.Fallback != "" {
+		a = append(a,
+			Action{Title: "Noting what to start if it doesn't",
+				Args: []string{"zfs", "set", PropFallback + "=" + o.Fallback, ds}},
+			Action{Title: "Putting it on trial for its first boot",
+				Args: []string{"zfs", "set", PropTrial + "=" + TrialPending, ds}})
+	}
+	return a
 }
 
 // Install returns the actions that turn the boot environment the installer
@@ -103,11 +137,20 @@ func label(ds string, n int, summary string, created time.Time) []Action {
 // starts. With withState, the next boot also restores /var to the state
 // paired with g (see RestoreState); without it, /var is left as it is now.
 // Your home is never touched by going back.
-func Back(g Gen, withState bool) []Action {
-	actions := []Action{
-		{Title: fmt.Sprintf("Starting generation %d from the next boot", g.N),
-			Args: []string{"zpool", "set", "bootfs=" + g.Dataset, Pool}},
+//
+// Going back to a generation that failed its trial gives it a fresh one,
+// falling back to running, so choosing it again is never a trap.
+func Back(g Gen, withState bool, running string) []Action {
+	var actions []Action
+	if g.Trial == TrialFailed && running != "" && running != g.Dataset {
+		actions = append(actions,
+			Action{Title: "Noting what to start if it doesn't start properly again",
+				Args: []string{"zfs", "set", PropFallback + "=" + running, g.Dataset}},
+			Action{Title: "Giving it another trial",
+				Args: []string{"zfs", "set", PropTrial + "=" + TrialPending, g.Dataset}})
 	}
+	actions = append(actions, Action{Title: fmt.Sprintf("Starting generation %d from the next boot", g.N),
+		Args: []string{"zpool", "set", "bootfs=" + g.Dataset, Pool}})
 	if withState {
 		// /var can't be swapped while the running system is using it, so
 		// this only leaves a note on rpool/var. Early in the next boot,

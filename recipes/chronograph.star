@@ -27,6 +27,9 @@ package(
             "https://github.com/zbm-dev/zfsbootmenu/releases/download/v3.1.0/zfsbootmenu-release-x86_64-v3.1.0-linux6.18.EFI",
             sha256 = "0a2a192de90be4935c21a810f9e5281f0cbf625a76b2d6e9125c39c13becfe83",
         ),
+        # Escapement's own startup stage: trial boots and falling back
+        # (recipes/chronograph/55-escapement-trial says how)
+        file("chronograph/55-escapement-trial"),
     ],
     deps = ["base", "binutils", "cpio", "zstd", "gawk"],
     build = pkgbuild(r"""
@@ -48,6 +51,9 @@ build() {
     grep -rlI 'ZFSBootMenu' rd | while IFS= read -r f; do
         sed -i 's/ZFSBootMenu/Chronograph/g' "$f"
     done
+    # Add Escapement's trial-boot stage to its startup stages, to run
+    # after 50-import-pools (the stages run in name order).
+    install -m755 55-escapement-trial rd/libexec/init.d/55-escapement-trial
     # Repack: newc is the format the kernel reads; sorted, so the same
     # input always packs the same.
     (cd rd && find . -print0 | LC_ALL=C sort -z | cpio --null -o -H newc --quiet) | zstd -19 -q > initrd.new

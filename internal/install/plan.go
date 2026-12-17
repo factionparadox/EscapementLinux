@@ -26,6 +26,11 @@ const Root = "/mnt"
 // wind, the boot menu and the docs can all say "rpool" without looking it up.
 const Pool = "rpool"
 
+// SwapLabel is the GPT name of the swap partition, which lark-init finds
+// it by at boot. Distinctive, so it is never confused with the swap of a
+// system installed beside Escapement.
+const SwapLabel = "escapement-swap"
+
 // keyFile holds the encryption passphrase for the few seconds zpool needs
 // it. /run on the live system is a tmpfs, so the file only ever exists in
 // RAM and is gone at power-off even if the rm step never runs.
@@ -89,7 +94,13 @@ func Plan(c Choices, now time.Time) ([]Step, error) {
 	}
 
 	d := c.Disk
-	boot, swap, zfsPart := d.Partition(1), d.Partition(2), d.Partition(3)
+	// The three partitions' numbers: 1, 2 and 3 on an erased disk, or the
+	// lowest numbers free when installing beside what's already there.
+	nums := [3]int{1, 2, 3}
+	if c.Alongside {
+		nums = d.NextNumbers
+	}
+	boot, swap, zfsPart := d.Partition(nums[0]), d.Partition(nums[1]), d.Partition(nums[2])
 
 	// Swap is sized to hold all of RAM so the laptop can hibernate. The
 	// installer fills SwapGB from /proc/meminfo; 8 GB is only a fallback for
@@ -110,20 +121,37 @@ func Plan(c Choices, now time.Time) ([]Step, error) {
 	// ZFS's kernel module, which nothing has needed until now. (modprobe
 	// does nothing if it is already loaded.)
 	add("Loading ZFS", "modprobe", "zfs")
-	add("Clearing old signatures from "+d.Path, "wipefs", "--all", d.Path)
-	// --zap-all destroys both the main and backup GPT and any MBR.
-	add("Removing the old partition table", "sgdisk", "--zap-all", d.Path)
 	// Three partitions, in one sgdisk call so the table is written once:
-	//   1  512 MB  EFI system partition (type EF00), holds the boot menu
-	//   2  swap    Linux swap (8200), sized for hibernation
-	//   3  rest    Solaris/ZFS (BF00), the whole pool
-	// "1M" as the first start aligns everything to 1 MiB, which suits both
-	// 4K-sector and SSD erase blocks.
-	add("Making the boot, swap and ZFS partitions", "sgdisk",
-		"-n1:1M:+512M", "-t1:EF00", "-c1:BOOT",
-		fmt.Sprintf("-n2:0:+%dG", swapGB), "-t2:8200", "-c2:swap",
-		"-n3:0:0", "-t3:BF00", "-c3:escapement",
-		d.Path)
+	//   boot  512 MB  EFI system partition (type EF00), holds the boot menu
+	//   swap          Linux swap (8200), sized for hibernation
+	//   zfs   rest    Solaris/ZFS (BF00), the whole pool
+	// Installing beside other systems, Escapement still gets an EFI
+	// partition of its own: Windows' is usually 100 MB, too small for the
+	// Chronograph, and nothing of theirs is touched.
+	if c.Alongside {
+		// sgdisk's default start (0) is the start of the largest free
+		// block, and its default end (0) that block's end: so the three go
+		// one after another into the free space the disk page measured.
+		add(fmt.Sprintf("Making Escapement's partitions in the free space on %s", d.Path), "sgdisk",
+			fmt.Sprintf("-n%d:0:+512M", nums[0]), fmt.Sprintf("-t%d:EF00", nums[0]), fmt.Sprintf("-c%d:Escapement boot", nums[0]),
+			fmt.Sprintf("-n%d:0:+%dG", nums[1], swapGB), fmt.Sprintf("-t%d:8200", nums[1]), fmt.Sprintf("-c%d:%s", nums[1], SwapLabel),
+			fmt.Sprintf("-n%d:0:0", nums[2]), fmt.Sprintf("-t%d:BF00", nums[2]), fmt.Sprintf("-c%d:escapement", nums[2]),
+			d.Path)
+	} else {
+		// wipefs removes filesystem, RAID and ZFS labels first. Without
+		// it, an old ZFS label at the end of the disk can make the new
+		// pool's import ambiguous later.
+		add("Clearing old signatures from "+d.Path, "wipefs", "--all", d.Path)
+		// --zap-all destroys both the main and backup GPT and any MBR.
+		add("Removing the old partition table", "sgdisk", "--zap-all", d.Path)
+		// "1M" as the first start aligns everything to 1 MiB, which suits
+		// both 4K-sector and SSD erase blocks.
+		add("Making the boot, swap and ZFS partitions", "sgdisk",
+			"-n1:1M:+512M", "-t1:EF00", "-c1:BOOT",
+			fmt.Sprintf("-n2:0:+%dG", swapGB), "-t2:8200", "-c2:"+SwapLabel,
+			"-n3:0:0", "-t3:BF00", "-c3:escapement",
+			d.Path)
+	}
 	// partx re-reads the table so /dev/…p1 etc. exist before we use them.
 	// (partprobe would also do, but partx is in util-linux, which is
 	// already needed for wipefs and mount.)
@@ -209,6 +237,14 @@ func Plan(c Choices, now time.Time) ([]Step, error) {
 	add("Making system state (/var)", "zfs", "create", "-o", "mountpoint=/var", Pool+"/var")
 	add("Making logs (/var/log, never rolled back)", "zfs", "create", "-o", "mountpoint=/var/log", Pool+"/log")
 	add("Making your home", "zfs", "create", "-o", "mountpoint=/home", Pool+"/home")
+	// The Wi-Fi network the installer joined, so the new system joins it
+	// by itself on first boot. iwd keeps known networks in /var/lib/iwd,
+	// which is on the var dataset just made.
+	if c.Wifi != nil {
+		name, contents := IwdNetworkFile(*c.Wifi, c.WifiPassphrase)
+		s = append(s, Step{Title: "Remembering the Wi-Fi network " + c.Wifi.SSID,
+			File: "/var/lib/iwd/" + name, Contents: contents, Mode: 0o600, Secret: c.Wifi.Secured()})
+	}
 	// bootfs is the pool property the boot menu reads to know which boot
 	// environment to start by default. Switching generations is, at heart,
 	// changing this one property.
@@ -232,8 +268,11 @@ func Plan(c Choices, now time.Time) ([]Step, error) {
 	// --seed /store: every package the live image itself runs from is
 	// copied from its store rather than downloaded, which is all of them
 	// for an install like the image's own. Anything else is downloaded.
-	add("Building generation 1 from your config", "wind", "install", "--root", Root, "--config", Root+"/etc/escapement/config.star", "--seed", "/store")
-	add("Installing the boot menu", "wind", "boot", "install", "--esp", Root+"/boot/efi")
+	add("Building generation 1 from your config", "wind", "install", "--root", Root, "--config", Root+"/etc/escapement/config.star", "--seed", SeedStore)
+	// --disk and --part also give the firmware a boot entry for it, first
+	// in its boot order.
+	add("Installing the boot menu", "wind", "boot", "install", "--esp", Root+"/boot/efi",
+		"--disk", d.Path, "--part", fmt.Sprint(nums[0]))
 
 	// ── 7. Pair state with the first generation ──────────────────────────
 	//

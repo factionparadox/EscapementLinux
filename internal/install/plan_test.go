@@ -232,3 +232,33 @@ func TestModelAndSwapSizing(t *testing.T) {
 		t.Error("swap sizing")
 	}
 }
+
+// Beside Windows: no wiping, partitions 4–6 in the free space, the boot
+// entry on partition 4, and the Wi-Fi network remembered.
+func TestPlanAlongside(t *testing.T) {
+	c := sample()
+	c.Disk = Disk{Path: "/dev/nvme0n1", Size: 256e9, Table: "gpt", FreeBytes: 150e9, NextNumbers: [3]int{4, 5, 6}}
+	c.Alongside = true
+	c.Wifi = &Network{SSID: "Home", Security: "psk"}
+	c.WifiPassphrase = "hunter2hunter"
+	steps, err := Plan(c, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var all []string
+	for _, s := range steps {
+		all = append(all, s.Command())
+	}
+	joined := strings.Join(all, "\n")
+	for _, bad := range []string{"wipefs", "--zap-all", "nvme0n1p1", "nvme0n1p2 ", "nvme0n1p3"} {
+		if strings.Contains(joined, bad) {
+			t.Errorf("alongside install touches %q:\n%s", bad, joined)
+		}
+	}
+	for _, want := range []string{"-n4:0:+512M", "-t6:BF00", "mkfs.vfat -F 32 -n BOOT /dev/nvme0n1p4",
+		"/dev/nvme0n1p6", "--disk /dev/nvme0n1 --part 4", "/var/lib/iwd/Home.psk (passphrase"} {
+		if !strings.Contains(joined, want) {
+			t.Errorf("missing %q:\n%s", want, joined)
+		}
+	}
+}

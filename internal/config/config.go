@@ -30,6 +30,12 @@ type Config struct {
 	// in the order they were listed. Duplicates are removed when loading.
 	Packages []string
 
+	// Carry are packages that go into the store but not the profile. Only a
+	// live image uses it: the installer copies them from the stick's store,
+	// so an install that adds them (a laptop's audio firmware, say) still
+	// needs no network.
+	Carry []string
+
 	// Use holds the USE flags (optional build features) config.star turned
 	// on or off with use(…): under "" for every package, under a package's
 	// name for that package alone. "-x" turns x off again.

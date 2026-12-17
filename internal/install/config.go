@@ -44,6 +44,44 @@ func RenderConfig(c Choices, now time.Time) string {
 	w("# Written by the installer on %s.\n", now.Format("2 January 2006"))
 	w("# Edit this file, then run `wind switch` to build a new generation.\n\n")
 
+	// What the machine needs beyond what every system has (microcode,
+	// graphics drivers, a Framework's sensors): found by DetectHardware,
+	// written out with why, so the person can see and change them.
+	if len(c.Hardware.Packages) > 0 {
+		machine := c.Hardware.Machine
+		if machine == "" {
+			machine = "this computer"
+		}
+		var now, later []HardwarePackage
+		for _, p := range c.Hardware.Packages {
+			if p.Later {
+				later = append(later, p)
+			} else {
+				now = append(now, p)
+			}
+		}
+		w("# For %s's hardware:\n", machine)
+		if len(now) > 0 {
+			w("packages(\n")
+			for _, p := range now {
+				w("    %s,  # %s\n", q(p.Name), p.Why)
+			}
+			w(")\n")
+		}
+		// What the stick didn't have waits here, commented out, rather
+		// than make the install fetch it.
+		if len(later) > 0 {
+			w("# Not on the install stick, so not installed yet. Once online,\n")
+			w("# remove the # from these lines and run: doas wind switch\n")
+			w("# packages(\n")
+			for _, p := range later {
+				w("#     %s,  # %s\n", q(p.Name), p.Why)
+			}
+			w("# )\n")
+		}
+		w("\n")
+	}
+
 	w("system(\n")
 	w("    hostname = %s,\n", q(c.Hostname))
 	w("    timezone = %s,\n", q(orDefault(c.Timezone, "UTC")))

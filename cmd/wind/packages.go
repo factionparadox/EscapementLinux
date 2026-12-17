@@ -84,7 +84,13 @@ func planPackages(cfg *config.Config, f storeFlags) (packagePlan, error) {
 	if len(set) == 0 {
 		return packagePlan{}, fmt.Errorf("no recipes found in %s", *f.recipes)
 	}
-	order, err := set.ResolveWith(cfg.Packages, cfg.UseFor)
+	wanted := cfg.Packages
+	if lp := localePackage(cfg.System.Locale); lp != "" {
+		if _, ok := set[lp]; ok {
+			wanted = append(append([]string(nil), wanted...), lp)
+		}
+	}
+	order, err := set.ResolveWith(wanted, cfg.UseFor)
 	if err != nil {
 		return packagePlan{}, err
 	}
@@ -342,31 +348,52 @@ func initBinary(st *store.Store, p packagePlan) string {
 	return ""
 }
 
-// withProfileFiles adds the profile's etc and programs to a tree (see
-// generation.Tree.WithProfileFiles), reading their names from the store.
+// withProfileFiles adds the profile's etc, programs and system accounts to
+// a tree (see generation.Tree.WithProfileFiles), reading their names from
+// the store.
 func withProfileFiles(tree generation.Tree, st *store.Store, p packagePlan) generation.Tree {
-	names := func(dir string) []string {
-		entries, _ := os.ReadDir(filepath.Join(st.Path(p.profile), dir))
+	return profileFiles(tree, st.Path(p.profile), st.LogicalPath(p.profile), st.Physical)
+}
+
+// profileFiles is withProfileFiles for a profile at any folder: dir is
+// where it can be read now, logical is the path the generation's links
+// should use, and physical turns a link found inside it (a logical store
+// path) into one readable now. Previews use it with the running profile
+// standing in for one not yet built.
+func profileFiles(tree generation.Tree, dir, logical string, physical func(string) string) generation.Tree {
+	names := func(sub string) []string {
+		entries, _ := os.ReadDir(filepath.Join(dir, sub))
 		var out []string
 		for _, e := range entries {
 			out = append(out, e.Name())
 		}
 		return out
 	}
-	tree = tree.WithProfileFiles(st.LogicalPath(p.profile), names("etc"), names("usr/bin"))
+	tree = tree.WithProfileFiles(logical, names("etc"), names("usr/bin"))
 
 	// The system accounts the packages declare (dbus, polkitd, …).
 	sysusers := map[string]string{}
-	dir := filepath.Join(st.Path(p.profile), "usr/lib/sysusers.d")
+	accounts := filepath.Join(dir, "usr/lib/sysusers.d")
 	for _, n := range names("usr/lib/sysusers.d") {
 		// Each is a link into its package, by its logical path.
-		path := filepath.Join(dir, n)
+		path := filepath.Join(accounts, n)
 		if target, err := os.Readlink(path); err == nil {
-			path = st.Physical(target)
+			path = physical(target)
 		}
 		if b, err := os.ReadFile(path); err == nil {
 			sysusers[n] = string(b)
 		}
 	}
 	return tree.WithSysusers(sysusers)
+}
+
+// localePackage names the package holding the compiled locale config.star's
+// system(locale = …) asks for (recipes/locales.star): "en_GB.UTF-8" is
+// "locale-en_gb.utf-8". C and POSIX are built into glibc and need none.
+func localePackage(locale string) string {
+	switch locale {
+	case "", "C", "POSIX", "C.UTF-8", "C.utf8":
+		return ""
+	}
+	return "locale-" + strings.ToLower(locale)
 }

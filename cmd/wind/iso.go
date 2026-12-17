@@ -118,7 +118,7 @@ func cmdISO(args []string) error {
 	// ── The live system's root: the generation and its store ───────────
 	fmt.Println("Writing the live system")
 	tree = withProfileFiles(tree.WithProfile(st.LogicalPath(plan.profile), boot).WithInit(initBinary(st, plan)), st, plan)
-	tree = tree.WithManifest(1, now.UTC().Format(time.RFC3339), cfg.Packages)
+	tree = tree.WithManifest(1, 0, now.UTC().Format(time.RFC3339), cfg.Packages)
 	if err := tree.Write(root); err != nil {
 		return err
 	}
@@ -126,7 +126,32 @@ func cmdISO(args []string) error {
 	if err := os.MkdirAll(liveStore, 0o755); err != nil {
 		return err
 	}
-	for _, e := range plan.entries() {
+	entries := plan.entries()
+
+	// Packages the config carries ride along in the image's store, outside
+	// its profile, for the installer to copy (the hardware packages it
+	// adds, say), so those installs need no network either.
+	if len(cfg.Carry) > 0 {
+		fmt.Println("Getting the packages it carries for the installer")
+		carryPlan, err := planPackageList(cfg.Carry, sf)
+		if err != nil {
+			return err
+		}
+		if _, err := realise(st, carryPlan); err != nil {
+			return err
+		}
+		have := map[string]bool{}
+		for _, e := range entries {
+			have[e] = true
+		}
+		for _, r := range carryPlan.order {
+			if r.InProfile && !have[r.Name] {
+				have[r.Name] = true
+				entries = append(entries, r.Name)
+			}
+		}
+	}
+	for _, e := range entries {
 		if err := run("cp", "-a", st.Path(e), filepath.Join(liveStore, e)); err != nil {
 			return fmt.Errorf("copying %s into the image: %w", e, err)
 		}

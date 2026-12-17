@@ -14,6 +14,9 @@ var (
 	ink   lipgloss.TerminalColor = lipgloss.AdaptiveColor{Light: "#141517", Dark: "#E8EAEC"}
 	muted lipgloss.TerminalColor = lipgloss.AdaptiveColor{Light: "#4A4E53", Dark: "#A3A8AD"}
 	rule  lipgloss.TerminalColor = lipgloss.AdaptiveColor{Light: "#9EA3A8", Dark: "#3E4247"}
+	// track is the unfilled part of the progress bar: a pale step off the
+	// paper, so the bar reads as one solid object.
+	track lipgloss.TerminalColor = lipgloss.AdaptiveColor{Light: "#D7DADD", Dark: "#2B2E32"}
 	lcd   lipgloss.TerminalColor = lipgloss.AdaptiveColor{Light: "#2B2F26", Dark: "#C7CFB7"}
 	white lipgloss.TerminalColor = lipgloss.Color("#FFFFFF")
 	paper lipgloss.TerminalColor = lipgloss.AdaptiveColor{Light: "#FFFFFF", Dark: "#141517"}
@@ -52,6 +55,7 @@ func UseConsoleColours() {
 	ink = lipgloss.Color("15")
 	muted = lipgloss.Color("7")
 	rule = lipgloss.Color("8")
+	track = lipgloss.Color("8")
 	lcd = lipgloss.Color("7")
 	white = lipgloss.Color("15")
 	paper = lipgloss.Color("0")

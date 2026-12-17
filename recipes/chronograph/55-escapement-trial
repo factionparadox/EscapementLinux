@@ -1,0 +1,69 @@
+#!/bin/bash
+# 55-escapement-trial: Escapement's trial boots, inside the Chronograph.
+#
+# A generation made by `wind switch` starts on trial (escapement:trial on
+# its boot environment; see internal/zfsgen/zfsgen.go, PropTrial):
+#
+#   pending  never started
+#   booting  started once by this stage, and not yet reported back
+#   ok       lark-init reported it came all the way up
+#   failed   it was started and never reported back
+#
+# This runs as one of the Chronograph's own startup stages (ZFSBootMenu's
+# init.d), right after 50-import-pools has imported the pool and read its
+# bootfs into BOOTFS, and before the countdown that starts it. It is
+# sourced, not run, so ZFSBootMenu's functions (set_rw_pool, timed_prompt,
+# zinfo and the rest) are at hand, and changing BOOTFS changes what the
+# countdown starts.
+#
+#   - The default is pending: this is its first start. Mark it booting.
+#   - The default is still booting: it was started before and lark-init
+#     never marked it ok, so that boot didn't finish (a kernel that didn't
+#     start, an initramfs that couldn't find the pool, an init that
+#     stopped). Mark it failed, make its fallback (the generation that
+#     was running when it was made) the pool's bootfs, say so, and start
+#     that one instead.
+#
+# Anything else (ok, failed, or never on trial) changes nothing. Marking
+# needs the pool imported read-write; ZFSBootMenu imports read-only by
+# default, and set_rw_pool is its own way of re-importing it.
+
+[ "${ZFSBOOTMENU_INITIALIZATION}" = "yes" ] || return 0
+[ -n "${BOOTFS}" ] || return 0
+
+_esc_pool="${BOOTFS%%/*}"
+_esc_trial="$( zfs get -H -o value escapement:trial "${BOOTFS}" 2>/dev/null )"
+
+case "${_esc_trial}" in
+  pending)
+    if set_rw_pool "${_esc_pool}" && zfs set escapement:trial=booting "${BOOTFS}"; then
+      zinfo "escapement: starting ${BOOTFS} on trial"
+    else
+      zerror "escapement: couldn't mark ${BOOTFS} as on trial"
+    fi
+    ;;
+  booting)
+    _esc_fallback="$( zfs get -H -o value escapement:fallback "${BOOTFS}" 2>/dev/null )"
+    if [ -n "${_esc_fallback}" ] && [ "${_esc_fallback}" != "-" ] && is_zfs_filesystem "${_esc_fallback}"; then
+      if set_rw_pool "${_esc_pool}" \
+          && zfs set escapement:trial=failed "${BOOTFS}" \
+          && zpool set bootfs="${_esc_fallback}" "${_esc_pool}"; then
+        zwarn "escapement: ${BOOTFS} didn't start properly; falling back to ${_esc_fallback}"
+        # Said plainly, and briefly: nothing was lost, and the new
+        # generation is still there to try again (wind back gives it a
+        # fresh trial).
+        tput clear
+        timed_prompt -d 10 \
+          -m "Generation ${BOOTFS##*gen-} didn't finish starting last time." \
+          -m "Starting generation ${_esc_fallback##*gen-}, which was working, instead." \
+          -m "Nothing is lost: ${BOOTFS##*gen-} is still there to try again."
+        BOOTFS="${_esc_fallback}"
+        export BOOTFS
+        echo "${BOOTFS}" > "${BASE}/bootfs"
+      else
+        zerror "escapement: couldn't fall back from ${BOOTFS} to ${_esc_fallback}"
+      fi
+    fi
+    ;;
+esac
+unset _esc_pool _esc_trial _esc_fallback

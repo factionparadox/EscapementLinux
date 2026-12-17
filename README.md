@@ -31,7 +31,7 @@ Early. What exists so far:
 | kernel | Our own: CachyOS's BORE kernel (their 7.3.9 tree plus the BORE scheduler, 1000 Hz, full preemption, -O3), built generic for any x86-64 PC (`recipes/kernel.star`, `recipes/kernel/config`). A new version is one block of values; ZFS's module is rebuilt to match |
 | `lark-init` | PID 1: boots, mounts, unlocks swap, starts and supervises services, login prompts, clean shutdown; on the live image, starts the installer |
 | the Chronograph | The boot menu: ZFSBootMenu's release image, renamed inside, listing every generation |
-| live image | `wind iso` from `live/config.star`: squashfs of the live generation and its store, dracut live initramfs, GRUB, hybrid UEFI image; the installer runs full screen in Crystal |
+| live image | `wind iso` from `live/config.star`: squashfs of the live generation and its store, dracut live initramfs, GRUB, hybrid UEFI image; the installer runs full screen in Crystal. `carry(…)` puts packages in the image's store without putting them in the live system, for the installer to copy (the hardware packages), so no install needs the network |
 | the skylark | The mark (`brand/`), and fastfetch's logo: the picture in Crystal, block characters in any other terminal; fastfetch shows the running generation and package count through `wind current` |
 | Crystal | Titanium's terminal (`crystal/`): kitty underneath, its own name, IBM Plex Mono, Titanium's light and dark themes (picked by the desktop), red only for the cursor. Each new window opens with fastfetch's skylark as a picture. The live image's installer runs in it. Your own settings go in `~/.config/crystal/crystal.conf` |
 | Titanium icons | Swiss-style icon theme (`cmd/titanium-icons`), with a tile for every app it has no icon for |
@@ -65,6 +65,15 @@ it, labels it with its number, date and a one-line summary, snapshots
 `/var` and `/home` as `@gen-N`, and only then points the pool's `bootfs` at
 it. If any step fails, the half-made generation is removed and the machine
 still boots what it did before.
+
+Each generation remembers the one it grew from (`escapement:parent`), so
+`wind list` shows the system's history as branches. A new generation also
+starts **on trial**: the Chronograph marks it as booting, and `lark-init`
+clears the mark once its services are up. If it never gets that far, the
+next boot finds the mark still there, says so, and starts the generation it
+grew from instead. Nothing is deleted; `wind back N` tries the failed one
+again. The config files (`config.star` and anything beside it) travel with
+every generation, so a switch never loses them.
 
 Going back with `--with-state` never destroys anything: today's `/var` is
 snapshotted and moved to `rpool/retired/`, and a clone of `var@gen-N`
@@ -177,11 +186,40 @@ go build ./cmd/escapement-install
 ```
 
 It is a dry run unless started as root. Nothing on disk changes until you
-press **y** on the final summary, and the disk you erase is confirmed with
-**y** on its own page first. Every command it runs is written to
+press **y** on the final summary, and the disk is confirmed with **y** on
+its own page first. Every command it runs is written to
 `/tmp/escapement-install.log`; passphrases and passwords never are.
 
-What it makes on the chosen disk:
+There is no desktop to choose: Titanium is Escapement's desktop, as
+Pantheon is elementary OS's. The pages:
+
+1. **Welcome** checks the firmware. A machine booted the legacy BIOS way is
+   stopped with how to fix it; Secure Boot being on is a warning, since the
+   Chronograph isn't signed.
+2. **Language, time and keyboard**: three searchable lists from glibc,
+   tzdata and xkeyboard-config. The keyboard changes as soon as it's
+   chosen, so passwords are typed the way they will be at login.
+3. **Network**: skipped when a cable is plugged in; otherwise a Wi-Fi list
+   with signal bars and a passphrase. The network is saved into the new
+   system. It can be skipped: the install itself needs no network.
+4. **Disk** lists each disk's partitions and what is on them (Windows,
+   Linux, another system's boot files). When there are 24 GB or more free
+   on a GPT disk, it offers to install **beside** what's there, using only
+   the free space, or to erase the whole disk. **s** halves the swap to 4 GB
+   for anyone who never hibernates.
+5. **Encryption**, 6. **You**, 7. **Companion**, 8. **Summary**.
+
+The hardware is detected along the way (processor microcode, graphics
+drivers, laptop audio firmware, Framework's fingerprint reader and light
+sensor), and what it needs goes into `config.star` under a comment naming
+the machine. Those packages come on the stick; anything that didn't is
+written in commented out, ready to add with a switch once online, so the
+install never stops for the network. While installing, **l** shows the log; if a step fails, its
+error and the end of the log are shown with what to do next. The firmware
+gets a boot entry named Escapement.
+
+What it makes on the chosen disk (erasing it; beside another system, the
+same three partitions go in the free space):
 
 ```
 p1  512 MB   EFI boot partition

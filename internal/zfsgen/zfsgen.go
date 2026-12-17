@@ -36,6 +36,41 @@ const (
 	// PropRestoreVar, set on rpool/var, asks the next boot to restore
 	// /var to the state paired with a generation (see RestoreState).
 	PropRestoreVar = "escapement:restore-var"
+
+	// PropParent is the number of the generation a generation grew from:
+	// the one that was running when it was made. Usually that's the one
+	// before it, but after going back to 41 and switching, 44's parent is
+	// 41, and 42 and 43 become a line of their own. The Chronograph draws
+	// the generations as that tree.
+	PropParent = "escapement:parent"
+
+	// PropTrial is where a generation stands on its first boots:
+	//
+	//	pending  made by wind switch, not yet tried
+	//	booting  the Chronograph has started it once; it hasn't yet
+	//	         reported back
+	//	ok       lark-init brought it all the way up
+	//	failed   it was started and never reported back, so the
+	//	         Chronograph went back to its fallback
+	//
+	// The Chronograph's own startup stage (recipes/chronograph/
+	// 55-escapement-trial) moves pending to booting, and booting to
+	// failed. lark-init moves booting to ok. Unset means a generation
+	// from before trial boots existed, or generation 1: treated as ok.
+	PropTrial = "escapement:trial"
+
+	// PropFallback is the boot environment to start instead if a
+	// generation fails its trial: the one that was running, and so known
+	// to work, when it was made.
+	PropFallback = "escapement:fallback"
+)
+
+// Trial states (see PropTrial).
+const (
+	TrialPending = "pending"
+	TrialBooting = "booting"
+	TrialOK      = "ok"
+	TrialFailed  = "failed"
 )
 
 // Action is one step of a ZFS operation: either a command (Args) or some

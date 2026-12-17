@@ -28,6 +28,61 @@ type Disk struct {
 	// Removable is set for USB sticks and card readers, which are shown
 	// (people do install to USB drives) but marked as removable.
 	Removable bool
+
+	// Table is the partition table: "gpt", "dos" (MBR) or "" for none.
+	Table string
+	// Parts is what's on the disk now, for the disk page to show before
+	// anything is erased.
+	Parts []Part
+	// FreeBytes is the largest stretch of unpartitioned space, and
+	// NextNumbers the three lowest partition numbers not in use: what an
+	// install beside the existing systems would make its partitions with.
+	FreeBytes   uint64
+	NextNumbers [3]int
+}
+
+// Part is one existing partition.
+type Part struct {
+	Path   string
+	Size   uint64
+	FSType string // as blkid names it: "ntfs", "vfat", "ext4", …
+	Label  string // the filesystem's label, or the partition's name
+}
+
+// What describes a partition in a few words, for the disk page.
+func (p Part) What() string {
+	kinds := map[string]string{
+		"ntfs": "Windows (NTFS)", "BitLocker": "Windows, encrypted (BitLocker)",
+		"vfat": "boot or data (FAT)", "exfat": "data (exFAT)",
+		"ext4": "Linux (ext4)", "ext3": "Linux (ext3)", "btrfs": "Linux (Btrfs)",
+		"xfs": "Linux (XFS)", "f2fs": "Linux (F2FS)", "zfs_member": "ZFS pool",
+		"swap": "swap", "crypto_LUKS": "encrypted (LUKS)", "apfs": "macOS (APFS)",
+		"hfsplus": "macOS (HFS+)",
+	}
+	k, ok := kinds[p.FSType]
+	if !ok {
+		k = "unformatted"
+		if p.FSType != "" {
+			k = p.FSType
+		}
+	}
+	if p.Label != "" {
+		k += " · " + p.Label
+	}
+	return k
+}
+
+// MinAlongsideBytes is the least free space an install beside other
+// systems needs: boot, a small swap and room for the store and a few
+// generations.
+const MinAlongsideBytes = 24 * 1000 * 1000 * 1000
+
+// CanGoAlongside reports whether Escapement can be installed into the
+// disk's free space, keeping everything on it: there must be a GPT
+// partition table (sgdisk would otherwise convert it, which is not a risk
+// to take with someone else's system) and enough room.
+func (d Disk) CanGoAlongside() bool {
+	return d.Table == "gpt" && d.FreeBytes >= MinAlongsideBytes && d.NextNumbers[0] > 0
 }
 
 // SizeText gives the size in the units people read on a box.
@@ -38,6 +93,10 @@ func HumanSize(b uint64) string {
 	const gb = 1000 * 1000 * 1000
 	if b >= 1000*gb {
 		return fmt.Sprintf("%.1f TB", float64(b)/float64(1000*gb))
+	}
+	// Small partitions (an EFI one is often 100 MB) would read as "0 GB".
+	if b < gb {
+		return fmt.Sprintf("%d MB", b/(1000*1000))
 	}
 	return fmt.Sprintf("%d GB", b/gb)
 }
@@ -76,6 +135,9 @@ type CompanionModel struct {
 // it in page by page; Check says whether it is complete enough to install.
 type Choices struct {
 	Disk Disk
+	// Alongside installs into the disk's free space and keeps what's
+	// there, rather than erasing the whole disk.
+	Alongside bool
 
 	// Encrypt turns on ZFS native encryption for the pool, and LUKS for
 	// swap, both unlocked by the same Passphrase at boot.
@@ -98,6 +160,15 @@ type Choices struct {
 	// SwapGB is the size of the swap partition, normally the size of RAM so
 	// the machine can hibernate.
 	SwapGB int
+
+	// Wifi is the network the live system joined, if any, and its
+	// passphrase: the installed system is given it so it joins by itself.
+	Wifi           *Network
+	WifiPassphrase string
+
+	// Hardware is what DetectHardware found; its packages go into the
+	// first config.star.
+	Hardware Hardware
 }
 
 var (
@@ -154,6 +225,8 @@ func (c Choices) Check() error {
 	switch {
 	case c.Disk.Path == "":
 		return fmt.Errorf("no disk chosen")
+	case c.Alongside && !c.Disk.CanGoAlongside():
+		return fmt.Errorf("%s hasn't enough free space to install beside what's on it", c.Disk.Path)
 	case c.Encrypt && len(c.Passphrase) < 8:
 		return fmt.Errorf("the encryption passphrase needs at least 8 characters")
 	case c.Password == "":

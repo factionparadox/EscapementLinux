@@ -141,6 +141,9 @@ func load(path string, now time.Time) (*config.Config, generation.Tree, error) {
 	if err != nil {
 		return nil, nil, err
 	}
+	if tree, err = withConfigFiles(tree, path); err != nil {
+		return nil, nil, err
+	}
 	return cfg, tree, nil
 }
 
@@ -168,6 +171,13 @@ func printChanges(changes []generation.Change) {
 		for _, l := range c.Lines {
 			fmt.Printf("    %s\n", l)
 		}
+	}
+}
+
+// printMoved says how many links quietRetargets left out of a diff.
+func printMoved(n int) {
+	if n > 0 {
+		fmt.Printf("(and %d links that now point into the new profile)\n", n)
 	}
 }
 
@@ -233,11 +243,13 @@ func cmdDiff(args []string) error {
 	if err != nil {
 		return err
 	}
-	if p, err := planPackages(cfg, sf); err == nil {
-		next = withPlannedProfile(next, p, *sf.store)
-	}
 	cur, m := current()
-	printChanges(generation.Diff(cur, next))
+	if p, err := planPackages(cfg, sf); err == nil {
+		next = withPlannedProfile(next, p, *sf.store, cur)
+	}
+	changes, moved := quietRetargets(generation.Diff(cur, next))
+	printChanges(changes)
+	printMoved(moved)
 	added, removed := generation.PackageChanges(m.Packages, cfg.Packages)
 	for _, p := range added {
 		fmt.Printf("+ package %s\n", p)
@@ -264,10 +276,11 @@ func cmdBuild(args []string) error {
 		return err
 	}
 	if p, err := planPackages(cfg, sf); err == nil {
-		tree = withPlannedProfile(tree, p, *sf.store)
+		cur, _ := current()
+		tree = withPlannedProfile(tree, p, *sf.store, cur)
 	}
 	// The number here is only a preview; switch assigns the real one.
-	tree = tree.WithManifest(0, now.UTC().Format(time.RFC3339), cfg.Packages)
+	tree = tree.WithManifest(0, 0, now.UTC().Format(time.RFC3339), cfg.Packages)
 	if err := tree.Write(out); err != nil {
 		return err
 	}
@@ -296,9 +309,20 @@ func cmdSwitch(args []string) error {
 	// The diff shown before asking uses the profile the packages will make.
 	// Its kernel files are only known for certain once it exists, so they
 	// are filled in again after building.
-	tree = withPlannedProfile(tree, plan, *sf.store)
+	// The preview is for showing what will change. The generation itself
+	// is made from the rendered tree (base) once its profile is built, so
+	// nothing the preview had to guess can end up in it.
+	base := tree
+	cur, m := current()
+	tree = withPlannedProfile(base, plan, *sf.store, cur)
+	// Packages the generation will hold that aren't in the store yet.
+	// Packages only needed to build others are left out: most never need
+	// fetching, since what they'd build is fetched whole (see Realise).
 	missing := 0
 	for _, r := range plan.order {
+		if !r.InProfile {
+			continue
+		}
 		if _, err := os.Stat(filepath.Join(*sf.store, r.Name)); err != nil {
 			missing++
 		}
@@ -310,8 +334,7 @@ func cmdSwitch(args []string) error {
 	}
 	n := zfsgen.Next(gens)
 
-	cur, m := current()
-	changes := generation.Diff(cur, tree)
+	changes, moved := quietRetargets(generation.Diff(cur, tree))
 	if len(changes) == 0 && generation.Summary(nil, m.Packages, cfg.Packages) == "no changes" {
 		fmt.Println("Nothing has changed since the running generation; not making a new one.")
 		return nil
@@ -320,6 +343,7 @@ func cmdSwitch(args []string) error {
 
 	fmt.Printf("Generation %d: %s\n\n", n, summary)
 	printChanges(changes)
+	printMoved(moved)
 	fmt.Println()
 	if missing > 0 {
 		fmt.Printf("%d package(s) will be fetched or built first.\n\n", missing)
@@ -340,7 +364,7 @@ func cmdSwitch(args []string) error {
 		if err != nil {
 			return err
 		}
-		tree = withProfileFiles(tree.WithProfile(st.LogicalPath(plan.profile), boot).WithInit(initBinary(st, plan)), st, plan)
+		tree = withProfileFiles(base.WithProfile(st.LogicalPath(plan.profile), boot).WithInit(initBinary(st, plan)), st, plan)
 		// Claim the store entries before the generation exists, so a
 		// garbage collection running meanwhile can't remove them.
 		if err := st.WriteRoot(n, plan.entries()); err != nil {
@@ -348,8 +372,19 @@ func cmdSwitch(args []string) error {
 		}
 	}
 
-	tree = tree.WithManifest(n, now.UTC().Format(time.RFC3339), cfg.Packages)
-	actions, cleanup := zfsgen.Switch(n, tree, summary, now)
+	// Where the new generation grows from: the one running now, which is
+	// also what to fall back to if the new one's first boot doesn't finish
+	// (it has proved it works by running). From the installer's live
+	// system nothing is running, so there's neither.
+	var from zfsgen.Origin
+	for _, g := range gens {
+		if g.Running {
+			from = zfsgen.Origin{Parent: g.N, Fallback: g.Dataset}
+		}
+	}
+
+	tree = tree.WithManifest(n, from.Parent, now.UTC().Format(time.RFC3339), cfg.Packages)
+	actions, cleanup := zfsgen.Switch(n, tree, summary, now, from)
 	r := zfsgen.Runner{DryRun: *dry, Out: os.Stdout}
 	if err := r.Run(actions, cleanup); err != nil {
 		if st != nil {
@@ -362,7 +397,10 @@ func cmdSwitch(args []string) error {
 		return nil
 	}
 	fmt.Printf("\nGeneration %d is ready and will start at the next boot.\n", n)
-	fmt.Printf("If anything is wrong, `wind back` returns to generation %d.\n", n-1)
+	if from.Parent > 0 {
+		fmt.Printf("It starts on trial: if it doesn't start properly, the next boot is generation %d again.\n", from.Parent)
+		fmt.Printf("And if anything else is wrong, `wind back` returns to generation %d.\n", from.Parent)
+	}
 	return nil
 }
 
@@ -389,10 +427,40 @@ func cmdList(args []string) error {
 		if t, err := time.Parse(time.RFC3339, g.Created); err == nil {
 			when = t.Local().Format("Mon 2 Jan 2006 15:04")
 		}
-		fmt.Printf("%s %4d  %-22s %s\n", mark, g.N, when, g.Summary)
+		fmt.Printf("%s %4d  %-22s %s%s\n", mark, g.N, when, g.Summary, listNotes(g, gens))
 	}
 	fmt.Println("\n● running and default   ○ running   → starts at the next boot")
 	return nil
+}
+
+// listNotes is what `wind list` adds after a generation's summary: where
+// it branched from, when that isn't simply the one before it, and how its
+// trial went, when that's worth saying.
+func listNotes(g zfsgen.Gen, gens []zfsgen.Gen) string {
+	var notes []string
+	// The generation just before it in number, if any: a parent other
+	// than that one means the line branched (someone went back first).
+	prev := 0
+	for _, o := range gens {
+		if o.N < g.N && o.N > prev {
+			prev = o.N
+		}
+	}
+	if g.Parent > 0 && g.Parent != prev {
+		notes = append(notes, fmt.Sprintf("grew from %d", g.Parent))
+	}
+	switch g.Trial {
+	case zfsgen.TrialPending:
+		notes = append(notes, "not yet tried")
+	case zfsgen.TrialBooting:
+		notes = append(notes, "on trial")
+	case zfsgen.TrialFailed:
+		notes = append(notes, "didn't start properly")
+	}
+	if len(notes) == 0 {
+		return ""
+	}
+	return "  (" + strings.Join(notes, ", ") + ")"
 }
 
 func cmdBack(args []string) error {
@@ -430,7 +498,7 @@ func cmdBack(args []string) error {
 	}
 
 	r := zfsgen.Runner{DryRun: *dry, Out: os.Stdout}
-	if err := r.Run(zfsgen.Back(target, *withState), nil); err != nil {
+	if err := r.Run(zfsgen.Back(target, *withState, zfsgen.RunningDataset()), nil); err != nil {
 		return err
 	}
 	if *dry {
@@ -467,7 +535,7 @@ func cmdInstall(args []string) error {
 		return err
 	}
 	if *dry {
-		tree = withPlannedProfile(tree, plan, "")
+		tree = withPlannedProfile(tree, plan, "", nil)
 	} else {
 		// The new system's store is mounted under its root during install,
 		// but will be at /store once it boots.
@@ -484,7 +552,7 @@ func cmdInstall(args []string) error {
 			return err
 		}
 	}
-	tree = tree.WithManifest(1, now.UTC().Format(time.RFC3339), cfg.Packages)
+	tree = tree.WithManifest(1, 0, now.UTC().Format(time.RFC3339), cfg.Packages)
 	r := zfsgen.Runner{DryRun: *dry, Out: os.Stdout}
 	return r.Run(zfsgen.Install(*root, tree, now), nil)
 }
@@ -527,18 +595,114 @@ func bootRestoreState(args []string) error {
 }
 
 // withPlannedProfile joins a tree to the profile its packages will make,
-// for previews and diffs. If that profile is already in the store (at
-// storeRoot), its kernel files are included too; otherwise they can only
-// be known once it has been built.
-func withPlannedProfile(tree generation.Tree, p packagePlan, storeRoot string) generation.Tree {
-	var boot []string
+// for previews and diffs, so that what is shown before switching is what
+// switching writes. cur is the running generation's tree ("" store root:
+// no store to look in).
+//
+// If the profile is already in the store (at storeRoot), everything it
+// contributes is filled in exactly: its kernel files, the /etc and /sbin
+// links into it, its system accounts and the init's copy. If it isn't
+// built yet, the running generation's profile stands in for it (its
+// names, linked at the new profile's path), and the kernel files and the
+// init's copy are taken from the running generation as they are: what
+// changes there is only known once the new profile exists.
+func withPlannedProfile(tree generation.Tree, p packagePlan, storeRoot string, cur generation.Tree) generation.Tree {
 	if storeRoot != "" {
 		// Only reading, so the store isn't opened (which would create its
 		// housekeeping directories): a plain Store value is enough to look.
 		s := &store.Store{Root: storeRoot, Logical: "/store"}
 		if s.Has(p.profile) {
-			boot, _ = s.BootFiles(p.profile)
+			boot, _ := s.BootFiles(p.profile)
+			t := tree.WithProfile(s.LogicalPath(p.profile), boot).WithInit(initBinary(s, p))
+			return withProfileFiles(t, s, p)
 		}
 	}
-	return tree.WithProfile("/store/"+p.profile, boot)
+	t := tree.WithProfile("/store/"+p.profile, nil)
+	if dir := runningProfile(); dir != "" {
+		t = profileFiles(t, dir, "/store/"+p.profile, func(s string) string { return s })
+	}
+	for path, f := range cur {
+		if strings.HasPrefix(path, "boot/") || path == "sbin/init" || path == "sbin/lark-init" {
+			t[path] = f
+		}
+	}
+	return t
+}
+
+// runningProfile returns the folder of the profile the running system's
+// /usr belongs to, or "" if / isn't a generation (the live system).
+func runningProfile() string {
+	real, err := filepath.EvalSymlinks("/usr")
+	if err != nil {
+		return ""
+	}
+	dir := filepath.Dir(real)
+	if _, err := os.Stat(filepath.Join(dir, store.InfoFile)); err != nil {
+		return ""
+	}
+	return dir
+}
+
+// quietRetargets takes out of a diff the links that only moved from one
+// profile to another (/store/<old>-profile/etc/pam.d becoming
+// /store/<new>-profile/etc/pam.d): every package change makes a new
+// profile, so hundreds of links move together, and listing each would bury
+// the changes that matter. It returns the rest and how many it took out.
+func quietRetargets(changes []generation.Change) ([]generation.Change, int) {
+	var kept []generation.Change
+	moved := 0
+	for _, c := range changes {
+		if c.Kind == "changed" && len(c.Lines) == 2 &&
+			sameInsideProfile(strings.TrimPrefix(c.Lines[0], "- → "), strings.TrimPrefix(c.Lines[1], "+ → ")) {
+			moved++
+			continue
+		}
+		kept = append(kept, c)
+	}
+	return kept, moved
+}
+
+// sameInsideProfile reports whether two link targets are the same path
+// inside two profiles.
+func sameInsideProfile(a, b string) bool {
+	inside := func(t string) (string, bool) {
+		rest, ok := strings.CutPrefix(t, "/store/")
+		if !ok {
+			return "", false
+		}
+		entry, path, _ := strings.Cut(rest, "/")
+		return path, strings.HasSuffix(entry, "-profile")
+	}
+	pa, okA := inside(a)
+	pb, okB := inside(b)
+	return okA && okB && pa == pb
+}
+
+// withConfigFiles puts the system's config into the generation: config.star
+// and any other .star files beside it (ones it loads), at
+// etc/escapement/<name>. Each generation is a fresh dataset, so anything
+// not written into it is gone after a switch; and this way every
+// generation carries the exact config it was made from. Only a config kept
+// in an etc/escapement folder (the system's own, or the new system's
+// during install) is copied: the live image's live/config.star isn't.
+func withConfigFiles(tree generation.Tree, path string) (generation.Tree, error) {
+	dir := filepath.Dir(path)
+	if filepath.Base(dir) != "escapement" || filepath.Base(filepath.Dir(dir)) != "etc" {
+		return tree, nil
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return nil, err
+	}
+	for _, e := range entries {
+		if !e.Type().IsRegular() || !strings.HasSuffix(e.Name(), ".star") {
+			continue
+		}
+		b, err := os.ReadFile(filepath.Join(dir, e.Name()))
+		if err != nil {
+			return nil, err
+		}
+		tree["etc/escapement/"+e.Name()] = generation.File{Contents: string(b), Mode: 0o644}
+	}
+	return tree, nil
 }

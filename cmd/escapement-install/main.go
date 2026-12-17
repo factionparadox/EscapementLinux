@@ -47,6 +47,14 @@ func main() {
 	}
 	defer logf.Close()
 
+	// The machine's hardware, and which of the packages it needs the stick
+	// has. On a dry run (a developer's machine, not the stick) every
+	// package is taken as present, so the config shows what it would be.
+	hardware := install.DetectHardware()
+	if !*dry {
+		hardware.MarkMissing(install.SeedStore)
+	}
+
 	// On the bare Linux console (the live image), use its own colours.
 	if os.Getenv("TERM") == "linux" {
 		tui.UseConsoleColours()
@@ -60,11 +68,25 @@ func main() {
 			tui.UseBackground(true)
 		}
 	}
+	// Everything the pages need from the machine, read once here: its
+	// firmware and hardware, the lists the language page offers, and the
+	// network functions the network page calls.
 	m := tui.New(tui.Options{
-		Disks:  disks,
-		DryRun: *dry,
-		RAMGB:  install.MemoryGB(),
-		Log:    logf,
+		Disks:         disks,
+		DryRun:        *dry,
+		RAMGB:         install.MemoryGB(),
+		Log:           logf,
+		LogFile:       tui.LogPath(),
+		Firmware:      install.CheckFirmware(),
+		Hardware:      hardware,
+		Languages:     install.Languages(),
+		Timezones:     install.Timezones(),
+		Keyboards:     install.Keyboards(),
+		ApplyKeyboard: install.ApplyKeyboard,
+		Online:        install.Online,
+		WifiDevice:    install.WifiDevice(),
+		Scan:          install.Scan,
+		Connect:       install.Connect,
 	})
 	// The alternate screen keeps the installer from scribbling over the
 	// console's scrollback, and puts it back as it was on exit.

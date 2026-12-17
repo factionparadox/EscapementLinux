@@ -37,6 +37,15 @@ func (in *Init) Boot() error {
 		{"Mounting /sys", true, func() error {
 			return mount("sysfs", "/sys", "sysfs", syscall.MS_NOSUID|syscall.MS_NODEV|syscall.MS_NOEXEC, "")
 		}},
+		// The firmware's variables (its boot list among them), which
+		// efibootmgr and `wind boot install` change. Only UEFI machines
+		// have them, and Escapement only installs on those.
+		{"Mounting the firmware's variables", false, func() error {
+			if _, err := os.Stat("/sys/firmware/efi/efivars"); err != nil {
+				return nil
+			}
+			return mount("efivarfs", "/sys/firmware/efi/efivars", "efivarfs", syscall.MS_NOSUID|syscall.MS_NODEV|syscall.MS_NOEXEC, "")
+		}},
 		{"Mounting /dev", true, func() error { return mount("devtmpfs", "/dev", "devtmpfs", syscall.MS_NOSUID, "mode=0755") }},
 		// devpts gives terminals (ptys) to terminal emulators and ssh;
 		// gid=5,mode=620 is the usual "tty" group arrangement.
@@ -127,9 +136,36 @@ func (in *Init) Boot() error {
 	}
 
 	in.startServices(rc)
+	// Passed before the logins start, so its line comes before the login
+	// prompt rather than in the middle of it.
+	if rc["live"] != "yes" {
+		in.passTrial()
+	}
 	in.startLogins(rc["live"] == "yes")
 	fmt.Fprintln(in.Console, "\nEscapement is up.")
 	return nil
+}
+
+// passTrial tells the Chronograph that this generation started properly.
+// A new generation's first boot is a trial (zfsgen.PropTrial): the
+// Chronograph marks it "booting" as it starts it, and if it finds that
+// mark still there at the next boot, the boot never got this far, so it
+// starts the generation it grew from instead. Getting here, with every
+// boot step done and the services started, is what "started properly"
+// means. A failure to mark is only reported: the worst it does
+// is send the next boot back to the previous generation.
+func (in *Init) passTrial() {
+	ds := zfsgen.RunningDataset()
+	if ds == "" {
+		return
+	}
+	passed, err := zfsgen.PassTrial(ds)
+	switch {
+	case err != nil:
+		fmt.Fprintf(in.Console, "  ✗ Marking this generation as started properly: %v\n", err)
+	case passed:
+		fmt.Fprintln(in.Console, "  ✓ This generation started properly; it's no longer on trial")
+	}
 }
 
 // run is a boot step that runs a command, output to the console. A non-zero
@@ -194,18 +230,32 @@ func (in *Init) startDevices() error {
 	return nil
 }
 
-// swapPartition is the swap partition the installer made, found by its GPT
-// partition name, so it doesn't matter which disk it ended up on.
-const swapPartition = "/dev/disk/by-partlabel/swap"
+// swapPartitions are where the installer's swap partition can be, found by
+// its GPT partition name so it doesn't matter which disk it ended up on:
+// "escapement-swap" (a name no other system uses, so one installed beside
+// another system's swap is never confused with it), then "swap", the name
+// earlier installers gave it. Variables, so tests can point them elsewhere.
+var swapPartitions = []string{"/dev/disk/by-partlabel/escapement-swap", "/dev/disk/by-partlabel/swap"}
+
+// swapPartition returns the first of swapPartitions that exists, or the
+// first one if none do (swapon then says what's missing).
+func swapPartition() string {
+	for _, p := range swapPartitions {
+		if _, err := os.Stat(p); err == nil {
+			return p
+		}
+	}
+	return swapPartitions[0]
+}
 
 // swapOn turns swap on. Encrypted swap is unlocked first: cryptsetup asks
 // for the passphrase on the console, the same one typed in the boot menu.
 // (Asking twice is the price of keeping swap separate from the pool; a
 // later version can hand the key over instead.)
 func (in *Init) swapOn(encrypted bool) error {
-	dev := swapPartition
+	dev := swapPartition()
 	if encrypted {
-		if err := in.runInteractive("cryptsetup", "open", swapPartition, "swap"); err != nil {
+		if err := in.runInteractive("cryptsetup", "open", dev, "swap"); err != nil {
 			return err
 		}
 		dev = "/dev/mapper/swap"
