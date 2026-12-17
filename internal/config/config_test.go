@@ -205,3 +205,20 @@ func TestDesktopServices(t *testing.T) {
 		}
 	}
 }
+
+func TestDesktopScale(t *testing.T) {
+	for src, want := range map[string]float64{
+		`desktop(scale = 1.5)`: 1.5, `desktop(scale = 2)`: 2, `desktop(scale = "auto")`: 0, `desktop()`: 0,
+	} {
+		c, err := LoadSource("config.star", []byte(minimal+src+"\n"))
+		if err != nil {
+			t.Fatalf("%s: %v", src, err)
+		}
+		if c.Desktop.Scale != want {
+			t.Errorf("%s: scale %g", src, c.Desktop.Scale)
+		}
+	}
+	if _, err := LoadSource("config.star", []byte(minimal+"desktop(scale = 9)\n")); err == nil {
+		t.Error("scale 9 was accepted")
+	}
+}

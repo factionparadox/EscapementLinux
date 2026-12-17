@@ -115,6 +115,9 @@ type Desktop struct {
 	Compositor string // "river"
 	Plane      Plane
 	Look       Look
+	// Scale is the screen's scale (2 draws everything twice as large, in
+	// as many more pixels); 0 means Titanium chooses it from the screen.
+	Scale float64
 }
 
 // Plane is the scrollable grid windows sit on.

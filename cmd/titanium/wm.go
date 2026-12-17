@@ -8,6 +8,7 @@ import (
 	"github.com/factionparadox/EscapementLinux/internal/titanium/plane"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/river"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/wl"
+	"github.com/factionparadox/EscapementLinux/internal/titanium/wp"
 )
 
 // Titanium is the window manager's whole state.
@@ -37,6 +38,14 @@ type Titanium struct {
 	focusChanged  bool
 	statusChanged bool
 
+	// HiDPI: river's viewporter and fractional scaling, wlr-output-
+	// management for setting the screen's scale, the screen as that
+	// reports it, and the scale Titanium draws at (river's word on it).
+	viewporter *wp.Viewporter
+	fractional *wp.FractionalScaleManager
+	screen     *screen
+	scale      float64
+
 	shell  *shell // the background, the bar and the minimap
 	search search // Super+Space
 	quit   bool
@@ -56,6 +65,7 @@ type window struct {
 	// The title bar titanium draws above it (a river decoration), and what
 	// it last showed, so it's only redrawn when that changes.
 	barSurf *wl.Surface
+	barView *wp.Viewport
 	bar     *river.Decoration
 	barBuf  *wl.Buffer
 	barKey  string
@@ -71,6 +81,7 @@ func newTitanium(d *wl.Display, cfg desktopConfig, fonts *draw.Fonts) *Titanium 
 	return &Titanium{
 		display: d, cfg: cfg, fonts: fonts,
 		plane:   plane.New(cfg.Plane.RowWidth),
+		scale:   1,
 		windows: map[uint32]*window{},
 	}
 }
@@ -164,6 +175,9 @@ func (t *Titanium) manage() {
 		w.w.UseSsd()
 		if w.barSurf, err = t.compositor.CreateSurface(); err == nil {
 			w.bar, err = w.w.GetDecorationAbove(w.barSurf)
+			if t.viewporter != nil {
+				w.barView, _ = t.viewporter.GetViewport(w.barSurf)
+			}
 		}
 		if err != nil {
 			log.Print(err)
@@ -259,10 +273,10 @@ func (t *Titanium) drawTitle(w *window, cell string, focused bool) {
 	if app := draw.AppName(w.appID); app != "" {
 		where += " · " + app
 	}
-	key := fmt.Sprintf("%d|%t|%s|%s", w.width, focused, where, w.title)
+	key := fmt.Sprintf("%d|%t|%s|%s|%g", w.width, focused, where, w.title, t.scale)
 	if key != w.barKey {
-		img := draw.TitleBar(w.width+2, 1, t.fonts, focused, w.title, where).RGBA
-		if buf := t.showBuffer(w.barSurf, img, func() { w.bar.SyncNextCommit() }); buf != nil {
+		c := draw.TitleBar(w.width+2, t.scale, t.fonts, focused, w.title, where)
+		if buf := t.showBuffer(w.barSurf, w.barView, c, func() { w.bar.SyncNextCommit() }); buf != nil {
 			w.barBuf, w.barKey = buf, key // the old one goes when released
 		}
 	}

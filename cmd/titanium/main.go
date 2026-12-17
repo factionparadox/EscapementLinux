@@ -27,6 +27,7 @@ import (
 	"github.com/factionparadox/EscapementLinux/internal/titanium/draw"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/river"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/wl"
+	"github.com/factionparadox/EscapementLinux/internal/titanium/wp"
 )
 
 func main() {
@@ -68,6 +69,9 @@ func (t *Titanium) bindGlobals() error {
 	}
 	ctx := t.display.Context()
 	reg.SetGlobalHandler(func(e wl.RegistryGlobalEvent) {
+		if debugFocus {
+			log.Printf("global %s v%d", e.Interface, e.Version)
+		}
 		switch e.Interface {
 		case "wl_compositor":
 			t.compositor = wl.NewCompositor(ctx)
@@ -86,6 +90,16 @@ func (t *Titanium) bindGlobals() error {
 			seat := wl.NewSeat(ctx)
 			reg.Bind(e.Name, e.Interface, min(e.Version, 5), seat)
 			t.watchSeat(seat)
+		case "wp_viewporter":
+			t.viewporter = wp.NewViewporter(ctx)
+			reg.Bind(e.Name, e.Interface, 1, t.viewporter)
+		case "wp_fractional_scale_manager_v1":
+			t.fractional = wp.NewFractionalScaleManager(ctx)
+			reg.Bind(e.Name, e.Interface, 1, t.fractional)
+		case "zwlr_output_manager_v1":
+			m := wp.NewOutputManager(ctx)
+			reg.Bind(e.Name, e.Interface, min(e.Version, 4), m)
+			t.watchOutputs(m)
 		case "river_xkb_bindings_v1":
 			t.xkb = river.NewXkbBindings(ctx)
 			reg.Bind(e.Name, e.Interface, min(e.Version, 1), t.xkb)

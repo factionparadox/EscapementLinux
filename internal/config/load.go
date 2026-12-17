@@ -271,12 +271,32 @@ func (l *loader) look(t *starlark.Thread, b *starlark.Builtin, args starlark.Tup
 func (l *loader) desktop(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	d := l.cfg.Desktop
 	var plane, look *starlarkstruct.Struct
+	var scale starlark.Value = starlark.None
 	if err := starlark.UnpackArgs(b.Name(), args, kwargs,
 		"compositor?", &d.Compositor,
 		"plane?", &plane,
 		"look?", &look,
+		"scale?", &scale,
 	); err != nil {
 		return nil, err
+	}
+	// scale = 1.5 (or 2) fixes the screen's scale; left out, or "auto",
+	// Titanium works it out from the screen's size and resolution.
+	switch v := scale.(type) {
+	case starlark.NoneType:
+	case starlark.String:
+		if v != "auto" {
+			return nil, fmt.Errorf("desktop: scale is a number or \"auto\", not %q", string(v))
+		}
+		d.Scale = 0
+	case starlark.Int, starlark.Float:
+		f, _ := starlark.AsFloat(v)
+		if f < 1 || f > 4 {
+			return nil, fmt.Errorf("desktop: scale %g is out of range (1 to 4)", f)
+		}
+		d.Scale = f
+	default:
+		return nil, fmt.Errorf("desktop: scale is a number or \"auto\", not %s", scale.Type())
 	}
 	if err := l.once(t, "desktop"); err != nil {
 		return nil, err

@@ -90,12 +90,15 @@ func (f *Fonts) Face(bold bool, px float64) font.Face {
 type Canvas struct {
 	*image.RGBA
 	Scale float64
+	W, H  int // its size in design pixels (points); the image is W×H times Scale
 	fonts *Fonts
 }
 
-// NewCanvas makes a w×h (design pixels) transparent canvas.
+// NewCanvas makes a w×h (design pixels) transparent canvas, its image
+// w×h times scale, rounded up.
 func NewCanvas(w, h int, scale float64, fonts *Fonts) *Canvas {
-	return &Canvas{image.NewRGBA(image.Rect(0, 0, int(float64(w)*scale), int(float64(h)*scale))), scale, fonts}
+	pw, ph := int(math.Ceil(float64(w)*scale)), int(math.Ceil(float64(h)*scale))
+	return &Canvas{image.NewRGBA(image.Rect(0, 0, pw, ph)), scale, w, h, fonts}
 }
 
 func (c *Canvas) s(v float64) int { return int(math.Round(v * c.Scale)) }

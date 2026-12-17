@@ -23,6 +23,7 @@ type desktopConfig struct {
 		Mode   string `json:"mode"`
 		Accent string `json:"accent"`
 	} `json:"look"`
+	Scale float64 `json:"scale"` // 0: chosen from the screen
 }
 
 // readDesktopConfig reads it, with the design's defaults for anything not

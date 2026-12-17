@@ -256,13 +256,13 @@ func (t *Titanium) placeSearch() {
 	}
 	// The plane behind is dimmed, as on the board (its #BFC3C7 shows
 	// as #A9AEB3): ink at a tenth.
-	dim := draw.NewCanvas(t.outW, t.outH, 1, t.fonts)
+	dim := draw.NewCanvas(t.outW, t.outH, t.scale, t.fonts)
 	dim.Rect(0, 0, float64(t.outW), float64(t.outH), draw.Ink)
 	for i := 3; i < len(dim.Pix); i += 4 {
 		dim.Pix[i-3], dim.Pix[i-2], dim.Pix[i-1], dim.Pix[i] = 2, 2, 2, 26 // premultiplied
 	}
-	s.dim.paint(t, dim.RGBA)
-	s.column.paint(t, draw.Search(t.outH, 1, t.fonts, t.searchState()).RGBA)
+	s.dim.paint(t, dim)
+	s.column.paint(t, draw.Search(t.outH, t.scale, t.fonts, t.searchState()))
 	s.dim.node.SetPosition(0, 0)
 	s.column.node.SetPosition(0, 0)
 	s.dim.node.PlaceTop()
