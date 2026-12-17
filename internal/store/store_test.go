@@ -336,37 +336,49 @@ func TestOpenLeavesFreshScratchAlone(t *testing.T) {
 	}
 }
 
-// A recipe translated from a Pkgfile: several sources (an archive, a patch
-// that isn't one, a file kept beside the recipe), a bash build() body that
-// starts in $SRC and cds itself, pkgmk's $PKG and the USE helpers, and a
-// post_install hook run in the profile.
-func TestPkgfileRecipe(t *testing.T) {
+// A recipe made from an AUR PKGBUILD: several sources (an archive, an
+// archive left packed, a file kept beside the recipe), the PKGBUILD kept
+// as written and run as makepkg would (prepare, build, package, in
+// $srcdir, writing to $pkgdir), and a post_install hook run in the profile.
+func TestPkgbuildRecipe(t *testing.T) {
 	f := newFixture(t)
-	f.store.HostPkgfiles = true // this recipe stays inside $OUT
+	f.store.OutsideBuildRoot = true // this recipe stays inside $pkgdir
 	f.files["tool-1.0.tar.gz"] = tarball(t, "tool-1.0", map[string]string{"README": "hi"})
-	f.files["fix.patch"] = []byte("--- a patch ---\n")
+	f.files["blob-2.tar.gz"] = tarball(t, "blob-2", map[string]string{"data": "x"})
 
 	dir := t.TempDir()
-	os.WriteFile(filepath.Join(dir, "extra.conf"), []byte("extra\n"), 0o644)
+	os.MkdirAll(filepath.Join(dir, "tool"), 0o755)
+	os.WriteFile(filepath.Join(dir, "tool", "extra.conf"), []byte("extra\n"), 0o644)
 	src := `package(
     name = "tool",
-    version = "1.0",
-    release = 2,
+    version = "1.0-1",
     sources = [
         fetch("` + f.srv.URL + `/tool-1.0.tar.gz", sha256 = "` + sum(f.files["tool-1.0.tar.gz"]) + `"),
-        fetch("` + f.srv.URL + `/fix.patch", sha256 = "` + sum(f.files["fix.patch"]) + `"),
-        file("extra.conf"),
+        fetch("` + f.srv.URL + `/blob-2.tar.gz", sha256 = "` + sum(f.files["blob-2.tar.gz"]) + `", extract = False),
+        file("tool/extra.conf"),
     ],
     flags = ["nls", "x"],
-    build = pkgfile(r"""
-        cd $name-$version
-        test -f ../fix.patch
-        install -d $PKG/usr/share/tool
-        cat README ../extra.conf > $PKG/usr/share/tool/out
-        echo "$(use_enable nls) $(use_with x) release=$release" >> $PKG/usr/share/tool/out
-        arr=(a b)   # bash, not sh
-        echo ${arr[1]} >> $PKG/usr/share/tool/out
-    """),
+    build = pkgbuild(r"""
+pkgname=tool
+pkgver=1.0
+pkgrel=1
+options=(!strip)
+prepare() {
+    cd "$srcdir/$pkgname-$pkgver"
+    echo prepared > prepared
+}
+build() {
+    cd "$srcdir/$pkgname-$pkgver"
+    cat README prepared "$srcdir/extra.conf" > out
+}
+package() {
+    cd "$srcdir/$pkgname-$pkgver"
+    install -Dm644 out "$pkgdir/usr/share/tool/out"
+    # the packed archive is there to unpack by hand, as noextract=() leaves it
+    [[ -f "$srcdir/blob-2.tar.gz" && ! -e "$srcdir/blob-2" ]]
+    echo "use=$USE" >> "$pkgdir/usr/share/tool/out"
+}
+"""),
     post_install = "echo hooked > $PROFILE/usr/share/tool/hooked",
 )
 `
@@ -392,7 +404,7 @@ func TestPkgfileRecipe(t *testing.T) {
 		t.Fatal(err)
 	}
 	out, _ := os.ReadFile(filepath.Join(f.store.Path(entries["tool"]), "usr/share/tool/out"))
-	if want := "hiextra\n--enable-nls --without-x release=2\nb\n"; string(out) != want {
+	if want := "hiprepared\nextra\nuse=nls\n"; string(out) != want {
 		t.Fatalf("build output:\n%q\nwant\n%q", out, want)
 	}
 
@@ -402,5 +414,76 @@ func TestPkgfileRecipe(t *testing.T) {
 	}
 	if b, _ := os.ReadFile(filepath.Join(f.store.Path(prof), "usr/share/tool/hooked")); string(b) != "hooked\n" {
 		t.Fatalf("post_install didn't run in the profile: %q", b)
+	}
+}
+
+// Without a build root, a PKGBUILD recipe refuses to build.
+func TestPkgbuildNeedsBuildRoot(t *testing.T) {
+	if InBuildRoot() {
+		t.Skip("running inside a build root")
+	}
+	f := newFixture(t)
+	f.files["t-1.tar.gz"] = tarball(t, "t-1", map[string]string{"a": "a"})
+	set := f.recipes(t, `package(name = "t", version = "1", sources = [fetch("`+f.srv.URL+`/t-1.tar.gz", sha256 = "`+sum(f.files["t-1.tar.gz"])+`")],
+        build = pkgbuild("package() { :; }"))`)
+	order, _ := set.Resolve([]string{"t"})
+	if _, err := f.store.Realise(order); err == nil || !strings.Contains(err.Error(), "build root") {
+		t.Fatalf("want a refusal naming the build root, got %v", err)
+	}
+}
+
+// rawTarball makes a .tar.gz in memory with the given paths at its top,
+// the way Arch-format packages are laid out (no single top folder).
+func rawTarball(t *testing.T, files map[string]string) []byte {
+	t.Helper()
+	var buf bytes.Buffer
+	gz := gzip.NewWriter(&buf)
+	tw := tar.NewWriter(gz)
+	for name, body := range files {
+		tw.WriteHeader(&tar.Header{Name: name, Typeflag: tar.TypeReg, Mode: 0o755, Size: int64(len(body))})
+		tw.Write([]byte(body))
+	}
+	tw.Close()
+	gz.Close()
+	return buf.Bytes()
+}
+
+// Packages from Artix: unpacked as they are, without pacman's own records,
+// even when everything is under usr/; and two that need each other (a loop
+// that only needs, not deps, may have) both land in the profile.
+func TestPacmanPackages(t *testing.T) {
+	f := newFixture(t)
+	f.files["a-1-1-x86_64.pkg.tar.gz"] = rawTarball(t, map[string]string{
+		".PKGINFO": "pkgname = a", ".MTREE": "x", "usr/bin/a": "#!/bin/sh\n",
+	})
+	f.files["b-1-1-x86_64.pkg.tar.gz"] = rawTarball(t, map[string]string{
+		".PKGINFO": "pkgname = b", "usr/lib/libb.so": "b", "etc/b.conf": "b",
+	})
+	set := f.recipes(t, `
+package(name = "a", version = "1-1", binary = "`+f.srv.URL+`/a-1-1-x86_64.pkg.tar.gz",
+        sha256 = "`+sum(f.files["a-1-1-x86_64.pkg.tar.gz"])+`", needs = ["b"], build = pacman())
+package(name = "b", version = "1-1", binary = "`+f.srv.URL+`/b-1-1-x86_64.pkg.tar.gz",
+        sha256 = "`+sum(f.files["b-1-1-x86_64.pkg.tar.gz"])+`", needs = ["a"], build = pacman())
+`)
+	order, err := set.Resolve([]string{"a"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(order) != 2 {
+		t.Fatalf("want a and b, got %d packages", len(order))
+	}
+	entries, err := f.store.Realise(order)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := f.store.Path(entries["a"])
+	if _, err := os.Stat(filepath.Join(a, "usr/bin/a")); err != nil {
+		t.Fatal("a's program wasn't installed:", err)
+	}
+	if _, err := os.Stat(filepath.Join(a, ".PKGINFO")); err == nil {
+		t.Fatal("pacman's .PKGINFO should be left out")
+	}
+	if _, err := os.Stat(filepath.Join(f.store.Path(entries["b"]), "etc/b.conf")); err != nil {
+		t.Fatal("b's files outside usr/ were lost:", err)
 	}
 }

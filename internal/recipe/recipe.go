@@ -52,6 +52,11 @@ type Recipe struct {
 	// SHA256 is the archive's checksum. A download that doesn't match is
 	// refused, so a compromised mirror can't slip in something else.
 	SHA256 string
+	// Mirrors are other places to download URL from, tried in order when
+	// it fails. The checksum is the same wherever it comes from, so they
+	// aren't part of the hash.
+	Mirrors []string
+
 	// Sources, when set, replace URL: every file the build needs (the main
 	// archive, patches, extra data), each downloaded and checked, or a
 	// file kept beside the recipe. Archives are unpacked into $SRC and
@@ -64,22 +69,40 @@ type Recipe struct {
 	// loaded, so editing the source changes the package's hash.
 	DirHash string
 
-	// Deps are packages needed to build this one and to run it. They are
-	// on PATH (and the compiler's search paths) while it builds, and are
-	// always put in the same profile as it.
+	// Deps are packages needed to build this one. They are on PATH (and
+	// the compiler's search paths) while it builds, and are part of its
+	// hash, so a new compiler or library rebuilds it. They don't go into
+	// the generation with it: what it needs to run is Needs.
 	Deps []string
+
+	// Needs are packages this one needs only to run: they are put in the
+	// same profile, but play no part in building it, so they aren't in its
+	// hash and may need it back (prebuilt packages often do: freetype2
+	// needs harfbuzz, which needs freetype2). Recipes made from Artix's
+	// repositories use needs, since nothing is built.
+	Needs []string
 
 	// Script is the shell script that builds the package. It runs in the
 	// unpacked source with $OUT set to an empty directory that the
 	// package's files must be installed into (as $OUT/usr/bin/…, etc.).
 	Script string
-	// Shell runs Script: "sh" normally, "bash" for build bodies translated
-	// from Pkgfiles, which use bash features (arrays, {a,b} expansion).
+	// Shell runs Script: "sh" normally, "bash" for PKGBUILDs, which use
+	// bash features (arrays, [[ ]], {a,b} expansion).
 	Shell string
 	// InSrc starts the script in $SRC itself rather than inside the single
-	// directory an archive unpacks to. Pkgfile bodies expect this: they
+	// directory an archive unpacks to. PKGBUILDs expect this: they
 	// begin with their own "cd foo-$version".
 	InSrc bool
+	// BuildRoot says the script only runs inside an Escapement build root,
+	// because it may reach outside $OUT (AUR
+	// PKGBUILDs were written to run inside the system they build for).
+	BuildRoot bool
+	// MayBeEmpty allows a package with no files: Artix's group packages
+	// (like base-devel) are only a list of what they need.
+	MayBeEmpty bool
+	// Makepkg lays sources out as makepkg does: every file linked into
+	// $SRC by name, archives unpacked there as well (see pkgbuild()).
+	Makepkg bool
 
 	// Flags are the optional features (USE flags) the recipe understands,
 	// like "nls" or "wayland". config.star turns them on with use(…); the
@@ -107,6 +130,7 @@ type Source struct {
 	URL       string
 	SHA256    string
 	Name      string // the file name to save it as; "" means the URL's own
+	NoExtract bool   // leave an archive packed (makepkg's noextract)
 	Local     string // full path of a file beside the recipe
 	LocalHash string
 }
@@ -129,10 +153,11 @@ func (r *Recipe) Hash(depHashes map[string]string, use []string) string {
 	h := sha256.New()
 	// Each field is labelled and newline-terminated so no two different
 	// recipes can produce the same input.
-	fmt.Fprintf(h, "name=%s\nversion=%s\nrelease=%d\nkind=%s\nurl=%s\nsha256=%s\ndirhash=%s\nshell=%s\ninsrc=%t\n",
-		r.Name, r.Version, r.Release, r.Kind, r.URL, r.SHA256, r.DirHash, r.Shell, r.InSrc)
+	fmt.Fprintf(h, "name=%s\nversion=%s\nrelease=%d\nkind=%s\nurl=%s\nsha256=%s\ndirhash=%s\nshell=%s\ninsrc=%t\nmakepkg=%t\n",
+		r.Name, r.Version, r.Release, r.Kind, r.URL, r.SHA256, r.DirHash, r.Shell, r.InSrc, r.Makepkg)
+	// build_root doesn't change what's built, only where: not hashed.
 	for _, s := range r.Sources {
-		fmt.Fprintf(h, "source=%s|%s|%s|%s\n", s.URL, s.SHA256, s.FileName(), s.LocalHash)
+		fmt.Fprintf(h, "source=%s|%s|%s|%s|%t\n", s.URL, s.SHA256, s.FileName(), s.LocalHash, s.NoExtract)
 	}
 	deps := append([]string(nil), r.Deps...)
 	sort.Strings(deps)

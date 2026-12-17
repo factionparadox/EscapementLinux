@@ -2,7 +2,9 @@
 #
 # It is built from the source tree this recipe sits in (local("..") is the
 # repository's top directory). Escapement's programs are Go and built
-# static, so this package needs nothing at run time.
+# static, but they run other programs, so needs = […] lists the packages
+# holding those, all from Artix (recipes/artix/): every generation gets
+# them, whatever config.star lists.
 #
 # essential: every generation includes it, listed in config.star or not,
 # because the init, sys and the boot menu's restore step all live here.
@@ -11,6 +13,37 @@ package(
     version = "dev",
     source = local(".."),
     deps = ["go"],
+    needs = [
+        # what the init runs while booting and shutting down
+        "bash",          # sh, for rc scripts and services
+        "coreutils",
+        "util-linux",    # mount, swapon, agetty, login
+        "shadow",        # passwd and the account tools
+        "udev",          # udevd and udevadm
+        "kmod",          # modprobe
+        "kbd",           # loadkeys
+        "cryptsetup",    # the encrypted swap
+        "cronie",        # crond, for config.star's timers
+        "procps-ng",
+        "iproute2",
+        # the kernel, and ZFS for it (recipes/zfs.star): zfs-kmod is built
+        # against this kernel's headers, so the two always match
+        "linux",
+        "linux-firmware",
+        "zfs",
+        "zfs-kmod",
+        # what sys and the installer run
+        "dosfstools",    # mkfs.vfat for the EFI partition
+        "gptfdisk",      # sgdisk
+        "efibootmgr",
+        "tar",
+        "gzip",
+        "zstd",
+        "findutils",
+        "grep",
+        "sed",
+        "gawk",
+    ],
     essential = True,
     build = script("""
 mkdir -p "$OUT/usr/bin" "$OUT/usr/share/escapement"

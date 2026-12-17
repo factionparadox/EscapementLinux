@@ -13,12 +13,18 @@ type Resolved struct {
 	Hash   string
 	Name   string   // the store entry's directory name
 	Use    []string // the USE flags on for this build
+
+	// InProfile says the package belongs in the generation: it was asked
+	// for, is essential, or is needed to run one that is. A package that
+	// is only there to build another (gcc, to build zfs-kmod) is not.
+	InProfile bool
 }
 
 // Resolve takes the packages config.star asked for, adds every essential
-// package and every dependency, and returns them all in build order: each
-// package after everything it depends on, so building in this order always
-// has a package's dependencies ready first.
+// package, every dependency (deps) and everything needed to run them
+// (needs), and returns them all in build order: each package after
+// everything it depends on, so building in this order always has a
+// package's dependencies ready first. Needs may loop; deps may not.
 func (s Set) Resolve(wanted []string) ([]Resolved, error) {
 	return s.ResolveWith(wanted, nil)
 }
@@ -48,6 +54,9 @@ func (s Set) ResolveWith(wanted []string, use func(pkg string) []string) ([]Reso
 	hashes := map[string]string{}
 	var order []Resolved
 
+	// needed holds packages reached through needs, visited once the
+	// package that needs them is finished, so they never count as a loop.
+	var needed []string
 	var visit func(name string, path []string) error
 	visit = func(name string, path []string) error {
 		switch state[name] {
@@ -88,12 +97,45 @@ func (s Set) ResolveWith(wanted []string, use func(pkg string) []string) ([]Reso
 		h := r.Hash(hashes, on)
 		hashes[name] = h
 		order = append(order, Resolved{Recipe: r, Hash: h, Name: StoreName(r, h), Use: on})
+		for _, n := range r.Needs {
+			if _, ok := s[n]; !ok {
+				return fmt.Errorf("package %q needs %q, which has no recipe", name, n)
+			}
+			needed = append(needed, n)
+		}
 		return nil
 	}
 	for _, name := range roots {
 		if err := visit(name, nil); err != nil {
 			return nil, err
 		}
+	}
+	// Then everything the packages need to run, and what that needs, and
+	// so on, until nothing new turns up.
+	for len(needed) > 0 {
+		n := needed[0]
+		needed = needed[1:]
+		if err := visit(n, nil); err != nil {
+			return nil, err
+		}
+	}
+
+	// Which of them go in the generation: what was asked for and the
+	// essentials, and what those need to run, and so on. Deps are only
+	// for building, so they don't carry a package into the generation.
+	in := map[string]bool{}
+	queue := append([]string(nil), roots...)
+	for len(queue) > 0 {
+		n := queue[0]
+		queue = queue[1:]
+		if in[n] {
+			continue
+		}
+		in[n] = true
+		queue = append(queue, s[n].Needs...)
+	}
+	for i := range order {
+		order[i].InProfile = in[order[i].Recipe.Name]
 	}
 	return order, nil
 }

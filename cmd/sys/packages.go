@@ -39,11 +39,14 @@ type packagePlan struct {
 }
 
 // entries is every store entry the generation uses, profile included: what
-// goes in its garbage-collection root.
+// goes in its garbage-collection root. Packages only used to build others
+// aren't kept by it (the binary cache is the place to keep those).
 func (p packagePlan) entries() []string {
 	out := []string{p.profile}
 	for _, r := range p.order {
-		out = append(out, r.Name)
+		if r.InProfile {
+			out = append(out, r.Name)
+		}
 	}
 	return out
 }
@@ -64,7 +67,9 @@ func planPackages(cfg *config.Config, f storeFlags) (packagePlan, error) {
 	}
 	var names []string
 	for _, r := range order {
-		names = append(names, r.Name)
+		if r.InProfile {
+			names = append(names, r.Name)
+		}
 	}
 	return packagePlan{order: order, profile: store.ProfileName(names)}, nil
 }
@@ -92,6 +97,9 @@ func realise(s *store.Store, p packagePlan) ([]string, error) {
 	var names []string
 	var hooks []store.Hook
 	for _, r := range p.order {
+		if !r.InProfile {
+			continue // only used to build another package
+		}
 		names = append(names, entries[r.Recipe.Name])
 		if r.Recipe.PostInstall != "" {
 			hooks = append(hooks, store.Hook{Package: r.Recipe.Name, Script: r.Recipe.PostInstall})
@@ -126,10 +134,15 @@ func cmdPackages(args []string) error {
 		asked[n] = true
 	}
 	for _, r := range p.order {
+		// Prebuilt packages (Artix's, official releases) are only
+		// downloaded and unpacked; the rest are built.
 		status := "to build"
+		if r.Recipe.Kind == recipe.KindBinary {
+			status = "to download"
+		}
 		if _, err := os.Stat(filepath.Join(*sf.store, r.Name)); err == nil {
 			status = "in store"
-		} else if len(cfg.Storage.Caches) > 0 {
+		} else if len(cfg.Storage.Caches) > 0 && r.Recipe.Kind != recipe.KindBinary {
 			status = "to fetch or build"
 		}
 		why := "needed by another"
@@ -138,6 +151,11 @@ func cmdPackages(args []string) error {
 			why = "asked for"
 		case r.Recipe.Essential:
 			why = "essential"
+		case !r.InProfile:
+			why = "only to build another"
+			if status != "in store" {
+				status = "if building"
+			}
 		}
 		fmt.Printf("%-24s %-14s %-18s %s\n", r.Recipe.Name, r.Recipe.Version, status, why)
 	}

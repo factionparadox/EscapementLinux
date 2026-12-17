@@ -7,6 +7,7 @@ require (
 	github.com/charmbracelet/bubbles v1.0.1
 	github.com/charmbracelet/bubbletea v1.3.11
 	github.com/charmbracelet/lipgloss v1.1.1
+	github.com/klauspost/compress v1.21.0
 	go.starlark.net v0.0.0-20261204002516-d911e04ae551
 	golang.org/x/term v0.49.0
 )

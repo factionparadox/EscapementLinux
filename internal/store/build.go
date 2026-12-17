@@ -13,24 +13,69 @@ import (
 	"time"
 
 	"github.com/factionparadox/EscapementLinux/internal/recipe"
+	"github.com/klauspost/compress/zstd"
 )
 
-// Realise makes sure every package in order is in the store, fetching it
-// from a cache or building it as needed. order must have dependencies
-// before the packages that need them, which is what recipe.Set.Resolve
-// returns. It returns each package's store entry name, by package name.
+// Realise makes sure every package of the generation (InProfile) is in
+// the store, as order (from recipe.Set.Resolve) lists them. Each is
+// already there, or downloaded from a binary cache, or built; and only
+// a package that has to be built brings in what it builds with (its deps,
+// and what they need to run). So a generation whose zfs-kmod is in the
+// cache never downloads gcc. It returns the store entry name of every
+// package it dealt with, by package name.
 func (s *Store) Realise(order []recipe.Resolved) (map[string]string, error) {
-	paths := map[string]string{}
+	byName := map[string]recipe.Resolved{}
 	for _, r := range order {
-		paths[r.Recipe.Name] = r.Name
-		if s.Has(r.Name) {
-			continue
+		byName[r.Recipe.Name] = r
+	}
+	paths := map[string]string{}
+	done := map[string]bool{}
+
+	// ensure puts one package in the store; ensureRunnable puts it there
+	// with everything it needs to run, for a package built with it.
+	var ensure, ensureRunnable func(name string) error
+	ensure = func(name string) error {
+		if done[name] {
+			return nil
 		}
-		if s.FromCache(r) {
-			continue
+		done[name] = true
+		r, ok := byName[name]
+		if !ok {
+			return fmt.Errorf("%s isn't in the plan", name)
 		}
-		if err := s.Build(r, paths); err != nil {
-			return nil, err
+		paths[name] = r.Name
+		if s.Has(r.Name) || s.FromCache(r) {
+			return nil
+		}
+		for _, d := range r.Recipe.Deps {
+			if err := ensureRunnable(d); err != nil {
+				return err
+			}
+		}
+		return s.Build(r, paths)
+	}
+	runnable := map[string]bool{}
+	ensureRunnable = func(name string) error {
+		if runnable[name] {
+			return nil
+		}
+		runnable[name] = true
+		if err := ensure(name); err != nil {
+			return err
+		}
+		for _, n := range byName[name].Recipe.Needs {
+			if err := ensureRunnable(n); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+
+	for _, r := range order {
+		if r.InProfile {
+			if err := ensure(r.Recipe.Name); err != nil {
+				return nil, err
+			}
 		}
 	}
 	return paths, nil
@@ -46,14 +91,19 @@ func (s *Store) Realise(order []recipe.Resolved) (map[string]string, error) {
 // /store/.logs/<name>.log, which is pointed to if the build fails.
 func (s *Store) Build(r recipe.Resolved, depEntries map[string]string) (err error) {
 	rec := r.Recipe
-	// Platinum's Pkgfiles were written to run inside the system being
-	// built, and some reach outside $PKG to set it up (glibc's moves gcc's
-	// own headers about). Run on someone's working machine, that would
-	// change their machine. So they only build inside a build root.
-	if rec.InSrc && !s.HostPkgfiles && !InBuildRoot() {
-		return fmt.Errorf("%s comes from a Platinum Pkgfile, which expects to run inside the system it builds and can change the machine it runs on; it only builds inside an Escapement build root", rec.Name)
+	// Some build scripts were written to run inside the system being built
+	// for, and reach outside $OUT (an AUR PKGBUILD may, and Platinum's
+	// glibc moved gcc's own headers about). Run on someone's working
+	// machine, that would change their machine. So those only build inside
+	// a build root.
+	if rec.BuildRoot && !s.OutsideBuildRoot && !InBuildRoot() {
+		return fmt.Errorf("%s's build script expects to run inside the system it builds for and could change the machine it runs on, so it only builds inside an Escapement build root", rec.Name)
 	}
-	s.Log("Building %s %s", rec.Name, rec.Version)
+	if rec.Kind == recipe.KindBinary {
+		s.Log("Getting %s %s", rec.Name, rec.Version)
+	} else {
+		s.Log("Building %s %s", rec.Name, rec.Version)
+	}
 
 	work, err := s.TempDir("build-" + rec.Name)
 	if err != nil {
@@ -86,7 +136,7 @@ func (s *Store) Build(r recipe.Resolved, depEntries map[string]string) (err erro
 			// into src/, everything else (patches, configs) copied there.
 			from = ""
 			for _, so := range rec.Sources {
-				if err := s.fetchSource(so, src); err != nil {
+				if err := s.fetchSource(so, src, rec.Makepkg); err != nil {
 					return fmt.Errorf("%s: %w", rec.Name, err)
 				}
 				if from == "" && so.URL != "" {
@@ -97,7 +147,7 @@ func (s *Store) Build(r recipe.Resolved, depEntries map[string]string) (err erro
 		}
 		fallthrough
 	default:
-		archive, err := s.Fetch(rec.URL, rec.SHA256)
+		archive, err := s.FetchAny(append([]string{rec.URL}, rec.Mirrors...), rec.SHA256)
 		if err != nil {
 			return fmt.Errorf("%s: %w", rec.Name, err)
 		}
@@ -107,8 +157,8 @@ func (s *Store) Build(r recipe.Resolved, depEntries map[string]string) (err erro
 	}
 	// Most archives hold one top-level directory (zstd-1.5.7/…). Build
 	// inside it, so recipes can say ./configure rather than guessing it.
-	// Pkgfile bodies are the exception: they start in src/ and cd
-	// themselves.
+	// PKGBUILDs (and Artix packages, laid out from their top) are the
+	// exception: they start in src/.
 	dir := singleSubdir(src)
 	if rec.InSrc {
 		dir = src
@@ -124,8 +174,8 @@ func (s *Store) Build(r recipe.Resolved, depEntries map[string]string) (err erro
 	fmt.Fprintf(logf, "# %s %s (%s), built %s\n", rec.Name, rec.Version, r.Hash, time.Now().Format(time.RFC3339))
 
 	env := s.buildEnv(out, work, depEntries, rec.Deps)
-	// What the recipe knows about itself, for scripts that use it (every
-	// Pkgfile body does: cd $name-$version), and the USE flags that are on.
+	// What the recipe knows about itself, for scripts that use it
+	// (cd $name-$version), and the USE flags that are on.
 	env = append(env,
 		"SRC="+src,
 		"name="+rec.Name,
@@ -157,7 +207,7 @@ func (s *Store) Build(r recipe.Resolved, depEntries map[string]string) (err erro
 
 	// A build that installs nothing has gone wrong somewhere, even if
 	// every command "succeeded".
-	if empty(out) {
+	if empty(out) && !rec.MayBeEmpty {
 		return fmt.Errorf("%s built but installed nothing into $OUT; see %s", rec.Name, logPath)
 	}
 
@@ -238,6 +288,12 @@ func unpackInto(archive, url, dir string) error {
 	if i := strings.IndexAny(base, "?#"); i >= 0 {
 		base = base[:i]
 	}
+	// Zstandard archives (every Artix package) are decompressed here
+	// rather than by tar, so the machine doing it needn't have the zstd
+	// program: tar only has to read the plain archive from its input.
+	if strings.HasSuffix(base, ".tar.zst") {
+		return untarZstd(archive, dir)
+	}
 	for _, ext := range []string{".tar", ".tar.gz", ".tgz", ".tar.xz", ".txz", ".tar.zst", ".tar.bz2", ".tbz2", ".tar.lz", ".tar.lzma"} {
 		if strings.HasSuffix(base, ext) {
 			// --no-same-owner: files belong to whoever builds, not to
@@ -256,11 +312,39 @@ func unpackInto(archive, url, dir string) error {
 	return run(nil, "", "cp", archive, filepath.Join(dir, base))
 }
 
+// untarZstd unpacks a .tar.zst into dir, decompressing it in Go and
+// handing the plain tar stream to tar (which keeps permissions, links and
+// the setuid bits that passwd and friends need).
+func untarZstd(archive, dir string) error {
+	f, err := os.Open(archive)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	zr, err := zstd.NewReader(f)
+	if err != nil {
+		return err
+	}
+	defer zr.Close()
+	cmd := exec.Command("tar", "-xf", "-", "-C", dir, "--no-same-owner")
+	cmd.Stdin = zr
+	var buf bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &buf, &buf
+	if err := cmd.Run(); err != nil {
+		return fmt.Errorf("%v: %s", err, strings.TrimSpace(buf.String()))
+	}
+	return nil
+}
+
 // fetchSource puts one of a recipe's sources into src: a download
 // (fetched and checked, then unpacked if it's an archive) or a file kept
 // beside the recipe (copied, after checking it still matches the hash the
 // recipe was loaded with).
-func (s *Store) fetchSource(so recipe.Source, src string) error {
+//
+// makepkg lays sources out differently, and PKGBUILDs rely on it: every
+// download is also there under its own name (a PKGBUILD may tar -xf it
+// itself), and archives in noextract=() aren't unpacked at all.
+func (s *Store) fetchSource(so recipe.Source, src string, makepkg bool) error {
 	name := so.FileName()
 	if so.Local != "" {
 		data, err := os.ReadFile(so.Local)
@@ -276,7 +360,27 @@ func (s *Store) fetchSource(so recipe.Source, src string) error {
 	if err != nil {
 		return err
 	}
+	if makepkg {
+		// A copy, not a link: the download cache is outside the build
+		// root, and builds mustn't be able to change it.
+		if err := run(nil, "", "cp", path, filepath.Join(src, name)); err != nil {
+			return err
+		}
+		if so.NoExtract || !isArchive(name) {
+			return nil
+		}
+	}
 	return unpackInto(path, name, src)
+}
+
+// isArchive reports whether a file name is one unpackInto unpacks.
+func isArchive(name string) bool {
+	for _, ext := range []string{".tar", ".tar.gz", ".tgz", ".tar.xz", ".txz", ".tar.zst", ".tar.bz2", ".tbz2", ".tar.lz", ".tar.lzma", ".zip"} {
+		if strings.HasSuffix(name, ext) {
+			return true
+		}
+	}
+	return false
 }
 
 // singleSubdir returns dir/x if dir contains exactly one entry and it is a

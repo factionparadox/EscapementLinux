@@ -126,3 +126,32 @@ func TestEarlierDirectoryWins(t *testing.T) {
 		t.Errorf("version = %s", set["x"].Version)
 	}
 }
+
+// Deps are for building only, needs come along into the generation, and
+// needs may loop where deps may not.
+func TestNeedsAndDeps(t *testing.T) {
+	sum := "eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3"
+	set, err := load(t, `
+package(name = "app", version = "1", source = "u", sha256 = "`+sum+`", deps = ["compiler"], needs = ["lib"], build = script("true"))
+package(name = "compiler", version = "1", binary = "u", sha256 = "`+sum+`", needs = ["libc"], build = pacman())
+package(name = "lib", version = "1", binary = "u", sha256 = "`+sum+`", needs = ["libc"], build = pacman())
+package(name = "libc", version = "1", binary = "u", sha256 = "`+sum+`", needs = ["lib"], build = pacman())
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	order, err := set.Resolve([]string{"app"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	in := map[string]bool{}
+	for _, r := range order {
+		in[r.Recipe.Name] = r.InProfile
+	}
+	want := map[string]bool{"app": true, "lib": true, "libc": true, "compiler": false}
+	for n, w := range want {
+		if got, ok := in[n]; !ok || got != w {
+			t.Errorf("%s: in generation = %v (resolved: %v), want %v", n, got, ok, w)
+		}
+	}
+}

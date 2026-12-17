@@ -10,7 +10,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"slices"
 	"sort"
 	"strings"
 
@@ -34,7 +33,7 @@ import (
 // package() turns into the shell script that builds the package.
 
 var (
-	nameRe   = regexp.MustCompile(`^[a-z0-9][a-z0-9+._-]*$`)
+	nameRe   = regexp.MustCompile(`^[a-z0-9][a-z0-9+._@-]*$`)
 	sha256Re = regexp.MustCompile(`^[0-9a-f]{64}$`)
 )
 
@@ -105,7 +104,8 @@ func LoadSource(name string, src []byte, into Set) error {
 		"local":     starlark.NewBuiltin("local", l.local),
 		"fetch":     starlark.NewBuiltin("fetch", buildFetch),
 		"file":      starlark.NewBuiltin("file", l.file),
-		"pkgfile":   starlark.NewBuiltin("pkgfile", buildPkgfile),
+		"pkgbuild":  starlark.NewBuiltin("pkgbuild", buildPkgbuild),
+		"pacman":    starlark.NewBuiltin("pacman", buildPacman),
 		"configure": starlark.NewBuiltin("configure", buildConfigure),
 		"meson":     starlark.NewBuiltin("meson", buildMeson),
 		"cmake":     starlark.NewBuiltin("cmake", buildCMake),
@@ -161,7 +161,7 @@ func (l *loader) local(t *starlark.Thread, b *starlark.Builtin, args starlark.Tu
 func (l *loader) pkg(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	r := &Recipe{Release: 1, Shell: "sh"}
 	var source, binary starlark.Value
-	var deps, sources, flags *starlark.List
+	var deps, needs, sources, flags, mirrors *starlark.List
 	var build *starlarkstruct.Struct
 	if err := starlark.UnpackArgs(b.Name(), args, kwargs,
 		"name", &r.Name,
@@ -173,7 +173,9 @@ func (l *loader) pkg(t *starlark.Thread, b *starlark.Builtin, args starlark.Tupl
 		"binary?", &binary,
 		"sources?", &sources,
 		"sha256?", &r.SHA256,
+		"mirrors?", &mirrors,
 		"deps?", &deps,
+		"needs?", &needs,
 		"flags?", &flags,
 		"build?", &build,
 		"post_install?", &r.PostInstall,
@@ -264,6 +266,26 @@ func (l *loader) pkg(t *starlark.Thread, b *starlark.Builtin, args starlark.Tupl
 		}
 	}
 
+	if mirrors != nil {
+		for i := 0; i < mirrors.Len(); i++ {
+			s, ok := mirrors.Index(i).(starlark.String)
+			if !ok {
+				return nil, fmt.Errorf("package %q: mirrors must be URLs", r.Name)
+			}
+			r.Mirrors = append(r.Mirrors, string(s))
+		}
+	}
+
+	if needs != nil {
+		for i := 0; i < needs.Len(); i++ {
+			s, ok := needs.Index(i).(starlark.String)
+			if !ok {
+				return nil, fmt.Errorf("package %q: needs must be package names", r.Name)
+			}
+			r.Needs = append(r.Needs, string(s))
+		}
+	}
+
 	if flags != nil {
 		for i := 0; i < flags.Len(); i++ {
 			s, ok := flags.Index(i).(starlark.String)
@@ -285,13 +307,14 @@ func (l *loader) pkg(t *starlark.Thread, b *starlark.Builtin, args starlark.Tupl
 	if v, err := build.Attr("in_src"); err == nil {
 		r.InSrc = bool(v.Truth())
 	}
-	// A pkgfile() build also understands pkgmk's own flags.
-	if _, err := build.Attr("flags"); err == nil {
-		for _, f := range pkgfileFlags {
-			if !slices.Contains(r.Flags, f) {
-				r.Flags = append(r.Flags, f)
-			}
-		}
+	if v, err := build.Attr("build_root"); err == nil {
+		r.BuildRoot = bool(v.Truth())
+	}
+	if v, err := build.Attr("may_be_empty"); err == nil {
+		r.MayBeEmpty = bool(v.Truth())
+	}
+	if v, err := build.Attr("makepkg"); err == nil {
+		r.Makepkg = bool(v.Truth())
 	}
 
 	l.into[r.Name] = r
@@ -355,12 +378,14 @@ func step(script string) *starlarkstruct.Struct {
 
 // ── sources ────────────────────────────────────────────────────────────
 
-// fetch(url, sha256 = "…", name = "…"): one download in sources = […].
-// name saves it under a different file name, for URLs whose last part
-// isn't a useful one (download?id=123).
+// fetch(url, sha256 = "…", name = "…", extract = True): one download in
+// sources = […]. name saves it under a different file name, for URLs whose
+// last part isn't a useful one (download?id=123); extract = False leaves an
+// archive packed, for a PKGBUILD's noextract=().
 func buildFetch(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var url, sum, name string
-	if err := starlark.UnpackArgs(b.Name(), args, kwargs, "url", &url, "sha256", &sum, "name?", &name); err != nil {
+	extract := true
+	if err := starlark.UnpackArgs(b.Name(), args, kwargs, "url", &url, "sha256", &sum, "name?", &name, "extract?", &extract); err != nil {
 		return nil, err
 	}
 	if !sha256Re.MatchString(sum) {
@@ -368,6 +393,7 @@ func buildFetch(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kw
 	}
 	return starlarkstruct.FromStringDict(starlark.String("fetch"), starlark.StringDict{
 		"url": starlark.String(url), "sha256": starlark.String(sum), "name": starlark.String(name),
+		"extract": starlark.Bool(extract),
 	}), nil
 }
 
@@ -401,54 +427,85 @@ func sourceOf(st *starlarkstruct.Struct) (Source, error) {
 	}
 	switch st.Constructor() {
 	case starlark.String("fetch"):
-		return Source{URL: get("url"), SHA256: get("sha256"), Name: get("name")}, nil
+		ex, _ := st.Attr("extract")
+		return Source{URL: get("url"), SHA256: get("sha256"), Name: get("name"), NoExtract: ex != nil && !bool(ex.Truth())}, nil
 	case starlark.String("file"):
 		return Source{Local: get("path"), LocalHash: get("hash")}, nil
 	}
 	return Source{}, errors.New("sources must be fetch(…) or file(…)")
 }
 
-// ── Pkgfile bodies ─────────────────────────────────────────────────────
+// ── Arch-format packages ───────────────────────────────────────────────
 
-// pkgfilePreamble gives a build() body translated from a Platinum (CRUX)
-// Pkgfile what pkgmk gave it: $PKG and $SRC, the compiler settings Platinum
-// built with, and the USE flag helpers. It is part of every such recipe's
-// script, so changing it rebuilds them all, as it should.
-const pkgfilePreamble = `# ── pkgmk compatibility (from Escapement's pkgfile helper) ──
-# $PKG is pkgmk's name for the install directory; $SRC holds the sources.
-PKG="$OUT"
-export PKG SRC
-# Platinum's compiler settings (build.d/config): x86-64-v3, tuned for the
-# Framework 13 Pro's Panther Lake, linking only what is needed.
-export CFLAGS="-O2 -march=x86-64-v3 -mtune=pantherlake -pipe"
-export CXXFLAGS="$CFLAGS"
-export LDFLAGS="-Wl,-O1,--as-needed"
-export MAKEFLAGS="-j$JOBS"
-# USE flags: $USE lists the ones config.star turned on for this package.
-use()        { case " $USE " in *" $1 "*) return 0 ;; esac; return 1; }
-use_enable() { if use "$1"; then echo "--enable-${2:-$1}"; else echo "--disable-${2:-$1}"; fi; }
-use_with()   { if use "$1"; then echo "--with-${2:-$1}"; else echo "--without-${2:-$1}"; fi; }
-meson_use()  { if use "$1"; then echo "-D${2:-$1}=enabled"; else echo "-D${2:-$1}=disabled"; fi; }
-meson_bool() { if use "$1"; then echo "-D${2:-$1}=true"; else echo "-D${2:-$1}=false"; fi; }
-cmake_use()  { if use "$1"; then echo "-D${2}=ON"; else echo "-D${2}=OFF"; fi; }
-cd "$SRC"
-# ── the Pkgfile ──
+// pacmanScript installs an Arch-format package (as Artix publishes them)
+// that the store has already unpacked into $SRC. The package's files go
+// into $OUT as they are; pacman's own records (.PKGINFO, .MTREE, the
+// build details and any install script) are left behind, since sys and
+// the store do their jobs. The script runs in $SRC itself: a package that
+// only has usr/ in it must not be mistaken for an archive with one
+// top-level folder.
+const pacmanScript = `cd "$SRC"
+rm -f .PKGINFO .MTREE .BUILDINFO .INSTALL .CHANGELOG
+cp -a . "$OUT"/
 `
 
-// pkgfileEpilogue runs the build() the Pkgfile defined, then tidies $PKG
-// the way pkgmk did: no info index or libtool archives, documentation and
-// translations only if the doc and nls flags are on, and binaries stripped
-// unless the Pkgfile set nostrip (firmware, prebuilt programs).
-const pkgfileEpilogue = `
-# ── run it, and tidy up as pkgmk did ──
-if declare -F build >/dev/null; then (cd "$SRC" && build); fi
-cd "$PKG"
+// pacman(): the build step for a package from Artix's repositories.
+// extra is a shell script to run afterwards, in $OUT (the kernel uses it to
+// put its image where the boot menu looks).
+func buildPacman(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	var extra string
+	if err := starlark.UnpackArgs(b.Name(), args, kwargs, "extra?", &extra); err != nil {
+		return nil, err
+	}
+	script := pacmanScript
+	if extra != "" {
+		script += "cd \"$OUT\"\n" + extra + "\n"
+	}
+	return starlarkstruct.FromStringDict(starlark.String("build"), starlark.StringDict{
+		"script":       starlark.String(script),
+		"in_src":       starlark.True,
+		"may_be_empty": starlark.True,
+	}), nil
+}
+
+// ── PKGBUILDs ──────────────────────────────────────────────────────────
+
+// makepkgPreamble gives a PKGBUILD what makepkg gives it: $srcdir and
+// $pkgdir, Arch's compiler settings (from makepkg.conf), and $CARCH.
+// It is part of every such recipe's script, so changing it rebuilds them
+// all, as it should.
+const makepkgPreamble = `# ── makepkg's setting-up (from Escapement's pkgbuild helper) ──
+srcdir="$SRC"
+pkgdir="$OUT"
+startdir="$SRC"
+CARCH=x86_64
+export srcdir pkgdir startdir CARCH
+# Arch's makepkg.conf, which Artix's own packages are built with
+export CFLAGS="-march=x86-64 -mtune=generic -O2 -pipe -fno-plt -fexceptions -Wp,-D_FORTIFY_SOURCE=3 -Wformat -Werror=format-security -fstack-clash-protection -fcf-protection"
+export CXXFLAGS="$CFLAGS -Wp,-D_GLIBCXX_ASSERTIONS"
+export LDFLAGS="-Wl,-O1 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,-z,pack-relative-relocs"
+export MAKEFLAGS="-j$JOBS"
+cd "$SRC"
+# ── the PKGBUILD, as written ──
+`
+
+// makepkgEpilogue runs the PKGBUILD's functions in makepkg's order, each
+// starting in $srcdir (check() is skipped, as makepkg --nocheck would),
+// then tidies $pkgdir as makepkg's default options do: no libtool
+// archives, no static libraries, no info index, and binaries stripped
+// unless options=(!strip). For a split PKGBUILD only package() is run;
+// the translator refuses split packages, so there is only ever one.
+const makepkgEpilogue = `
+# ── makepkg's running and tidying up ──
+for f in prepare build package; do
+	if declare -F "$f" >/dev/null; then (cd "$srcdir" && "$f"); fi
+done
+cd "$pkgdir"
 rm -f usr/share/info/dir
-find . \( -name '*.la' -o -name perllocal.pod -o -name .packlist \) -type f -delete 2>/dev/null || true
-use doc || rm -rf usr/share/doc usr/share/gtk-doc usr/doc
-use nls || [ "$name" = glibc ] || rm -rf usr/share/locale
+find . \( -name '*.la' -o -name '*.a' \) -type f -delete 2>/dev/null || true
+case " ${options[*]} " in *" !strip "*) nostrip=1 ;; esac
 if [ -z "${nostrip:-}" ] && command -v strip >/dev/null && command -v file >/dev/null; then
-	find . -type f \( -perm -u+x -o -name '*.so*' -o -name '*.a' \) -print0 2>/dev/null |
+	find . -type f \( -perm -u+x -o -name '*.so*' \) -print0 2>/dev/null |
 	while IFS= read -r -d '' f; do
 		case $(file -bi "$f" 2>/dev/null) in
 			*application/x-sharedlib*|*application/x-pie-executable*|*application/x-executable*)
@@ -456,33 +513,28 @@ if [ -z "${nostrip:-}" ] && command -v strip >/dev/null && command -v file >/dev
 				m=$(stat -c %a "$f")
 				strip --strip-unneeded "$f" 2>/dev/null || true
 				chmod "$m" "$f" ;;
-			*application/x-archive*)
-				strip --strip-debug "$f" 2>/dev/null || true ;;
 		esac
 	done
 fi
-find . -depth -type d -empty -delete 2>/dev/null || true
 `
 
-// pkgfileFlags are the flags every Pkgfile understands, because pkgmk
-// itself acts on them: doc keeps documentation, nls keeps translations.
-var pkgfileFlags = []string{"doc", "nls"}
-
-// pkgfile(r"""…"""): the working part of a Pkgfile (its build() function
-// and anything it needs, like _commit=…), run by bash with pkgmk's
-// variables and helpers. build() is called from $SRC; a body with no
-// build() function simply runs there. The text is kept exactly as Platinum
-// wrote it, comments and all.
-func buildPkgfile(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+// pkgbuild(r"""…"""): a PKGBUILD from the AUR (or written in its style),
+// kept exactly as written and run as makepkg would run it. Its sources
+// are laid out as makepkg lays them out: every file linked into $srcdir,
+// and archives unpacked there too unless fetch(…, extract = False).
+// PKGBUILDs expect to run inside an Arch-like system, so these recipes
+// only build inside an Escapement build root.
+func buildPkgbuild(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var body string
 	if err := starlark.UnpackPositionalArgs(b.Name(), args, kwargs, 1, &body); err != nil {
 		return nil, err
 	}
 	return starlarkstruct.FromStringDict(starlark.String("build"), starlark.StringDict{
-		"script": starlark.String(pkgfilePreamble + strings.TrimLeft(body, "\n") + pkgfileEpilogue),
-		"shell":  starlark.String("bash"),
-		"in_src": starlark.True,
-		"flags":  starlark.True, // carries pkgfileFlags; see pkg()
+		"script":     starlark.String(makepkgPreamble + strings.TrimLeft(body, "\n") + makepkgEpilogue),
+		"shell":      starlark.String("bash"),
+		"in_src":     starlark.True,
+		"build_root": starlark.True,
+		"makepkg":    starlark.True,
 	}), nil
 }
 

@@ -50,9 +50,10 @@ type Store struct {
 	// built. Build output itself goes to a log file per package.
 	Log func(format string, args ...any)
 
-	// HostPkgfiles lets Pkgfile recipes build outside a build root. Only
-	// the tests set it, for recipes known to stay inside $OUT.
-	HostPkgfiles bool
+	// OutsideBuildRoot lets recipes that want a build root (PKGBUILDs)
+	// build without one. Only the tests set it, for recipes known to stay
+	// inside $OUT.
+	OutsideBuildRoot bool
 }
 
 // staleAfter is how old a scratch directory in .tmp must be before Open

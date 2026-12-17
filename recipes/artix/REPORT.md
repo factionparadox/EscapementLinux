@@ -1,0 +1,224 @@
+# Artix recipes
+
+9656 packages, written 17 December 2026 by tools/artix2star.
+
+## Needs that nothing provides
+
+These names appear in packages' dependencies, but no package in the repositories read answers to them (usually something Artix leaves to Arch's own repositories, or a systemd piece Artix doesn't ship). The packages wanting them are written without that need; installing one may need a recipe of your own for it.
+
+- `celt`, wanted by ffmpeg-redist-full
+- `clang19`, wanted by zig0.14
+- `clutter-gtk`, wanted by libchamplain
+- `erlang-nox`, wanted by erlang-unixodbc
+- `ghostwriter`, wanted by kde-office-meta
+- `iso-flag-png`, wanted by mintlocale
+- `libgnt`, wanted by finch
+- `libwpe`, wanted by gst-plugin-wpe
+- `lld19`, wanted by zig0.14
+- `llvm19-libs`, wanted by zig0.14
+- `lua51-compat53`, wanted by lua51-luarocks
+- `lua52-compat53`, wanted by lua52-luarocks
+- `nautilus-python`, wanted by ghostty-nautilus
+- `nvidia-390xx-utils`, wanted by lib32-nvidia-390xx-utils
+- `perl-dbd-mariadb`, wanted by mariadb-mytop, mytop
+- `python-bsddb`, wanted by exaile
+- `python-caja`, wanted by caja-admin
+- `python-looseversion`, wanted by salt
+- `python-m2crypto`, wanted by salt
+- `qt5-websockets`, wanted by qcoro-qt5
+- `qtkeychain-qt5`, wanted by ktextaddons5
+- `slim`, wanted by slim-runit
+- `telepathy-kde-accounts-kcm`, wanted by telepathy-kde-meta
+- `telepathy-kde-approver`, wanted by telepathy-kde-meta
+- `telepathy-kde-auth-handler`, wanted by telepathy-kde-meta
+- `telepathy-kde-call-ui`, wanted by telepathy-kde-meta
+- `telepathy-kde-contact-list`, wanted by telepathy-kde-meta
+- `telepathy-kde-contact-runner`, wanted by telepathy-kde-meta
+- `telepathy-kde-desktop-applets`, wanted by telepathy-kde-meta
+- `telepathy-kde-filetransfer-handler`, wanted by telepathy-kde-meta
+- `telepathy-kde-integration-module`, wanted by telepathy-kde-meta
+- `telepathy-kde-send-file`, wanted by telepathy-kde-meta
+- `telepathy-kde-text-ui`, wanted by telepathy-kde-meta
+- `webkit2gtk`, wanted by codelite, exaile, libproxy-webkit
+- `webmin`, wanted by webmin-openrc, webmin-s6
+- `wpebackend-fdo`, wanted by gst-plugin-wpe
+
+## Init pieces left out
+
+Artix ships service scripts for each of its inits. Escapement has its own init and rc scripts, so needs on these were dropped:
+
+`acpid-openrc` `avahi-openrc` `containerd-openrc` `containerd-s6` `dbus-dinit` `dbus-openrc` `dbus-runit` `dbus-s6` `device-mapper-dinit` `device-mapper-openrc` `device-mapper-runit` `device-mapper-s6` `dhcpcd-s6` `dinit` `eudev-runit` `init-dbus` `init-logind` `iptables-dinit` `iptables-runit` `libs6.so` `libs6rc.so` `logind-runit` `logind-s6` `openrc` `pipewire-dinit` `pipewire-openrc` `rpcbind-dinit` `rpcbind-openrc` `rpcbind-runit` `rpcbind-s6` `runit` `s6` `s6-rc` `svc-manager` 
+
+## Names several packages provide
+
+Where a dependency names something several packages provide, this one was picked (change `prefer` in tools/artix2star to choose differently):
+
+- `NTSYNC-MODULE` → `linux`
+- `NVIDIA-MODULE` → `nvidia-open`
+- `VHBA-MODULE` → `linux-zen`
+- `VIRTUALBOX-GUEST-MODULES` → `linux`
+- `VIRTUALBOX-HOST-MODULES` → `virtualbox-host-dkms`
+- `bemenu-renderer` → `bemenu-ncurses`
+- `bogofilter` → `bogofilter-db`
+- `cargo` → `rust`
+- `chromium` → `helium-browser`
+- `container-network-stack` → `cni-plugins`
+- `cron` → `cronie`
+- `dhcp-client` → `dhclient`
+- `ebtables` → `iptables`
+- `emoji-font` → `noto-fonts-emoji`
+- `greetd-greeter` → `greetd-agreety`
+- `initramfs` → `dracut`
+- `jack` → `jack2`
+- `java-environment` → `jdk-openjdk`
+- `java-runtime` → `jdk-openjdk`
+- `java-runtime-headless` → `jdk-openjdk`
+- `ladspa-host` → `ardour`
+- `lib32-vulkan-driver` → `lib32-vulkan-intel`
+- `libEGL.so` → `libglvnd`
+- `libFLAC++.so` → `flac`
+- `libFLAC.so` → `flac`
+- `libGL.so` → `libglvnd`
+- `libGLESv2.so` → `libglvnd`
+- `libOpenGL.so` → `libglvnd`
+- `libXNVCtrl.so` → `libxnvctrl`
+- `libacl.so` → `acl`
+- `libasound.so` → `alsa-lib`
+- `libatk-1.0.so` → `at-spi2-core`
+- `libatk-bridge-2.0.so` → `at-spi2-core`
+- `libatopology.so` → `alsa-lib`
+- `libaudit.so` → `audit`
+- `libavcodec.so` → `ffmpeg`
+- `libavdevice.so` → `ffmpeg`
+- `libavfilter.so` → `ffmpeg`
+- `libavformat.so` → `ffmpeg`
+- `libavutil.so` → `ffmpeg`
+- `libblkid.so` → `util-linux-libs`
+- `libbrotlidec.so` → `brotli`
+- `libcairo-gobject.so` → `cairo`
+- `libcairo.so` → `cairo`
+- `libcap.so` → `libcap`
+- `libcom_err.so` → `e2fsprogs`
+- `libcrypt.so` → `libxcrypt`
+- `libcrypto.so` → `openssl`
+- `libcurl.so` → `curl`
+- `libdbus-1.so` → `dbus`
+- `libdisplay-info.so` → `libdisplay-info`
+- `libe2p.so` → `e2fsprogs`
+- `libelogind.so` → `libelogind`
+- `libepoxy.so` → `libepoxy`
+- `libexpat.so` → `expat`
+- `libext2fs.so` → `e2fsprogs`
+- `libfdisk.so` → `util-linux-libs`
+- `libffi.so` → `libffi`
+- `libfontconfig.so` → `fontconfig`
+- `libformw.so` → `ncurses`
+- `libfreetype.so` → `freetype2`
+- `libfribidi.so` → `fribidi`
+- `libgdk-3.so` → `gtk3`
+- `libgdk_pixbuf-2.0.so` → `gdk-pixbuf2`
+- `libgio-2.0.so` → `glib2`
+- `libglib-2.0.so` → `glib2`
+- `libgmodule-2.0.so` → `glib2`
+- `libgobject-2.0.so` → `glib2`
+- `libgomp.so` → `libgomp`
+- `libgssapi_krb5.so` → `krb5`
+- `libgtk-3.so` → `gtk3`
+- `libgudev-1.0.so` → `libgudev`
+- `libharfbuzz-cairo.so` → `harfbuzz-cairo`
+- `libharfbuzz-gobject.so` → `harfbuzz`
+- `libharfbuzz-icu.so` → `harfbuzz-icu`
+- `libharfbuzz-subset.so` → `harfbuzz`
+- `libharfbuzz.so` → `harfbuzz`
+- `libhogweed.so` → `nettle3`
+- `libicui18n.so` → `icu`
+- `libicuuc.so` → `icu`
+- `libidn2.so` → `libidn2`
+- `libjack.so` → `jack2`
+- `libjackserver.so` → `jack2`
+- `libjpeg.so` → `libjpeg-turbo`
+- `libjson-c.so` → `json-c`
+- `libjson-glib-1.0.so` → `json-glib`
+- `libk5crypto.so` → `krb5`
+- `libkrb5.so` → `krb5`
+- `liblcms2.so` → `lcms2`
+- `liblzma.so` → `xz`
+- `libmenuw.so` → `ncurses`
+- `libmount.so` → `util-linux-libs`
+- `libncursesw.so` → `ncurses`
+- `libnettle.so` → `nettle`
+- `libnghttp2.so` → `libnghttp2`
+- `libnghttp3.so` → `libnghttp3`
+- `libngtcp2.so` → `libngtcp2`
+- `libngtcp2_crypto_gnutls.so` → `libngtcp2`
+- `libnm.so` → `libnm`
+- `libnsl.so` → `libnsl`
+- `libogg.so` → `libogg`
+- `libopus.so` → `opus`
+- `libp11-kit.so` → `libp11-kit`
+- `libpanelw.so` → `ncurses`
+- `libpango-1.0.so` → `pango`
+- `libpangocairo-1.0.so` → `pango`
+- `libpangoft2-1.0.so` → `pango`
+- `libpcre2-32.so` → `pcre2`
+- `libpcre2-8.so` → `pcre2`
+- `libpipewire-0.3.so` → `libpipewire`
+- `libpng16.so` → `libpng`
+- `libpsl.so` → `libpsl`
+- `libreoffice` → `libreoffice-fresh`
+- `librsvg-2.so` → `librsvg`
+- `libsamplerate.so` → `libsamplerate`
+- `libsensors.so` → `lm_sensors`
+- `libsndfile.so` → `libsndfile`
+- `libspeexdsp.so` → `speexdsp`
+- `libsqlite3.so` → `sqlite`
+- `libss.so` → `e2fsprogs`
+- `libssh2.so` → `libssh2`
+- `libssl.so` → `openssl`
+- `libswresample.so` → `ffmpeg`
+- `libswscale.so` → `ffmpeg`
+- `libtiff.so` → `libtiff`
+- `libturbojpeg.so` → `libjpeg-turbo`
+- `libudev.so` → `libudev`
+- `libunwind.so` → `libunwind`
+- `libusb-1.0.so` → `libusb`
+- `libuuid.so` → `util-linux-libs`
+- `libva-drm.so` → `libva`
+- `libva-wayland.so` → `libva`
+- `libva-x11.so` → `libva`
+- `libva.so` → `libva`
+- `libverto.so` → `libverto`
+- `libvorbis.so` → `libvorbis`
+- `libvorbisenc.so` → `libvorbis`
+- `libvorbisfile.so` → `libvorbis`
+- `libvulkan.so` → `vulkan-icd-loader`
+- `libwayland-client.so` → `wayland`
+- `libwayland-egl.so` → `wayland`
+- `libwayland-server.so` → `wayland`
+- `libxkbcommon-x11.so` → `libxkbcommon-x11`
+- `libxkbcommon.so` → `libxkbcommon`
+- `libxml2.so` → `libxml2`
+- `libxtables.so` → `iptables`
+- `libz.so` → `zlib`
+- `libzstd.so` → `zstd`
+- `lv2-host` → `ardour`
+- `man` → `man-db`
+- `oci-runtime` → `crun`
+- `opencl-driver` → `intel-compute-runtime`
+- `opengl-driver` → `mesa`
+- `org.freedesktop.secrets` → `gnome-keyring`
+- `python-polars-runtime` → `python-polars-runtime-32`
+- `qemu` → `qemu-base`
+- `qt6-multimedia-backend` → `qt6-multimedia-ffmpeg`
+- `qt6-python-bindings` → `pyside6`
+- `smtp-forwarder` → `exim`
+- `tessdata` → `tesseract-data-eng`
+- `ttf-font` → `gnu-free-fonts`
+- `ttf-font-nerd` → `ttf-nerd-fonts-symbols`
+- `vamp-host` → `ardour`
+- `vim-plugin-runtime` → `gvim`
+- `vst-host` → `ardour`
+- `vst3-host` → `ardour`
+- `vulkan-driver` → `vulkan-intel`
+- `wayland-compositor` → `river`
+- `xdg-desktop-portal-impl` → `xdg-desktop-portal-wlr`

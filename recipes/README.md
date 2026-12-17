@@ -2,48 +2,44 @@
 
 Each `.star` file declares packages with `package(…)`. `sys` reads every
 `.star` file under `/etc/escapement/recipes` (yours, which win) and
-`/usr/share/escapement/recipes` (these, shipped with the system),
-folders included, except anything in a `pending/` folder.
+`/usr/share/escapement/recipes` (these, shipped with the system), folders
+included, except anything in a `pending/` folder.
 
-| Folder      | What's in it                                                   |
-| ----------- | -------------------------------------------------------------- |
-| `.`         | written for Escapement: Go (official binary), Escapement itself |
-| `core/`     | the base system, translated from Platinum Linux                |
-| `desktop/`  | libraries and programs, translated from Platinum Linux         |
-| `lib32/`    | 32-bit libraries for Steam, translated from Platinum Linux     |
-| `platinum/` | Platinum's own programs, theme, fonts and the CachyOS kernel   |
-| `pending/`  | translated, but waiting on a fix; see `pending/REPORT.md`      |
+| Where             | What                                                          |
+| ----------------- | ------------------------------------------------------------- |
+| `artix/`          | every Artix package, as prebuilt binaries (`tools/artix2star`) |
+| `aur/`            | packages from the AUR, PKGBUILDs unchanged (`tools/aur2star`) |
+| `escapement.star` | Escapement itself, and the base every generation gets         |
+| `go.star`         | Go, from its official binary release                          |
+| `zfs.star`        | OpenZFS's programs and kernel module, built from source       |
 
-## Translated from Platinum
+## Artix
 
-`tools/pkgfile2star` turned Platinum's Pkgfiles into these recipes. Each
-keeps its Pkgfile's `build()` exactly as Platinum wrote it, inside
-`pkgfile(r"""…""")`, which gives it what pkgmk gave it: `$SRC`, `$PKG`,
-`$name`, `$version`, Platinum's compiler flags, the USE helpers (`use`,
-`use_enable`, `use_with`, `meson_use`, `meson_bool`, `cmake_use`), and
-pkgmk's tidying and stripping afterwards. Patches and configs that lived
-in a port's folder sit in a folder of the recipe's name beside it.
+    go run ./tools/artix2star
 
-Pkgfiles expect to run inside the system they're building (glibc's moves
-gcc's headers about, for one), so `sys` only builds them inside an
-Escapement build root, never straight on your machine.
+reads Artix's system, world, galaxy and lib32 indexes and writes one file
+per repository. Each package downloads from an Artix mirror, or from
+Artix's archive once the mirrors have moved on, so an old generation can
+always be rebuilt. `artix/REPORT.md` lists dependencies nothing provides,
+which virtual names went to which package, and the init-specific service
+packages left out (Escapement has its own init). Run it again to update.
 
-To translate again (after changing Platinum, or to fill in the checksums
-of anything in `pending/`), with PlatinumLinux cloned beside this
-repository:
+## The AUR
 
-    go run ./tools/pkgfile2star
+    go run ./tools/aur2star vesktop-bin
 
-Checksums already worked out are kept in `.sums` and not fetched again.
-A recipe you've fixed by hand is left alone if you add the line
-`# edited by hand` to it.
+writes `aur/vesktop-bin.star` with the PKGBUILD exactly as it is on the
+AUR, its downloads pinned by SHA-256, and the snapshot's own files beside
+it. With no names it updates every AUR recipe. Add the line
+`# edited by hand` to a recipe to keep your changes when it runs again.
+PKGBUILDs only build inside an Escapement build root.
 
 ## Writing one
 
-Find the release archive, get its checksum with `sys hash URL`, and write
-a recipe like the ones here: built from `source` (or several `sources`),
-or unpacked from an upstream `binary` release. Optional features are
-`flags = […]`, turned on in config.star with `use(…)`. A `post_install`
-script runs in each generation's profile that includes the package; the
-usual caches (GLib schemas, icons, MIME, image loaders, input methods,
-the hardware database) are rebuilt there without one.
+Find the release archive, get its checksum with `sys hash URL`, and write a
+recipe like `zfs.star`. `deps` are what it builds with; `needs` are what it
+needs to run, which go into the generation with it. Optional features are
+`flags = […]`, turned on in config.star with `use(…)`. The caches that span
+packages (GLib schemas, icons, MIME, image loaders, input methods, kernel
+module lists, the hardware database) are rebuilt in each generation; a
+`post_install` script covers anything else.

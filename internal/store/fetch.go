@@ -3,11 +3,13 @@ package store
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -45,6 +47,24 @@ func (s *Store) Fetch(url, sha string) (string, error) {
 		return "", err
 	}
 	return dst, nil
+}
+
+// FetchAny is Fetch trying each URL in turn until one works: the recipe's
+// own, then its mirrors. A wrong checksum is not tried elsewhere: it means
+// the recipe and the file disagree, not that the server is down.
+func (s *Store) FetchAny(urls []string, sha string) (string, error) {
+	var errs []string
+	for _, u := range urls {
+		path, err := s.Fetch(u, sha)
+		if err == nil {
+			return path, nil
+		}
+		if strings.Contains(err.Error(), "checksum doesn't match") {
+			return "", err
+		}
+		errs = append(errs, err.Error())
+	}
+	return "", errors.New(strings.Join(errs, "; "))
 }
 
 // download saves url into a new file in dir and returns its SHA-256 and

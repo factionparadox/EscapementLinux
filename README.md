@@ -25,7 +25,7 @@ Early. What exists so far:
 | `escapement-install` | Working TUI installer: partitions, creates the pool and datasets, writes the first `config.star`, builds generation 1 with `sys` |
 | `sys` | Working: reads `config.star`, builds generations as ZFS boot environments, pairs state snapshots, switches, goes back, restores state |
 | package store | Working: Starlark recipes, verified downloads, network-off builds, read-only `/store`, per-generation profiles with their caches built in, USE flags, binary caches, garbage collection |
-| recipes | 257 of Platinum's Pkgfiles translated, with checksums; 58 in `recipes/pending/` (mostly GitHub downloads to checksum on a real machine). They build only inside a build root, which comes next |
+| recipes | All of Artix's ~9,700 packages as prebuilt binaries (a 271-package generation with river and the kernel downloads and assembles); Vesktop from the AUR; OpenZFS as our own recipe. AUR and ZFS builds wait on the build root, which comes next |
 | `escapement-init` | Working PID 1: boots, mounts, unlocks swap, starts and supervises services, login prompts, clean shutdown. Not yet booted on hardware |
 | desktop, companion | Designed, not written. `sys` already writes the `desktop.json` and `companion.json` they will read |
 
@@ -56,29 +56,40 @@ takes its place. Your home is never rolled back by `sys back`.
 
 ## Packages
 
-Every package comes from a recipe in Starlark, in `recipes/`. A package is
-either built from its upstream **source**, or, for big applications, the
-vendor's official **binary** release is unpacked as it is. There is no
-Flatpak and no other distribution underneath.
+Every package comes from a recipe in Starlark, in `recipes/`, and `sys`
+installs it into `/store` itself. pacman, makepkg and Flatpak are never on
+the system. Packages come from three places:
+
+1. **Artix Linux's binaries** (`recipes/artix/`): every package in Artix's
+   system, world, galaxy and lib32 repositories, about 9,700 of them,
+   written out by `tools/artix2star` from Artix's own indexes. Each
+   downloads Artix's package, checks it against the SHA-256 Artix
+   published, and unpacks it. Artix is Arch without systemd, so nothing
+   here is built against it.
+2. **The AUR** (`recipes/aur/`): `tools/aur2star NAME` writes a recipe
+   that keeps the package's PKGBUILD exactly as its maintainer wrote it and
+   runs it as makepkg would. Vesktop comes this way.
+3. **Our own recipes** (`recipes/`): Escapement itself, Go's official
+   release, and OpenZFS (programs and kernel module), which Artix doesn't
+   carry.
 
 ```python
-package(
-    name = "zstd",
-    version = "1.5.7",
-    source = "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz",
-    sha256 = "eb33e51f…",
-    build = make(),
-)
+artix("river", "0.5.2-1", "bea57cc0…",
+    needs = ["glibc", "libevdev", "libinput", "libxkbcommon", "pixman", "wayland", "wlroots0.20", "xorg-xwayland"],
+    description = "a non-monolithic Wayland compositor")
 ```
 
-Build helpers: `configure()`, `meson()`, `cmake()`, `make()`, `go_build()`,
-`unpack()` for binary releases, `script()` for anything else, and
-`pkgfile()` for the base system translated from Platinum Linux's Pkgfiles
-(about 260 of them so far; see `recipes/README.md`). Optional features are
-USE flags: `use("nls", "wayland")` in config.star, or
-`use("vulkan", package = "mesa")` for one package. Every
-download is checked against its `sha256` (`sys hash URL` prints it), and
-builds of downloaded source run with the network cut off.
+A recipe's `needs` go into the generation with it; its `deps` are only for
+building it. Build helpers for our own recipes: `configure()`, `meson()`,
+`cmake()`, `make()`, `go_build()`, `unpack()` for binary releases,
+`pkgbuild()` for PKGBUILDs, and `script()` for anything else. Optional
+features are USE flags: `use("nls", "wayland")` in config.star, or
+`use("vulkan", package = "mesa")` for one package. Every download is
+checked against its `sha256` (`sys hash URL` prints it), and builds of
+downloaded source run with the network cut off. PKGBUILDs were written to
+run inside an Arch system and can reach outside the package they build,
+so they only build inside an Escapement build root, never straight on your
+machine.
 
 Where a package's files come from, in order:
 
@@ -86,10 +97,12 @@ Where a package's files come from, in order:
 2. a binary cache listed in `storage(caches = […])`: prebuilt entries,
    published with `sys cache export DIR` and uploaded anywhere that serves
    files;
-3. built on the machine from its recipe.
+3. downloaded (prebuilt packages) or built on the machine from its recipe.
+   A package only used to build another (gcc, for zfs-kmod) is fetched
+   only if that other package has to be built.
 
 Each package lands read-only in `/store/<hash>-<name>-<version>`, where the
-hash covers its recipe and all its dependencies, so changing anything makes
+hash covers its recipe and everything it was built with, so changing anything makes
 a new entry and never touches one a generation is using. A generation's
 `/usr` is its *profile*: one merged view of exactly its packages. Two
 packages providing the same file is an error naming both. `sys gc` removes
