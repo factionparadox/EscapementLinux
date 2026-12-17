@@ -3,7 +3,9 @@ package initd
 import (
 	"errors"
 	"fmt"
+	"github.com/factionparadox/EscapementLinux/internal/zfsgen"
 	"os"
+	"strconv"
 	"strings"
 	"syscall"
 )
@@ -52,6 +54,18 @@ func (in *Init) Boot() error {
 			return err
 		}},
 		{"Setting the hostname", false, func() error { return syscall.Sethostname([]byte(rc["hostname"])) }},
+		// Every program, this init's helpers included, lives in /store:
+		// /usr is a link into it. The initramfs mounted only the
+		// generation itself, so the store comes next, before anything is
+		// run. It is mounted by the kernel directly (zfsutil lets mount(2)
+		// take a dataset whose mountpoint ZFS manages), since the zfs
+		// program is itself in the store.
+		{"Mounting the store", true, func() error {
+			if rc["live"] == "yes" {
+				return nil // the live image's store is inside the image
+			}
+			return mountStore()
+		}},
 		{"Starting the device manager", false, in.startDevices},
 		// The live image has no pool, swap or state: it runs from the
 		// image in RAM, so these three are only for an installed system.
@@ -70,6 +84,10 @@ func (in *Init) Boot() error {
 			}
 			return in.run("zfs", "mount", "-a")
 		}},
+		// Each person's home folder, the first time they're in the config
+		// (generations make /etc/passwd, but /home is its own dataset,
+		// kept apart from them, so nothing else makes the folder).
+		{"Making home folders", false, makeHomes},
 		{"Turning on swap", false, func() error {
 			if rc["live"] == "yes" {
 				return nil
@@ -280,4 +298,47 @@ func (in *Init) startLogins(live bool) {
 			RestartDelay: "0s",
 		})
 	}
+}
+
+// mountStore mounts POOL/store at /store, POOL being the pool the running
+// generation is in (from /proc/self/mountinfo).
+func mountStore() error {
+	root := zfsgen.RunningDataset()
+	if root == "" {
+		return errors.New("/ isn't a ZFS dataset, so there's no pool to find the store in")
+	}
+	pool, _, _ := strings.Cut(root, "/")
+	return mount(pool+"/store", "/store", "zfs", 0, "zfsutil")
+}
+
+// makeHomes makes the home folder of every person in /etc/passwd (UIDs
+// 1000 to 59999) that doesn't have one yet: theirs alone (0700), owned by
+// them and their own group.
+func makeHomes() error {
+	b, err := os.ReadFile("/etc/passwd")
+	if err != nil {
+		return err
+	}
+	for _, line := range strings.Split(string(b), "\n") {
+		f := strings.Split(line, ":")
+		if len(f) < 7 {
+			continue
+		}
+		uid, err1 := strconv.Atoi(f[2])
+		gid, err2 := strconv.Atoi(f[3])
+		home := f[5]
+		if err1 != nil || err2 != nil || uid < 1000 || uid >= 60000 || !strings.HasPrefix(home, "/home/") {
+			continue
+		}
+		if _, err := os.Lstat(home); err == nil {
+			continue
+		}
+		if err := os.Mkdir(home, 0o700); err != nil {
+			return err
+		}
+		if err := os.Chown(home, uid, gid); err != nil {
+			return err
+		}
+	}
+	return nil
 }

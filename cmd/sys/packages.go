@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/factionparadox/EscapementLinux/internal/config"
+	"github.com/factionparadox/EscapementLinux/internal/generation"
 	"github.com/factionparadox/EscapementLinux/internal/recipe"
 	"github.com/factionparadox/EscapementLinux/internal/store"
 	"github.com/factionparadox/EscapementLinux/internal/zfsgen"
@@ -328,4 +329,29 @@ func size(b int64) string {
 		return fmt.Sprintf("%.0f kB", float64(b)/1e3)
 	}
 	return fmt.Sprintf("%d B", b)
+}
+
+// initBinary is the init program in the store, as a path reachable now,
+// for Tree.WithInit; "" if the plan has no escapement package.
+func initBinary(st *store.Store, p packagePlan) string {
+	for _, r := range p.order {
+		if r.Recipe.Name == "escapement" {
+			return filepath.Join(st.Path(r.Name), "usr/bin/escapement-init")
+		}
+	}
+	return ""
+}
+
+// withProfileFiles adds the profile's etc and programs to a tree (see
+// generation.Tree.WithProfileFiles), reading their names from the store.
+func withProfileFiles(tree generation.Tree, st *store.Store, p packagePlan) generation.Tree {
+	names := func(dir string) []string {
+		entries, _ := os.ReadDir(filepath.Join(st.Path(p.profile), dir))
+		var out []string
+		for _, e := range entries {
+			out = append(out, e.Name())
+		}
+		return out
+	}
+	return tree.WithProfileFiles(st.LogicalPath(p.profile), names("etc"), names("usr/bin"))
 }

@@ -146,57 +146,12 @@ func tarGz(src, dst string) error {
 	return os.Rename(dst+".new", dst)
 }
 
-// untarGz unpacks a .tar.gz stream into dir. Every name is checked to stay
-// inside dir, so a malicious archive can't write elsewhere ("../../etc").
-// Symlinks are made as they are, since a package's own links (usr/bin/x →
-// ../lib/x) are normal; they are only ever followed inside the store.
+// untarGz unpacks a .tar.gz stream into dir, by the store's unpacking
+// rules (see unpack.go).
 func untarGz(r io.Reader, dir string) error {
 	gz, err := gzip.NewReader(r)
 	if err != nil {
 		return err
 	}
-	tr := tar.NewReader(gz)
-	for {
-		hdr, err := tr.Next()
-		if err == io.EOF {
-			return nil
-		}
-		if err != nil {
-			return err
-		}
-		clean := filepath.Clean(hdr.Name)
-		if clean == "." || filepath.IsAbs(clean) || clean == ".." || strings.HasPrefix(clean, "../") {
-			return fmt.Errorf("archive has an unsafe path %q", hdr.Name)
-		}
-		dst := filepath.Join(dir, clean)
-		mode := os.FileMode(hdr.Mode).Perm() | 0o200 // writable until Commit makes it read-only
-		switch hdr.Typeflag {
-		case tar.TypeDir:
-			if err := os.MkdirAll(dst, mode|0o700); err != nil {
-				return err
-			}
-		case tar.TypeReg:
-			if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
-				return err
-			}
-			f, err := os.OpenFile(dst, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, mode)
-			if err != nil {
-				return err
-			}
-			_, err = io.Copy(f, tr)
-			f.Close()
-			if err != nil {
-				return err
-			}
-		case tar.TypeSymlink:
-			if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
-				return err
-			}
-			if err := os.Symlink(hdr.Linkname, dst); err != nil {
-				return err
-			}
-		default:
-			return fmt.Errorf("archive has %q, which isn't a file, directory or link", hdr.Name)
-		}
-	}
+	return untar(gz, dir)
 }

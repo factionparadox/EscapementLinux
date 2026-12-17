@@ -253,6 +253,66 @@ func copyFile(src, dst string, mode fs.FileMode) error {
 // dynamic loader are found at their usual paths. bootFiles (kernels and
 // initramfs images, from the store) are copied into /boot, where the boot
 // menu looks for them.
+// WithInit puts a real copy of the init at /sbin/init, from bin (a path
+// reachable now), in place of the link to /usr/bin/escapement-init. The
+// initramfs checks that the new root has an /sbin/init it can run before
+// it hands over, and it does so before the new root's /usr (a link into
+// /store) can be followed: a link would fail that check, a file passes.
+// The init is one static Go program, so a copy runs anywhere.
+func (t Tree) WithInit(bin string) Tree {
+	if bin == "" {
+		return t
+	}
+	out := Tree{}
+	for p, f := range t {
+		out[p] = f
+	}
+	out["sbin/init"] = File{Mode: 0o755, CopyFrom: bin}
+	return out
+}
+
+// WithProfileFiles fills in what a generation takes from its profile
+// beyond /usr, given the names in the profile's etc/ and usr/bin/:
+//
+//   - /etc/NAME, for every NAME the generation doesn't write itself, is a
+//     link into the profile's etc (/etc/pam.d, /etc/login.defs,
+//     /etc/dracut.conf.d, …): the packages' own settings, as they ship;
+//   - /sbin/NAME, for every program in /usr/bin, is a link to it. Arch
+//     (and so Artix) keeps everything in /usr/bin and makes /sbin a link,
+//     but /sbin has to be a real folder here (see WithInit), so it gets a
+//     link per program instead: /sbin/modprobe, which the kernel runs to
+//     load a module, /sbin/mount.vfat and the rest all work.
+//
+// Anything the generation writes itself (etc/hostname, sbin/init) wins.
+func (t Tree) WithProfileFiles(profile string, etcNames, binNames []string) Tree {
+	out := Tree{}
+	for p, f := range t {
+		out[p] = f
+	}
+	taken := func(p string) bool {
+		if _, ok := out[p]; ok {
+			return true
+		}
+		for q := range out {
+			if strings.HasPrefix(q, p+"/") {
+				return true
+			}
+		}
+		return false
+	}
+	for _, n := range etcNames {
+		if p := "etc/" + n; !taken(p) {
+			out[p] = File{Mode: 0o777, Link: profile + "/etc/" + n}
+		}
+	}
+	for _, n := range binNames {
+		if p := "sbin/" + n; !taken(p) {
+			out[p] = File{Mode: 0o777, Link: "/usr/bin/" + n}
+		}
+	}
+	return out
+}
+
 func (t Tree) WithProfile(profile string, bootFiles []string) Tree {
 	out := Tree{}
 	for p, f := range t {

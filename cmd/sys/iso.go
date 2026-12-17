@@ -116,7 +116,7 @@ func cmdISO(args []string) error {
 
 	// ── The live system's root: the generation and its store ───────────
 	fmt.Println("Writing the live system")
-	tree = tree.WithProfile(st.LogicalPath(plan.profile), boot)
+	tree = withProfileFiles(tree.WithProfile(st.LogicalPath(plan.profile), boot).WithInit(initBinary(st, plan)), st, plan)
 	tree = tree.WithManifest(1, now.UTC().Format(time.RFC3339), cfg.Packages)
 	if err := tree.Write(root); err != nil {
 		return err
@@ -185,16 +185,16 @@ func cmdISO(args []string) error {
 }
 
 // isoTools are the packages the image is packed with.
-var isoTools = []string{"bash", "coreutils", "squashfs-tools", "libisoburn", "grub", "dosfstools", "mtools"}
+var isoTools = []string{"bash", "coreutils", "grep", "squashfs-tools", "libisoburn", "grub", "dosfstools", "mtools"}
 
 // grubConfig starts the live system. The label is searched for, as the
 // image may be a DVD, a USB stick or a virtual machine's disk.
-// rd.live.overlay.overlayfs puts the writable layer in RAM.
+// rd.overlay puts the writable layer in RAM.
 const grubConfig = `search --no-floppy --set=root --label %s
 set timeout=3
 set default=0
 menuentry "Escapement" {
-	linux /boot/vmlinuz root=live:CDLABEL=%s rd.live.image rd.live.overlay.overlayfs=1 quiet loglevel=3
+	linux /boot/vmlinuz root=live:CDLABEL=%s rd.live.image rd.overlay quiet loglevel=3
 	initrd /boot/initramfs.img
 }
 `
@@ -204,16 +204,19 @@ menuentry "Escapement" {
 const packScript = `
 cd "$W"
 # The whole live root, compressed. The store inside it is most of it.
-mksquashfs root iso/LiveOS/squashfs.img -comp zstd -Xcompression-level 15 -noappend -quiet
+mksquashfs root iso/LiveOS/squashfs.img -comp zstd -Xcompression-level 15 -noappend -quiet -no-progress
 
-# GRUB as one EFI file, with its config inside it.
+# GRUB as one EFI file, with its config inside it, and only the modules
+# it needs to find the image and start Linux.
+mods="part_gpt part_msdos iso9660 search search_label linux normal echo all_video configfile"
 grub-mkstandalone -O x86_64-efi -o BOOTX64.EFI \
-	--modules="part_gpt part_msdos iso9660 search search_label linux normal echo all_video" \
+	--modules="$mods" --install-modules="$mods" \
 	"boot/grub/grub.cfg=grub.cfg"
 
-# The EFI system partition the firmware starts it from.
+# The EFI system partition the firmware starts it from, sized to fit.
 rm -f efiboot.img
-mkfs.fat -C -n ESCAPEMENT_EFI efiboot.img 8192 >/dev/null
+kb=$(( $(stat -c %s BOOTX64.EFI) / 1024 + 1024 ))
+mkfs.fat -C -n ESCAPEMENT efiboot.img "$kb" >/dev/null
 mmd -i efiboot.img ::/EFI ::/EFI/BOOT
 mcopy -i efiboot.img BOOTX64.EFI ::/EFI/BOOT/BOOTX64.EFI
 

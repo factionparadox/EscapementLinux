@@ -6,15 +6,19 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 
 	"github.com/factionparadox/EscapementLinux/internal/zfsgen"
 )
 
-// efiCandidates are the places a ZFSBootMenu EFI image is looked for, in
-// order: where the zfsbootmenu package puts it (in every generation and on
-// the live image), then where other distributions put it.
+// efiCandidates are the places the Chronograph (the boot menu) is looked
+// for, in order: where the chronograph package puts it (in every
+// generation and on the live image), then where other distributions put
+// ZFSBootMenu, which it is made from.
 var efiCandidates = []string{
+	"/usr/share/chronograph/chronograph.efi",
 	"/usr/share/zfsbootmenu/zfsbootmenu.EFI",
 	"/usr/lib/zfsbootmenu/zfsbootmenu.EFI",
 	"/boot/efi/EFI/zbm/vmlinuz.EFI",
@@ -27,16 +31,17 @@ var efiCandidates = []string{
 //	EFI/BOOT/BOOTX64.EFI          the fallback path every UEFI firmware tries
 //	                              when it has no boot entries, so the machine
 //	                              boots without needing efibootmgr at all;
-//	EFI/escapement/bootmenu.efi   a stable, named copy for a firmware boot
+//	EFI/escapement/chronograph.efi a stable, named copy for a firmware boot
 //	                              entry to point at later.
 //
-// ZFSBootMenu needs no configuration file: it finds the pool, reads the
+// The Chronograph (ZFSBootMenu, renamed) needs no configuration file: it
+// finds the pool, reads the
 // bootfs property (the default generation) and lists every boot
 // environment, with each generation's escapement:summary as its label.
 func bootInstall(args []string) error {
 	fs := flag.NewFlagSet("boot install", flag.ExitOnError)
 	esp := fs.String("esp", "/boot/efi", "where the EFI system partition is mounted")
-	efi := fs.String("efi", "", "the ZFSBootMenu EFI image (searched for if not given)")
+	efi := fs.String("efi", "", "the boot menu's EFI image (searched for if not given)")
 	dry := fs.Bool("dry-run", false, "show what would happen, change nothing")
 	fs.Parse(args)
 
@@ -50,12 +55,12 @@ func bootInstall(args []string) error {
 		}
 	}
 	if src == "" {
-		return errors.New("couldn't find a ZFSBootMenu EFI image; give one with --efi")
+		return errors.New("couldn't find the Chronograph (the boot menu's EFI image); give one with --efi")
 	}
 
 	targets := []string{
 		filepath.Join(*esp, "EFI", "BOOT", "BOOTX64.EFI"),
-		filepath.Join(*esp, "EFI", "escapement", "bootmenu.efi"),
+		filepath.Join(*esp, "EFI", "escapement", "chronograph.efi"),
 	}
 	var actions []zfsgen.Action
 	for _, dst := range targets {
@@ -66,11 +71,23 @@ func bootInstall(args []string) error {
 			Describe: fmt.Sprintf("copy %s → %s", src, dst),
 		})
 	}
-	// Kernel options ZFSBootMenu passes to whichever generation it starts.
+	// Kernel options the Chronograph passes to whichever generation it starts.
 	// Set on rpool/ROOT so every generation inherits them.
+	//
+	// spl_hostid is this machine's host ID, the one the pool was made
+	// with: ZFS records which host last used a pool and won't import it
+	// for a different one without being forced. Generations have no
+	// /etc/hostid of their own (one generation can boot on any machine),
+	// so it comes from here instead.
+	cmdline := "rw quiet loglevel=3"
+	if out, err := exec.Command("hostid").Output(); err == nil {
+		if id := strings.TrimSpace(string(out)); id != "" {
+			cmdline += " spl_hostid=0x" + id
+		}
+	}
 	actions = append(actions, zfsgen.Action{
 		Title: "Setting how generations are started",
-		Args:  []string{"zfs", "set", "org.zfsbootmenu:commandline=rw quiet loglevel=3", zfsgen.Pool + "/ROOT"},
+		Args:  []string{"zfs", "set", "org.zfsbootmenu:commandline=" + cmdline, zfsgen.Pool + "/ROOT"},
 	})
 
 	r := zfsgen.Runner{DryRun: *dry, Out: os.Stdout}

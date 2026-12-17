@@ -46,6 +46,16 @@ func Render(c *config.Config, created time.Time) (Tree, error) {
 
 	// ── Identity, clock, language, keys ─────────────────────────────────
 	text("etc/hostname", c.System.Hostname+"\n")
+	// Who this system is. (Artix's own os-release and issue are in the
+	// profile too, from its filesystem package; these take their place.)
+	text("etc/os-release", `NAME="Escapement"
+PRETTY_NAME="Escapement"
+ID=escapement
+ID_LIKE=arch
+HOME_URL="https://github.com/factionparadox/EscapementLinux"
+LOGO=escapement
+`)
+	text("etc/issue", "Escapement \\l\n\n")
 	// GTK's defaults for everyone: Titanium's icons, the system typeface.
 	// (Each person's own settings, written by Titanium, come first.)
 	gtk := "[Settings]\ngtk-icon-theme-name=Titanium\ngtk-font-name=TeX Gyre Heros 10\n"

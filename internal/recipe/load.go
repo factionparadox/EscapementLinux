@@ -337,6 +337,16 @@ func HashDir(dir string) (string, error) {
 		if err != nil {
 			return err
 		}
+		// A link to a file counts as that file. A generation's copy of
+		// Escapement's source is a profile, a tree of links into the
+		// escapement package; it must hash the same as the source tree
+		// it was copied from, or a running system would think its own
+		// sys needed rebuilding.
+		if info.Mode()&fs.ModeSymlink != 0 {
+			if fi, err := os.Stat(p); err == nil && fi.Mode().IsRegular() {
+				info = fi
+			}
+		}
 		// Only what kind of entry it is and whether it is executable count,
 		// not who may write to it: the same source read-only in the store
 		// (the copy the escapement package carries) hashes the same as the

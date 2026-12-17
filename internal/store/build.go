@@ -13,7 +13,6 @@ import (
 	"time"
 
 	"github.com/factionparadox/EscapementLinux/internal/recipe"
-	"github.com/klauspost/compress/zstd"
 )
 
 // Realise makes sure every package of the generation (InProfile) is in
@@ -348,61 +347,15 @@ func (s *Store) buildEnv(out, work string, depEntries map[string]string, deps []
 	return env
 }
 
-// unpackInto puts a downloaded archive's contents into dir. Archives are
-// handed to tar, which works out the compression (gz, xz, zst, bz2) by
-// itself. Anything that isn't an archive (a single binary or EFI image) is
-// copied in under the name it had in the URL.
+// unpackInto puts a downloaded file into dir: unpacked, if it is an
+// archive (see unpack.go), or else copied in under the name it had in the
+// URL (a single binary, an EFI image).
 func unpackInto(archive, url, dir string) error {
 	base := filepath.Base(url)
 	if i := strings.IndexAny(base, "?#"); i >= 0 {
 		base = base[:i]
 	}
-	// Zstandard archives (every Artix package) are decompressed here
-	// rather than by tar, so the machine doing it needn't have the zstd
-	// program: tar only has to read the plain archive from its input.
-	if strings.HasSuffix(base, ".tar.zst") {
-		return untarZstd(archive, dir)
-	}
-	for _, ext := range []string{".tar", ".tar.gz", ".tgz", ".tar.xz", ".txz", ".tar.zst", ".tar.bz2", ".tbz2", ".tar.lz", ".tar.lzma"} {
-		if strings.HasSuffix(base, ext) {
-			// --no-same-owner: files belong to whoever builds, not to
-			// whatever user IDs the archive's author had.
-			return run(nil, "", "tar", "-xf", archive, "-C", dir, "--no-same-owner")
-		}
-	}
-	// Zip files (fonts, mostly): bsdtar reads them as pkgmk did; unzip
-	// will do where there's no bsdtar.
-	if strings.HasSuffix(base, ".zip") {
-		if haveTool("bsdtar") {
-			return run(nil, "", "bsdtar", "-xf", archive, "-C", dir)
-		}
-		return run(nil, "", "unzip", "-q", "-o", archive, "-d", dir)
-	}
-	return run(nil, "", "cp", archive, filepath.Join(dir, base))
-}
-
-// untarZstd unpacks a .tar.zst into dir, decompressing it in Go and
-// handing the plain tar stream to tar (which keeps permissions, links and
-// the setuid bits that passwd and friends need).
-func untarZstd(archive, dir string) error {
-	f, err := os.Open(archive)
-	if err != nil {
-		return err
-	}
-	defer f.Close()
-	zr, err := zstd.NewReader(f)
-	if err != nil {
-		return err
-	}
-	defer zr.Close()
-	cmd := exec.Command("tar", "-xf", "-", "-C", dir, "--no-same-owner")
-	cmd.Stdin = zr
-	var buf bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &buf, &buf
-	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("%v: %s", err, strings.TrimSpace(buf.String()))
-	}
-	return nil
+	return unpackFile(archive, base, dir)
 }
 
 // fetchSource puts one of a recipe's sources into src: a download
@@ -440,16 +393,6 @@ func (s *Store) fetchSource(so recipe.Source, src string, makepkg bool) error {
 		}
 	}
 	return unpackInto(path, name, src)
-}
-
-// isArchive reports whether a file name is one unpackInto unpacks.
-func isArchive(name string) bool {
-	for _, ext := range []string{".tar", ".tar.gz", ".tgz", ".tar.xz", ".txz", ".tar.zst", ".tar.bz2", ".tbz2", ".tar.lz", ".tar.lzma", ".zip"} {
-		if strings.HasSuffix(name, ext) {
-			return true
-		}
-	}
-	return false
 }
 
 // singleSubdir returns dir/x if dir contains exactly one entry and it is a

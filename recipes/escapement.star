@@ -32,7 +32,7 @@ package(
         "linux-firmware",
         "zfs",
         "zfs-kmod",
-        "zfsbootmenu",
+        "chronograph",   # the boot menu
         # the system typeface: TeX Gyre Heros, a free Helvetica
         "tex-gyre-fonts",
         # what sys and the installer run
@@ -51,6 +51,9 @@ package(
     build = script("""
 mkdir -p "$OUT/usr/bin" "$OUT/usr/share/escapement"
 CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$OUT/usr/bin/" ./cmd/sys ./cmd/escapement-init ./cmd/escapement-install ./cmd/titanium-icons
+# reboot, poweroff and halt are escapement-init itself, which acts on its
+# name; dracut and other tools look for them in /usr/bin.
+for n in reboot poweroff halt; do ln -s escapement-init "$OUT/usr/bin/$n"; done
 # Titanium, the icon theme (drawn by titanium-icons; each generation adds
 # tiles for its apps)
 "$OUT/usr/bin/titanium-icons" theme "$OUT/usr/share/icons/Titanium"

@@ -158,8 +158,13 @@ func (s *Store) Commit(dir, name string, info Info) error {
 		_ = makeWritable(dir)
 		return os.RemoveAll(dir)
 	}
-	// The directory itself must stay writable for the rename to work on
+	// The entry's own folder was made by os.MkdirTemp, which makes it
+	// private (0700): everyone must be able to reach the programs inside,
+	// not just root. It stays writable by root for the rename to work on
 	// some filesystems; its contents are already read-only.
+	if err := os.Chmod(dir, 0o755); err != nil {
+		return err
+	}
 	return os.Rename(dir, dst)
 }
 

@@ -107,8 +107,8 @@ fi
 
 # The initramfs for each kernel, made by dracut from the generation's own
 # kernel modules, ZFS and udev, so it can import the pool and mount the
-# generation ZFSBootMenu chose (root=zfs:…). It goes beside the kernel in
-# boot/, named so ZFSBootMenu pairs the two. Not host-only: the same
+# generation the Chronograph chose (root=zfs:…). It goes beside the kernel in
+# boot/, named so the Chronograph pairs the two. Not host-only: the same
 # generation must boot on any machine its pool is moved to. Only inside
 # the profile, since dracut reads the system it is run on.
 if [ -z "$P" ] && command -v dracut >/dev/null; then

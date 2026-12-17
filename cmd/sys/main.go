@@ -332,7 +332,7 @@ func cmdSwitch(args []string) error {
 		if err != nil {
 			return err
 		}
-		tree = tree.WithProfile(st.LogicalPath(plan.profile), boot)
+		tree = withProfileFiles(tree.WithProfile(st.LogicalPath(plan.profile), boot).WithInit(initBinary(st, plan)), st, plan)
 		// Claim the store entries before the generation exists, so a
 		// garbage collection running meanwhile can't remove them.
 		if err := st.WriteRoot(n, plan.entries()); err != nil {
@@ -471,7 +471,7 @@ func cmdInstall(args []string) error {
 		if err != nil {
 			return err
 		}
-		tree = tree.WithProfile(st.LogicalPath(plan.profile), boot)
+		tree = withProfileFiles(tree.WithProfile(st.LogicalPath(plan.profile), boot).WithInit(initBinary(st, plan)), st, plan)
 		if err := st.WriteRoot(1, plan.entries()); err != nil {
 			return err
 		}

@@ -25,13 +25,19 @@ Early. What exists so far:
 | `escapement-install` | TUI installer: loads ZFS, partitions, creates the pool and datasets, writes the first `config.star`, builds generation 1 with `sys` (copying packages from the live image's store, so no network is needed), installs the boot menu |
 | `sys` | Reads `config.star`, builds generations as ZFS boot environments, pairs state snapshots, switches, goes back, restores state; `sys iso` builds the live image |
 | package store | Starlark recipes, verified downloads, read-only `/store`, per-generation profiles with their caches built in (icons, module lists, the initramfs), binary caches, seed stores, garbage collection. Builds that need one run in a build root: a jail made of their dependencies, network off |
-| recipes | All of Artix's ~9,700 packages as prebuilt binaries; Vesktop from the AUR; OpenZFS (programs and kernel module, built in a build root) and ZFSBootMenu as our own |
+| recipes | All of Artix's ~9,700 packages as prebuilt binaries; Vesktop from the AUR; OpenZFS (programs and kernel module, built in a build root) and the Chronograph (the boot menu: ZFSBootMenu, renamed) as our own |
 | `escapement-init` | PID 1: boots, mounts, unlocks swap, starts and supervises services, login prompts, clean shutdown; on the live image, starts the installer |
+| the Chronograph | The boot menu: ZFSBootMenu's release image, renamed inside, listing every generation |
 | live image | `sys iso` from `live/config.star`: squashfs of the live generation and its store, dracut live initramfs, GRUB, hybrid UEFI image |
 | Titanium icons | Swiss-style icon theme (`cmd/titanium-icons`), with a tile for every app it has no icon for |
 | desktop, companion | Designed, not written. `sys` already writes the `desktop.json` and `companion.json` they will read |
 
-Nothing has booted on real hardware or in a virtual machine yet.
+Tested end to end in a virtual machine (QEMU, UEFI): `sys iso` builds the
+live image, it boots into the installer, the installer puts Escapement on
+a disk with no network (every package copied from the image), and the
+installed system starts through the Chronograph, mounts its datasets and
+lets its person log in, with `sys list` showing generation 1. Not yet
+tried on real hardware.
 
 ## sys
 

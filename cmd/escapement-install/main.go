@@ -47,6 +47,10 @@ func main() {
 	}
 	defer logf.Close()
 
+	// On the bare Linux console (the live image), use its own colours.
+	if os.Getenv("TERM") == "linux" {
+		tui.UseConsoleColours()
+	}
 	m := tui.New(tui.Options{
 		Disks:  disks,
 		DryRun: *dry,
