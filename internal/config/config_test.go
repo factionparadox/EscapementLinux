@@ -178,7 +178,30 @@ service("dhcpcd", command = ["/usr/bin/dhcpcd", "-B", "eth0"])
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(off.Services) != 0 {
-		t.Errorf("networking off still has services: %v", off.Services)
+	for _, s := range off.Services {
+		if s.Name != "seatd" { // the desktop's, not the network's
+			t.Errorf("networking off still has %s", s.Name)
+		}
+	}
+}
+
+// An installed system's desktop gets seatd; the live image, which runs its
+// own for the installer, doesn't.
+func TestDesktopServices(t *testing.T) {
+	for _, tc := range []struct {
+		src  string
+		want bool
+	}{{minimal, true}, {`system(hostname = "escapement", live = True)` + "\n", false}} {
+		c, err := LoadSource("config.star", []byte(tc.src))
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := false
+		for _, s := range c.Services {
+			got = got || s.Name == "seatd"
+		}
+		if got != tc.want {
+			t.Errorf("%q: seatd %v, want %v", tc.src, got, tc.want)
+		}
 	}
 }

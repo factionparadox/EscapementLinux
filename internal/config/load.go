@@ -58,6 +58,7 @@ func LoadSource(name string, src []byte) (*Config, error) {
 	}
 	l.cfg.Lines = l.sections
 	l.cfg.Services = append(l.cfg.Services, l.cfg.networkServices()...)
+	l.cfg.Services = append(l.cfg.Services, l.cfg.desktopServices()...)
 	assignUIDs(l.cfg.Users)
 	sortServiceEnv(l.cfg.Services)
 	if err := l.cfg.Check(); err != nil {
@@ -86,7 +87,7 @@ func newLoader() *loader {
 	l.cfg.Power = Power{Saving: true, DimAfter: "5m", Lid: "sleep"}
 	l.cfg.Desktop = Desktop{
 		Compositor: "river",
-		Plane:      Plane{RowWidth: 4, Gap: 8, CentreFocus: true},
+		Plane:      Plane{RowWidth: 5, Gap: 40, CentreFocus: false},
 		Look:       Look{Mode: "light", Accent: "#E2231A"},
 	}
 	l.cfg.Companion = Companion{Load: "on_demand", UnloadAfter: "5m", Diary: true}
@@ -238,7 +239,7 @@ func (l *loader) power(t *starlark.Thread, b *starlark.Builtin, args starlark.Tu
 //	)
 
 func (l *loader) plane(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
-	p := Plane{RowWidth: 4, Gap: 8, CentreFocus: true}
+	p := Plane{RowWidth: 5, Gap: 40, CentreFocus: false}
 	if err := starlark.UnpackArgs(b.Name(), args, kwargs,
 		"row_width?", &p.RowWidth,
 		"gap?", &p.Gap,

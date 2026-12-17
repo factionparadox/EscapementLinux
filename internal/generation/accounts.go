@@ -26,6 +26,7 @@ var systemGroups = []struct {
 	{"audio", 11},
 	{"video", 12},
 	{"input", 13},
+	{"seat", 14}, // may use the screen, keyboard and mouse (seatd), so run Titanium
 	{"users", 100},
 	{"nogroup", 65534},
 }

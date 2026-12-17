@@ -1,0 +1,197 @@
+// Package draw paints Titanium's own surfaces, the bar, the minimap and
+// the plane's background, into plain images, which cmd/titanium copies
+// into Wayland buffers. Nothing here knows about Wayland, so each surface
+// can be drawn in a test and looked at as a PNG.
+//
+// The look is the approved "Desktop: the plane" board: titanium greys, one
+// red, type set in TeX Gyre Heros (a free Helvetica), controls that look
+// pressed into the metal (a darker line along their lower edge, as on a
+// Braun radio), rectangles with modest rounding, and no pill shapes.
+package draw
+
+import (
+	"image"
+	"image/color"
+	"image/draw"
+	"math"
+	"os"
+	"path/filepath"
+
+	"golang.org/x/image/font"
+	"golang.org/x/image/font/opentype"
+	"golang.org/x/image/math/fixed"
+)
+
+// The palette, from the design board.
+var (
+	Plane     = rgb(0xBF, 0xC3, 0xC7) // the plane behind the windows
+	Panel     = rgb(0xD3, 0xD6, 0xD9) // the bar and the minimap
+	PanelEdge = rgb(0xA9, 0xAE, 0xB3) // the pressed-in lower edge
+	PanelRule = rgb(0x8D, 0x92, 0x97) // the line under that
+	Cellbg    = rgb(0xD8, 0xDB, 0xDE) // an empty cell, a meter's track
+	Rule      = rgb(0x9E, 0xA3, 0xA8) // cell outlines, unlit meter segments
+	Ink       = rgb(0x14, 0x15, 0x17) // text, lit segments, the time block
+	Muted     = rgb(0x4A, 0x4E, 0x53) // secondary text
+	Paper     = rgb(0xF4, 0xF2, 0xEE) // text on ink
+	Red       = rgb(0xE2, 0x23, 0x1A) // Titanium's one red: focus
+	White     = rgb(0xFF, 0xFF, 0xFF)
+)
+
+func rgb(r, g, b uint8) color.RGBA { return color.RGBA{r, g, b, 0xFF} }
+
+// Fonts is the type Titanium draws with.
+type Fonts struct {
+	Regular, Bold *opentype.Font
+}
+
+// FontDirs are where the typeface is looked for, the system's first.
+var FontDirs = []string{"/usr/share/fonts/tex-gyre"}
+
+// LoadFonts reads TeX Gyre Heros, regular and bold.
+func LoadFonts() (*Fonts, error) {
+	var f Fonts
+	for _, want := range []struct {
+		file string
+		into **opentype.Font
+	}{{"texgyreheros-regular.otf", &f.Regular}, {"texgyreheros-bold.otf", &f.Bold}} {
+		var err error
+		for _, dir := range FontDirs {
+			var b []byte
+			if b, err = os.ReadFile(filepath.Join(dir, want.file)); err != nil {
+				continue
+			}
+			if *want.into, err = opentype.Parse(b); err == nil {
+				break
+			}
+		}
+		if *want.into == nil {
+			return nil, err
+		}
+	}
+	return &f, nil
+}
+
+// Face is a font at a size in pixels, for one scale.
+func (f *Fonts) Face(bold bool, px float64) font.Face {
+	src := f.Regular
+	if bold {
+		src = f.Bold
+	}
+	face, err := opentype.NewFace(src, &opentype.FaceOptions{Size: px, DPI: 72, Hinting: font.HintingFull})
+	if err != nil {
+		panic(err) // only for a size of zero or less, which callers never ask for
+	}
+	return face
+}
+
+// Canvas is an image being drawn on, with the scale for HiDPI screens: all
+// measurements given to its methods are in design pixels and multiplied
+// by Scale.
+type Canvas struct {
+	*image.RGBA
+	Scale float64
+	fonts *Fonts
+}
+
+// NewCanvas makes a w×h (design pixels) transparent canvas.
+func NewCanvas(w, h int, scale float64, fonts *Fonts) *Canvas {
+	return &Canvas{image.NewRGBA(image.Rect(0, 0, int(float64(w)*scale), int(float64(h)*scale))), scale, fonts}
+}
+
+func (c *Canvas) s(v float64) int { return int(math.Round(v * c.Scale)) }
+
+// Rect fills a rectangle.
+func (c *Canvas) Rect(x, y, w, h float64, col color.Color) {
+	r := image.Rect(c.s(x), c.s(y), c.s(x+w), c.s(y+h))
+	draw.Draw(c.RGBA, r, image.NewUniform(col), image.Point{}, draw.Over)
+}
+
+// Frame draws a rectangle's outline, t thick, inside its edges.
+func (c *Canvas) Frame(x, y, w, h, t float64, col color.Color) {
+	c.Rect(x, y, w, t, col)
+	c.Rect(x, y+h-t, w, t, col)
+	c.Rect(x, y, t, h, col)
+	c.Rect(x+w-t, y, t, h, col)
+}
+
+// RoundRect fills a rectangle with corners of radius r, antialiased.
+// (Kept to modest radii: Titanium has no pills, so r is always well under
+// half the height.)
+func (c *Canvas) RoundRect(x, y, w, h, r float64, col color.RGBA) {
+	x0, y0, x1, y1 := x*c.Scale, y*c.Scale, (x+w)*c.Scale, (y+h)*c.Scale
+	r *= c.Scale
+	for py := int(y0); py < int(math.Ceil(y1)); py++ {
+		for px := int(x0); px < int(math.Ceil(x1)); px++ {
+			// Coverage of this pixel by the rounded rectangle, sampled 4×4.
+			cov := 0
+			for sy := 0; sy < 4; sy++ {
+				for sx := 0; sx < 4; sx++ {
+					fx, fy := float64(px)+(float64(sx)+0.5)/4, float64(py)+(float64(sy)+0.5)/4
+					if inRoundRect(fx, fy, x0, y0, x1, y1, r) {
+						cov++
+					}
+				}
+			}
+			if cov > 0 {
+				c.blend(px, py, col, float64(cov)/16)
+			}
+		}
+	}
+}
+
+func inRoundRect(x, y, x0, y0, x1, y1, r float64) bool {
+	if x < x0 || x >= x1 || y < y0 || y >= y1 {
+		return false
+	}
+	cx := math.Max(x0+r, math.Min(x, x1-r))
+	cy := math.Max(y0+r, math.Min(y, y1-r))
+	return (x-cx)*(x-cx)+(y-cy)*(y-cy) <= r*r
+}
+
+// blend lays a colour over a pixel with coverage a (0 to 1).
+func (c *Canvas) blend(x, y int, col color.RGBA, a float64) {
+	if !(image.Point{x, y}.In(c.Bounds())) {
+		return
+	}
+	o := c.RGBAAt(x, y)
+	mix := func(dst, src uint8) uint8 { return uint8(float64(src)*a + float64(dst)*(1-a) + 0.5) }
+	c.SetRGBA(x, y, color.RGBA{mix(o.R, col.R), mix(o.G, col.G), mix(o.B, col.B), mix(o.A, 0xFF)})
+}
+
+// Pressed draws a panel pressed into the metal: a rounded panel with a
+// darker band along its lower edge and a rule under that (the bar and the
+// minimap on the board: box-shadow inset 0 -edge, 0 1 rule).
+func (c *Canvas) Pressed(x, y, w, h, r, edge float64) {
+	c.RoundRect(x, y+1, w, h, r, PanelRule) // the 1px rule showing below
+	c.RoundRect(x, y, w, h, r, PanelEdge)   // the darker lower edge
+	c.RoundRect(x, y, w, h-edge, r, Panel)  // the face
+}
+
+// Text draws a string with its baseline at y, returning its width.
+func (c *Canvas) Text(x, y float64, s string, bold bool, px float64, col color.Color) float64 {
+	face := c.fonts.Face(bold, px*c.Scale)
+	defer face.Close()
+	d := font.Drawer{Dst: c.RGBA, Src: image.NewUniform(col), Face: face,
+		Dot: fixed.P(c.s(x), c.s(y))}
+	d.DrawString(s)
+	return float64(d.MeasureString(s).Round()) / c.Scale
+}
+
+// Measure is a string's width in design pixels.
+func (c *Canvas) Measure(s string, bold bool, px float64) float64 {
+	face := c.fonts.Face(bold, px*c.Scale)
+	defer face.Close()
+	return float64(font.MeasureString(face, s).Round()) / c.Scale
+}
+
+// Fit shortens s with "…" until it fits in w.
+func (c *Canvas) Fit(s string, bold bool, px, w float64) string {
+	if c.Measure(s, bold, px) <= w {
+		return s
+	}
+	r := []rune(s)
+	for len(r) > 0 && c.Measure(string(r)+"…", bold, px) > w {
+		r = r[:len(r)-1]
+	}
+	return string(r) + "…"
+}

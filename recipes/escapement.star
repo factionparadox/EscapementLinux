@@ -46,6 +46,12 @@ package(
         "dosfstools",    # mkfs.vfat for the EFI partition
         "gptfdisk",      # sgdisk
         "efibootmgr",
+        # Titanium, the desktop: river is the compositor titanium manages,
+        # seatd hands it the screen, Xwayland runs X11 programs, mesa draws
+        "river",
+        "seatd",
+        "xorg-xwayland",
+        "mesa",
         # fastfetch, with the skylark (its config is installed below)
         "fastfetch",
         # Crystal, Titanium's terminal (crystal/): kitty underneath, set in
@@ -63,7 +69,7 @@ package(
     essential = True,
     build = script("""
 mkdir -p "$OUT/usr/bin" "$OUT/usr/share/escapement"
-CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$OUT/usr/bin/" ./cmd/wind ./cmd/lark-init ./cmd/escapement-install ./cmd/titanium-icons
+CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$OUT/usr/bin/" ./cmd/wind ./cmd/lark-init ./cmd/escapement-install ./cmd/titanium-icons ./cmd/titanium
 # reboot, poweroff and halt are lark-init itself, which acts on its
 # name; dracut and other tools look for them in /usr/bin.
 for n in reboot poweroff halt; do ln -s lark-init "$OUT/usr/bin/$n"; done
@@ -89,6 +95,10 @@ for f in kitty.conf light-theme.auto.conf dark-theme.auto.conf no-preference-the
 done
 install -Dm644 crystal/crystal.desktop "$OUT/usr/share/applications/crystal.desktop"
 install -Dm644 crystal/crystal.bashrc "$OUT/etc/bash/bashrc.d/crystal.bashrc"
+# Titanium, the desktop: titanium (built above) and its session, which
+# logging in on the first console starts
+install -Dm755 titanium/titanium-session "$OUT/usr/bin/titanium-session"
+install -Dm644 titanium/titanium.sh "$OUT/etc/profile.d/titanium.sh"
 # Titanium, the icon theme (drawn by titanium-icons; each generation adds
 # tiles for its apps)
 "$OUT/usr/bin/titanium-icons" theme "$OUT/usr/share/icons/Titanium"

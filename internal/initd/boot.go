@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"github.com/factionparadox/EscapementLinux/internal/zfsgen"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"syscall"
@@ -101,6 +102,11 @@ func (in *Init) Boot() error {
 		// (generations make /etc/passwd, but /home is its own dataset,
 		// kept apart from them, so nothing else makes the folder).
 		{"Making home folders", false, makeHomes},
+		// Each person's runtime folder, where their desktop session keeps
+		// its sockets (Wayland's among them). With no logind to make them
+		// at login, the init makes them at boot, in /run, so they start
+		// empty every time.
+		{"Making runtime folders", false, func() error { return makeRuntimeDirs("/etc/passwd", "/run/user") }},
 		// /var/run and /var/lock are the old names for /run and
 		// /run/lock, and plenty of programs still use them (iwd looks for
 		// the system bus at /var/run/dbus). /var is its own dataset,
@@ -432,6 +438,38 @@ func makeHomes() error {
 			return err
 		}
 		if err := os.Chown(home, uid, gid); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// makeRuntimeDirs makes /run/user/<uid> for everyone with a login (user
+// IDs from 1000), owned by them and private to them, as XDG_RUNTIME_DIR
+// expects.
+func makeRuntimeDirs(passwd, base string) error {
+	b, err := os.ReadFile(passwd)
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(base, 0o755); err != nil {
+		return err
+	}
+	for _, line := range strings.Split(string(b), "\n") {
+		f := strings.Split(line, ":")
+		if len(f) < 7 {
+			continue
+		}
+		uid, err1 := strconv.Atoi(f[2])
+		gid, err2 := strconv.Atoi(f[3])
+		if err1 != nil || err2 != nil || uid < 1000 || uid >= 60000 {
+			continue
+		}
+		dir := filepath.Join(base, f[2])
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			return err
+		}
+		if err := os.Chown(dir, uid, gid); err != nil {
 			return err
 		}
 	}

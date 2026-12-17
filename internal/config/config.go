@@ -217,6 +217,23 @@ type Network struct {
 	Wired bool
 }
 
+// desktopServices are what the desktop needs running: seatd, which gives
+// the person's session (river, and so Titanium) the screen, keyboard and
+// mouse without root, for members of the seat group. The live image runs
+// its own for the installer, so it gets none.
+func (c *Config) desktopServices() []Service {
+	if c.System.Live || c.Desktop.Compositor == "" {
+		return nil
+	}
+	for _, s := range c.Services {
+		if s.Name == "seatd" {
+			return nil // config.star's own replaces it
+		}
+	}
+	return []Service{{Name: "seatd", Command: []string{"/usr/bin/seatd", "-g", "seat"},
+		Restart: RestartAlways, RestartDelay: "2s", Line: "desktop()"}}
+}
+
 // networkServices are the services network() comes to: the system message
 // bus (iwd talks to its clients over it), iwd and dhcpcd. A service of
 // the same name in config.star replaces the built-in one.

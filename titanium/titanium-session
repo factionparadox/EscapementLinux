@@ -1,0 +1,31 @@
+#!/bin/sh
+# titanium-session: starts Titanium, Escapement's desktop. Logging in on
+# the first console runs it (see titanium.sh in /etc/profile.d), and
+# logging out of Titanium (Super+Shift+Esc) comes back to the login prompt.
+#
+# river is the compositor; it runs titanium, the window manager, which
+# draws the plane, the bar and the minimap. seatd (a system service) gives
+# river the screen, keyboard and mouse, for people in the "seat" group.
+
+# Wayland programs keep their sockets in the runtime folder lark-init made
+# for this person at boot.
+export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=Titanium
+export LIBSEAT_BACKEND=seatd
+# Firefox and Qt programs draw for Wayland directly, not through Xwayland.
+export MOZ_ENABLE_WAYLAND=1
+export QT_QPA_PLATFORM="wayland;xcb"
+
+log="${XDG_STATE_HOME:-$HOME/.local/state}/titanium"
+mkdir -p "$log"
+river -c titanium >"$log/log" 2>&1
+status=$?
+
+# river ending normally is logging out. Anything else, say so and leave a
+# shell rather than a blank screen or a login loop.
+if [ "$status" -ne 0 ]; then
+	echo "Titanium couldn't start (river exited with $status). What it said is in $log/log."
+	echo "This is an ordinary shell; run titanium-session to try again."
+	TITANIUM_NO_START=1 exec bash -l
+fi

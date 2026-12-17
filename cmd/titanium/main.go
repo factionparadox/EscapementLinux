@@ -1,0 +1,130 @@
+// titanium is Escapement's desktop: the window manager for river, and the
+// bar and minimap it draws over the plane.
+//
+// river is the compositor (it puts pixels on the screen and talks to
+// programs), and since river 0.4 it leaves every decision about windows to
+// a separate program speaking the river-window-management-v1 protocol.
+// titanium is that program. It is started by the session (`river -c
+// titanium`, see titanium-session) and keeps the plane (internal/titanium/
+// plane): one grid of cells, no workspaces, scrolled to follow focus.
+//
+// The protocol works in two kinds of step. In a manage step river reports
+// what changed (new windows, closed ones, key presses already queued) and
+// titanium answers with what should happen (sizes, focus). In a render step
+// river reports window sizes and titanium says where everything goes and
+// how it's drawn. All of titanium's work happens in those two handlers;
+// everything else only records events and asks river for a manage step.
+package main
+
+import (
+	"fmt"
+	"log"
+	"os"
+	"time"
+
+	"golang.org/x/sys/unix"
+
+	"github.com/factionparadox/EscapementLinux/internal/titanium/draw"
+	"github.com/factionparadox/EscapementLinux/internal/titanium/river"
+	"github.com/factionparadox/EscapementLinux/internal/titanium/wl"
+)
+
+func main() {
+	log.SetFlags(0)
+	log.SetPrefix("titanium: ")
+
+	cfg := readDesktopConfig("/etc/escapement/desktop.json")
+	fonts, err := draw.LoadFonts()
+	if err != nil {
+		log.Fatalf("can't load the system typeface: %v", err)
+	}
+
+	display, err := wl.Connect("")
+	if err != nil {
+		log.Fatalf("can't reach river: %v", err)
+	}
+	t := newTitanium(display, cfg, fonts)
+	if err := t.bindGlobals(); err != nil {
+		log.Fatal(err)
+	}
+	// A new session starts with a terminal open rather than a bare plane.
+	spawn("crystal")
+	if err := t.run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+// bindGlobals finds the compositor's interfaces titanium needs and binds
+// them, then waits for river to send the outputs and seats it has.
+func (t *Titanium) bindGlobals() error {
+	reg, err := t.display.GetRegistry()
+	if err != nil {
+		return err
+	}
+	ctx := t.display.Context()
+	reg.SetGlobalHandler(func(e wl.RegistryGlobalEvent) {
+		switch e.Interface {
+		case "wl_compositor":
+			t.compositor = wl.NewCompositor(ctx)
+			reg.Bind(e.Name, e.Interface, min(e.Version, 4), t.compositor)
+		case "wl_shm":
+			t.shm = wl.NewShm(ctx)
+			reg.Bind(e.Name, e.Interface, 1, t.shm)
+		case "river_window_manager_v1":
+			t.wm = river.NewWindowManager(ctx)
+			reg.Bind(e.Name, e.Interface, min(e.Version, 3), t.wm)
+			t.listen()
+		case "river_xkb_bindings_v1":
+			t.xkb = river.NewXkbBindings(ctx)
+			reg.Bind(e.Name, e.Interface, min(e.Version, 1), t.xkb)
+		}
+	})
+	if err := t.display.RoundTrip(); err != nil {
+		return err
+	}
+	switch {
+	case t.wm == nil:
+		return fmt.Errorf("this compositor isn't river 0.4 or later (no river_window_manager_v1)")
+	case t.compositor == nil || t.shm == nil:
+		return fmt.Errorf("the compositor has no wl_compositor or wl_shm")
+	}
+	return nil
+}
+
+// run is the main loop: dispatch Wayland events, and once a minute (on the
+// minute) ask for a new frame so the bar's clock and battery stay current.
+func (t *Titanium) run() error {
+	ctx := t.display.Context()
+	fd := ctx.Fd()
+	if fd < 0 {
+		return fmt.Errorf("can't get the Wayland socket's descriptor")
+	}
+	for !t.quit {
+		now := time.Now()
+		next := now.Truncate(time.Minute).Add(time.Minute)
+		fds := []unix.PollFd{{Fd: int32(fd), Events: unix.POLLIN}}
+		n, err := unix.Poll(fds, int(next.Sub(now).Milliseconds())+1)
+		if err != nil && err != unix.EINTR {
+			return err
+		}
+		if n > 0 {
+			if err := ctx.Dispatch(); err != nil {
+				return err
+			}
+		} else if time.Now().After(next) || time.Now().Equal(next) {
+			t.statusChanged = true
+			t.wm.ManageDirty()
+		}
+	}
+	return nil
+}
+
+func init() {
+	// Programs titanium starts shouldn't inherit its stdin, and shouldn't
+	// see a zombie: they're reaped as soon as they exit.
+	signalIgnoreChildren()
+	if len(os.Args) > 1 && (os.Args[1] == "-h" || os.Args[1] == "--help") {
+		fmt.Println("titanium: Escapement's desktop. Run by river: river -c titanium")
+		os.Exit(0)
+	}
+}

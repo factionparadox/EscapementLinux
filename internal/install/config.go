@@ -93,7 +93,7 @@ func RenderConfig(c Choices, now time.Time) string {
 	if c.FullName != "" {
 		w("    full_name = %s,\n", q(c.FullName))
 	}
-	w("    groups = [\"wheel\", \"audio\", \"video\", \"input\"],\n")
+	w("    groups = [\"wheel\", \"audio\", \"video\", \"input\", \"seat\"],\n")
 	w("    password_hash = %s,\n", q(hash))
 	w(")\n\n")
 
