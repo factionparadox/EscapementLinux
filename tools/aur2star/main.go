@@ -158,7 +158,7 @@ func translate(name, out string, known recipe.Set) error {
 	// ── Sources ────────────────────────────────────────────────────────
 	type src struct {
 		url, name, sum, local string
-		noExtract              bool
+		noExtract             bool
 	}
 	noExtract := map[string]bool{}
 	for _, n := range pb.NoExtract {
