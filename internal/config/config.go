@@ -24,6 +24,7 @@ type Config struct {
 	Power     Power
 	Desktop   Desktop
 	Companion Companion
+	Network   Network
 
 	// Packages are names of packages to put in the generation's profile,
 	// in the order they were listed. Duplicates are removed when loading.
@@ -195,6 +196,50 @@ func (c *Config) UseFor(pkg string) []string {
 		if on[f] {
 			out = append(out, f)
 		}
+	}
+	return out
+}
+
+// Network is how the system gets online. Both are on unless network()
+// turns one off.
+type Network struct {
+	// Wifi runs iwd, which finds and joins wireless networks (iwctl, or
+	// Titanium's settings, tell it which) and gets an address on them.
+	Wifi bool
+	// Wired runs dhcpcd for every wired interface (not the wireless ones,
+	// which are iwd's).
+	Wired bool
+}
+
+// networkServices are the services network() comes to: the system message
+// bus (iwd talks to its clients over it), iwd and dhcpcd. A service of
+// the same name in config.star replaces the built-in one.
+func (c *Config) networkServices() []Service {
+	if !c.Network.Wifi && !c.Network.Wired {
+		return nil
+	}
+	have := map[string]bool{}
+	for _, s := range c.Services {
+		have[s.Name] = true
+	}
+	var out []Service
+	add := func(s Service) {
+		if !have[s.Name] {
+			s.Restart, s.RestartDelay, s.Line = RestartAlways, "2s", "network()"
+			out = append(out, s)
+		}
+	}
+	if c.Network.Wifi {
+		add(Service{Name: "dbus", Command: []string{"/usr/bin/sh", "-c",
+			// /run/dbus is in RAM, so it is made each boot; the machine ID
+			// is made once, in /var, which every generation shares.
+			"mkdir -p /run/dbus /var/lib/dbus && dbus-uuidgen --ensure && exec dbus-daemon --system --nofork --nopidfile"}})
+		add(Service{Name: "iwd", Command: []string{"/usr/lib/iwd/iwd"}, After: []string{"dbus"}})
+	}
+	if c.Network.Wired {
+		// -B stays in the foreground, to be supervised; wl* are the
+		// wireless interfaces, iwd's.
+		add(Service{Name: "dhcpcd", Command: []string{"/usr/bin/dhcpcd", "-B", "-q", "--denyinterfaces", "wl*"}})
 	}
 	return out
 }

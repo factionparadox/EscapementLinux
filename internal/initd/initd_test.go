@@ -111,7 +111,7 @@ storage(encrypted = True)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if rc["hostname"] != "engine" || rc["keymap"] != "uk" || rc["services"] != "net sync" || rc["swap_encrypted"] != "yes" {
+	if rc["hostname"] != "engine" || rc["keymap"] != "uk" || rc["services"] != "net sync dbus iwd dhcpcd" || rc["swap_encrypted"] != "yes" {
 		t.Errorf("rc.conf = %v", rc)
 	}
 	spec, err := ReadService(filepath.Join(root, ServicesDir), "sync")

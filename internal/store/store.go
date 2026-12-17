@@ -104,6 +104,9 @@ func (s *Store) LogicalPath(name string) string {
 	return filepath.Join(s.Logical, name)
 }
 
+// Physical turns a logical store path (/store/…) into one reachable now.
+func (s *Store) Physical(p string) string { return s.physical(p) }
+
 // physical turns a logical store path back into one reachable now.
 func (s *Store) physical(p string) string {
 	if s.Logical != "" && (p == s.Logical || strings.HasPrefix(p, s.Logical+"/")) {

@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"syscall"
+	"unsafe"
 )
 
 // boot.go is the boot sequence: everything between the kernel starting
@@ -54,6 +55,9 @@ func (in *Init) Boot() error {
 			return err
 		}},
 		{"Setting the hostname", false, func() error { return syscall.Sethostname([]byte(rc["hostname"])) }},
+		// The loopback interface (127.0.0.1), which programs talking to
+		// themselves need whether or not there's a network.
+		{"Bringing up the loopback", false, loopbackUp},
 		// Every program, this init's helpers included, lives in /store:
 		// /usr is a link into it. The initramfs mounted only the
 		// generation itself, so the store comes next, before anything is
@@ -88,6 +92,11 @@ func (in *Init) Boot() error {
 		// (generations make /etc/passwd, but /home is its own dataset,
 		// kept apart from them, so nothing else makes the folder).
 		{"Making home folders", false, makeHomes},
+		// /var/run and /var/lock are the old names for /run and
+		// /run/lock, and plenty of programs still use them (iwd looks for
+		// the system bus at /var/run/dbus). /var is its own dataset,
+		// shared by every generation, so the links are made here.
+		{"Linking /var/run to /run", false, varRunLinks},
 		{"Turning on swap", false, func() error {
 			if rc["live"] == "yes" {
 				return nil
@@ -300,6 +309,40 @@ func (in *Init) startLogins(live bool) {
 			RestartDelay: "0s",
 		})
 	}
+
+	// A serial console, if the kernel was told to use one
+	// (console=ttyS0,115200): servers, and virtual machines being
+	// tested. On the live image it logs in as root, as tty2 and 3 do.
+	if dev, baud := serialConsole(); dev != "" {
+		args := []string{"--keep-baud", baud, dev, "vt100"}
+		if live {
+			args = append([]string{"--autologin", "root"}, args...)
+		}
+		in.Add(ServiceSpec{Name: "login-" + dev, Script: getty, Args: args, User: "root", Restart: "always", RestartDelay: "1s"})
+	}
+}
+
+// serialConsole returns the serial console named on the kernel command
+// line (console=ttyS0,115200 gives "ttyS0", "115200"), or "" if none is.
+func serialConsole() (dev, baud string) {
+	b, err := os.ReadFile("/proc/cmdline")
+	if err != nil {
+		return "", ""
+	}
+	for _, f := range strings.Fields(string(b)) {
+		v, ok := strings.CutPrefix(f, "console=")
+		if !ok || !strings.HasPrefix(v, "ttyS") {
+			continue
+		}
+		dev, baud, _ = strings.Cut(v, ",")
+		if i := strings.IndexAny(baud, "nNoOeE"); i > 0 {
+			baud = baud[:i] // "115200n8": the speed only
+		}
+		if baud == "" {
+			baud = "115200"
+		}
+	}
+	return dev, baud
 }
 
 // mountStore mounts POOL/store at /store, POOL being the pool the running
@@ -339,6 +382,46 @@ func makeHomes() error {
 			return err
 		}
 		if err := os.Chown(home, uid, gid); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// loopbackUp sets lo up with an ioctl, so it needs no program from the
+// store (which isn't mounted yet).
+func loopbackUp() error {
+	fd, err := syscall.Socket(syscall.AF_INET, syscall.SOCK_DGRAM, 0)
+	if err != nil {
+		return err
+	}
+	defer syscall.Close(fd)
+	// struct ifreq: the name (16 bytes), then the flags (a short).
+	var req [40]byte
+	copy(req[:], "lo")
+	if _, _, e := syscall.Syscall(syscall.SYS_IOCTL, uintptr(fd), syscall.SIOCGIFFLAGS, uintptr(unsafe.Pointer(&req[0]))); e != 0 {
+		return e
+	}
+	flags := uint16(req[16]) | uint16(req[17])<<8
+	flags |= syscall.IFF_UP | syscall.IFF_RUNNING
+	req[16], req[17] = byte(flags), byte(flags>>8)
+	if _, _, e := syscall.Syscall(syscall.SYS_IOCTL, uintptr(fd), syscall.SIOCSIFFLAGS, uintptr(unsafe.Pointer(&req[0]))); e != 0 {
+		return e
+	}
+	return nil
+}
+
+// varRunLinks makes /var/run → /run and /var/lock → /run/lock, if they
+// aren't there already.
+func varRunLinks() error {
+	if err := os.MkdirAll("/run/lock", 0o755); err != nil {
+		return err
+	}
+	for link, target := range map[string]string{"/var/run": "/run", "/var/lock": "/run/lock"} {
+		if _, err := os.Lstat(link); err == nil {
+			continue
+		}
+		if err := os.Symlink(target, link); err != nil {
 			return err
 		}
 	}

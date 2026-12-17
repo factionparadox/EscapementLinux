@@ -154,3 +154,31 @@ use("-nls", package = "glibc")
 		}
 	}
 }
+
+// Networking is on unless network() turns it off, and a service of the
+// same name in the config replaces the built-in one.
+func TestNetworkServices(t *testing.T) {
+	cfg, err := LoadSource("config.star", []byte(minimal+`
+service("dhcpcd", command = ["/usr/bin/dhcpcd", "-B", "eth0"])
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	names := map[string][]string{}
+	for _, s := range cfg.Services {
+		names[s.Name] = s.Command
+	}
+	if names["iwd"] == nil || names["dbus"] == nil {
+		t.Errorf("Wi-Fi services missing: %v", names)
+	}
+	if got := strings.Join(names["dhcpcd"], " "); got != "/usr/bin/dhcpcd -B eth0" {
+		t.Errorf("config's own dhcpcd was replaced: %s", got)
+	}
+	off, err := LoadSource("config.star", []byte(minimal+"network(wifi = False, wired = False)\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(off.Services) != 0 {
+		t.Errorf("networking off still has services: %v", off.Services)
+	}
+}

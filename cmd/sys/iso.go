@@ -45,6 +45,7 @@ func cmdISO(args []string) error {
 	out := fs.String("out", "escapement.iso", "the image to write")
 	work := fs.String("work", "", "scratch folder (default: a new one in the store's scratch space, removed afterwards)")
 	label := fs.String("label", "ESCAPEMENT", "the image's volume label, which the initramfs looks for")
+	serial := fs.Bool("serial", false, "also use the first serial port as a console (for virtual machines and servers)")
 	sf := addStoreFlags(fs)
 	fs.Parse(args)
 
@@ -157,7 +158,13 @@ func cmdISO(args []string) error {
 
 	// ── Pack it ────────────────────────────────────────────────────────
 	fmt.Println("Packing the image (the squashfs takes a while)")
-	grubCfg := fmt.Sprintf(grubConfig, *label, *label)
+	extra := ""
+	if *serial {
+		// The serial port first and the screen last: the last console=
+		// is the one the init writes to, and that stays the screen.
+		extra = " console=ttyS0,115200 console=tty0"
+	}
+	grubCfg := fmt.Sprintf(grubConfig, *label, *label, extra)
 	if err := os.WriteFile(filepath.Join(dir, "grub.cfg"), []byte(grubCfg), 0o644); err != nil {
 		return err
 	}
@@ -194,7 +201,7 @@ const grubConfig = `search --no-floppy --set=root --label %s
 set timeout=3
 set default=0
 menuentry "Escapement" {
-	linux /boot/vmlinuz root=live:CDLABEL=%s rd.live.image rd.overlay quiet loglevel=3
+	linux /boot/vmlinuz root=live:CDLABEL=%s rd.live.image rd.overlay quiet loglevel=3%s
 	initrd /boot/initramfs.img
 }
 `

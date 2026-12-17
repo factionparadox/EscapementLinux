@@ -46,6 +46,7 @@ func LoadSource(name string, src []byte) (*Config, error) {
 		"use":       starlark.NewBuiltin("use", l.use),
 		"service":   starlark.NewBuiltin("service", l.service),
 		"timer":     starlark.NewBuiltin("timer", l.timer),
+		"network":   starlark.NewBuiltin("network", l.network),
 	}
 
 	if _, err := starlark.ExecFileOptions(&syntax.FileOptions{}, thread, name, src, predeclared); err != nil {
@@ -55,6 +56,7 @@ func LoadSource(name string, src []byte) (*Config, error) {
 		return nil, fmt.Errorf("%s: system() is never called; every config needs one, with at least a hostname", name)
 	}
 	l.cfg.Lines = l.sections
+	l.cfg.Services = append(l.cfg.Services, l.cfg.networkServices()...)
 	assignUIDs(l.cfg.Users)
 	sortServiceEnv(l.cfg.Services)
 	if err := l.cfg.Check(); err != nil {
@@ -87,6 +89,7 @@ func newLoader() *loader {
 		Look:       Look{Mode: "light", Accent: "#E2231A"},
 	}
 	l.cfg.Companion = Companion{Load: "on_demand", UnloadAfter: "5m", Diary: true}
+	l.cfg.Network = Network{Wifi: true, Wired: true}
 	return l
 }
 
@@ -544,4 +547,19 @@ func friendly(err error) error {
 	}
 	// Syntax errors already read "file:line:col: message".
 	return err
+}
+
+// network turns Wi-Fi or wired networking off (both are on otherwise):
+//
+//	network(wifi = False)    # a desktop on a cable
+func (l *loader) network(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	n := Network{Wifi: true, Wired: true}
+	if err := starlark.UnpackArgs(b.Name(), args, kwargs, "wifi?", &n.Wifi, "wired?", &n.Wired); err != nil {
+		return nil, err
+	}
+	if err := l.once(t, "network"); err != nil {
+		return nil, err
+	}
+	l.cfg.Network = n
+	return starlark.None, nil
 }

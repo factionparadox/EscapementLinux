@@ -25,6 +25,11 @@ package(
         "cryptsetup",    # the encrypted swap
         "cronie",        # crond, for config.star's timers
         "procps-ng",
+        "opendoas",      # doas, for people in wheel to act as root
+        "iwd",           # Wi-Fi
+        "dhcpcd",        # wired networking
+        "dbus",          # the system bus, which iwd talks over
+        "openresolv",    # /etc/resolv.conf, from both
         "iproute2",
         # the kernel, and ZFS for it (recipes/zfs.star): zfs-kmod is built
         # against this kernel's headers, so the two always match

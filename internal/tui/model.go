@@ -580,7 +580,7 @@ func (m Model) View() string {
 	case scInstalling, scFailed:
 		right, sub = "——", "installing"
 	case scDone:
-		right, sub = "✓", "finished"
+		right, sub = "■", "finished"
 	}
 	if m.opt.DryRun {
 		sub = "dry run · " + sub
@@ -633,7 +633,8 @@ func (m Model) sidebar() string {
 		case 0: // current
 			return sRed.Render("■ ") + sTitle.Render(num+"  "+name)
 		case 1: // done
-			return sMuted.Render("  "+num+"  "+name) + " " + sMuted.Render("✓")
+			// Done: a grey square where the red one was.
+			return sRule.Render("■ ") + sMuted.Render(num+"  "+name)
 		}
 		return sText.Render("  " + num + "  " + name)
 	}
@@ -969,11 +970,11 @@ func (m Model) viewInstalling(w int) string {
 		t := m.steps[i].Title
 		switch {
 		case i < m.cur:
-			lines = append(lines, sMuted.Render("✓ "+t))
+			lines = append(lines, sRule.Render("■ ")+sMuted.Render(t))
 		case i == m.cur && m.screen == scInstalling:
 			lines = append(lines, m.spin.View()+" "+sHeading.Render(t))
 		case i == m.cur && m.screen == scFailed:
-			lines = append(lines, sErr.Render("✗ "+t))
+			lines = append(lines, sErr.Render("■ "+t))
 		default:
 			lines = append(lines, sText.Render("  "+t))
 		}

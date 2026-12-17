@@ -353,5 +353,20 @@ func withProfileFiles(tree generation.Tree, st *store.Store, p packagePlan) gene
 		}
 		return out
 	}
-	return tree.WithProfileFiles(st.LogicalPath(p.profile), names("etc"), names("usr/bin"))
+	tree = tree.WithProfileFiles(st.LogicalPath(p.profile), names("etc"), names("usr/bin"))
+
+	// The system accounts the packages declare (dbus, polkitd, …).
+	sysusers := map[string]string{}
+	dir := filepath.Join(st.Path(p.profile), "usr/lib/sysusers.d")
+	for _, n := range names("usr/lib/sysusers.d") {
+		// Each is a link into its package, by its logical path.
+		path := filepath.Join(dir, n)
+		if target, err := os.Readlink(path); err == nil {
+			path = st.Physical(target)
+		}
+		if b, err := os.ReadFile(path); err == nil {
+			sysusers[n] = string(b)
+		}
+	}
+	return tree.WithSysusers(sysusers)
 }
