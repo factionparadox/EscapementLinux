@@ -1,0 +1,26 @@
+#!/bin/sh
+# crystal: Titanium's terminal, named for the glass over a watch's dial,
+# the thing you read the movement through.
+#
+# kitty is the engine underneath, so nothing is compiled; Crystal is its
+# own name and window, Titanium's look (kitty.conf and its themes, in
+# /usr/share/escapement/crystal), and the skylark drawn as a
+# picture when a window opens, through kitty's own image protocol
+# (crystal.bashrc and fastfetch's escapement-image preset).
+#
+# Your own settings go in ~/.config/crystal/crystal.conf, in kitty's
+# format; they're read last, so they win.
+#
+# Anything given to crystal is passed on to kitty, so `crystal htop` opens
+# a window running htop, and the live image runs the installer with
+# `crystal --class escapement-installer ... escapement-install`.
+
+# Tells crystal.bashrc this shell is in a Crystal window
+export CRYSTAL=1
+# Where kitty finds kitty.conf and the light and dark themes
+export KITTY_CONFIG_DIRECTORY=/usr/share/escapement/crystal
+
+# One kitty for every Crystal window: each window as its own kitty would
+# cost a whole process and its own graphics context. --class is what the
+# window manager knows the window by.
+exec kitty --single-instance --instance-group crystal --class crystal "$@"

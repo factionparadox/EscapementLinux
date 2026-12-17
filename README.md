@@ -31,8 +31,9 @@ Early. What exists so far:
 | kernel | Our own: CachyOS's BORE kernel (their 7.3.9 tree plus the BORE scheduler, 1000 Hz, full preemption, -O3), built generic for any x86-64 PC (`recipes/kernel.star`, `recipes/kernel/config`). A new version is one block of values; ZFS's module is rebuilt to match |
 | `lark-init` | PID 1: boots, mounts, unlocks swap, starts and supervises services, login prompts, clean shutdown; on the live image, starts the installer |
 | the Chronograph | The boot menu: ZFSBootMenu's release image, renamed inside, listing every generation |
-| live image | `wind iso` from `live/config.star`: squashfs of the live generation and its store, dracut live initramfs, GRUB, hybrid UEFI image |
-| the skylark | The mark (`brand/`), and fastfetch's logo: block characters in any terminal, the picture in sixel ones; fastfetch shows the running generation and package count through `wind current` |
+| live image | `wind iso` from `live/config.star`: squashfs of the live generation and its store, dracut live initramfs, GRUB, hybrid UEFI image; the installer runs full screen in Crystal |
+| the skylark | The mark (`brand/`), and fastfetch's logo: the picture in Crystal, block characters in any other terminal; fastfetch shows the running generation and package count through `wind current` |
+| Crystal | Titanium's terminal (`crystal/`): kitty underneath, its own name, IBM Plex Mono, Titanium's light and dark themes (picked by the desktop), red only for the cursor. Each new window opens with fastfetch's skylark as a picture. The live image's installer runs in it. Your own settings go in `~/.config/crystal/crystal.conf` |
 | Titanium icons | Swiss-style icon theme (`cmd/titanium-icons`), with a tile for every app it has no icon for |
 | desktop, companion | Designed, not written. `wind` already writes the `desktop.json` and `companion.json` they will read |
 

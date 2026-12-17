@@ -41,8 +41,9 @@ func renderAccounts(users []config.User, created time.Time) (passwd, group, shad
 	var pw, gr, sh strings.Builder
 
 	// root has no password: it is locked ("!"), and people in wheel use
-	// doas instead. nobody owns nothing and can't log in.
-	pw.WriteString("root:x:0:0:root:/root:/bin/sh\n")
+	// doas instead. nobody owns nothing and can't log in. root's shell is
+	// bash, as everyone's is by default (see config's user()).
+	pw.WriteString("root:x:0:0:root:/root:/bin/bash\n")
 	pw.WriteString("nobody:x:65534:65534:Nobody:/:/sbin/nologin\n")
 	day := created.Unix() / 86400 // shadow counts days since 1 Jan 1970
 	fmt.Fprintf(&sh, "root:!:%d::::::\n", day)

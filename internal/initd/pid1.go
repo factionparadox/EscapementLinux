@@ -6,12 +6,21 @@ import (
 	"os/signal"
 	"runtime/debug"
 	"syscall"
+	"unsafe"
+
+	"golang.org/x/sys/unix"
 )
 
 // RunPID1 is the init's main loop, for when the kernel has started it as
 // process 1. It boots the system, serves the control socket and waits to be
 // told to shut down. It never returns: PID 1 exiting panics the kernel.
 func RunPID1() {
+	// The kernel starts this program through the /sbin/init link, and
+	// process names can come from either the link or the file. Set it
+	// outright, so process 1 is lark-init however it was started.
+	// (Linux keeps up to 15 characters; "lark-init" fits.)
+	_ = unix.Prctl(unix.PR_SET_NAME, uintptr(unsafe.Pointer(&[]byte("lark-init\x00")[0])), 0, 0, 0)
+
 	console, err := os.OpenFile("/dev/console", os.O_RDWR, 0)
 	if err != nil {
 		// Without a console there is nowhere to report anything, but the

@@ -253,12 +253,15 @@ func copyFile(src, dst string, mode fs.FileMode) error {
 // dynamic loader are found at their usual paths. bootFiles (kernels and
 // initramfs images, from the store) are copied into /boot, where the boot
 // menu looks for them.
-// WithInit puts a real copy of the init at /sbin/init, from bin (a path
-// reachable now), in place of the link to /usr/bin/lark-init. The
-// initramfs checks that the new root has an /sbin/init it can run before
-// it hands over, and it does so before the new root's /usr (a link into
-// /store) can be followed: a link would fail that check, a file passes.
-// The init is one static Go program, so a copy runs anywhere.
+// WithInit puts a real copy of the init at /sbin/lark-init, from bin (a
+// path reachable now), and makes /sbin/init a link to it beside it, in
+// place of the link to /usr/bin/lark-init. The initramfs checks that the
+// new root has an /sbin/init it can run before it hands over, and it does
+// so before the new root's /usr (a link into /store) can be followed: a
+// link out to the store would fail that check, but one to a file in the
+// same folder passes. The kernel then runs the file under its own name,
+// so process 1 is lark-init to ps, top and fastfetch, not "init". The init
+// is one static Go program, so a copy runs anywhere.
 func (t Tree) WithInit(bin string) Tree {
 	if bin == "" {
 		return t
@@ -267,7 +270,8 @@ func (t Tree) WithInit(bin string) Tree {
 	for p, f := range t {
 		out[p] = f
 	}
-	out["sbin/init"] = File{Mode: 0o755, CopyFrom: bin}
+	out["sbin/lark-init"] = File{Mode: 0o755, CopyFrom: bin}
+	out["sbin/init"] = File{Mode: 0o777, Link: "lark-init"}
 	return out
 }
 

@@ -1,19 +1,27 @@
 // fastfetch's image preset for Escapement: `fastfetch -c escapement-image`
-// (installed in /usr/share/fastfetch/presets).
+// (installed in /usr/share/fastfetch/presets). Crystal runs it as each new
+// window opens (crystal/crystal.bashrc).
 //
 // The same as /etc/xdg/fastfetch/config.jsonc, but the skylark is the
-// picture itself (skylark.png), sent to the terminal as sixel graphics, at
-// 16 columns by 8 rows, about 128 pixels square in a typical terminal
-// font. foot shows sixel; the console and most SSH sessions don't, which
-// is why this isn't the default. fastfetch makes sixel with ImageMagick,
-// so the imagemagick package has to be in the system.
+// picture itself, not block characters. kitty-direct hands the file to
+// the terminal through kitty's graphics protocol and lets the terminal
+// draw it, in a box 16 columns by 7 rows: about square in Crystal's type
+// (cells about 10 by 23 pixels). skylark-crystal.png is made for that box,
+// cropped to the drawing and at twice its size for HiDPI screens; the
+// terminal shrinks a 512-pixel picture that far badly. It works in Crystal
+// and anything else that speaks the protocol (kitty, WezTerm, Ghostty);
+// elsewhere, use the default config.
+//
+// The Term line names Crystal itself rather than asking the terminal for
+// its version: the answer to that question can arrive after fastfetch has
+// finished, on a slow machine, and land in the new shell's prompt.
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {
-    "type": "sixel",
-    "source": "/usr/share/escapement/brand/skylark.png",
+    "type": "kitty-direct",
+    "source": "/usr/share/escapement/brand/skylark-crystal.png",
     "width": 16,
-    "height": 8,
+    "height": 7,
     "padding": { "top": 0, "left": 1, "right": 3 }
   },
   "display": {
@@ -35,7 +43,7 @@
     { "type": "command", "key": "Pkgs", "text": "printf '%s (wind)' \"$(wind current packages)\"" },
     { "type": "wm", "key": "WM" },
     { "type": "shell", "key": "Shell" },
-    { "type": "terminal", "key": "Term" },
+    { "type": "custom", "key": "Term", "format": "Crystal" },
     { "type": "memory", "key": "Memory" },
     { "type": "disk", "key": "Disk", "folders": "/" },
     "break",

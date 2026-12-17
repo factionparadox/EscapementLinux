@@ -60,7 +60,7 @@ func TestDefaultsFillGaps(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Power.Lid != "sleep" || c.Desktop.Compositor != "river" || c.Companion.Load != "on_demand" || c.Users[0].Shell != "/bin/sh" {
+	if c.Power.Lid != "sleep" || c.Desktop.Compositor != "river" || c.Companion.Load != "on_demand" || c.Users[0].Shell != "/bin/bash" {
 		t.Errorf("defaults not applied: %+v", c)
 	}
 }

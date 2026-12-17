@@ -3,7 +3,7 @@
 #
 # The installer is a terminal program, but it shouldn't look like one on a
 # bare console of sixteen colours and a bitmap font. Where there's a screen
-# to draw on, it runs full screen in foot (a Wayland terminal) inside sway,
+# to draw on, it runs full screen in Crystal (Titanium's terminal) in sway,
 # set in IBM Plex Mono on the desktop's titanium paper, with the one red;
 # nothing else is on screen. Where there isn't (no graphics driver), it
 # runs on the console with Terminus, a clearer console font.
@@ -15,7 +15,7 @@
 export XDG_RUNTIME_DIR=/run/user/0
 mkdir -p -m 0700 "$XDG_RUNTIME_DIR"
 
-if [ -e /dev/dri/card0 ] && command -v sway >/dev/null && command -v foot >/dev/null; then
+if [ -e /dev/dri/card0 ] && command -v sway >/dev/null && command -v crystal >/dev/null; then
 	# seatd gives sway the screen, keyboard and mouse.
 	seatd -g root >/dev/null 2>&1 &
 	seat=$!

@@ -12,10 +12,11 @@ init, `lark-init`, is named after it.
 | File | What it is | Made from |
 |---|---|---|
 | `skylark.svg` | the master drawing, on its titanium-paper tile | drawn by hand |
-| `skylark.png` | 512 × 512, for fastfetch's image preset and anything wanting a bitmap | `rsvg-convert -w 512 -h 512 skylark.svg -o skylark.png` |
+| `skylark.png` | 512 × 512, for anything wanting a bitmap | `rsvg-convert -w 512 -h 512 skylark.svg -o skylark.png` |
+| `skylark-crystal.png` | 320 × 320, cropped to the drawing: fastfetch's picture in Crystal (a 16 × 7 cell box, at twice its size) | `rsvg-convert -w 1024 -h 1024 skylark.svg -o big.png && convert big.png -crop 922x922+51+58 +repage -filter Lanczos -resize 320x320 PNG24:skylark-crystal.png` |
 | `skylark.ansi` | the terminal version: 36 columns by 18 rows of coloured half-blocks | `go run ./tools/termlogo -in brand/skylark.png -size 36 -out brand/skylark.ansi` |
 | `fastfetch/config.jsonc` | fastfetch's system-wide config, with the block-character skylark | written by hand |
-| `fastfetch/escapement-image.jsonc` | `fastfetch -c escapement-image`: the picture, by sixel | written by hand |
+| `fastfetch/escapement-image.jsonc` | `fastfetch -c escapement-image`: the picture, through kitty's image protocol; Crystal opens with it | written by hand |
 
 After changing the drawing, remake the PNG and then the terminal version
 from it, in that order. `tools/termlogo -preview FILE.png` draws what a

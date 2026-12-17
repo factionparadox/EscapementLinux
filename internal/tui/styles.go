@@ -57,3 +57,15 @@ func UseConsoleColours() {
 	paper = lipgloss.Color("0")
 	makeStyles()
 }
+
+// UseBackground tells the installer whether the terminal's background is
+// light or dark, instead of asking the terminal. Asking means sending a
+// query and waiting for the reply, and a slow machine (a virtual machine
+// without acceleration, say) can miss the wait and be taken for dark, which
+// on Crystal's titanium paper turns the text nearly white. The live image's
+// session knows its background is light and says so through
+// ESCAPEMENT_BACKGROUND (see live/session/sway.conf).
+func UseBackground(dark bool) {
+	lipgloss.SetHasDarkBackground(dark)
+	makeStyles()
+}

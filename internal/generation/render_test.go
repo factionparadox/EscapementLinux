@@ -40,7 +40,7 @@ func TestRenderedFiles(t *testing.T) {
 	checks := map[string][]string{
 		"etc/hostname":                      {"engine\n"},
 		"etc/vconsole.conf":                 {"KEYMAP=uk"},
-		"etc/passwd":                        {"root:x:0:0:", "ada:x:1000:1000:Ada  Countess:/home/ada:/bin/sh"},
+		"etc/passwd":                        {"root:x:0:0:", "ada:x:1000:1000:Ada  Countess:/home/ada:/bin/bash"},
 		"etc/group":                         {"wheel:x:10:ada", "audio:x:11:ada", "ada:x:1000:", "printers:x:2000:ada"},
 		"etc/shadow":                        {"root:!:", "ada:$6$salt$hash:"},
 		"etc/crontab":                       {"@daily", "30 3 * * 0", "'find' '/tmp' '-mtime' '+7' '-delete'"},

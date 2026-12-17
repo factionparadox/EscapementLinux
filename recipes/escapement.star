@@ -48,6 +48,10 @@ package(
         "efibootmgr",
         # fastfetch, with the skylark (its config is installed below)
         "fastfetch",
+        # Crystal, Titanium's terminal (crystal/): kitty underneath, set in
+        # IBM Plex Mono (the Nerd Fonts' BlexMono)
+        "kitty",
+        "ttf-ibmplex-mono-nerd",
         "tar",
         "gzip",
         "zstd",
@@ -63,20 +67,28 @@ CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$OUT/usr/bin/" ./cmd/wind 
 # reboot, poweroff and halt are lark-init itself, which acts on its
 # name; dracut and other tools look for them in /usr/bin.
 for n in reboot poweroff halt; do ln -s lark-init "$OUT/usr/bin/$n"; done
-# The live image's session: the installer full screen in sway and foot
+# The live image's session: the installer full screen in sway and Crystal
 install -Dm755 live/session/escapement-live "$OUT/usr/bin/escapement-live"
 install -Dm644 live/session/sway.conf "$OUT/usr/share/escapement/live/sway.conf"
-install -Dm644 live/session/foot.ini "$OUT/usr/share/escapement/live/foot.ini"
 # The skylark: Escapement's mark (brand/README.md), for anything that
 # shows it, and as the icon os-release's LOGO=escapement names
 install -Dm644 brand/skylark.svg "$OUT/usr/share/escapement/brand/skylark.svg"
 install -Dm644 brand/skylark.png "$OUT/usr/share/escapement/brand/skylark.png"
 install -Dm644 brand/skylark.ansi "$OUT/usr/share/escapement/brand/skylark.ansi"
+install -Dm644 brand/skylark-crystal.png "$OUT/usr/share/escapement/brand/skylark-crystal.png"
 install -Dm644 brand/skylark.svg "$OUT/usr/share/icons/hicolor/scalable/apps/escapement.svg"
 # fastfetch: the system-wide config draws the skylark in block characters;
 # the escapement-image preset draws the picture, for sixel terminals
 install -Dm644 brand/fastfetch/config.jsonc "$OUT/etc/xdg/fastfetch/config.jsonc"
 install -Dm644 brand/fastfetch/escapement-image.jsonc "$OUT/usr/share/fastfetch/presets/escapement-image.jsonc"
+# Crystal, Titanium's terminal: the command, kitty's config and themes,
+# its menu entry, and the readout each new window opens with
+install -Dm755 crystal/crystal "$OUT/usr/bin/crystal"
+for f in kitty.conf light-theme.auto.conf dark-theme.auto.conf no-preference-theme.auto.conf; do
+    install -Dm644 "crystal/$f" "$OUT/usr/share/escapement/crystal/$f"
+done
+install -Dm644 crystal/crystal.desktop "$OUT/usr/share/applications/crystal.desktop"
+install -Dm644 crystal/crystal.bashrc "$OUT/etc/bash/bashrc.d/crystal.bashrc"
 # Titanium, the icon theme (drawn by titanium-icons; each generation adds
 # tiles for its apps)
 "$OUT/usr/bin/titanium-icons" theme "$OUT/usr/share/icons/Titanium"

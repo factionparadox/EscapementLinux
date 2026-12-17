@@ -1,10 +1,10 @@
 // fastfetch, as Escapement ships it: /etc/xdg/fastfetch/config.jsonc.
 //
 // The skylark is drawn in coloured half-block characters (skylark.ansi,
-// made by tools/termlogo), so it shows in every terminal: foot, the bare
-// console, over SSH. Terminals that can show pictures can have the sharp
-// version instead with `fastfetch -c escapement-image` (the preset beside
-// this file, installed in /usr/share/fastfetch/presets).
+// made by tools/termlogo), so it shows in every terminal: the bare
+// console, over SSH, anything. Crystal, Titanium's terminal, shows the
+// picture instead (`fastfetch -c escapement-image`, the preset beside this
+// file, installed in /usr/share/fastfetch/presets).
 //
 // Colours are Titanium's, written as ANSI codes: keys in mid grey, which
 // reads on both the light and the dark terminal theme, and the palette

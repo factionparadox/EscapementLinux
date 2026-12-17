@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Crystal
+GenericName=Terminal
+Comment=Titanium's terminal
+Exec=crystal
+Icon=utilities-terminal
+Categories=System;TerminalEmulator;
+Keywords=shell;prompt;command;terminal;
+StartupWMClass=crystal

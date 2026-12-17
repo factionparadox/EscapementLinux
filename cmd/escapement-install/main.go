@@ -50,6 +50,15 @@ func main() {
 	// On the bare Linux console (the live image), use its own colours.
 	if os.Getenv("TERM") == "linux" {
 		tui.UseConsoleColours()
+	} else {
+		// Where the session knows the background, take its word rather
+		// than asking the terminal (tui.UseBackground says why).
+		switch os.Getenv("ESCAPEMENT_BACKGROUND") {
+		case "light":
+			tui.UseBackground(false)
+		case "dark":
+			tui.UseBackground(true)
+		}
 	}
 	m := tui.New(tui.Options{
 		Disks:  disks,

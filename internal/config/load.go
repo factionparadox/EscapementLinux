@@ -152,8 +152,11 @@ func (l *loader) user(t *starlark.Thread, b *starlark.Builtin, args starlark.Tup
 	if u.Groups, err = strings_(groups, "groups"); err != nil {
 		return nil, err
 	}
+	// bash, called by its own name: started as sh it stays in POSIX mode
+	// and reads none of bash's startup files, so there would be no
+	// completion, no prompt colours and no Crystal readout.
 	if u.Shell == "" {
-		u.Shell = "/bin/sh"
+		u.Shell = "/bin/bash"
 	}
 	u.Line = caller(t)
 	l.cfg.Users = append(l.cfg.Users, u)
