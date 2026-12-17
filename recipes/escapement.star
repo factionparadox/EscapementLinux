@@ -52,6 +52,7 @@ package(
         "seatd",
         "xorg-xwayland",
         "mesa",
+        "pam",           # unix_chkpwd, which titanium-lock checks passwords with
         # fastfetch, with the skylark (its config is installed below)
         "fastfetch",
         # Crystal, Titanium's terminal (crystal/): kitty underneath, set in
@@ -69,7 +70,7 @@ package(
     essential = True,
     build = script("""
 mkdir -p "$OUT/usr/bin" "$OUT/usr/share/escapement"
-CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$OUT/usr/bin/" ./cmd/wind ./cmd/lark-init ./cmd/escapement-install ./cmd/titanium-icons ./cmd/titanium
+CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$OUT/usr/bin/" ./cmd/wind ./cmd/lark-init ./cmd/escapement-install ./cmd/titanium-icons ./cmd/titanium ./cmd/titanium-lock
 # reboot, poweroff and halt are lark-init itself, which acts on its
 # name; dracut and other tools look for them in /usr/bin.
 for n in reboot poweroff halt; do ln -s lark-init "$OUT/usr/bin/$n"; done
@@ -99,6 +100,9 @@ install -Dm644 crystal/crystal.bashrc "$OUT/etc/bash/bashrc.d/crystal.bashrc"
 # logging in on the first console starts
 install -Dm755 titanium/titanium-session "$OUT/usr/bin/titanium-session"
 install -Dm644 titanium/titanium.sh "$OUT/etc/profile.d/titanium.sh"
+# Silkscreen, the companion's voice (SIL Open Font License, beside it)
+install -Dm644 brand/fonts/Silkscreen-Regular.ttf "$OUT/usr/share/fonts/silkscreen/Silkscreen-Regular.ttf"
+install -Dm644 brand/fonts/Silkscreen-OFL.txt "$OUT/usr/share/licenses/silkscreen/OFL.txt"
 # Titanium, the icon theme (drawn by titanium-icons; each generation adds
 # tiles for its apps)
 "$OUT/usr/bin/titanium-icons" theme "$OUT/usr/share/icons/Titanium"

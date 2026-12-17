@@ -157,7 +157,8 @@ LOGO=escapement
 			"mode":   c.Desktop.Look.Mode,
 			"accent": c.Desktop.Look.Accent,
 		},
-		"scale": c.Desktop.Scale, // 0: Titanium chooses
+		"scale":      c.Desktop.Scale,   // 0: Titanium chooses
+		"lock_after": c.Power.LockAfter, // "": never by itself
 	}))
 	text("etc/escapement/companion.json", toJSON(map[string]any{
 		"enable":       c.Companion.Enable,

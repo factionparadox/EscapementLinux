@@ -25,9 +25,6 @@ const (
 	keyUp     = 0xff52
 	keyRight  = 0xff53
 	keyDown   = 0xff54
-	keyH      = 0x68
-	keyJ      = 0x6a
-	keyK      = 0x6b
 	keyL      = 0x6c
 	keyQ      = 0x71
 	keyEsc    = 0xff1b
@@ -42,8 +39,9 @@ type binding struct {
 	action    func(t *Titanium)
 }
 
-// keyBindings are Titanium's keys. Super moves around the plane; Super with
-// Shift carries the focused window along.
+// keyBindings are Titanium's keys. Super with the arrows moves around the
+// plane; with Shift too it carries the focused window along. Super+L
+// locks, as on most desktops.
 var keyBindings = []binding{
 	{modSuper, keyReturn, func(t *Titanium) { spawn("crystal") }},
 	{modSuper, keyQ, func(t *Titanium) { t.closeFocused() }},
@@ -56,15 +54,12 @@ var keyBindings = []binding{
 	}},
 	{modSuper | modShift, keyEsc, func(t *Titanium) { t.wm.ExitSession() }},
 	{modSuper, keyN, func(t *Titanium) { t.dismissNewest() }},
+	{modSuper, keyL, func(t *Titanium) { lockScreen() }},
 
 	{modSuper, keyLeft, moveFocus(plane.Left)},
 	{modSuper, keyRight, moveFocus(plane.Right)},
 	{modSuper, keyUp, moveFocus(plane.Up)},
 	{modSuper, keyDown, moveFocus(plane.Down)},
-	{modSuper, keyH, moveFocus(plane.Left)},
-	{modSuper, keyL, moveFocus(plane.Right)},
-	{modSuper, keyK, moveFocus(plane.Up)},
-	{modSuper, keyJ, moveFocus(plane.Down)},
 
 	{modSuper | modShift, keyLeft, moveWindow(plane.Left)},
 	{modSuper | modShift, keyRight, moveWindow(plane.Right)},

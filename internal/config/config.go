@@ -108,6 +108,9 @@ type Power struct {
 	Saving   bool   // prefer the efficiency cores
 	DimAfter string // idle time before dimming, e.g. "5m"; "" never dims
 	Lid      string // what closing the lid does: "sleep", "hibernate" or "nothing"
+	// LockAfter is idle time before Titanium locks the screen, e.g.
+	// "10m"; "" never locks by itself (Super+L still does).
+	LockAfter string
 }
 
 // Desktop is Titanium's settings, read by the window manager at start.

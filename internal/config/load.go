@@ -6,6 +6,7 @@ import (
 	"os"
 	"sort"
 	"strings"
+	"time"
 
 	"go.starlark.net/starlark"
 	"go.starlark.net/starlarkstruct"
@@ -84,7 +85,7 @@ type loader struct {
 func newLoader() *loader {
 	l := &loader{sections: map[string]string{}, pkgSeen: map[string]bool{}}
 	l.cfg.Storage = Storage{Pool: "rpool"}
-	l.cfg.Power = Power{Saving: true, DimAfter: "5m", Lid: "sleep"}
+	l.cfg.Power = Power{Saving: true, DimAfter: "5m", Lid: "sleep", LockAfter: "10m"}
 	l.cfg.Desktop = Desktop{
 		Compositor: "river",
 		Plane:      Plane{RowWidth: 5, Gap: 40, CentreFocus: false},
@@ -217,8 +218,14 @@ func (l *loader) power(t *starlark.Thread, b *starlark.Builtin, args starlark.Tu
 		"saving?", &p.Saving,
 		"dim_after?", &p.DimAfter,
 		"lid?", &p.Lid,
+		"lock_after?", &p.LockAfter,
 	); err != nil {
 		return nil, err
+	}
+	if p.LockAfter != "" {
+		if d, err := time.ParseDuration(p.LockAfter); err != nil || d < time.Minute {
+			return nil, fmt.Errorf("power: lock_after %q isn't a time of a minute or more, like \"10m\"", p.LockAfter)
+		}
 	}
 	if err := l.once(t, "power"); err != nil {
 		return nil, err

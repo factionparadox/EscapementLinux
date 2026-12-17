@@ -91,6 +91,10 @@ func (t *Titanium) bindGlobals() error {
 			seat := wl.NewSeat(ctx)
 			reg.Bind(e.Name, e.Interface, min(e.Version, 5), seat)
 			t.watchSeat(seat)
+			t.wlSeat = seat
+		case "ext_idle_notifier_v1":
+			t.idle = wp.NewIdleNotifier(ctx)
+			reg.Bind(e.Name, e.Interface, 1, t.idle)
 		case "wp_viewporter":
 			t.viewporter = wp.NewViewporter(ctx)
 			reg.Bind(e.Name, e.Interface, 1, t.viewporter)
@@ -108,6 +112,9 @@ func (t *Titanium) bindGlobals() error {
 	})
 	if err := t.display.RoundTrip(); err != nil {
 		return err
+	}
+	if t.idle != nil && t.wlSeat != nil {
+		t.lockWhenIdle(t.idle, t.wlSeat)
 	}
 	switch {
 	case t.wm == nil:

@@ -71,3 +71,12 @@ func TestDrawNotes(t *testing.T) {
 	}
 	save(t, "notes", c)
 }
+
+func TestDrawLock(t *testing.T) {
+	f := fontsForTest(t)
+	PixelFontPaths = append(PixelFontPaths, "../../../brand/fonts/Silkscreen-Regular.ttf")
+	f, _ = LoadFonts()
+	c := Lock(1440, 960, 1, f, LockState{Time: "16:47", Date: "Wednesday 16 December", User: "factionparadox",
+		Typed: 8, Pet: "drowse", PetName: "Drowse", Battery: 64, Network: "Wi-Fi Home", Generation: 43})
+	save(t, "lock", c)
+}

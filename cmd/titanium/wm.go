@@ -51,7 +51,10 @@ type Titanium struct {
 	notes  notes  // the notification stack
 
 	pointerY int // where the pointer is, in points down the screen
-	quit     bool
+
+	wlSeat *wl.Seat         // the seat as programs see it (keyboard, idle)
+	idle   *wp.IdleNotifier // for locking when idle
+	quit   bool
 }
 
 // window is one program's window, as river reports it.

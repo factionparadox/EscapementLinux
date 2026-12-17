@@ -43,7 +43,13 @@ func rgb(r, g, b uint8) color.RGBA { return color.RGBA{r, g, b, 0xFF} }
 // Fonts is the type Titanium draws with.
 type Fonts struct {
 	Regular, Bold *opentype.Font
+	// Pixel is Silkscreen, the companion's voice (as on an LCD), or nil if
+	// it isn't installed, when the regular face stands in.
+	Pixel *opentype.Font
 }
+
+// PixelFontPaths are where Silkscreen is looked for.
+var PixelFontPaths = []string{"/usr/share/fonts/silkscreen/Silkscreen-Regular.ttf"}
 
 // FontDirs are where the typeface is looked for, the system's first.
 var FontDirs = []string{"/usr/share/fonts/tex-gyre"}
@@ -67,6 +73,14 @@ func LoadFonts() (*Fonts, error) {
 		}
 		if *want.into == nil {
 			return nil, err
+		}
+	}
+	for _, p := range PixelFontPaths {
+		if b, err := os.ReadFile(p); err == nil {
+			if px, err := opentype.Parse(b); err == nil {
+				f.Pixel = px
+				break
+			}
 		}
 	}
 	return &f, nil
@@ -177,6 +191,24 @@ func (c *Canvas) Text(x, y float64, s string, bold bool, px float64, col color.C
 	defer face.Close()
 	d := font.Drawer{Dst: c.RGBA, Src: image.NewUniform(col), Face: face,
 		Dot: fixed.P(c.s(x), c.s(y))}
+	d.DrawString(s)
+	return float64(d.MeasureString(s).Round()) / c.Scale
+}
+
+// PixelText draws in Silkscreen, the companion's voice, returning the
+// width. Silkscreen is drawn unhinted at whole multiples of its design
+// size where it can be, so its pixels stay square.
+func (c *Canvas) PixelText(x, y float64, s string, px float64, col color.Color) float64 {
+	src := c.fonts.Pixel
+	if src == nil {
+		return c.Text(x, y, s, false, px, col)
+	}
+	face, err := opentype.NewFace(src, &opentype.FaceOptions{Size: px * c.Scale, DPI: 72, Hinting: font.HintingNone})
+	if err != nil {
+		return 0
+	}
+	defer face.Close()
+	d := font.Drawer{Dst: c.RGBA, Src: image.NewUniform(col), Face: face, Dot: fixed.P(c.s(x), c.s(y))}
 	d.DrawString(s)
 	return float64(d.MeasureString(s).Round()) / c.Scale
 }

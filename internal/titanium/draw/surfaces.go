@@ -2,6 +2,7 @@ package draw
 
 import (
 	"fmt"
+	"image/color"
 	"strings"
 	"unicode"
 )
@@ -390,4 +391,92 @@ func Notes(scale float64, f *Fonts, notes []Note) (*Canvas, [][2]int) {
 		rows = append(rows, [2]int{int(k.top), int(k.bottm)})
 	}
 	return c, rows
+}
+
+// ── The lock screen ─────────────────────────────────────────────────────
+
+// LockState is what the lock screen shows.
+type LockState struct {
+	Time, Date string // "16:47", "Wednesday 16 December"
+	User       string
+	Typed      int    // characters typed so far (shown as squares, never text)
+	Message    string // "That isn't the password." or "Checking…"
+	Pet        string // the companion's form, asleep; "" for none
+	PetName    string
+	Battery    int // -1 for none
+	Network    string
+	Generation int
+}
+
+// Lock draws the lock screen, w×h points: the Lock board. The screen is
+// divided by two rules, as a grid: time and date large at the lower left,
+// the password under them, the companion asleep in the upper right, and
+// the machine's state at the lower right.
+func Lock(w, h int, scale float64, f *Fonts, st LockState) *Canvas {
+	W, H := float64(w), float64(h)
+	c := NewCanvas(w, h, scale, f)
+	c.Rect(0, 0, W, H, rgb(0xC4, 0xC8, 0xCC))
+	c.Rect(0, H/2, W, 1, Rule)
+	c.Rect(W*2/3, 0, 1, H, Rule)
+
+	// Proportions from the 1440×960 board, so a smaller screen gets a
+	// smaller clock rather than one that runs off the edge.
+	k := min(W/1440, H/960)
+	left := 72 * k
+
+	// The companion, asleep.
+	if st.Pet != "" {
+		px, py := W*2/3+96*k, 96*k
+		dot := max(4, float64(int(8*k)))
+		c.Pet(px, py, dot, st.Pet)
+		ty := py + PetSize(dot) + 16 + 16
+		c.PixelText(px, ty, "Zz… "+st.PetName+" is asleep.", 16, LCDInk)
+		for i, line := range c.Wrap("Your companion naps while the screen is locked. It'll wake when you come back.", false, 14, 300, 3) {
+			c.Text(px, ty+16+22+float64(i)*22, line, false, 14, Muted)
+		}
+	}
+
+	// The password: a label, the field (a square per character typed,
+	// never the characters, and no dots), the Unlock button.
+	base := H - 72*k
+	label := "PASSWORD FOR " + strings.ToUpper(st.User)
+	c.Text(left, base-48-6-12, label, true, 12, Muted)
+	fieldW := 420.0
+	c.Rect(left, base-3, fieldW, 3, Ink)
+	for i := 0; i < st.Typed && float64(i)*22 < fieldW-22; i++ {
+		c.Rect(left+float64(i)*22, base-30, 14, 14, Ink)
+	}
+	bx := left + fieldW + 24
+	bw := c.Measure("Unlock", true, 16) + 48
+	c.Rect(bx, base-48, bw, 48, Red)
+	c.Text(bx+24, base-18, "Unlock", true, 16, White)
+	if st.Message != "" {
+		c.Text(bx+bw+24, base-18, st.Message, false, 14, MarkRed)
+	}
+
+	// The time, very large, and the date, over the password.
+	dateY := base - 48 - 6 - 12 - 48
+	c.Text(left, dateY, st.Date, false, 32*k, Ink)
+	c.Text(left-8*k, dateY-32*k-24*k, st.Time, true, 240*k, Ink)
+
+	// The machine, at the lower right.
+	var lines []string
+	if st.Battery >= 0 {
+		lines = append(lines, fmt.Sprintf("Battery %d%%", st.Battery))
+	}
+	if st.Network != "" {
+		lines = append(lines, st.Network)
+	}
+	if st.Generation > 0 {
+		lines = append(lines, fmt.Sprintf("Generation %d", st.Generation))
+	}
+	for i, l := range lines {
+		col := color.Color(Ink)
+		if i == len(lines)-1 && st.Generation > 0 {
+			col = Muted
+		}
+		y := base - float64(len(lines)-1-i)*24
+		c.Text(W-72*k-c.Measure(l, false, 15), y, l, false, 15, col)
+	}
+	return c
 }
