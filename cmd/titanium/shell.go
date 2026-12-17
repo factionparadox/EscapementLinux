@@ -110,9 +110,6 @@ func (s *surface) paint(t *Titanium, img *image.RGBA) {
 	if buf == nil {
 		return
 	}
-	if s.buf != nil {
-		s.buf.Destroy() // the previous one, now replaced
-	}
 	s.buf, s.w, s.h = buf, img.Bounds().Dx(), img.Bounds().Dy()
 }
 
@@ -155,6 +152,12 @@ func (t *Titanium) showBuffer(wls *wl.Surface, img *image.RGBA, sync func()) *wl
 		log.Print(err)
 		return nil
 	}
+	// The compositor owns a buffer from the commit until it sends release:
+	// an OpenGL renderer may keep reading it (or a texture made from it)
+	// until then. So a buffer is destroyed when released, never sooner;
+	// destroying the one just replaced, as titanium first did, left stale
+	// and garbled patches on screen under river's OpenGL renderer.
+	buf.SetReleaseHandler(func(wl.BufferReleaseEvent) { buf.Destroy() })
 	wls.Attach(buf, 0, 0)
 	wls.DamageBuffer(0, 0, int32(w), int32(h))
 	sync()

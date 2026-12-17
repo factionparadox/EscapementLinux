@@ -17,6 +17,15 @@ export LIBSEAT_BACKEND=seatd
 export MOZ_ENABLE_WAYLAND=1
 export QT_QPA_PLATFORM="wayland;xcb"
 
+# With no GPU acceleration (no render node: a virtual machine, or a card
+# with no driver yet), let river draw with OpenGL on the CPU (Mesa's
+# llvmpipe) rather than fall back to a renderer that can't share buffers
+# with programs, which leaves OpenGL programs such as Crystal unable to
+# show a window at all.
+if ! ls /dev/dri/renderD* >/dev/null 2>&1; then
+	export WLR_RENDERER_ALLOW_SOFTWARE=1
+fi
+
 log="${XDG_STATE_HOME:-$HOME/.local/state}/titanium"
 mkdir -p "$log"
 # The session's own message bus (D-Bus), which most desktop programs

@@ -278,6 +278,5 @@ func (s *surface) clear() {
 	s.wls.Attach(nil, 0, 0)
 	s.shell.SyncNextCommit()
 	s.wls.Commit()
-	s.buf.Destroy()
-	s.buf = nil
+	s.buf = nil // destroyed when the compositor releases it
 }

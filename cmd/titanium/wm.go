@@ -142,10 +142,7 @@ func (t *Titanium) manage() {
 			}
 			if w.bar != nil {
 				w.bar.Destroy()
-				w.barSurf.Destroy()
-				if w.barBuf != nil {
-					w.barBuf.Destroy()
-				}
+				w.barSurf.Destroy() // its buffer goes when released
 			}
 			w.w.Destroy()
 			delete(t.windows, id)
@@ -266,10 +263,7 @@ func (t *Titanium) drawTitle(w *window, cell string, focused bool) {
 	if key != w.barKey {
 		img := draw.TitleBar(w.width+2, 1, t.fonts, focused, w.title, where).RGBA
 		if buf := t.showBuffer(w.barSurf, img, func() { w.bar.SyncNextCommit() }); buf != nil {
-			if w.barBuf != nil {
-				w.barBuf.Destroy()
-			}
-			w.barBuf, w.barKey = buf, key
+			w.barBuf, w.barKey = buf, key // the old one goes when released
 		}
 	}
 	w.bar.SetOffset(-1, -draw.TitleHeight)
