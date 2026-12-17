@@ -50,6 +50,11 @@ type Store struct {
 	// built. Build output itself goes to a log file per package.
 	Log func(format string, args ...any)
 
+	// Seeds are other stores (the live image's /store) whose entries are
+	// copied rather than downloaded or built. An entry's name is its hash,
+	// so a seed's copy is exactly what this store would have made.
+	Seeds []string
+
 	// OutsideBuildRoot lets recipes that want a build root (PKGBUILDs)
 	// build without one. Only the tests set it, for recipes known to stay
 	// inside $OUT.

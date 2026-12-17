@@ -107,6 +107,9 @@ func Plan(c Choices, now time.Time) ([]Step, error) {
 	// wipefs removes filesystem, RAID and ZFS labels first. Without it, an
 	// old ZFS label at the end of the disk can make the new pool's import
 	// ambiguous later.
+	// ZFS's kernel module, which nothing has needed until now. (modprobe
+	// does nothing if it is already loaded.)
+	add("Loading ZFS", "modprobe", "zfs")
 	add("Clearing old signatures from "+d.Path, "wipefs", "--all", d.Path)
 	// --zap-all destroys both the main and backup GPT and any MBR.
 	add("Removing the old partition table", "sgdisk", "--zap-all", d.Path)
@@ -226,7 +229,10 @@ func Plan(c Choices, now time.Time) ([]Step, error) {
 		Contents: RenderConfig(c, now),
 		Mode:     0o644,
 	})
-	add("Building generation 1 from your config", "sys", "install", "--root", Root, "--config", Root+"/etc/escapement/config.star")
+	// --seed /store: every package the live image itself runs from is
+	// copied from its store rather than downloaded, which is all of them
+	// for an install like the image's own. Anything else is downloaded.
+	add("Building generation 1 from your config", "sys", "install", "--root", Root, "--config", Root+"/etc/escapement/config.star", "--seed", "/store")
 	add("Installing the boot menu", "sys", "boot", "install", "--esp", Root+"/boot/efi")
 
 	// ── 7. Pair state with the first generation ──────────────────────────

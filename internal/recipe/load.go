@@ -337,7 +337,11 @@ func HashDir(dir string) (string, error) {
 		if err != nil {
 			return err
 		}
-		fmt.Fprintf(h, "%s\x00%o\x00", rel, info.Mode())
+		// Only what kind of entry it is and whether it is executable count,
+		// not who may write to it: the same source read-only in the store
+		// (the copy the escapement package carries) hashes the same as the
+		// working copy it came from.
+		fmt.Fprintf(h, "%s\x00%v\x00%t\x00", rel, info.Mode().Type(), info.Mode()&0o111 != 0)
 		if info.Mode().IsRegular() {
 			f, err := os.Open(p)
 			if err != nil {

@@ -50,7 +50,7 @@ func (s *Store) Profile(entries []string, hooks []Hook) (string, error) {
 	sorted := append([]string(nil), entries...)
 	sort.Strings(sorted)
 	name := ProfileName(sorted)
-	if s.Has(name) {
+	if s.Has(name) || s.FromSeed(name) {
 		return name, nil
 	}
 
@@ -105,8 +105,8 @@ func (s *Store) Profile(entries []string, hooks []Hook) (string, error) {
 	return name, nil
 }
 
-// BootFiles returns the kernel and initramfs images a profile provides
-// (any file in its boot/ directory), as full paths. The boot menu reads
+// BootFiles returns the kernel and initramfs images a profile has (any
+// file in its boot/ directory), as full paths. The boot menu reads
 // these from inside each generation's own /boot, so they are copied into
 // the boot environment rather than linked: it can't follow a link out to
 // /store when it looks at a generation before booting it.
@@ -122,13 +122,14 @@ func (s *Store) BootFiles(profile string) ([]string, error) {
 	var out []string
 	for _, e := range entries {
 		if !e.IsDir() {
-			// The profile's link points at the file in its package, by
-			// logical path; turn that into a path reachable now.
-			target, err := os.Readlink(filepath.Join(dir, e.Name()))
-			if err != nil {
-				return nil, err
+			// The kernel is a link to the file in its package, by logical
+			// path: turn that into a path reachable now. The initramfs was
+			// made in the profile itself, so it is a real file.
+			p := filepath.Join(dir, e.Name())
+			if target, err := os.Readlink(p); err == nil {
+				p = s.physical(target)
 			}
-			out = append(out, s.physical(target))
+			out = append(out, p)
 		}
 	}
 	sort.Strings(out)

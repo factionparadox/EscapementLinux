@@ -12,10 +12,9 @@ import (
 )
 
 // efiCandidates are the places a ZFSBootMenu EFI image is looked for, in
-// order: the package store's copy first (once packages exist), then where
-// the upstream release and most distributions put it.
+// order: where the zfsbootmenu package puts it (in every generation and on
+// the live image), then where other distributions put it.
 var efiCandidates = []string{
-	"/store/profile/share/zfsbootmenu/zfsbootmenu.EFI",
 	"/usr/share/zfsbootmenu/zfsbootmenu.EFI",
 	"/usr/lib/zfsbootmenu/zfsbootmenu.EFI",
 	"/boot/efi/EFI/zbm/vmlinuz.EFI",

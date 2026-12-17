@@ -53,12 +53,29 @@ func (in *Init) Boot() error {
 		}},
 		{"Setting the hostname", false, func() error { return syscall.Sethostname([]byte(rc["hostname"])) }},
 		{"Starting the device manager", false, in.startDevices},
+		// The live image has no pool, swap or state: it runs from the
+		// image in RAM, so these three are only for an installed system.
 		// Must come before /var is mounted: see zfsgen.RestoreState.
-		{"Restoring state, if asked", false, func() error { return in.run("sys", "boot", "restore-state") }},
+		{"Restoring state, if asked", false, func() error {
+			if rc["live"] == "yes" {
+				return nil
+			}
+			return in.run("sys", "boot", "restore-state")
+		}},
 		// Mounts every dataset whose canmount allows it: /store, /var,
 		// /var/log and /home. The running generation is already at /.
-		{"Mounting ZFS datasets", true, func() error { return in.run("zfs", "mount", "-a") }},
-		{"Turning on swap", false, func() error { return in.swapOn(rc["swap_encrypted"] == "yes") }},
+		{"Mounting ZFS datasets", true, func() error {
+			if rc["live"] == "yes" {
+				return nil
+			}
+			return in.run("zfs", "mount", "-a")
+		}},
+		{"Turning on swap", false, func() error {
+			if rc["live"] == "yes" {
+				return nil
+			}
+			return in.swapOn(rc["swap_encrypted"] == "yes")
+		}},
 		{"Setting the keyboard layout", false, func() error {
 			if rc["keymap"] == "" || !have("loadkeys") {
 				return nil
@@ -83,7 +100,7 @@ func (in *Init) Boot() error {
 	}
 
 	in.startServices(rc)
-	in.startLogins()
+	in.startLogins(rc["live"] == "yes")
 	fmt.Fprintln(in.Console, "\nEscapement is up.")
 	return nil
 }
@@ -226,7 +243,11 @@ func hasJobs(path string) bool {
 // startLogins puts a login prompt on the first three virtual consoles
 // (ctrl+alt+F1 to F3). Each is a service that restarts whenever someone
 // logs out, which is what makes the prompt come back.
-func (in *Init) startLogins() {
+//
+// On the live image there is nobody to log in as: the first console runs
+// the installer straight away (and again if it is quit), and the other two
+// are root shells, for anyone who wants to look around first.
+func (in *Init) startLogins(live bool) {
 	getty := ""
 	for _, g := range []string{"agetty", "getty"} {
 		if p, err := lookPath(g); err == nil {
@@ -239,12 +260,21 @@ func (in *Init) startLogins() {
 		return
 	}
 	for _, tty := range []string{"tty1", "tty2", "tty3"} {
+		// --noclear keeps the boot messages on tty1 visible above the
+		// prompt; "linux" is the terminal type of the kernel console.
+		args := []string{"--noclear", tty, "linux"}
+		if live {
+			// --autologin skips the prompt; on tty1, --login-program
+			// runs the installer in place of a shell.
+			args = append([]string{"--autologin", "root"}, args...)
+			if tty == "tty1" {
+				args = append([]string{"--login-program", "/usr/bin/escapement-install"}, args...)
+			}
+		}
 		in.Add(ServiceSpec{
-			Name:   "login-" + tty,
-			Script: getty,
-			// --noclear keeps the boot messages on tty1 visible above the
-			// prompt; "linux" is the terminal type of the kernel console.
-			Args:         []string{"--noclear", tty, "linux"},
+			Name:         "login-" + tty,
+			Script:       getty,
+			Args:         args,
 			User:         "root",
 			Restart:      "always",
 			RestartDelay: "0s",

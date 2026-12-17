@@ -19,6 +19,10 @@ import (
 
 func main() {
 	dry := flag.Bool("dry-run", false, "show every step without changing anything")
+	// On the live image, agetty starts the installer in place of a login
+	// shell and passes the user name as it would to login ("-f root", or
+	// "-- root"). It means nothing here.
+	flag.String("f", "", "ignored (the user name agetty passes on the live image)")
 	flag.Parse()
 
 	// Partitioning and ZFS need root. Rather than fail halfway through, a

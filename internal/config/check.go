@@ -85,7 +85,7 @@ func (c *Config) Check() error {
 
 // checkUsers: at least one person, no clashes, every account protected.
 func (c *Config) checkUsers() error {
-	if len(c.Users) == 0 {
+	if len(c.Users) == 0 && !c.System.Live {
 		return fmt.Errorf("no user() in the config: nobody would be able to log in")
 	}
 	names := map[string]string{}

@@ -33,12 +33,23 @@ func (s Set) Resolve(wanted []string) ([]Resolved, error) {
 // config.star turned on for a package (nil means none). Only flags the
 // recipe lists in flags = […] are passed on to its build.
 func (s Set) ResolveWith(wanted []string, use func(pkg string) []string) ([]Resolved, error) {
+	return s.resolve(wanted, use, true)
+}
+
+// ResolveExact is Resolve without the essentials: exactly the packages
+// named and what they need. sys uses it for tool sets (the image tools),
+// which are not a generation.
+func (s Set) ResolveExact(wanted []string) ([]Resolved, error) {
+	return s.resolve(wanted, nil, false)
+}
+
+func (s Set) resolve(wanted []string, use func(pkg string) []string, withEssentials bool) ([]Resolved, error) {
 	// Start from what was asked for plus the essentials, sorted so that the
 	// order (and so any error message) is always the same.
 	roots := append([]string(nil), wanted...)
 	var essentials []string
 	for name, r := range s {
-		if r.Essential {
+		if r.Essential && withEssentials {
 			essentials = append(essentials, name)
 		}
 	}

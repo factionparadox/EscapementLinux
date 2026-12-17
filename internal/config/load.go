@@ -117,6 +117,7 @@ func (l *loader) system(t *starlark.Thread, b *starlark.Builtin, args starlark.T
 		"timezone?", &s.Timezone,
 		"keyboard?", &s.Keyboard,
 		"locale?", &s.Locale,
+		"live?", &s.Live,
 	); err != nil {
 		return nil, err
 	}

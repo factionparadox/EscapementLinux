@@ -44,7 +44,7 @@ func (s *Store) Realise(order []recipe.Resolved) (map[string]string, error) {
 			return fmt.Errorf("%s isn't in the plan", name)
 		}
 		paths[name] = r.Name
-		if s.Has(r.Name) || s.FromCache(r) {
+		if s.Has(r.Name) || s.FromSeed(r.Name) || s.FromCache(r) {
 			return nil
 		}
 		for _, d := range r.Recipe.Deps {
@@ -499,4 +499,35 @@ func tail(path string, n int) string {
 		lines = lines[len(lines)-n:]
 	}
 	return "  " + strings.Join(lines, "\n  ")
+}
+
+// FromSeed copies an entry from one of the seed stores, if one has it,
+// and reports whether it did. A failed copy leaves nothing behind, and the
+// entry is then downloaded or built as usual.
+func (s *Store) FromSeed(name string) bool {
+	for _, seed := range s.Seeds {
+		src := filepath.Join(seed, name)
+		if _, err := os.Stat(filepath.Join(src, InfoFile)); err != nil {
+			continue
+		}
+		tmp, err := s.TempDir("seed")
+		if err != nil {
+			return false
+		}
+		dst := filepath.Join(tmp, name)
+		// cp -a keeps links, modes and the read-only permissions as they
+		// are; the entry then moves into place in one rename.
+		if err := run(nil, "", "cp", "-a", src, dst); err != nil {
+			_ = makeWritable(tmp)
+			_ = os.RemoveAll(tmp)
+			return false
+		}
+		err = os.Rename(dst, s.Path(name))
+		_ = os.RemoveAll(tmp)
+		if err == nil {
+			s.Log("Copied %s from %s", name, seed)
+			return true
+		}
+	}
+	return false
 }

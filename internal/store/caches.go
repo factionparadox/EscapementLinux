@@ -98,6 +98,23 @@ if [ -z "$P" ] && command -v depmod >/dev/null; then
 	done
 fi
 
+# The initramfs for each kernel, made by dracut from the generation's own
+# kernel modules, ZFS and udev, so it can import the pool and mount the
+# generation ZFSBootMenu chose (root=zfs:…). It goes beside the kernel in
+# boot/, named so ZFSBootMenu pairs the two. Not host-only: the same
+# generation must boot on any machine its pool is moved to. Only inside
+# the profile, since dracut reads the system it is run on.
+if [ -z "$P" ] && command -v dracut >/dev/null; then
+	for d in /usr/lib/modules/*/; do
+		[ -f "$d/vmlinuz" ] || continue   # a kernel, not just headers
+		v=$(basename "$d")
+		rm -f "/boot/initramfs-$v.img"
+		dracut --quiet --force --no-hostonly --no-hostonly-cmdline \
+			--add zfs --omit "plymouth network" --compress zstd \
+			--kver "$v" "/boot/initramfs-$v.img" || fail "initramfs for $v"
+	done
+fi
+
 # udev's hardware database, kept under /usr so it belongs to the generation
 if [ -d "$P/usr/lib/udev/hwdb.d" ]; then
 	rm -f "$P/usr/lib/udev/hwdb.bin"

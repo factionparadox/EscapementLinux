@@ -1,4 +1,4 @@
-# Escapement itself: sys, the init and the installer, plus these recipes.
+# Escapement itself: sys, the init and the installer, plus its own source.
 #
 # It is built from the source tree this recipe sits in (local("..") is the
 # repository's top directory). Escapement's programs are Go and built
@@ -32,6 +32,7 @@ package(
         "linux-firmware",
         "zfs",
         "zfs-kmod",
+        "zfsbootmenu",
         # what sys and the installer run
         "dosfstools",    # mkfs.vfat for the EFI partition
         "gptfdisk",      # sgdisk
@@ -48,8 +49,11 @@ package(
     build = script("""
 mkdir -p "$OUT/usr/bin" "$OUT/usr/share/escapement"
 CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$OUT/usr/bin/" ./cmd/sys ./cmd/escapement-init ./cmd/escapement-install
-# The recipes travel with the system, so a running machine can build and
-# switch generations without a copy of the repository.
-cp -a recipes "$OUT/usr/share/escapement/recipes"
+# The source travels with the system (recipes included, in src/recipes,
+# which is where sys reads them from), so a running machine can build and
+# switch generations without a copy of the repository, and this recipe,
+# read from there, finds the same source and comes to the same hash.
+cp -a . "$OUT/usr/share/escapement/src"
+rm -rf "$OUT/usr/share/escapement/src/.git"
 """),
 )

@@ -61,6 +61,10 @@ type System struct {
 	Timezone string // an IANA zone, e.g. "Europe/London"
 	Keyboard string // console/XKB layout, e.g. "gb"
 	Locale   string // e.g. "en_GB.UTF-8"
+	// Live marks the live image's system: it boots from the image with
+	// no pool, starts the installer on the first console instead of a
+	// login prompt, and needs no user() (nobody logs in to it).
+	Live bool
 }
 
 // User is a person who logs in. System accounts (root, daemons) are not

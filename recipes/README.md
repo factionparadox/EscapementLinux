@@ -2,7 +2,7 @@
 
 Each `.star` file declares packages with `package(…)`. `sys` reads every
 `.star` file under `/etc/escapement/recipes` (yours, which win) and
-`/usr/share/escapement/recipes` (these, shipped with the system), folders
+`/usr/share/escapement/src/recipes` (these, shipped with the system), folders
 included, except anything in a `pending/` folder.
 
 | Where             | What                                                          |

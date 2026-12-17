@@ -86,6 +86,8 @@ func Render(c *config.Config, created time.Time) (Tree, error) {
 	fmt.Fprintf(&rc, "hostname=%s\n", shq(c.System.Hostname))
 	fmt.Fprintf(&rc, "keymap=%s\n", shq(keymap))
 	fmt.Fprintf(&rc, "power_saving=%s\n", yesNo(c.Power.Saving))
+	// live: the live image (no pool to mount; the installer on tty1)
+	fmt.Fprintf(&rc, "live=%s\n", yesNo(c.System.Live))
 	fmt.Fprintf(&rc, "dim_after=%s\n", shq(c.Power.DimAfter))
 	fmt.Fprintf(&rc, "lid=%s\n", shq(c.Power.Lid))
 	// The init needs to know whether swap is inside LUKS (and so must be

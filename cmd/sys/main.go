@@ -15,6 +15,7 @@
 //	sys gc                 remove store entries no generation uses
 //	sys hash URL           print a download's SHA-256, for writing a recipe
 //	sys cache export DIR   pack the store's entries for publishing as a cache
+//	sys iso                build the live image (from live/config.star)
 //
 // Used by the installer and the init, rarely by hand:
 //
@@ -80,6 +81,8 @@ func main() {
 		err = cmdInstall(args)
 	case "boot":
 		err = cmdBoot(args)
+	case "iso":
+		err = cmdISO(args)
 	case "help", "-h", "--help":
 		usage()
 		return
@@ -110,6 +113,8 @@ func usage() {
   gc               remove packages no generation uses
   hash URL         print a download's SHA-256, for writing a recipe
   cache export DIR pack the store for publishing as a binary cache
+  iso              build the live image that installs Escapement
+                   (--config live/config.star --out escapement.iso)
 
 Common flags: --config FILE (default /etc/escapement/config.star), --dry-run,
               --store DIR (default /store), --recipes DIRS
@@ -320,7 +325,7 @@ func cmdSwitch(args []string) error {
 	if !*dry {
 		// Packages first: if a build fails, nothing about generations has
 		// changed yet.
-		if st, err = openStore(*sf.store, "/store", cfg); err != nil {
+		if st, err = openStore(*sf.store, "/store", cfg, sf.seeds(*sf.store)); err != nil {
 			return err
 		}
 		boot, err := realise(st, plan)
@@ -458,7 +463,7 @@ func cmdInstall(args []string) error {
 	} else {
 		// The new system's store is mounted under its root during install,
 		// but will be at /store once it boots.
-		st, err := openStore(filepath.Join(*root, "store"), "/store", cfg)
+		st, err := openStore(filepath.Join(*root, "store"), "/store", cfg, sf.seeds(filepath.Join(*root, "store")))
 		if err != nil {
 			return err
 		}

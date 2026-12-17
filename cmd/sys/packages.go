@@ -15,20 +15,42 @@ import (
 )
 
 // Where recipes are read from, first match wins: your own recipes in /etc
-// override the ones that ship with the system.
-const defaultRecipes = "/etc/escapement/recipes:/usr/share/escapement/recipes"
+// override the ones that ship with the system. Those live inside the copy
+// of Escapement's source the escapement package carries, so that the
+// escapement recipe (local("..")) finds the same source on every system
+// and comes to the same hash: a system never has to rebuild sys to know
+// it is up to date.
+const defaultRecipes = "/etc/escapement/recipes:/usr/share/escapement/src/recipes"
 
 // storeFlags are the flags every command that touches packages shares.
 type storeFlags struct {
 	store   *string
 	recipes *string
+	seed    *string
 }
 
 func addStoreFlags(fs *flag.FlagSet) storeFlags {
 	return storeFlags{
 		store:   fs.String("store", "/store", "where the package store is"),
 		recipes: fs.String("recipes", defaultRecipes, "recipe directories, separated by ':'"),
+		seed:    fs.String("seed", "", "other stores to copy packages from before downloading, separated by ':' (the live image's /store)"),
 	}
+}
+
+// seeds is --seed as a list, leaving out the store itself and any that
+// don't exist (the installer always passes /store, which an installer run
+// from somewhere other than the live image may not have).
+func (f storeFlags) seeds(self string) []string {
+	var out []string
+	for _, s := range strings.Split(*f.seed, ":") {
+		if s == "" || filepath.Clean(s) == filepath.Clean(self) {
+			continue
+		}
+		if fi, err := os.Stat(s); err == nil && fi.IsDir() {
+			out = append(out, s)
+		}
+	}
+	return out
 }
 
 // packagePlan is what a generation's packages come to: every store entry it
@@ -76,13 +98,14 @@ func planPackages(cfg *config.Config, f storeFlags) (packagePlan, error) {
 
 // openStore opens the store with the config's caches, printing progress.
 // logical is where the store will be on the running system.
-func openStore(root, logical string, cfg *config.Config) (*store.Store, error) {
+func openStore(root, logical string, cfg *config.Config, seeds []string) (*store.Store, error) {
 	s, err := store.Open(root)
 	if err != nil {
 		return nil, err
 	}
 	s.Logical = logical
 	s.Caches = cfg.Storage.Caches
+	s.Seeds = seeds
 	s.Log = func(format string, args ...any) { fmt.Printf("  "+format+"\n", args...) }
 	return s, nil
 }
