@@ -559,43 +559,60 @@ func (m Model) checkYou() (int, string) {
 
 // View draws the whole screen.
 func (m Model) View() string {
+	// A column at most 112 wide, centred, using the whole height: the
+	// header at the top, the keys at the bottom, the page between, as a
+	// Swiss poster sits its type on a grid with generous margins.
 	w := m.w
-	if w > 120 {
-		w = 120
+	if w == 0 {
+		w = 100
 	}
-	if w < 60 {
-		w = 60
+	inner := min(112, w-8)
+	if inner < 56 {
+		inner = max(40, w-2)
 	}
-	pad := 3
-	inner := w - pad*2
+	left := max(1, (w-inner)/2)
 
+	// ── Header: the name, and where you are ──
 	stepN, total := m.stepNumber(), len(stepNames)
-	right := fmt.Sprintf("step %d of %d", stepN, total)
-	if m.screen >= scInstalling {
-		right = "installing"
-		if m.screen == scDone {
-			right = "finished"
-		}
+	right := fmt.Sprintf("%02d / %02d", stepN, total)
+	sub := fmt.Sprintf("step %d of %d", stepN, total)
+	switch m.screen {
+	case scInstalling, scFailed:
+		right, sub = "——", "installing"
+	case scDone:
+		right, sub = "✓", "finished"
 	}
 	if m.opt.DryRun {
-		right = "dry run · " + right
+		sub = "dry run · " + sub
 	}
-	title := "INSTALL ESCAPEMENT"
-	head := sTitle.Render(title) + strings.Repeat(" ", max(1, inner-lipgloss.Width(title)-lipgloss.Width(right))) + sMuted.Render(right)
-	line := sRule.Render(strings.Repeat("─", inner))
+	mark := sRed.Render("■") + " " + sTitle.Render("ESCAPEMENT") + "  " + sMuted.Render("Installer")
+	rightBlock := sMuted.Render(sub) + "   " + sTitle.Render(right)
+	head := mark + strings.Repeat(" ", max(1, inner-lipgloss.Width(mark)-lipgloss.Width(rightBlock))) + rightBlock
 	heavy := lipgloss.NewStyle().Foreground(ink).Render(strings.Repeat("━", inner))
 
+	// ── The page, beside the list of steps ──
 	side := m.sidebar()
-	bodyW := inner - lipgloss.Width(side) - 6
+	gap := "    "
+	divider := sRule.Render(strings.TrimRight(strings.Repeat("│\n", max(1, lipgloss.Height(side))), "\n"))
+	bodyW := min(76, inner-lipgloss.Width(side)-2*len(gap)-1)
 	body := lipgloss.NewStyle().Width(bodyW).Render(m.body(bodyW))
-	main := lipgloss.JoinHorizontal(lipgloss.Top, side, "      ", body)
+	if lipgloss.Height(body) > lipgloss.Height(side) {
+		divider = sRule.Render(strings.TrimRight(strings.Repeat("│\n", lipgloss.Height(body)), "\n"))
+	}
+	main := lipgloss.JoinHorizontal(lipgloss.Top, side, gap, divider, gap, body)
 
-	help := sMuted.Render(m.help())
+	// ── Footer: the keys, and the egg ──
+	keys := m.keys()
 	pet := sPet.Render(m.petLine())
-	foot := help + strings.Repeat(" ", max(1, inner-lipgloss.Width(help)-lipgloss.Width(pet))) + pet
+	foot := keys + strings.Repeat(" ", max(1, inner-lipgloss.Width(keys)-lipgloss.Width(pet))) + pet
+	line := sRule.Render(strings.Repeat("─", inner))
 
-	page := lipgloss.JoinVertical(lipgloss.Left, "", head, heavy, "", main, "", line, foot)
-	return lipgloss.NewStyle().PaddingLeft(pad).Render(page)
+	top := lipgloss.JoinVertical(lipgloss.Left, "", head, heavy, "", "", main)
+	bottom := lipgloss.JoinVertical(lipgloss.Left, line, foot, "")
+	// Push the footer to the bottom of the screen when there's room.
+	fill := m.h - lipgloss.Height(top) - lipgloss.Height(bottom)
+	page := top + "\n" + strings.Repeat("\n", max(1, fill)) + bottom
+	return lipgloss.NewStyle().PaddingLeft(left).Render(page)
 }
 
 // stepNumber is the 1-based page number for the header.
@@ -606,59 +623,97 @@ func (m Model) stepNumber() int {
 	return int(m.screen) + 1
 }
 
-// sidebar lists the pages: done ones muted with a tick, the current one in
-// red, later ones plain. Once installing, a seventh entry appears.
+// sidebar lists the pages as a numbered column: done ones muted with a
+// tick, the current one marked with the red square, later ones plain.
+// Once installing, a seventh entry appears.
 func (m Model) sidebar() string {
+	row := func(n int, name string, state int) string {
+		num := fmt.Sprintf("%02d", n)
+		switch state {
+		case 0: // current
+			return sRed.Render("■ ") + sTitle.Render(num+"  "+name)
+		case 1: // done
+			return sMuted.Render("  "+num+"  "+name) + " " + sMuted.Render("✓")
+		}
+		return sText.Render("  " + num + "  " + name)
+	}
 	var rows []string
 	for i, name := range stepNames {
-		label := fmt.Sprintf("%d  %s", i+1, name)
+		state := 2
 		switch {
 		case m.screen < scInstalling && i == int(m.screen):
-			rows = append(rows, sCurrent.Width(18).Render(label))
+			state = 0
 		case i < int(m.screen):
-			rows = append(rows, sMuted.Render(" "+label+"  ✓"))
-		default:
-			rows = append(rows, sText.Render(" "+label))
+			state = 1
 		}
+		rows = append(rows, row(i+1, name, state))
 	}
 	if m.screen >= scInstalling {
-		rows = append(rows, "", sCurrent.Width(18).Render("7  Install"))
+		state := 0
+		if m.screen == scDone {
+			state = 1
+		}
+		rows = append(rows, "", row(7, "Install", state))
 	}
-	return lipgloss.JoinVertical(lipgloss.Left, rows...)
+	return lipgloss.NewStyle().Width(20).Render(lipgloss.JoinVertical(lipgloss.Left, rows...))
 }
 
-// help is the footer's key list for the current page.
+// keys draws the footer's keys as small labels, each key set in a solid
+// block, as on a Rams control panel.
+func (m Model) keys() string {
+	var parts []string
+	for _, k := range m.helpKeys() {
+		if k[0] == "" {
+			parts = append(parts, sMuted.Render(k[1]))
+			continue
+		}
+		parts = append(parts, sKey.Render(k[0])+" "+sMuted.Render(k[1]))
+	}
+	return strings.Join(parts, "    ")
+}
+
+// help is the footer's keys as plain text (the tests read it).
 func (m Model) help() string {
+	var parts []string
+	for _, k := range m.helpKeys() {
+		parts = append(parts, strings.TrimSpace(k[0]+" "+k[1]))
+	}
+	return strings.Join(parts, "   ")
+}
+
+// helpKeys is the current page's keys: key, then what it does. A key of
+// "" is a note rather than a key.
+func (m Model) helpKeys() [][2]string {
 	switch m.screen {
 	case scWelcome:
-		return "enter begin   ctrl+c leave"
+		return [][2]string{{"enter", "begin"}, {"ctrl+c", "leave"}}
 	case scDisk:
 		if m.confirmErase {
-			return "y erase   n keep looking"
+			return [][2]string{{"y", "erase"}, {"n", "keep looking"}}
 		}
-		return "↑↓ move   enter choose   esc back"
+		return [][2]string{{"↑↓", "move"}, {"enter", "choose"}, {"esc", "back"}}
 	case scEncryption:
 		if !m.encAsked {
-			return "y encrypt   n don't   esc back"
+			return [][2]string{{"y", "encrypt"}, {"n", "don't"}, {"esc", "back"}}
 		}
-		return "tab next field   enter continue   esc back"
+		return [][2]string{{"tab", "next field"}, {"enter", "continue"}, {"esc", "back"}}
 	case scYou:
-		return "tab next field   enter continue   esc back"
+		return [][2]string{{"tab", "next field"}, {"enter", "continue"}, {"esc", "back"}}
 	case scCompanion:
-		return "↑↓ move   enter choose   esc back"
+		return [][2]string{{"↑↓", "move"}, {"enter", "choose"}, {"esc", "back"}}
 	case scSummary:
-		return "y install   n go back"
+		return [][2]string{{"y", "install"}, {"n", "go back"}}
 	case scInstalling:
-		return "please don't turn the computer off"
+		return [][2]string{{"", "please don't turn the computer off"}}
 	case scDone:
 		if m.opt.DryRun {
-			return "q leave"
+			return [][2]string{{"q", "leave"}}
 		}
-		return "r restart   q stay here"
+		return [][2]string{{"r", "restart"}, {"q", "stay here"}}
 	case scFailed:
-		return "r try that step again   q leave"
+		return [][2]string{{"r", "try that step again"}, {"q", "leave"}}
 	}
-	return ""
+	return nil
 }
 
 // petLine is the companion's egg speaking in the footer. It hatches on the

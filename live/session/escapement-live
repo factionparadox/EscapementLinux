@@ -1,0 +1,33 @@
+#!/bin/sh
+# escapement-live: what the live image's first console runs.
+#
+# The installer is a terminal program, but it shouldn't look like one on a
+# bare console of sixteen colours and a bitmap font. Where there's a screen
+# to draw on, it runs full screen in foot (a Wayland terminal) inside sway,
+# set in IBM Plex Mono on the desktop's titanium paper, with the one red;
+# nothing else is on screen. Where there isn't (no graphics driver), it
+# runs on the console with Terminus, a clearer console font.
+#
+# The init starts this on tty1 in place of a login shell (agetty
+# --autologin root --login-program), and again whenever it exits.
+
+# Wayland programs keep their sockets here.
+export XDG_RUNTIME_DIR=/run/user/0
+mkdir -p -m 0700 "$XDG_RUNTIME_DIR"
+
+if [ -e /dev/dri/card0 ] && command -v sway >/dev/null && command -v foot >/dev/null; then
+	# seatd gives sway the screen, keyboard and mouse.
+	seatd -g root >/dev/null 2>&1 &
+	seat=$!
+	sleep 0.5
+	LIBSEAT_BACKEND=seatd sway --config /usr/share/escapement/live/sway.conf >/tmp/escapement-sway.log 2>&1
+	status=$?
+	kill "$seat" 2>/dev/null
+	# sway ends when the installer does. If sway couldn't start at all,
+	# fall through to the console rather than leaving a blank screen.
+	[ "$status" -eq 0 ] && exit 0
+	echo "The graphical installer couldn't start (see /tmp/escapement-sway.log); using the console."
+fi
+
+setfont ter-v22b 2>/dev/null
+exec escapement-install

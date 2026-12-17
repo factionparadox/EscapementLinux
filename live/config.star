@@ -24,3 +24,8 @@ system(
 # is listed here. dracut's live module needs these to find and mount the
 # image.
 packages("device-mapper", "squashfs-tools")
+
+# The installer's screen: sway and foot to show it full screen, seatd to
+# hand them the screen, mesa to draw, IBM Plex Mono to set it in, and
+# Terminus for the console if there are no graphics.
+packages("sway", "foot", "seatd", "mesa", "ttf-ibmplex-mono-nerd", "terminus-font")

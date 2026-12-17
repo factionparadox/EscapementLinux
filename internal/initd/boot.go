@@ -286,7 +286,9 @@ func (in *Init) startLogins(live bool) {
 			// runs the installer in place of a shell.
 			args = append([]string{"--autologin", "root"}, args...)
 			if tty == "tty1" {
-				args = append([]string{"--login-program", "/usr/bin/escapement-install"}, args...)
+				// escapement-live runs the installer full screen when
+				// there are graphics, on the console when not.
+				args = append([]string{"--login-program", "/usr/bin/escapement-live"}, args...)
 			}
 		}
 		in.Add(ServiceSpec{

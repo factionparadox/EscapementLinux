@@ -54,6 +54,10 @@ CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$OUT/usr/bin/" ./cmd/sys .
 # reboot, poweroff and halt are escapement-init itself, which acts on its
 # name; dracut and other tools look for them in /usr/bin.
 for n in reboot poweroff halt; do ln -s escapement-init "$OUT/usr/bin/$n"; done
+# The live image's session: the installer full screen in sway and foot
+install -Dm755 live/session/escapement-live "$OUT/usr/bin/escapement-live"
+install -Dm644 live/session/sway.conf "$OUT/usr/share/escapement/live/sway.conf"
+install -Dm644 live/session/foot.ini "$OUT/usr/share/escapement/live/foot.ini"
 # Titanium, the icon theme (drawn by titanium-icons; each generation adds
 # tiles for its apps)
 "$OUT/usr/bin/titanium-icons" theme "$OUT/usr/share/icons/Titanium"
