@@ -37,8 +37,9 @@ type Titanium struct {
 	focusChanged  bool
 	statusChanged bool
 
-	shell *shell // the background, the bar and the minimap
-	quit  bool
+	shell  *shell // the background, the bar and the minimap
+	search search // Super+Space
+	quit   bool
 }
 
 // window is one program's window, as river reports it.
@@ -193,8 +194,16 @@ func (t *Titanium) manage() {
 		}
 	}
 
-	// Focus, and the view following it.
-	if focused := t.windows[t.plane.Focused()]; focused != nil {
+	// Focus, and the view following it. The search, while open, has the
+	// keyboard instead.
+	if debugFocus {
+		log.Printf("manage: search open %v, column %v, seats %d", t.search.open, t.search.column != nil, len(t.seats))
+	}
+	if t.search.open && t.search.column != nil {
+		for _, s := range t.seats {
+			s.s.FocusShellSurface(t.search.column.shell)
+		}
+	} else if focused := t.windows[t.plane.Focused()]; focused != nil {
 		for _, s := range t.seats {
 			s.s.FocusWindow(focused.w)
 		}
@@ -237,6 +246,7 @@ func (t *Titanium) render() {
 		}
 		t.shell.update(t, t.statusChanged)
 		t.statusChanged = false
+		t.placeSearch()
 	}
 	t.wm.RenderFinish()
 }

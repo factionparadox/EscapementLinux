@@ -25,6 +25,9 @@ func TestAddFillsBesideFocus(t *testing.T) {
 	// Focus back on 1, and the next window takes the first gap after it.
 	p.Remove(2)
 	p.Focus(1)
+	if p.NextFree().Name() != "B1" {
+		t.Errorf("NextFree says %s, want B1", p.NextFree().Name())
+	}
 	if c := p.Add(5); c.Name() != "B1" {
 		t.Errorf("new window went to %s, want the gap at B1", c.Name())
 	}

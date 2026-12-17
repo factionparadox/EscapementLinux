@@ -32,6 +32,7 @@ const (
 	keyL      = 0x6c
 	keyQ      = 0x71
 	keyEsc    = 0xff1b
+	keySpace  = 0x20
 )
 
 // binding is one key combination and what it does. Actions run inside a
@@ -46,6 +47,13 @@ type binding struct {
 var keyBindings = []binding{
 	{modSuper, keyReturn, func(t *Titanium) { spawn("crystal") }},
 	{modSuper, keyQ, func(t *Titanium) { t.closeFocused() }},
+	{modSuper, keySpace, func(t *Titanium) {
+		if t.search.open {
+			t.closeSearch()
+		} else {
+			t.openSearch()
+		}
+	}},
 	{modSuper | modShift, keyEsc, func(t *Titanium) { t.wm.ExitSession() }},
 
 	{modSuper, keyLeft, moveFocus(plane.Left)},

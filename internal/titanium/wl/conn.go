@@ -160,6 +160,9 @@ func (ctx *Context) dispatchBuffered() error {
 			// protocol allows these in flight, so they're dropped.
 			continue
 		}
+		if debug {
+			debugMsg("<-", obj, sender, opcode, size)
+		}
 		d, ok := obj.(Dispatcher)
 		if !ok {
 			return fmt.Errorf("object %d can't receive events", sender)
@@ -188,8 +191,21 @@ func takesFd(obj Proxy, opcode uint32) bool {
 	return ok && f.EventTakesFd(opcode)
 }
 
+// debug, from $TITANIUM_WAYLAND_DEBUG, logs every message both ways (as
+// $WAYLAND_DEBUG does for libwayland's clients), for finding which one a
+// compositor objects to.
+var debug = os.Getenv("TITANIUM_WAYLAND_DEBUG") != ""
+
+func debugMsg(dir string, obj Proxy, id, opcode uint32, n int) {
+	fmt.Fprintf(os.Stderr, "wl %s %T#%d.%d (%d bytes)\n", dir, obj, id, opcode, n)
+}
+
 // WriteMsg sends a request, with file descriptors in oob if it has any.
 func (ctx *Context) WriteMsg(b []byte, oob []byte) error {
+	if debug && len(b) >= 8 {
+		id := Uint32(b[0:4])
+		debugMsg("->", ctx.objects[id], id, Uint32(b[4:8])&0xffff, len(b))
+	}
 	n, oobn, err := ctx.conn.WriteMsgUnix(b, oob, nil)
 	if err != nil {
 		return err

@@ -43,6 +43,11 @@ func main() {
 	if err != nil {
 		log.Fatalf("can't reach river: %v", err)
 	}
+	// A protocol error ends the connection; say what river objected to,
+	// rather than only that the connection closed.
+	display.SetErrorHandler(func(e wl.DisplayErrorEvent) {
+		log.Fatalf("river refused a request: object %T#%d, error %d: %s", e.ObjectId, e.ObjectId.ID(), e.Code, e.Message)
+	})
 	t := newTitanium(display, cfg, fonts)
 	if err := t.bindGlobals(); err != nil {
 		log.Fatal(err)
@@ -74,6 +79,13 @@ func (t *Titanium) bindGlobals() error {
 			t.wm = river.NewWindowManager(ctx)
 			reg.Bind(e.Name, e.Interface, min(e.Version, 3), t.wm)
 			t.listen()
+		case "wl_seat":
+			// The keyboard, for typing into the search. (river's seats,
+			// below, are for focus and bindings; this is the same seat
+			// as programs see it.)
+			seat := wl.NewSeat(ctx)
+			reg.Bind(e.Name, e.Interface, min(e.Version, 5), seat)
+			t.watchSeat(seat)
 		case "river_xkb_bindings_v1":
 			t.xkb = river.NewXkbBindings(ctx)
 			reg.Bind(e.Name, e.Interface, min(e.Version, 1), t.xkb)

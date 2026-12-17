@@ -217,3 +217,118 @@ func TitleBar(w int, scale float64, f *Fonts, focused bool, title, where string)
 	}
 	return c
 }
+
+// ── Search ──────────────────────────────────────────────────────────────
+
+// MarkRed is the darker red that marks the matched part of a result (the
+// board's #A8140E), readable as text where the bright red is a fill.
+var MarkRed = rgb(0xA8, 0x14, 0x0E)
+
+// SearchRow is one result: its text, which bytes of it matched (Start ==
+// End for none), and the note on the right ("Settings", "Window at D3").
+type SearchRow struct {
+	Text       string
+	Start, End int
+	Note       string
+}
+
+// SearchSection is a titled group of results ("Apps", "On the plane").
+type SearchSection struct {
+	Title string
+	Rows  []SearchRow
+}
+
+// SearchState is what the search column shows. Selected counts rows
+// across all sections; the selected row is drawn as the board's red bar,
+// with SelectedNote (say, "Open at D3 · Enter") on its right.
+type SearchState struct {
+	Query        string
+	Count        string
+	Sections     []SearchSection
+	Selected     int
+	SelectedNote string
+}
+
+// SearchWidth is the search column's width; it runs the screen's height.
+const SearchWidth = 640
+
+// Search draws the search column, h tall.
+func Search(h int, scale float64, f *Fonts, st SearchState) *Canvas {
+	c := NewCanvas(SearchWidth, h, scale, f)
+	c.Rect(0, 0, SearchWidth, float64(h), Cellbg)
+	c.Rect(SearchWidth-1, 0, 1, float64(h), Rule)
+
+	const left, right = 56.0, SearchWidth - 56.0
+	y := 48.0
+	c.Text(left, y+12, "SEARCH EVERYTHING", true, 12, Muted)
+	y += 20
+
+	// The query, large, on a heavy rule; a block cursor after it.
+	qy := y + 48
+	q := st.Query
+	qw := 0.0
+	if q != "" {
+		qw = c.Text(left, qy, c.Fit(q, true, 48, right-left-120), true, 48, Ink)
+	}
+	c.Rect(left+qw+4, qy-38, 4, 44, Red)
+	if st.Count != "" {
+		c.Text(right-c.Measure(st.Count, false, 13), qy, st.Count, false, 13, Muted)
+	}
+	y = qy + 8
+	c.Rect(left, y, right-left, 3, Ink)
+	y += 3 + 32
+
+	row := 0
+	for _, sec := range st.Sections {
+		if len(sec.Rows) == 0 {
+			continue
+		}
+		if y > float64(h)-120 {
+			break // no room for more; the best are already shown
+		}
+		c.Text(left, y+12, strings.ToUpper(sec.Title), true, 12, Muted)
+		y += 12 + 6
+		for _, r := range sec.Rows {
+			if y > float64(h)-80 {
+				break
+			}
+			if row == st.Selected {
+				// The chosen result: a red bar across the column's
+				// width (12px past the text either side), name large.
+				c.Rect(left-12, y, right-left+24, 48, Red)
+				note := st.SelectedNote
+				nw := c.Measure(note, false, 13)
+				c.Text(left, y+34, c.Fit(r.Text, true, 28, right-left-nw-24), true, 28, White)
+				c.Text(right-nw, y+30, note, false, 13, White)
+				y += 48 + 6
+			} else {
+				marked(c, left, y+26, c.Fit(r.Text, false, 20, right-left-160), r.Start, r.End, 20)
+				c.Text(right-c.Measure(r.Note, false, 13), y+24, r.Note, false, 13, Muted)
+				y += 34 + 6
+			}
+			row++
+		}
+		y += 26
+	}
+
+	// Keys, along the foot of the column.
+	c.Rect(left, float64(h)-64, right-left, 1, Rule)
+	x := left
+	for _, k := range [][2]string{{"Enter", "open"}, {"↑↓", "choose"}, {"Esc", "close"}} {
+		x += c.Text(x, float64(h)-36, k[0], true, 13, Ink) + 6
+		x += c.Text(x, float64(h)-36, k[1], false, 13, Ink) + 24
+	}
+	return c
+}
+
+// marked draws text with bytes [start, end) in bold dark red, the way the
+// board marks what matched.
+func marked(c *Canvas, x, y float64, s string, start, end int, px float64) {
+	if start < 0 || end > len(s) || start >= end {
+		c.Text(x, y, s, false, px, Ink)
+		return
+	}
+	x += c.Text(x, y, s[:start], false, px, Ink)
+	x += c.Text(x, y, s[start:end], true, px, MarkRed)
+	c.Text(x, y, s[end:], false, px, Ink)
+}

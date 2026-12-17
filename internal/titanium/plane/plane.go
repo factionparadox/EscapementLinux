@@ -69,6 +69,20 @@ func (p *Plane) Add(id uint32) Cell {
 	}
 }
 
+// NextFree is the cell Add would put a new window in now, so the search
+// can say where an app will open ("Open at D3").
+func (p *Plane) NextFree() Cell {
+	start := 0
+	if c, ok := p.cell[p.focus]; ok {
+		start = p.index(c) + 1
+	}
+	for i := start; ; i++ {
+		if c := p.cellAt(i); p.at[c] == 0 {
+			return c
+		}
+	}
+}
+
 // Remove takes a window off the plane. If it had focus, focus goes to its
 // nearest neighbour, so closing a window leaves you somewhere nearby.
 func (p *Plane) Remove(id uint32) {

@@ -48,3 +48,14 @@ func TestDrawBoard(t *testing.T) {
 		t.Error("AppName")
 	}
 }
+
+// The board's search, as far as the first version goes (apps and windows).
+func TestDrawSearch(t *testing.T) {
+	f := fontsForTest(t)
+	s := Search(960, 1, f, SearchState{Query: "fire", Count: "3 results", SelectedNote: "Open at D3 · Enter",
+		Sections: []SearchSection{
+			{"Apps", []SearchRow{{"Firefox", 0, 4, ""}, {"Firewall settings", 0, 4, "Settings"}}},
+			{"On the plane", []SearchRow{{"Firefox — Release notes", 0, 4, "Window at D3"}}},
+		}})
+	save(t, "search", s)
+}
