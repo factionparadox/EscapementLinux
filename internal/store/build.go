@@ -52,7 +52,27 @@ func (s *Store) Realise(order []recipe.Resolved) (map[string]string, error) {
 				return err
 			}
 		}
-		return s.Build(r, paths)
+		// What its build root is made of: its deps and everything they
+		// need to run, all in the store by now.
+		seen := map[string]bool{}
+		var collect func(n string)
+		collect = func(n string) {
+			if seen[n] {
+				return
+			}
+			seen[n] = true
+			for _, m := range byName[n].Recipe.Needs {
+				collect(m)
+			}
+		}
+		for _, d := range r.Recipe.Deps {
+			collect(d)
+		}
+		var root []string
+		for n := range seen {
+			root = append(root, paths[n])
+		}
+		return s.Build(r, paths, root)
 	}
 	runnable := map[string]bool{}
 	ensureRunnable = func(name string) error {
@@ -89,15 +109,22 @@ func (s *Store) Realise(order []recipe.Resolved) (map[string]string, error) {
 // unpacked into src/, the recipe's script runs there, and whatever it
 // installs into $OUT becomes the store entry. The script's output goes to
 // /store/.logs/<name>.log, which is pointed to if the build fails.
-func (s *Store) Build(r recipe.Resolved, depEntries map[string]string) (err error) {
+//
+// A recipe that wants a build root (a PKGBUILD) is built inside a jail
+// made from root, the store entries of its deps and everything they need
+// to run: that is its whole system while it builds, with the network cut
+// off. Nothing from the machine is used, so the same recipe builds the
+// same way on any machine that can run sys.
+func (s *Store) Build(r recipe.Resolved, depEntries map[string]string, root []string) (err error) {
 	rec := r.Recipe
 	// Some build scripts were written to run inside the system being built
 	// for, and reach outside $OUT (an AUR PKGBUILD may, and Platinum's
 	// glibc moved gcc's own headers about). Run on someone's working
 	// machine, that would change their machine. So those only build inside
 	// a build root.
-	if rec.BuildRoot && !s.OutsideBuildRoot && !InBuildRoot() {
-		return fmt.Errorf("%s's build script expects to run inside the system it builds for and could change the machine it runs on, so it only builds inside an Escapement build root", rec.Name)
+	jailed := rec.BuildRoot && !s.OutsideBuildRoot && !InBuildRoot()
+	if jailed && !CanJail() {
+		return fmt.Errorf("%s's build script expects to run inside the system it builds for, so it builds in an Escapement build root, and making one needs root", rec.Name)
 	}
 	if rec.Kind == recipe.KindBinary {
 		s.Log("Getting %s %s", rec.Name, rec.Version)
@@ -196,12 +223,17 @@ func (s *Store) Build(r recipe.Resolved, depEntries map[string]string) (err erro
 	if rec.Kind != recipe.KindLocal && os.Geteuid() == 0 && haveTool("unshare") {
 		argv = append([]string{"unshare", "--net", "--"}, argv...)
 	}
-	cmd := exec.Command(argv[0], argv[1:]...)
-	cmd.Dir = dir
-	cmd.Env = env
-	cmd.Stdout = logf
-	cmd.Stderr = logf
-	if err := cmd.Run(); err != nil {
+	if jailed {
+		err = s.buildJailed(r, root, src, out, work, dir, logf)
+	} else {
+		cmd := exec.Command(argv[0], argv[1:]...)
+		cmd.Dir = dir
+		cmd.Env = env
+		cmd.Stdout = logf
+		cmd.Stderr = logf
+		err = cmd.Run()
+	}
+	if err != nil {
 		return fmt.Errorf("%s didn't build (%v). The end of %s:\n%s", rec.Name, err, logPath, tail(logPath, 15))
 	}
 
@@ -219,6 +251,43 @@ func (s *Store) Build(r recipe.Resolved, depEntries map[string]string) (err erro
 		Name: rec.Name, Version: rec.Version, Hash: r.Hash, Kind: rec.Kind,
 		From: from, Deps: deps, Made: time.Now().UTC(),
 	})
+}
+
+// buildJailed runs a recipe's script in its build root. Every path it is
+// given (the sources, $OUT, the scratch folder) is inside the store, which
+// the jail has at its logical path, so they are only renamed, not copied.
+func (s *Store) buildJailed(r recipe.Resolved, root []string, src, out, work, dir string, logf *os.File) error {
+	rec := r.Recipe
+	s.Log("  (in a build root of %d packages)", len(root))
+	profile, err := s.Profile(root, nil)
+	if err != nil {
+		return fmt.Errorf("making its build root: %w", err)
+	}
+	shell := "/usr/bin/sh"
+	if rec.Shell == "bash" {
+		shell = "/usr/bin/bash"
+	}
+	env := []string{
+		"OUT=" + s.InJail(out),
+		"SRC=" + s.InJail(src),
+		"PREFIX=/usr",
+		fmt.Sprintf("JOBS=%d", runtime.NumCPU()),
+		"PATH=/usr/local/bin:/usr/bin:/usr/sbin",
+		"HOME=" + s.InJail(work),
+		"TMPDIR=" + s.InJail(work),
+		"LANG=C.UTF-8",
+		"SOURCE_DATE_EPOCH=315532800",
+		"name=" + rec.Name,
+		"version=" + rec.Version,
+		fmt.Sprintf("release=%d", rec.Release),
+		"USE=" + strings.Join(r.Use, " "),
+	}
+	return s.RunJailed(Jail{
+		Profile: s.LogicalPath(profile),
+		Env:     env,
+		Dir:     s.InJail(dir),
+		Marker:  true,
+	}, []string{shell, "-e", "-c", rec.Script}, logf, logf)
 }
 
 // BuildRootMarker is the file that marks an Escapement build root: a

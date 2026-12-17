@@ -417,10 +417,13 @@ package() {
 	}
 }
 
-// Without a build root, a PKGBUILD recipe refuses to build.
+// Where no build root can be made (not root), a PKGBUILD recipe refuses
+// to build rather than running on the machine. (As root it builds in a
+// build root; tools/ and the end-to-end tests cover that, since it needs
+// real packages to make one from.)
 func TestPkgbuildNeedsBuildRoot(t *testing.T) {
-	if InBuildRoot() {
-		t.Skip("running inside a build root")
+	if InBuildRoot() || CanJail() {
+		t.Skip("this machine can make build roots")
 	}
 	f := newFixture(t)
 	f.files["t-1.tar.gz"] = tarball(t, "t-1", map[string]string{"a": "a"})

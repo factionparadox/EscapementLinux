@@ -3,6 +3,7 @@ package store
 import (
 	"bytes"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -113,19 +114,12 @@ true
 // in a profile being built at dir (a scratch directory inside the store).
 // It returns a line for each thing that went wrong.
 //
-// When running as root, and the profile has a shell, the script runs
-// inside the profile itself: in a private mount namespace, a scratch root
-// is made whose /usr is the profile's usr (and /bin, /lib and /lib64 point
-// into it, as on the running system), with the store bound onto its
-// logical path so the profile's links resolve, and the script is chrooted
-// into it. The tools then run with the generation's own libraries, not the
-// machine's (an Escapement install from a live USB of another distribution
-// would otherwise mix the two), and write paths exactly as the running
-// system will see them. Nobody else sees those mounts, and they go when
-// the script ends.
-//
-// Otherwise (tests, or a profile with no shell) the script runs on the
-// machine with $P pointing at the profile.
+// Where it can (as root, with a shell in the profile), the script runs in
+// a jail made from the profile itself (see jail.go): the tools run with
+// the generation's own libraries, not the machine's, and write paths
+// exactly as the running system will see them. Otherwise (tests, or a
+// profile with no shell) it runs on the machine with $P pointing at the
+// profile.
 func (s *Store) buildCaches(dir string, hooks []Hook) []string {
 	profile := dir
 	script := cacheScript
@@ -135,69 +129,39 @@ func (s *Store) buildCaches(dir string, hooks []Hook) []string {
 		script += fmt.Sprintf("\n# post_install from %s\n( %s\n) || fail %q\n", h.Package, h.Script, h.Package+"'s post_install")
 	}
 
-	logical := s.Logical
-	if logical == "" {
-		logical = s.Root
-	}
 	_, shErr := os.Lstat(filepath.Join(dir, "usr", "bin", "sh"))
-	inside := os.Geteuid() == 0 && haveTool("unshare") && haveTool("chroot") && shErr == nil
-
-	argv := []string{"sh", "-c", script}
-	env := []string{"P=" + profile, "PROFILE=" + profile}
+	var errs bytes.Buffer
 	switch {
-	case inside:
-		rel, err := filepath.Rel(s.Root, dir)
+	case CanJail() && shErr == nil:
+		// Inside the profile, the profile is / and every path is already
+		// right, so P is empty.
+		err := s.RunJailed(Jail{
+			Profile: s.InJail(dir),
+			Env:     []string{"P=", "PROFILE=/", "PATH=/usr/bin", "TMPDIR=/tmp", "HOME=/root", "LANG=C.UTF-8"},
+		}, []string{"/usr/bin/sh", "-c", script}, io.Discard, &errs)
 		if err != nil {
-			return []string{err.Error()}
+			return []string{fmt.Sprintf("caches: %v %s", err, strings.TrimSpace(errs.String()))}
 		}
-		// The scratch root lives in the store's own scratch space and is
-		// removed afterwards (by Profile, with the rest of .tmp's stale
-		// entries, if this is interrupted).
-		jail, err := s.TempDir("caches-root")
-		if err != nil {
-			return []string{err.Error()}
-		}
-		defer os.RemoveAll(jail)
-		usr := filepath.Join(logical, rel, "usr")
-		argv = []string{"unshare", "--mount", "--", "sh", "-c", `set -e
-mount --make-rprivate /
-J="$JAIL"
-mkdir -p "$J$LOGICAL" "$J/tmp" "$J/dev" "$J/proc"
-mount --bind "$ROOT" "$J$LOGICAL"
-mount --bind /dev "$J/dev"
-mount -t proc proc "$J/proc"
-ln -s "$USRDIR" "$J/usr"
-for d in bin sbin; do ln -s usr/bin "$J/$d"; done
-for d in lib lib64; do ln -s usr/lib "$J/$d"; done
-exec chroot "$J" /usr/bin/sh -c "$SCRIPT"`}
-		// Inside, the profile is / and every path is already right.
-		env = []string{"P=", "PROFILE=/", "JAIL=" + jail, "USRDIR=" + usr, "PATH=/usr/bin:/usr/sbin"}
+		return cacheFailures(errs.String())
 	case s.Logical != "" && s.Logical != s.Root:
-		if os.Geteuid() != 0 || !haveTool("unshare") {
-			return []string{"caches not built: the store isn't at " + s.Logical + " and this isn't root, so the profile's links can't be followed"}
-		}
-		rel, err := filepath.Rel(s.Root, dir)
-		if err != nil {
-			return []string{err.Error()}
-		}
-		profile = filepath.Join(s.Logical, rel)
-		env = []string{"P=" + profile, "PROFILE=" + profile}
-		// --make-rprivate stops the bind mount leaking back out to the
-		// rest of the system; mkdir -p covers an installer host with no
-		// /store of its own.
-		argv = []string{"unshare", "--mount", "--", "sh", "-c",
-			`mount --make-rprivate / && mkdir -p "$LOGICAL" && mount --bind "$ROOT" "$LOGICAL" && exec sh -c "$SCRIPT"`}
+		return []string{"caches not built: the store isn't at " + s.Logical + " and this machine can't make a jail to follow the profile's links"}
 	}
 
-	cmd := exec.Command(argv[0], argv[1:]...)
-	cmd.Env = append(os.Environ(), append(env, "ROOT="+s.Root, "LOGICAL="+logical, "SCRIPT="+script)...)
-	var errs bytes.Buffer
+	// On the machine itself (tests, or a profile with no shell), with P
+	// pointing at the profile.
+	cmd := exec.Command("sh", "-c", script)
+	cmd.Env = append(os.Environ(), "P="+profile, "PROFILE="+profile)
 	cmd.Stderr = &errs
 	if err := cmd.Run(); err != nil {
 		return []string{fmt.Sprintf("caches: %v %s", err, strings.TrimSpace(errs.String()))}
 	}
+	return cacheFailures(errs.String())
+}
+
+// cacheFailures picks the "cache: …" lines out of the script's errors.
+func cacheFailures(errs string) []string {
 	var out []string
-	for _, line := range strings.Split(errs.String(), "\n") {
+	for _, line := range strings.Split(errs, "\n") {
 		if strings.HasPrefix(line, "cache: ") {
 			out = append(out, strings.TrimPrefix(line, "cache: ")+" failed")
 		}
