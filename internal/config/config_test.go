@@ -45,7 +45,7 @@ func TestReadsInstallerOutput(t *testing.T) {
 	if c.Companion.Model != "companion-8b" || !c.Companion.Enable {
 		t.Errorf("companion = %+v", c.Companion)
 	}
-	if c.Desktop.Plane.RowWidth != 4 || c.Desktop.Look.Accent != "#E2231A" {
+	if c.Desktop.Plane.RowWidth != 5 || c.Desktop.Plane.Gap != 40 || c.Desktop.Look.Accent != "#E2231A" {
 		t.Errorf("desktop = %+v", c.Desktop)
 	}
 }
