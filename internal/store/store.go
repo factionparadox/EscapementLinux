@@ -49,6 +49,11 @@ type Store struct {
 	// Log receives progress lines for the person: what is being fetched or
 	// built. Build output itself goes to a log file per package.
 	Log func(format string, args ...any)
+	// Progress, if set, is told every second while a package builds: how
+	// long it has taken so far, and the last line of its log, so a build
+	// that takes an hour (the kernel) doesn't look stuck. It's told once
+	// more with a zero duration when the build ends, to clear the line.
+	Progress func(elapsed time.Duration, last string)
 
 	// Seeds are other stores (the live image's /store) whose entries are
 	// copied rather than downloaded or built. An entry's name is its hash,

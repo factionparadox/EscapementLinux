@@ -7,6 +7,9 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
+
+	"golang.org/x/term"
 
 	"github.com/factionparadox/EscapementLinux/internal/config"
 	"github.com/factionparadox/EscapementLinux/internal/generation"
@@ -138,7 +141,42 @@ func openStore(root, logical string, cfg *config.Config, seeds []string) (*store
 	s.Caches = cfg.Storage.Caches
 	s.Seeds = seeds
 	s.Log = func(format string, args ...any) { fmt.Printf("  "+format+"\n", args...) }
+	// At a terminal, a build shows a line that changes as it goes: how
+	// long so far, and what it's doing now (the last line of its log).
+	if fd := int(os.Stdout.Fd()); term.IsTerminal(fd) {
+		s.Progress = func(elapsed time.Duration, last string) {
+			if elapsed == 0 {
+				fmt.Print("\r\x1b[K") // finished: clear the line
+				return
+			}
+			width := 80
+			if w, _, err := term.GetSize(fd); err == nil && w > 20 {
+				width = w
+			}
+			clock := fmt.Sprintf("    %d:%02d  ", int(elapsed.Minutes()), int(elapsed.Seconds())%60)
+			fmt.Print("\r\x1b[K" + clock + fitLine(last, width-len(clock)-1))
+		}
+	}
 	return s, nil
+}
+
+// fitLine makes a log line safe to show on one terminal line of at most n
+// characters: control characters (colours, carriage returns) out, and cut
+// short with … if need be.
+func fitLine(s string, n int) string {
+	r := []rune(strings.Map(func(c rune) rune {
+		if c < 0x20 || c == 0x7f {
+			return -1
+		}
+		return c
+	}, s))
+	if n < 2 {
+		return ""
+	}
+	if len(r) > n {
+		r = append(r[:n-1], '…')
+	}
+	return string(r)
 }
 
 // realise fetches or builds every package in the plan and makes its

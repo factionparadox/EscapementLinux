@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"os/exec"
@@ -223,6 +224,7 @@ func (s *Store) Build(r recipe.Resolved, depEntries map[string]string, root []st
 	if rec.Kind != recipe.KindLocal && os.Geteuid() == 0 && haveTool("unshare") {
 		argv = append([]string{"unshare", "--net", "--"}, argv...)
 	}
+	stopWatching := s.watchBuild(logPath)
 	if jailed {
 		err = s.buildJailed(r, root, src, out, work, dir, logf)
 	} else {
@@ -233,6 +235,7 @@ func (s *Store) Build(r recipe.Resolved, depEntries map[string]string, root []st
 		cmd.Stderr = logf
 		err = cmd.Run()
 	}
+	stopWatching()
 	if err != nil {
 		return fmt.Errorf("%s didn't build (%v). The end of %s:\n%s", rec.Name, err, logPath, tail(logPath, 15))
 	}
@@ -555,4 +558,55 @@ func copyLocal(from, to string) error {
 		}
 		return nil // sockets, devices: not source
 	})
+}
+
+// watchBuild tells s.Progress, every second until the returned function
+// is called, how long the build has been going and the last line of its
+// log. It does nothing if no one is listening.
+func (s *Store) watchBuild(logPath string) (stop func()) {
+	if s.Progress == nil {
+		return func() {}
+	}
+	done := make(chan struct{})
+	finished := make(chan struct{})
+	start := time.Now()
+	go func() {
+		defer close(finished)
+		t := time.NewTicker(time.Second)
+		defer t.Stop()
+		for {
+			select {
+			case <-done:
+				return
+			case <-t.C:
+				s.Progress(time.Since(start), lastLine(logPath))
+			}
+		}
+	}()
+	return func() {
+		close(done)
+		<-finished
+		s.Progress(0, "")
+	}
+}
+
+// lastLine is the last non-empty line of a file, read from its end.
+func lastLine(path string) string {
+	f, err := os.Open(path)
+	if err != nil {
+		return ""
+	}
+	defer f.Close()
+	const back = 4096
+	fi, err := f.Stat()
+	if err != nil {
+		return ""
+	}
+	off := max(0, fi.Size()-back)
+	buf := make([]byte, fi.Size()-off)
+	if _, err := f.ReadAt(buf, off); err != nil && err != io.EOF {
+		return ""
+	}
+	lines := strings.Split(strings.TrimRight(string(buf), "\n "), "\n")
+	return strings.TrimSpace(lines[len(lines)-1])
 }
