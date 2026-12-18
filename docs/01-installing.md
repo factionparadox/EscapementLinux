@@ -17,7 +17,10 @@ network is only for adding things afterwards.
 
 There are no ready-made images to download yet, so the image is built
 from the source with `wind iso`, on any Linux machine with Go and git
-installed (it needs root, for the sealed rooms packages are built in):
+installed (it needs root, for the sealed rooms packages are built in).
+Go comes from your distribution: `sudo pacman -S go` on Arch and its
+relatives, `sudo dnf install golang` on Fedora. Any Go from 1.21 on will
+do; it fetches the version Escapement needs by itself.
 
 ```
 git clone https://github.com/factionparadox/EscapementLinux
