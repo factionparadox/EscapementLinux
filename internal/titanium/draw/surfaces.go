@@ -460,7 +460,7 @@ func Lock(w, h int, scale float64, f *Fonts, st LockState) *Canvas {
 		dot := max(4, float64(int(8*k)))
 		c.Pet(px, py, dot, st.Pet)
 		ty := py + PetSize(dot) + 16 + 16
-		c.PixelText(px, ty, "Zz… "+st.PetName+" is asleep.", 16, LCDInk)
+		c.PixelText(px, ty, "Zz… "+st.PetName+" is asleep.", 16, Ink) // on the ground, not the LCD: the ground's ink
 		for i, line := range c.Wrap("Your companion naps while the screen is locked. It'll wake when you come back.", false, 14, 300, 3) {
 			c.Text(px, ty+16+22+float64(i)*22, line, false, 14, Muted)
 		}

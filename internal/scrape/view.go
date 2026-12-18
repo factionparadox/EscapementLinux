@@ -302,6 +302,11 @@ func drawFoot(c *draw.Canvas, x0, H, listW float64, f Footer) {
 	case f.Prompt != "":
 		w := c.Text(x0, base, f.Prompt, true, 14, draw.Ink)
 		fx, fw := x0+w+12, listW-w-12-200
+		if fw < 220 {
+			// Narrow (half a screen): the box gets the room, and Enter
+			// and Esc go without saying.
+			fw, f.Keys = listW-w-12, nil
+		}
 		c.Rect(fx, base-20, fw, 30, draw.Rule)
 		c.Rect(fx+1, base-19, fw-2, 28, draw.Field)
 		runes := []rune(f.Text)
