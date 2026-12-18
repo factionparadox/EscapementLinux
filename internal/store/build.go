@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -153,7 +154,7 @@ func (s *Store) Build(r recipe.Resolved, depEntries map[string]string, root []st
 	switch rec.Kind {
 	case recipe.KindLocal:
 		from = rec.Dir
-		if err := run(nil, "", "cp", "-a", rec.Dir+"/.", src); err != nil {
+		if err := copyLocal(rec.Dir, src); err != nil {
 			return fmt.Errorf("%s: copying %s: %w", rec.Name, rec.Dir, err)
 		}
 	case recipe.KindSource:
@@ -510,4 +511,48 @@ func (s *Store) FromSeed(name string) bool {
 		}
 	}
 	return false
+}
+
+// copyLocal copies a local("…") source for building: files with their
+// permissions, folders and links, leaving out what isn't source, exactly
+// as its fingerprint does (recipe.IgnoreFor): .git, and what .gitignore
+// lists, such as a live image built in the folder.
+func copyLocal(from, to string) error {
+	skip := recipe.IgnoreFor(from)
+	return filepath.WalkDir(from, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(from, p)
+		if rel == "." {
+			return nil
+		}
+		if skip(rel, d.IsDir()) {
+			if d.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		dst := filepath.Join(to, rel)
+		info, err := d.Info()
+		if err != nil {
+			return err
+		}
+		switch {
+		case d.IsDir():
+			return os.MkdirAll(dst, info.Mode().Perm()|0o700)
+		case info.Mode()&fs.ModeSymlink != 0:
+			target, err := os.Readlink(p)
+			if err != nil {
+				return err
+			}
+			return os.Symlink(target, dst)
+		case info.Mode().IsRegular():
+			if err := copyFile(p, dst); err != nil {
+				return err
+			}
+			return os.Chmod(dst, info.Mode().Perm())
+		}
+		return nil // sockets, devices: not source
+	})
 }

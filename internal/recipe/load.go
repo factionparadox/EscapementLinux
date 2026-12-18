@@ -323,17 +323,23 @@ func (l *loader) pkg(t *starlark.Thread, b *starlark.Builtin, args starlark.Tupl
 }
 
 // HashDir hashes a directory's contents (names, modes and bytes, in sorted
-// order), skipping .git so that commits alone don't count as changes.
+// order), leaving out what isn't source (ignore.go): .git, so that commits
+// alone don't count as changes, and what .gitignore lists, such as the
+// image a build left in the folder.
 func HashDir(dir string) (string, error) {
 	h := sha256.New()
+	skip := IgnoreFor(dir)
 	err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
-		if d.IsDir() && d.Name() == ".git" {
-			return filepath.SkipDir
-		}
 		rel, _ := filepath.Rel(dir, p)
+		if rel != "." && skip(rel, d.IsDir()) {
+			if d.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
+		}
 		info, err := d.Info()
 		if err != nil {
 			return err

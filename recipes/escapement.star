@@ -86,6 +86,12 @@ package(
     ],
     essential = True,
     build = script("""
+# Go stamps programs with the source's git state by running git on it.
+# The source here is a copy of someone's checkout, built as root, and git
+# refuses a repository owned by another user, so the stamp would fail the
+# build; and a stamp would make the same source build differently on
+# different machines. So: none.
+export GOFLAGS=-buildvcs=false
 mkdir -p "$OUT/usr/bin" "$OUT/usr/share/escapement"
 CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$OUT/usr/bin/" ./cmd/wind ./cmd/lark-init ./cmd/escapement-install ./cmd/titanium-icons ./cmd/titanium ./cmd/titanium-lock ./cmd/scrape ./tools/aur2star
 # reboot, poweroff and halt are lark-init itself, which acts on its
