@@ -50,6 +50,8 @@ const (
 	scCompanion
 	scConfig  // "Your config.star" (learn.go)
 	scHaveAGo // "Have a go" (learn.go)
+	scGoLesson
+	scGoHaveAGo
 	scSummary
 	scInstalling
 	scDone
@@ -58,7 +60,7 @@ const (
 
 // stepNames label the question pages in the sidebar. Installing, Done and
 // Failed aren't questions, so they share a last "Install" entry.
-var stepNames = []string{"Welcome", "Language", "Network", "Disk", "Encryption", "You", "Companion", "Your config", "Have a go", "Summary"}
+var stepNames = []string{"Welcome", "Language", "Network", "Disk", "Encryption", "You", "Companion", "Your config", "Have a go", "A little Go", "Go: have a go", "Summary"}
 
 // Fields on the "You" page, in the order tab moves through them.
 const (
@@ -143,8 +145,9 @@ type Model struct {
 	// Companion page: 0 = no companion; i > 0 = CompanionModels[i-1].
 	compIdx int
 
-	// "Have a go" page (learn.go).
-	goTry goState
+	// "Have a go" and the Go pages (learn.go).
+	goTry    goState
+	goLesson goLessonState
 
 	// Install progress.
 	steps   []install.Step // the plan, built when y is pressed on the summary
@@ -214,6 +217,7 @@ func New(opt Options) Model {
 	m.c.Companion = true
 	rec := install.DefaultVoice(opt.RAMGB)
 	m.goTry.input = newGoInput()
+	m.goLesson.input = newGoLessonInput()
 	m.compIdx = 1 // no voice, but a companion
 	for i, cm := range install.CompanionModels {
 		if cm.ID == rec {
@@ -457,6 +461,15 @@ func (m Model) key(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case scHaveAGo:
 		return m.haveAGoKey(k)
 
+	case scGoLesson:
+		if key == "enter" {
+			m.screen = scGoHaveAGo
+			return m, m.goLesson.input.Focus()
+		}
+
+	case scGoHaveAGo:
+		return m.goLessonKey(k)
+
 	case scSummary:
 		switch key {
 		case "y", "Y":
@@ -472,8 +485,8 @@ func (m Model) key(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.screen = scInstalling
 			return m, tea.Batch(m.spin.Tick, m.runStep(0))
 		case "n", "N":
-			m.screen = scHaveAGo
-			return m, m.goTry.input.Focus()
+			m.screen = scGoHaveAGo
+			return m, m.goLesson.input.Focus()
 		}
 
 	case scDone:
@@ -593,9 +606,15 @@ func (m Model) back() (tea.Model, tea.Cmd) {
 	case scHaveAGo:
 		m.goTry.input.Blur()
 		m.screen = scConfig
-	case scSummary:
+	case scGoLesson:
 		m.screen = scHaveAGo
 		return m, m.goTry.input.Focus()
+	case scGoHaveAGo:
+		m.goLesson.input.Blur()
+		m.screen = scGoLesson
+	case scSummary:
+		m.screen = scGoHaveAGo
+		return m, m.goLesson.input.Focus()
 	}
 	return m, nil
 }
@@ -897,6 +916,13 @@ func (m Model) helpKeys() [][2]string {
 			return [][2]string{{"enter", "continue"}, {"ctrl+r", "start again"}, {"esc", "back"}}
 		}
 		return [][2]string{{"type", "edit"}, {"enter", "check it"}, {"ctrl+r", "start again"}, {"esc", "back"}}
+	case scGoLesson:
+		return [][2]string{{"enter", "have a go"}, {"esc", "back"}}
+	case scGoHaveAGo:
+		if m.goLesson.results != nil && strings.TrimSpace(m.goLesson.input.Value()) == m.goLesson.ran {
+			return [][2]string{{"enter", "continue"}, {"ctrl+r", "start again"}, {"esc", "back"}}
+		}
+		return [][2]string{{"type", "edit"}, {"enter", "run it"}, {"ctrl+r", "start again"}, {"esc", "back"}}
 	case scSummary:
 		return [][2]string{{"y", "install"}, {"n", "go back"}}
 	case scInstalling:
@@ -952,6 +978,10 @@ func (m Model) body(w int) string {
 		out = m.viewConfig(w)
 	case scHaveAGo:
 		out = m.viewHaveAGo(w)
+	case scGoLesson:
+		out = m.viewGoLesson(w)
+	case scGoHaveAGo:
+		out = m.viewGoHaveAGo(w)
 	case scSummary:
 		out = m.viewSummary(w)
 	case scInstalling, scDone, scFailed:

@@ -7,7 +7,9 @@ require (
 	github.com/charmbracelet/bubbles v1.0.1
 	github.com/charmbracelet/bubbletea v1.3.11
 	github.com/charmbracelet/lipgloss v1.1.1
+	github.com/godbus/dbus/v5 v5.2.4
 	github.com/klauspost/compress v1.21.0
+	github.com/traefik/yaegi v0.16.3
 	github.com/ulikunitz/xz v0.5.18
 	go.starlark.net v0.0.0-20261204002516-d911e04ae551
 	golang.org/x/image v0.49.0
@@ -26,7 +28,6 @@ require (
 	github.com/clipperhouse/stringish v0.1.1 // indirect
 	github.com/clipperhouse/uax29/v2 v2.5.0 // indirect
 	github.com/erikgeiser/coninput v0.0.0-20211004153227-1c3628e74d0f // indirect
-	github.com/godbus/dbus/v5 v5.2.4 // indirect
 	github.com/lucasb-eyer/go-colorful v1.3.0 // indirect
 	github.com/mattn/go-isatty v0.0.20 // indirect
 	github.com/mattn/go-localereader v0.0.1 // indirect

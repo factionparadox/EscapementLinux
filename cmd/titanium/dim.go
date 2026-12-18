@@ -70,7 +70,9 @@ func (t *Titanium) dimNow() {
 }
 
 // dimTarget is how far to dim from cur: a third, but never below a
-// twentieth of max. ok is false if that isn't dimmer than cur.
+// twentieth of max. ok is false if that isn't dimmer than cur. The
+// installer's Go lesson reads and runs this function (internal/tui/
+// gorun.go has a copy): keep the two in step.
 func dimTarget(cur, max int) (to int, ok bool) {
 	to = cur / 3
 	if floor := max / 20; to < floor {

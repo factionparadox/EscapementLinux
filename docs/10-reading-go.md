@@ -1,5 +1,9 @@
 # 10. Reading Go
 
+If you did the installer's Go lesson, you've already read and run one
+real Go function: `dimTarget`, in `cmd/titanium/dim.go`. This manual
+goes on from there.
+
 Everything in Escapement that runs is written in **Go**: wind, the init,
 the installer, Titanium, Scrape, the lock screen. Go is a language from
 Google, designed to be plain to read: there's usually one obvious way to

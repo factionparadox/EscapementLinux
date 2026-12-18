@@ -50,7 +50,7 @@ to read Go.
 | `store` | `/store`: downloading and checking, building in a sealed build root, unpacking, profiles (a generation's merged `/usr`, with Artix's own name, release files and debug server left out: `upstream.go`), binary caches, gc |
 | `initd` | The init: the boot steps (`boot.go`), services and restarting them (`supervisor.go`), the control socket (`control.go`), sleep and the lid (`power.go`), power saving on battery (`saving.go`), keeping logs small (`logs.go`), shutting down (`shutdown.go`) |
 | `install` | The installer's work: disks, partitions, ZFS, the hardware, the config it writes, the steps it runs (`plan.go`) |
-| `tui` | The installer's pages, in the terminal (`learn.go`: "Your config.star" and "Have a go") |
+| `tui` | The installer's pages, in the terminal (`learn.go`: "Your config.star", "Have a go" and the Go lesson; `gorun.go`: checking the lesson's Go with Go's type checker and running it in yaegi, a Go interpreter, in a process of its own) |
 | `scrape` | Scrape's knowledge of files: reading nests (`nest.go`), carrying, moving and Shells (`ops.go`), opening eggs (`open.go`), drawing the window (`view.go`) |
 | `titanium/plane` | The plane: cells, windows' places, spans, moving, the view |
 | `titanium/draw` | Drawing everything of Titanium's own: text, shapes, the bar, minimap, title bars, Settings, the overview, the companion |

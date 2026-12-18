@@ -110,7 +110,15 @@ written to any disk until you press **y** on the last page.
    desktop can be dark). It's checked just as Escapement checks your
    config, mistakes are explained, and what you write goes into your
    config.
-10. **Summary**: everything you chose. **y** installs; **n** goes back.
+10. **A little Go**: a real piece of Titanium (the function that decides
+    how far the screen dims), read line by line, its comments explaining
+    the parts of Go it uses.
+11. **Go: have a go**: change that function's working line (half rather
+    than a third, say) and run it. Go's own type checker checks it first,
+    so a mistake gets Go's real message, with a hint; then it runs, and
+    shows what your version does beside Titanium's. It can only compute:
+    it can't reach the system, and a loop that never ends is stopped.
+12. **Summary**: everything you chose. **y** installs; **n** goes back.
 
 While it installs, **l** shows the log of every command it runs (never
 your passwords). It takes a few minutes. When it's done, it asks to

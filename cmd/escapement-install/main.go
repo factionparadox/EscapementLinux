@@ -23,7 +23,16 @@ func main() {
 	// shell and passes the user name as it would to login ("-f root", or
 	// "-- root"). It means nothing here.
 	flag.String("f", "", "ignored (the user name agetty passes on the live image)")
+	// The Go lesson's code runs in a process of its own: this one, started
+	// again with --run-lesson (see internal/tui/gorun.go).
+	lesson := flag.Bool("run-lesson", false, "run the Go lesson's code from standard input (the installer uses it)")
 	flag.Parse()
+	if *lesson {
+		tui.ServeLesson()
+	}
+	if exe, err := os.Executable(); err == nil {
+		tui.RunGo = tui.RunGoProcess(exe)
+	}
 
 	// Partitioning and ZFS need root. Rather than fail halfway through, a
 	// non-root run becomes a dry run from the start and says so.

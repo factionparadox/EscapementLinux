@@ -110,7 +110,7 @@ func TestWholeWalkthrough(t *testing.T) {
 	t.Setenv("LANG", "en_GB.UTF-8")
 
 	v := snap(t, "1-welcome", m)
-	if !strings.Contains(v, "Welcome to Escapement.") || !strings.Contains(v, "dry run · step 1 of 10") {
+	if !strings.Contains(v, "Welcome to Escapement.") || !strings.Contains(v, "dry run · step 1 of 12") {
 		t.Fatalf("welcome:\n%s", v)
 	}
 
@@ -255,6 +255,26 @@ func TestWholeWalkthrough(t *testing.T) {
 	if m.c.DesktopLine != `desktop(look = look(mode = "dark"))` {
 		t.Fatalf("their line wasn't kept: %q", m.c.DesktopLine)
 	}
+
+	// A little Go: read, then changed and run.
+	v = snap(t, "7e-a-little-go", m)
+	if m.screen != scGoLesson || !strings.Contains(v, "func dimTarget(cur, max int) (to int, ok bool) {") || !strings.Contains(v, "// a third of now") {
+		t.Fatalf("the Go lesson:\n%s", v)
+	}
+	m = press(m, "enter")
+	m.goLesson.input.SetValue("to = cur / 2.5")
+	m = press(m, "enter")
+	v = snap(t, "7f-go-wrong", m)
+	if !strings.Contains(v, "truncated to int") || !strings.Contains(v, "two fifths") {
+		t.Fatalf("Go's complaint wasn't shown:\n%s", v)
+	}
+	m.goLesson.input.SetValue("to = cur / 2")
+	m = press(m, "enter")
+	v = snap(t, "7g-go-right", m)
+	if !strings.Contains(v, "It runs.") || !strings.Contains(v, "dims to 50") || !strings.Contains(v, "Titanium's: 33") {
+		t.Fatalf("the run wasn't shown:\n%s", v)
+	}
+	m = press(m, "enter")
 	v = snap(t, "8-summary", m)
 	for _, want := range []string{"nvme0n1 · WD SN850X · 600 GB free used, the rest kept", "Ada Lovelace (ada)", "engine",
 		"English, Britain", "Europe/London · English (UK)", "Wi-Fi: Home, remembered", "Framework Laptop 13 Pro · Intel processor",
