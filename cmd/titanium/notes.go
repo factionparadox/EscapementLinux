@@ -21,6 +21,7 @@ type notes struct {
 	rows    [][2]int // each card's top and bottom on the surface, in points
 	shown   []notify.Notification
 	dirty   bool
+	actions map[uint32]func() // Titanium's own notes' click actions
 }
 
 // mostNotes is how many cards show at once; older ones wait their turn.
@@ -64,6 +65,7 @@ func (t *Titanium) woken() {
 	}
 	t.notes.dirty = true
 	t.takeReply()
+	t.runLater()
 	t.wm.ManageDirty()
 }
 
@@ -125,6 +127,12 @@ func (t *Titanium) clickNotes(y int) {
 	for i, r := range n.rows {
 		if y-notesTop >= r[0] && y-notesTop < r[1] && i < len(n.shown) {
 			x := n.shown[i]
+			if f := n.actions[x.ID]; f != nil {
+				delete(n.actions, x.ID)
+				n.center.Close(x.ID, notify.Dismissed)
+				f()
+				return
+			}
 			if x.HasAction("default") {
 				n.center.Invoke(x.ID, "default")
 			} else {
@@ -152,6 +160,10 @@ func (t *Titanium) watchClicks(s *river.Seat) {
 	s.SetShellSurfaceInteractionHandler(func(e river.SeatShellSurfaceInteractionEvent) {
 		if t.settings.surface != nil && e.ShellSurface == t.settings.surface.shell {
 			t.clickSettings(t.pointerX, t.pointerY)
+			return
+		}
+		if t.overview.surface != nil && e.ShellSurface == t.overview.surface.shell {
+			t.clickOverview(t.pointerX, t.pointerY)
 			return
 		}
 		if t.notes.surface != nil && e.ShellSurface == t.notes.surface.shell {

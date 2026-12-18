@@ -52,15 +52,20 @@ func (t *Titanium) barState() draw.BarState {
 		Time:    now.Format("15:04"),
 		Pet:     t.petForm(),
 	}
-	if w := t.windows[t.plane.Focused()]; w != nil {
+	if w := t.focusedWindow(); w != nil {
 		if c, ok := t.plane.CellOf(w.id); ok {
 			st.Cell = c.Name()
+		} else if w.floating {
+			st.Cell = "Float"
 		}
 		st.App = draw.AppName(w.appID)
 		st.Title = w.title
 	} else {
 		// An empty plane: say how to start.
-		st.Title = "Super+Return opens Crystal"
+		st.Title = "Super+T opens Crystal"
+		if t.plane.Focused() == 0 {
+			st.Cell = t.plane.Here().Name() // an empty row gone to
+		}
 	}
 	return st
 }

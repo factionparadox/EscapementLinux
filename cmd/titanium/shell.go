@@ -30,7 +30,8 @@ func newShell(t *Titanium) *shell {
 
 // update redraws what changed and places everything. It runs in a render
 // step, where shell surfaces may be moved.
-func (s *shell) update(t *Titanium, status bool) {
+// With a window fullscreen, the bar and minimap go under the windows.
+func (s *shell) update(t *Titanium, status, under bool) {
 	if s.bgW != t.outW || s.bgH != t.outH {
 		bg := draw.NewCanvas(t.outW, t.outH, t.scale, t.fonts)
 		bg.Rect(0, 0, float64(t.outW), float64(t.outH), draw.Plane)
@@ -39,17 +40,22 @@ func (s *shell) update(t *Titanium, status bool) {
 		status = true
 	}
 	s.background.node.SetPosition(0, 0)
-	s.background.node.PlaceBottom()
 
 	if status || s.bar.buf == nil {
 		s.bar.paint(t, draw.Bar(t.outW, t.scale, t.fonts, t.barState()))
 		s.minimap.paint(t, draw.Minimap(t.scale, t.fonts, t.mapState()))
 	}
 	s.bar.node.SetPosition(draw.BarInset, draw.BarTop)
-	s.bar.node.PlaceTop()
 	mh := s.minimap.h
 	s.minimap.node.SetPosition(int32(t.outW-draw.MinimapMargin-draw.MinimapWidth), int32(t.outH-draw.MinimapMargin-mh))
-	s.minimap.node.PlaceTop()
+	if under {
+		s.bar.node.PlaceBottom()
+		s.minimap.node.PlaceBottom()
+	} else {
+		s.bar.node.PlaceTop()
+		s.minimap.node.PlaceTop()
+	}
+	s.background.node.PlaceBottom() // last, so it's under everything
 }
 
 // mapState is the minimap's view of the plane.
@@ -64,7 +70,9 @@ func (t *Titanium) mapState() draw.MapState {
 	}
 	for _, p := range t.plane.Windows() {
 		if w := t.windows[p.ID]; w != nil {
-			st.Labels[[2]int{p.Cell.Col, p.Cell.Row}] = draw.AppName(w.appID)
+			for k := 0; k < t.plane.Span(p.ID); k++ { // both cells of a wide one
+				st.Labels[[2]int{p.Cell.Col + k, p.Cell.Row}] = draw.AppName(w.appID)
+			}
 		}
 		st.Windows++
 	}

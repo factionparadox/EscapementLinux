@@ -73,6 +73,12 @@ func RunPID1() {
 			fmt.Fprintf(console, "  ✗ control socket: %v (reboot with ctrl+alt+del)\n", err)
 		}
 	}()
+	go func() {
+		if err := in.ServePower(PowerSocket, SeatGID); err != nil {
+			fmt.Fprintf(console, "  ✗ power socket: %v (the desktop can't sleep the machine)\n", err)
+		}
+	}()
+	go in.WatchLid(LidGlob)
 
 	in.Shutdown(<-shutdown)
 }

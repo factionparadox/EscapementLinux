@@ -60,6 +60,19 @@ type Titanium struct {
 	wlSeat  *wl.Seat // the seat as programs see it (keyboard, idle)
 	idleNow bool     // nobody's touched anything for two minutes
 
+	// Floating windows (float.go): the focused one (0: the plane has the
+	// keyboard), their stacking order (last on top), the fullscreen window,
+	// the window under the pointer, and a drag in progress.
+	floatFocus    uint32
+	floatOrder    []uint32
+	fullscreen    uint32
+	pointerWindow uint32
+	op            pointerOp
+	overview      overview // Super+Tab
+
+	laterQueue                  // work other goroutines hand the main loop
+	saidMissing map[string]bool // programs the media keys need, already noted
+
 	pet      companion.State // the companion, if config.star has one
 	petOn    bool
 	idle     *wp.IdleNotifier     // for locking when idle
@@ -85,6 +98,14 @@ type window struct {
 	bar     *river.Decoration
 	barBuf  *wl.Buffer
 	barKey  string
+
+	// Floating over the plane rather than in a cell (see float.go): its
+	// title bar's top-left corner on screen, once placed.
+	floating   bool
+	placed     bool
+	fx, fy     int
+	parent     uint32 // the window it's a dialog of, if any
+	fullscreen bool
 }
 
 // seat is a keyboard-and-pointer set (there is normally one).
@@ -116,11 +137,13 @@ func (t *Titanium) listen() {
 		s := &seat{s: e.Id}
 		t.seats = append(t.seats, s)
 		t.watchClicks(e.Id)
-		// Clicking a window focuses it, as everywhere.
+		t.watchPointer(e.Id)
+		// Clicking a window focuses it (and raises it, if it floats).
 		e.Id.SetWindowInteractionHandler(func(ev river.SeatWindowInteractionEvent) {
 			if ev.Window != nil {
-				t.plane.Focus(ev.Window.ID())
-				t.focusChanged = true
+				if w := t.windows[ev.Window.ID()]; w != nil {
+					t.focusWindow(w)
+				}
 			}
 		})
 	})
@@ -136,6 +159,29 @@ func (t *Titanium) addWindow(rw *river.Window) {
 	rw.SetTitleHandler(func(e river.WindowTitleEvent) { w.title = e.Title; t.statusChanged = true })
 	rw.SetDimensionsHandler(func(e river.WindowDimensionsEvent) { w.width, w.height = int(e.Width), int(e.Height) })
 	rw.SetClosedHandler(func(river.WindowClosedEvent) { w.closed = true })
+	// A window with a parent is a dialog of it, and floats over it.
+	rw.SetParentHandler(func(e river.WindowParentEvent) {
+		w.parent = 0
+		if e.Parent != nil {
+			w.parent = e.Parent.ID()
+		}
+	})
+	// Programs ask for fullscreen themselves (a video, a game), and to
+	// leave it, and to be dragged by their own title bar.
+	rw.SetFullscreenRequestedHandler(func(river.WindowFullscreenRequestedEvent) {
+		t.actions = append(t.actions, func() { t.setFullscreen(w, true) })
+	})
+	rw.SetExitFullscreenRequestedHandler(func(river.WindowExitFullscreenRequestedEvent) {
+		t.actions = append(t.actions, func() { t.setFullscreen(w, false) })
+	})
+	rw.SetPointerMoveRequestedHandler(func(e river.WindowPointerMoveRequestedEvent) {
+		t.actions = append(t.actions, func() {
+			if w.floating {
+				t.pointerWindow = w.id
+				t.startDrag(e.Seat, false)
+			}
+		})
+	})
 }
 
 func (t *Titanium) addOutput(o *river.Output) {
@@ -158,6 +204,7 @@ func (t *Titanium) manage() {
 	for _, s := range t.seats {
 		if !s.bindings && t.xkb != nil {
 			t.bindKeys(s)
+			t.bindPointer(s)
 			s.bindings = true
 		}
 	}
@@ -166,6 +213,18 @@ func (t *Titanium) manage() {
 	for id, w := range t.windows {
 		if w.closed {
 			t.plane.Remove(id)
+			t.forgetFloat(id)
+			if t.floatFocus == id {
+				// A closed dialog gives the keyboard back to its window.
+				t.floatFocus = 0
+				if p := t.windows[w.parent]; p != nil && !p.closed {
+					t.focusWindow(p)
+				}
+			}
+			if t.fullscreen == id {
+				t.fullscreen = 0
+				t.statusChanged = true
+			}
 			if w.node != nil {
 				w.node.Destroy()
 			}
@@ -200,8 +259,16 @@ func (t *Titanium) manage() {
 		if err != nil {
 			log.Print(err)
 		}
-		w.w.SetTiled(15) // top | bottom | left | right
-		t.plane.Add(w.id)
+		if w.parent != 0 {
+			// A dialog: it floats over its window at its own size, and
+			// has the keyboard.
+			w.floating = true
+			w.w.ProposeDimensions(0, 0)
+			t.focusWindow(w)
+		} else {
+			w.w.SetTiled(15) // top | bottom | left | right
+			t.plane.Add(w.id)
+		}
 		t.focusChanged = true
 	}
 	t.newWindows = nil
@@ -211,12 +278,18 @@ func (t *Titanium) manage() {
 		a()
 	}
 	t.actions = nil
+	t.drag()
 
 	// Every window gets its cell's size less the title bar (a no-op for
 	// those already that size), so a change of screen resizes everything.
+	// (Windows two cells wide get the width of both and the gap between.)
 	if t.layout.CellW > 0 {
-		cw, ch := t.layout.CellW, t.layout.CellH-draw.TitleHeight
+		ch := t.layout.CellH - draw.TitleHeight
 		for _, w := range t.windows {
+			if w.floating || w.fullscreen || w.closed {
+				continue
+			}
+			cw := t.layout.Width(t.plane.Span(w.id))
 			if w.width != cw || w.height != ch {
 				w.w.ProposeDimensions(int32(cw), int32(ch))
 			}
@@ -240,17 +313,32 @@ func (t *Titanium) manage() {
 		for _, s := range t.seats {
 			s.s.FocusShellSurface(t.panel.surface.shell)
 		}
-	} else if focused := t.windows[t.plane.Focused()]; focused != nil {
+	} else if t.overview.open && t.overview.surface != nil {
+		for _, s := range t.seats {
+			s.s.FocusShellSurface(t.overview.surface.shell)
+		}
+	} else if focused := t.focusedWindow(); focused != nil {
 		for _, s := range t.seats {
 			s.s.FocusWindow(focused.w)
 		}
-		if c, ok := t.plane.CellOf(focused.id); ok && t.layout.CellW > 0 {
-			t.view = t.layout.Follow(t.view, c, t.cfg.Plane.CentreFocus)
+		// Focus moving to another window takes the screen back from a
+		// fullscreen one.
+		if fs := t.windows[t.fullscreen]; fs != nil && fs != focused {
+			t.setFullscreen(fs, false)
 		}
 	} else {
 		for _, s := range t.seats {
 			s.s.ClearFocus()
 		}
+	}
+	// The view follows where you are on the plane: the focused window's
+	// cells, or the empty row jumped to.
+	if t.layout.CellW > 0 && t.floatFocus == 0 {
+		span := 1
+		if id := t.plane.Focused(); id != 0 {
+			span = t.plane.Span(id)
+		}
+		t.view = t.layout.FollowSpan(t.view, t.plane.Here(), span, t.cfg.Plane.CentreFocus)
 	}
 	if t.focusChanged {
 		t.statusChanged = true
@@ -263,7 +351,7 @@ func (t *Titanium) manage() {
 // render is one render step: place every window and the shell, and draw
 // the focused window's red edge.
 func (t *Titanium) render() {
-	focused := t.plane.Focused()
+	focused := t.focusedWindow()
 	for _, p := range t.plane.Windows() {
 		w := t.windows[p.ID]
 		if w == nil || w.node == nil {
@@ -275,17 +363,40 @@ func (t *Titanium) render() {
 		// A thin grey outline on every window; the focused one is marked by
 		// its title bar's red strip, as on the board.
 		w.w.SetBorders(15, 1, full(0x9E), full(0xA3), full(0xA8), full(0xFF))
-		t.drawTitle(w, p.Cell.Name(), p.ID == focused)
+		name := p.Cell.Name()
+		if t.plane.Span(p.ID) == 2 {
+			name += "–" + (plane.Cell{Col: p.Cell.Col + 1, Row: p.Cell.Row}).Name()
+		}
+		t.drawTitle(w, name, w == focused)
+	}
+	// Floating windows over the plane, the last raised on top.
+	for _, id := range t.floatOrder {
+		w := t.windows[id]
+		if w == nil || w.node == nil || w.closed {
+			continue
+		}
+		t.placeFloating(w)
+		if !w.placed {
+			continue // its size isn't known yet
+		}
+		w.node.SetPosition(int32(w.fx), int32(w.fy+draw.TitleHeight))
+		w.w.SetBorders(15, 1, full(0x9E), full(0xA3), full(0xA8), full(0xFF))
+		t.drawTitle(w, "Floating", w == focused)
+		w.node.PlaceTop()
+	}
+	if fs := t.windows[t.fullscreen]; fs != nil && fs.node != nil {
+		fs.node.PlaceTop()
 	}
 	if t.outW > 0 {
 		if t.shell == nil {
 			t.shell = newShell(t)
 		}
-		t.shell.update(t, t.statusChanged)
+		t.shell.update(t, t.statusChanged, t.fullscreen != 0)
 		t.statusChanged = false
 		t.placeNotes()
 		t.placePanel()
 		t.placeSettings()
+		t.placeOverview()
 		t.placeSearch() // over the notifications and the panel
 	}
 	t.wm.RenderFinish()

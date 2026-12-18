@@ -13,6 +13,7 @@ type Init struct {
 	Reaper  *Reaper
 	Console io.Writer // where boot and shutdown progress is printed
 	LogDir  string    // where service logs go, normally /var/log/services
+	Lid     string    // rc.conf's lid: "sleep", "hibernate" or "nothing"
 
 	mu       sync.Mutex
 	services []*Service

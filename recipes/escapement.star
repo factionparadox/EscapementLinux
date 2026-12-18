@@ -53,6 +53,19 @@ package(
         "xorg-xwayland",
         "mesa",
         "pam",           # unix_chkpwd, which titanium-lock checks passwords with
+        # Sound for the desktop: PipeWire, its session manager (wpctl, which
+        # the volume keys use), and PipeWire standing in for PulseAudio and
+        # ALSA, so Firefox, Discord and the rest play through it
+        "pipewire",
+        "wireplumber",
+        "pipewire-pulse",
+        "pipewire-alsa",
+        # The brightness keys; screenshots of a region (Super+Shift+S),
+        # copied to the clipboard
+        "brightnessctl",
+        "grim",
+        "slurp",
+        "wl-clipboard",
         # fastfetch, with the skylark (its config is installed below)
         "fastfetch",
         # Crystal, Titanium's terminal (crystal/): kitty underneath, set in

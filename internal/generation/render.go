@@ -78,7 +78,10 @@ LOGO=escapement
 	text("etc/hosts", fmt.Sprintf("%s127.0.0.1\tlocalhost\n::1\t\tlocalhost\n127.0.1.1\t%s\n", header, c.System.Hostname))
 	t["etc/localtime"] = File{Mode: 0o777, Link: ZoneinfoDir + "/" + c.System.Timezone}
 	text("etc/locale.conf", header+"LANG="+c.System.Locale+"\n")
-	keymap := c.System.Keyboard
+	// system(keyboard = "gb,us") is two layouts: the desktop switches
+	// between them (Alt+Shift); the console, which has one, gets the first.
+	text("etc/escapement/keyboard", c.System.Keyboard+"\n")
+	keymap, _, _ := strings.Cut(c.System.Keyboard, ",")
 	if k, ok := ConsoleKeymaps[keymap]; ok {
 		keymap = k
 	}

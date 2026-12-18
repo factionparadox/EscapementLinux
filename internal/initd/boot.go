@@ -62,6 +62,7 @@ func (in *Init) Boot() error {
 		{"Mounting /tmp", false, func() error { return mount("tmpfs", "/tmp", "tmpfs", syscall.MS_NOSUID|syscall.MS_NODEV, "mode=1777") }},
 		{"Reading rc.conf", true, func() (err error) {
 			rc, err = ReadSettingsFile(RCConf)
+			in.Lid = rc["lid"]
 			return err
 		}},
 		{"Setting the hostname", false, func() error { return syscall.Sethostname([]byte(rc["hostname"])) }},

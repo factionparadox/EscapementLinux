@@ -51,16 +51,35 @@ tried on real hardware.
 ## Titanium
 
 ```
-Super+Return            Crystal, the terminal
+Super+1 … 9             go to row 1 … 9 of the plane (an empty one too: new windows open there)
+Super+Shift+1 … 9       take the focused window to that row
+Super+Tab               the whole plane at once; arrows choose, Enter goes
 Super+arrows            focus the window that way on the plane
 Super+Shift+arrows      move the focused window a cell that way (swapping)
-Super+Space             search everything: apps to open, windows to go to
+Super+R                 the focused window one cell wide, or two
+Super+F                 fullscreen (and back)
+Super+Shift+Space       float the window over the plane, or put it back
+Super+drag              move a window (it floats); Super+right-drag resizes it
 Super+Q                 close the focused window
+
+Super+T, Super+Return   Crystal, the terminal
+Super+W                 Firefox
+Super+D                 Discord (or Vesktop)
+Super+V                 VLC
+Super+E                 the file manager installed (Thunar, PCManFM, Nemo, …)
+Super+A                 ani-cli, in Crystal
+Super+P                 Proton VPN
+Super+Space             search everything: apps to open, windows to go to, Settings
+
+Super+X, Super+L        lock the screen
+Super+Z                 lock, and sleep
+Super+Shift+S           screenshot a region: saved in Pictures/Screenshots and copied
 Super+N                 dismiss the newest notification
-Super+L                 lock the screen
 Super+C                 the companion: its life, its diary, and talking to it
 Super+,                 Settings
 Super+Shift+Esc         log out
+Alt+Shift               the next keyboard layout, with system(keyboard = "gb,us")
+volume, mic, brightness the keys on the keyboard (PipeWire's wpctl, brightnessctl)
 ```
 
 The screen's scale is chosen from its size and resolution (a Framework

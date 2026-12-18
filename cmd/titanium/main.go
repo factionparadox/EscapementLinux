@@ -57,6 +57,7 @@ func main() {
 	t.startNotes()
 	t.startCompanion()
 	t.startVoice()
+	go lockOnLid()
 	// A new session starts with a terminal open rather than a bare plane.
 	spawn("crystal")
 	if err := t.run(); err != nil {

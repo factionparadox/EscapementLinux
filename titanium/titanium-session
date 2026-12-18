@@ -34,13 +34,37 @@ if ! ls /dev/dri/renderD* >/dev/null 2>&1; then
 	export WLR_SCENE_DEBUG_DAMAGE=rerender
 fi
 
+# The keyboard layout from config.star's system(keyboard = …). Two or more
+# ("gb,us") are switched between with Alt+Shift.
+if [ -r /etc/escapement/keyboard ]; then
+	XKB_DEFAULT_LAYOUT=$(cat /etc/escapement/keyboard)
+	export XKB_DEFAULT_LAYOUT
+	case $XKB_DEFAULT_LAYOUT in
+	*,*) export XKB_DEFAULT_OPTIONS=grp:alt_shift_toggle ;;
+	esac
+fi
+
 log="${XDG_STATE_HOME:-$HOME/.local/state}/titanium"
 mkdir -p "$log"
 # The session's own message bus (D-Bus), which most desktop programs
 # expect to find, lives as long as river does.
 bus=
 command -v dbus-run-session >/dev/null 2>&1 && bus=dbus-run-session
-$bus river -c titanium >"$log/log" 2>&1
+# Sound: PipeWire and its session manager, and PipeWire's PulseAudio
+# server, for this session; they end with it. They start inside the bus's
+# session because they find each other on it.
+$bus sh -c '
+	if command -v pipewire >/dev/null 2>&1; then
+		pipewire &
+		sleep 0.3 # wireplumber needs pipewire listening
+		wireplumber &
+		pipewire-pulse &
+	fi
+	river -c titanium
+	status=$?
+	kill $(jobs -p) 2>/dev/null
+	exit $status
+' >"$log/log" 2>&1
 status=$?
 
 # river ending normally is logging out. Anything else, say so and leave a

@@ -42,6 +42,14 @@ func (l Layout) Origin(c Cell) (x, y int) {
 	return l.Gap + c.Col*(l.CellW+l.Gap), l.Top + c.Row*(l.CellH+l.Gap)
 }
 
+// Width is how wide a window of span cells is drawn: the cells and the
+// gap between them. On a screen one cell wide, a two-cell window is one
+// cell wide (it can't be wider than the screen).
+func (l Layout) Width(span int) int {
+	span = min(span, l.PerScreen)
+	return span*l.CellW + (span-1)*l.Gap
+}
+
 // View is the part of the plane on screen: the plane's coordinates of the
 // screen's top-left corner.
 type View struct{ X, Y int }
@@ -57,19 +65,25 @@ func (l Layout) OnScreen(v View, c Cell) (x, y int) {
 // (the view's corner always sits at a cell's corner minus the gap), so
 // windows land where the grid says rather than at odd offsets.
 func (l Layout) Follow(v View, c Cell, centre bool) View {
+	return l.FollowSpan(v, c, 1, centre)
+}
+
+// FollowSpan is Follow for a window span cells wide.
+func (l Layout) FollowSpan(v View, c Cell, span int, centre bool) View {
+	span = min(span, l.PerScreen)
 	stepX, stepY := l.CellW+l.Gap, l.CellH+l.Gap
 	if centre && l.PerScreen > 1 {
 		// Centring a two-wide screen on one cell means half a cell either
 		// side; the view moves by half cells to do it.
 		ox, _ := l.Origin(c)
-		v.X = ox + l.CellW/2 - l.ScreenW/2
+		v.X = ox + l.Width(span)/2 - l.ScreenW/2
 	} else {
 		first := v.X / stepX // the leftmost column fully on screen
 		switch {
 		case c.Col < first:
 			first = c.Col
-		case c.Col >= first+l.PerScreen:
-			first = c.Col - l.PerScreen + 1
+		case c.Col+span > first+l.PerScreen:
+			first = c.Col + span - l.PerScreen
 		}
 		v.X = first * stepX
 	}

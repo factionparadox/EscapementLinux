@@ -94,6 +94,8 @@ func (t *Titanium) bindKeyboard(seat *wl.Seat) {
 		switch {
 		case t.search.open:
 			t.searchKey(e.Key)
+		case t.overview.open:
+			t.overviewKey(e.Key)
 		case t.settings.open:
 			t.settingsKey(e.Key)
 		case t.panel.open:
