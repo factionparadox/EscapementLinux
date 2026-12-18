@@ -1,3 +1,9 @@
 internal/tui/testdata/
 /escapement-install
 internal/titanium/draw/testdata/
+
+# What building in the source folder makes (go build -o wind ./cmd/wind,
+# wind iso): never part of the source.
+/wind
+/aur2star
+/*.iso
