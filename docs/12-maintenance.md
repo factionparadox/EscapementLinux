@@ -63,6 +63,10 @@ doas wind switch
    mistake can't get through even if you skip step 2.
 5. **Restart** to use it.
 
+Installing and removing programs has a command of its own that edits
+config.star and switches in one go: `doas wind add NAME`, `doas wind
+remove NAME` (manual 5).
+
 Settings that Titanium's Settings has (the scale, the look, the plane,
 power, the companion) can be changed there, or with one line:
 

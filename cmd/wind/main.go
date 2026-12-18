@@ -21,6 +21,8 @@
 //
 //	wind packages           every package the config comes to, and its status
 //	wind search WORDS       find packages to install
+//	wind add NAME...        install: into config.star, then a generation
+//	wind remove NAME...     uninstall: out of config.star, then a generation
 //	wind update [-y]        newer versions of everything, then a new generation
 //	wind gc                 remove store entries no generation uses
 //	wind hash URL           print a download's SHA-256, for writing a recipe
@@ -76,6 +78,10 @@ func main() {
 		err = cmdSwitch(args)
 	case "set":
 		err = cmdSet(args)
+	case "add":
+		err = cmdAdd(args)
+	case "remove":
+		err = cmdRemove(args)
 	case "password":
 		err = cmdPassword(args)
 	case "update":
@@ -135,6 +141,8 @@ func usage() {
   current          the running generation and how many packages it has
 
   search WORDS     find packages by name or description
+  add NAME...      put programs in config.star and make a generation with them
+  remove NAME...   take them out again
   update [-y]      newer versions of every package, then a new generation
   packages         list the packages the config comes to
   gc               remove packages no generation uses
@@ -199,6 +207,9 @@ func printMoved(n int) {
 		fmt.Printf("(and %d links that now point into the new profile)\n", n)
 	}
 }
+
+// errStopped is a switch the person said n to.
+var errStopped = errors.New("stopped; nothing was changed")
 
 // confirm asks a yes/no question and reads a single key. Escapement never
 // makes anyone type "yes" in full; one keypress, y or n, is the rule.
@@ -369,7 +380,7 @@ func cmdSwitch(args []string) error {
 	}
 
 	if !*dry && !*yes && !confirm(fmt.Sprintf("Make generation %d?", n)) {
-		return errors.New("stopped; nothing was changed")
+		return errStopped
 	}
 
 	var st *store.Store

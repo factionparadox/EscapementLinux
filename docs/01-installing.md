@@ -111,8 +111,8 @@ Things to do next:
 
 - Read manual 2, for the keys. **Super+Space** searches for anything.
 - Open **Settings** (Super+,) for the screen's scale and the lock.
-- Add your programs: manual 5. It comes down to adding their names to
-  `packages(…)` in your config and running `doas wind switch`.
+- Add your programs: `wind search` finds a name, `doas wind add NAME`
+  installs it, and a restart starts it (manual 5).
 
 ## If something goes wrong
 

@@ -30,32 +30,40 @@ first 40.
 
 ## Adding it
 
-1. Open your config: `doas nano /etc/escapement/config.star`
-2. Add the name to `packages(…)`, or add a new line:
+```
+doas wind add vlc
+```
 
-   ```python
-   packages("vlc")
-   ```
+It checks there's a package called that, adds the name to config.star,
+works out everything it needs, shows what will change, and asks **y** or
+**n**. **y** makes the new generation; restart the computer to start it
+(manual 6 explains why it waits for a restart). **n** puts config.star
+back as it was, so nothing has changed. Several at once:
+`doas wind add vlc gimp strawberry`.
 
-3. Save (Ctrl+O, Enter) and leave (Ctrl+X).
-4. Make the generation:
+The names it adds go together at the end of config.star, under a comment
+saying so:
 
-   ```
-   doas wind switch
-   ```
+```python
+# Added with wind add (move them anywhere you like)
+packages("vlc", "gimp", "strawberry")
+```
 
-   It works out everything the package needs, downloads it, shows what
-   will change, and asks **y** or **n**.
-5. Restart the computer to start the new generation (manual 6 explains
-   why it waits for a restart).
-
-Several at once is the same: `packages("vlc", "gimp", "strawberry")`.
+You can move them into groups of your own whenever you like; config.star
+is yours. Adding a name by hand to any `packages(…)` and running `doas
+wind switch` does the same as `wind add`.
 
 ## Taking it away
 
-Delete its name from `packages(…)` and `doas wind switch` again. The
-package stays in the store, unused, until `doas wind gc` clears out
-everything no generation uses.
+```
+doas wind remove gimp
+```
+
+takes the name out of whichever `packages(…)` it's in, and makes a
+generation without it, asking first as `wind add` does. The package
+stays in the store, unused, until `doas wind gc` clears out everything no
+generation uses (manual 12). Escapement's own essentials can't be
+removed, and `wind remove` says so.
 
 ## Where packages come from
 
@@ -87,7 +95,7 @@ doas aur2star NAME
 `aur2star` writes a recipe for it into `/etc/escapement/recipes/`,
 beside your config, and recipes for anything it needs that Escapement
 doesn't have, from the AUR or from Arch. It says what it wrote, and what
-it couldn't find. Then add the name to `packages(…)` and switch as usual.
+it couldn't find. Then `doas wind add NAME` as usual.
 AUR packages are built on your machine, which can take a while for big
 ones.
 
