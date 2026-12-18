@@ -44,10 +44,12 @@ package(
             "vulkan-headers", "vulkan-icd-loader", "shaderc", "glslang", "spirv-headers",
             "python"],  # SPIRV-Tools generates code with Python while building
     needs = ["glibc", "gcc-libs", "vulkan-icd-loader"],
-    # One static program, nothing else: the server only (no tests, no
-    # examples), built for any x86-64 rather than this CPU, with no
-    # downloading of models by itself (wind does that, pinned). It builds
-    # in a build root, since it runs the store's own cmake and gcc.
+    # One program, nothing else: the server only (no tests, no examples,
+    # no web page, no HTTPS: it only listens on this machine), built for
+    # any x86-64 rather than this CPU, with no downloading of models by
+    # itself (wind does that, pinned). It builds in a build root, since it
+    # runs the store's own cmake and gcc. Titanium starts it with a new
+    # API key each time, so only Titanium can talk to it.
     build = script(build_root = True, body = """
 # The sources sit side by side in $SRC: llama.cpp, and Shaderc and the
 # three it needs, which go where a Shaderc checkout keeps them.
@@ -58,7 +60,8 @@ cd llama.cpp
 cmake -S . -B _build -G Ninja -DCMAKE_BUILD_TYPE=Release \
     -DGGML_VULKAN_SHADERC_SOURCE_DIR="$SRC/shaderc" \
     -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_VULKAN=ON -DGGML_BACKEND_DL=OFF \
-    -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF \
+    -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_USE_PREBUILT_UI=OFF \
+    -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF \
     -DLLAMA_BUILD_SERVER=ON -DLLAMA_BUILD_TOOLS=ON
 cmake --build _build -j "$JOBS" --target llama-server
 install -Dm755 _build/bin/llama-server "$OUT/usr/bin/llama-server"

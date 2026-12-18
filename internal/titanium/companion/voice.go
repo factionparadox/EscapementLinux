@@ -2,6 +2,8 @@ package companion
 
 import (
 	"bytes"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -39,6 +41,7 @@ type Voice struct {
 	mu       sync.Mutex
 	cmd      *exec.Cmd
 	lastUsed time.Time
+	key      string // the server's API key, new each time it starts
 }
 
 // ModelPath is the model's file.
@@ -65,9 +68,18 @@ func (v *Voice) Loaded() bool {
 func (v *Voice) start() error {
 	v.mu.Lock()
 	if v.cmd == nil {
+		// A new key each start, known only to Titanium: without it, any
+		// program on the machine, or a web page in a browser (the server
+		// allows every origin), could talk to the voice or read what it's
+		// asked. /health, which says only whether it's ready, stays open.
+		var b [24]byte
+		rand.Read(b[:])
+		v.key = hex.EncodeToString(b[:])
 		cmd := exec.Command("llama-server",
 			"-m", v.ModelPath(),
 			"--host", "127.0.0.1", "--port", fmt.Sprint(voicePort),
+			"--api-key", v.key,
+			"--no-webui", // nothing to open in a browser
 			"-c", "4096", // enough for its sense of itself and a conversation
 			"-ngl", "99", // as much as fits on the GPU
 		)
@@ -141,9 +153,21 @@ func (v *Voice) Reply(s State, now time.Time, doing string, talk []TalkLine) (st
 		"messages": msgs, "max_tokens": 160, "temperature": 0.8,
 	})
 	client := http.Client{Timeout: 3 * time.Minute}
-	resp, err := client.Post(fmt.Sprintf("http://127.0.0.1:%d/v1/chat/completions", voicePort), "application/json", bytes.NewReader(body))
+	req, err := http.NewRequest("POST", fmt.Sprintf("http://127.0.0.1:%d/v1/chat/completions", voicePort), bytes.NewReader(body))
 	if err != nil {
 		return "", err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	v.mu.Lock()
+	req.Header.Set("Authorization", "Bearer "+v.key)
+	v.mu.Unlock()
+	resp, err := client.Do(req)
+	if err != nil {
+		return "", err
+	}
+	if resp.StatusCode != http.StatusOK {
+		resp.Body.Close()
+		return "", fmt.Errorf("the voice answered %s", resp.Status)
 	}
 	defer resp.Body.Close()
 	var out struct {
@@ -171,6 +195,7 @@ func (s State) SystemPrompt(now time.Time, doing string) string {
 	f := Forms[s.Form]
 	var b strings.Builder
 	fmt.Fprintf(&b, "You are %s, a small digital companion who lives on this person's computer, shown as a 12×12 pixel creature on a little LCD: %s. ", f.Name, strings.ToLower(f.Note))
+	b.WriteString("The computer runs Escapement, its operating system (a kind of Linux); Titanium is its desktop, and you live in its corner. ")
 	fmt.Fprintf(&b, "You are %d days old and have grown through forms by how the computer is used; you never die. ", s.ageDays(now))
 	if line := lineTitle(f.Line); line != "" {
 		fmt.Fprintf(&b, "You belong to the %s line. ", strings.ToLower(line))

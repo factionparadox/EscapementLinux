@@ -130,7 +130,9 @@ never dies; going back to an earlier generation doesn't make it younger.
 it has a voice, a place to talk to it. Type and press Enter. Its voice is
 a language model running on your own computer (chosen when installing,
 or `companion(model = …)`), started when you talk and put away when
-you're quiet; nothing you say leaves the machine.
+you're quiet; nothing you say leaves the machine, and nothing else on it
+can listen in: the voice answers only Titanium. The first reply after a
+quiet spell takes a few seconds longer, while the voice wakes up.
 
 Turn it off in Settings or with `companion(enable = False)`; it keeps its
 life for when it's back.

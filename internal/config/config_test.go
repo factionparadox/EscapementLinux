@@ -185,13 +185,13 @@ service("dhcpcd", command = ["/usr/bin/dhcpcd", "-B", "eth0"])
 	}
 }
 
-// An installed system's desktop gets seatd; the live image, which runs its
-// own for the installer, doesn't.
+// Every desktop gets seatd, the live image's included: it starts into
+// Titanium too.
 func TestDesktopServices(t *testing.T) {
 	for _, tc := range []struct {
 		src  string
 		want bool
-	}{{minimal, true}, {`system(hostname = "escapement", live = True)` + "\n", false}} {
+	}{{minimal, true}, {`system(hostname = "escapement", live = True)` + "\n", true}} {
 		c, err := LoadSource("config.star", []byte(tc.src))
 		if err != nil {
 			t.Fatal(err)

@@ -34,3 +34,17 @@ func TestHandlePower(t *testing.T) {
 		t.Errorf("poweroff accepted: %q", w.String())
 	}
 }
+
+// The live image's first console logs in its person: the first account
+// with a person's number, never root or a system account.
+func TestLivePerson(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "passwd")
+	os.WriteFile(p, []byte("root:x:0:0::/root:/bin/bash\ndbus:x:81:81::/:/usr/bin/nologin\nlive:x:1000:1000::/home/live:/bin/bash\nnobody:x:65534:65534::/:/usr/bin/nologin\n"), 0o644)
+	if got := livePerson(p); got != "live" {
+		t.Fatalf("livePerson = %q", got)
+	}
+	os.WriteFile(p, []byte("root:x:0:0::/root:/bin/bash\n"), 0o644)
+	if got := livePerson(p); got != "" {
+		t.Fatalf("no person, but livePerson = %q", got)
+	}
+}

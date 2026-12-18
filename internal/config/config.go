@@ -249,10 +249,10 @@ func (c *Config) NetworkManager() string {
 
 // desktopServices are what the desktop needs running: seatd, which gives
 // the person's session (river, and so Titanium) the screen, keyboard and
-// mouse without root, for members of the seat group. The live image runs
-// its own for the installer, so it gets none.
+// mouse without root, for members of the seat group. The live image has
+// it too: it starts into the desktop.
 func (c *Config) desktopServices() []Service {
-	if c.System.Live || c.Desktop.Compositor == "" {
+	if c.Desktop.Compositor == "" {
 		return nil
 	}
 	for _, s := range c.Services {

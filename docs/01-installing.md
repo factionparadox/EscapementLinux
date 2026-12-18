@@ -66,8 +66,8 @@ Super+Space, and talk to the companion in the corner (Super+C), whose
 small voice is on the stick. Manual 2 has every key. If you close the
 installer, **Install Escapement** in the search opens it again.
 
-What you do here is forgotten when the computer restarts: the stick runs
-from memory. On a computer whose graphics the stick can't drive, the
+What you do here is forgotten when the computer restarts: changes are
+kept in memory, never written to the stick or the computer's disk. On a computer whose graphics the stick can't drive, the
 installer starts on its own, full screen, instead.
 
 ## The installer
