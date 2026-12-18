@@ -10,6 +10,7 @@
 package draw
 
 import (
+	"fmt"
 	"image"
 	"image/color"
 	"image/draw"
@@ -23,20 +24,90 @@ import (
 	"golang.org/x/image/math/fixed"
 )
 
-// The palette, from the design board.
+// The palette, from the design board. These are the light look's colours;
+// ApplyLook swaps in the dark ones, and the accent, before anything draws.
 var (
 	Plane     = rgb(0xBF, 0xC3, 0xC7) // the plane behind the windows
 	Panel     = rgb(0xD3, 0xD6, 0xD9) // the bar and the minimap
 	PanelEdge = rgb(0xA9, 0xAE, 0xB3) // the pressed-in lower edge
 	PanelRule = rgb(0x8D, 0x92, 0x97) // the line under that
 	Cellbg    = rgb(0xD8, 0xDB, 0xDE) // an empty cell, a meter's track
+	Face      = rgb(0xE4, 0xE6, 0xE8) // a focused title bar, Scrape's cursor row
+	Field     = rgb(0xFF, 0xFF, 0xFF) // inside a text box
+	Ground    = rgb(0xC4, 0xC8, 0xCC) // behind the lock screen
+	Grille    = rgb(0x6E, 0x73, 0x78) // the companion's speaker slots
 	Rule      = rgb(0x9E, 0xA3, 0xA8) // cell outlines, unlit meter segments
 	Ink       = rgb(0x14, 0x15, 0x17) // text, lit segments, the time block
 	Muted     = rgb(0x4A, 0x4E, 0x53) // secondary text
 	Paper     = rgb(0xF4, 0xF2, 0xEE) // text on ink
-	Red       = rgb(0xE2, 0x23, 0x1A) // Titanium's one red: focus
-	White     = rgb(0xFF, 0xFF, 0xFF)
+	Shell     = rgb(0xF4, 0xF2, 0xEE) // an egg: cream in both looks
+	Red       = rgb(0xE2, 0x23, 0x1A) // Titanium's one red: focus (the accent)
+	White     = rgb(0xFF, 0xFF, 0xFF) // text on red
 )
+
+// Dark reports whether the dark look is in use.
+var Dark bool
+
+// ApplyLook sets the palette from config.star's look(mode, accent): mode
+// "dark" turns the greys over (graphite for the ground, pale grey ink, the
+// same steps between them), anything else keeps the light ones. accent is
+// a "#RRGGBB" colour for Red, and MarkRed is made from it; "" or anything
+// unreadable keeps Titanium's red. Call it before drawing; what's already
+// drawn keeps its colours until it's drawn again.
+func ApplyLook(mode, accent string) {
+	Dark = mode == "dark"
+	if Dark {
+		Plane = rgb(0x26, 0x28, 0x2B)
+		Panel = rgb(0x33, 0x36, 0x3A)
+		PanelEdge = rgb(0x1E, 0x20, 0x22)
+		PanelRule = rgb(0x12, 0x13, 0x14)
+		Cellbg = rgb(0x2E, 0x31, 0x35)
+		Face = rgb(0x3B, 0x3F, 0x44)
+		Field = rgb(0x1C, 0x1D, 0x1F)
+		Ground = rgb(0x22, 0x24, 0x27)
+		Grille = rgb(0x8E, 0x93, 0x98)
+		Rule = rgb(0x58, 0x5D, 0x62)
+		Ink = rgb(0xE6, 0xE8, 0xEA)
+		Muted = rgb(0xA4, 0xA9, 0xAE)
+		Paper = rgb(0x1C, 0x1D, 0x1F)
+	} else {
+		Plane = rgb(0xBF, 0xC3, 0xC7)
+		Panel = rgb(0xD3, 0xD6, 0xD9)
+		PanelEdge = rgb(0xA9, 0xAE, 0xB3)
+		PanelRule = rgb(0x8D, 0x92, 0x97)
+		Cellbg = rgb(0xD8, 0xDB, 0xDE)
+		Face = rgb(0xE4, 0xE6, 0xE8)
+		Field = rgb(0xFF, 0xFF, 0xFF)
+		Ground = rgb(0xC4, 0xC8, 0xCC)
+		Grille = rgb(0x6E, 0x73, 0x78)
+		Rule = rgb(0x9E, 0xA3, 0xA8)
+		Ink = rgb(0x14, 0x15, 0x17)
+		Muted = rgb(0x4A, 0x4E, 0x53)
+		Paper = rgb(0xF4, 0xF2, 0xEE)
+	}
+	Red, MarkRed = rgb(0xE2, 0x23, 0x1A), rgb(0xA8, 0x14, 0x0E)
+	if c, ok := ParseHex(accent); ok && c != Red {
+		// Another accent: its darker mark is about three quarters of it.
+		Red = c
+		MarkRed = rgb(uint8(int(c.R)*3/4), uint8(int(c.G)*3/4), uint8(int(c.B)*3/4))
+	}
+	if Dark {
+		// A darker red would sink into graphite; the accent itself reads.
+		MarkRed = Red
+	}
+}
+
+// ParseHex reads "#RRGGBB" into a colour.
+func ParseHex(s string) (color.RGBA, bool) {
+	var r, g, b uint8
+	if len(s) != 7 || s[0] != '#' {
+		return color.RGBA{}, false
+	}
+	if _, err := fmt.Sscanf(s[1:], "%02x%02x%02x", &r, &g, &b); err != nil {
+		return color.RGBA{}, false
+	}
+	return rgb(r, g, b), true
+}
 
 func rgb(r, g, b uint8) color.RGBA { return color.RGBA{r, g, b, 0xFF} }
 

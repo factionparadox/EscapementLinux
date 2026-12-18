@@ -23,6 +23,7 @@ type desktopConfig struct {
 	} `json:"look"`
 	Scale     float64 `json:"scale"`      // 0: chosen from the screen
 	LockAfter string  `json:"lock_after"` // "": never by itself
+	DimAfter  string  `json:"dim_after"`  // "": never dims
 }
 
 // readDesktopConfig reads it, with the design's defaults for anything not

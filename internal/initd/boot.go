@@ -63,6 +63,7 @@ func (in *Init) Boot() error {
 		{"Reading rc.conf", true, func() (err error) {
 			rc, err = ReadSettingsFile(RCConf)
 			in.Lid = rc["lid"]
+			in.Saving = rc["power_saving"] == "yes"
 			return err
 		}},
 		{"Setting the hostname", false, func() error { return syscall.Sethostname([]byte(rc["hostname"])) }},

@@ -122,8 +122,8 @@ change the disk.
 |---|---|---|
 | `lid` | `"sleep"` | What closing the lid does: `"sleep"`, `"hibernate"` (saves everything to disk and turns off, so even a flat battery loses nothing) or `"nothing"` |
 | `lock_after` | `"10m"` | How long without use before the screen locks: `"5m"`, `"1h"`, at least a minute. `""` never locks by itself |
-| `dim_after` | `"5m"` | Recorded, but nothing acts on it yet |
-| `saving` | `True` | Recorded, but nothing acts on it yet |
+| `dim_after` | `"5m"` | How long without use before the screen dims to a third (a touch brings it back). `""` never dims. Machines without a backlight don't dim |
+| `saving` | `True` | On battery, asks the processor and firmware to save power (on a Framework: the efficient cores, lower clocks, the "low-power" profile); plugged in, to balance it with speed. `False` leaves the kernel's own settings |
 
 Times are written like `"30s"`, `"5m"`, `"1h"`, `"1h30m"`.
 
@@ -158,8 +158,8 @@ Both Wi-Fi and wired networking are on unless this says otherwise.
 
 | Setting | Default | What it is |
 |---|---|---|
-| `mode` | `"light"` | `"light"` or `"dark"`. Dark isn't drawn yet |
-| `accent` | `"#E2231A"` | Titanium's red |
+| `mode` | `"light"` | `"light"` or `"dark"`. Programs that follow the desktop (Crystal, Scrape, GTK, Qt, Firefox) follow it |
+| `accent` | `"#E2231A"` | Titanium's one colour: focus, the cursor, marks. Any `"#RRGGBB"`; programs that use an accent colour are told it too |
 
 ### companion(…): the creature
 

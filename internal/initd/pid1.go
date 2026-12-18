@@ -79,6 +79,7 @@ func RunPID1() {
 		}
 	}()
 	go in.WatchLid(LidGlob)
+	go in.WatchSaving()
 
 	in.Shutdown(<-shutdown)
 }

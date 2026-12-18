@@ -7,6 +7,7 @@ import (
 	"github.com/factionparadox/EscapementLinux/internal/titanium/companion"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/draw"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/plane"
+	"github.com/factionparadox/EscapementLinux/internal/titanium/portal"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/river"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/wl"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/wp"
@@ -76,7 +77,9 @@ type Titanium struct {
 	pet      companion.State // the companion, if config.star has one
 	petOn    bool
 	idle     *wp.IdleNotifier     // for locking when idle
+	portal   *portal.Service      // light or dark, for every program (look.go)
 	lockIdle *wp.IdleNotification // the one that locks, remade when lock_after changes
+	dim      dimmer               // dimming when idle (dim.go)
 	quit     bool
 }
 
@@ -413,7 +416,8 @@ func (t *Titanium) drawTitle(w *window, cell string, focused bool) {
 	if app := draw.AppName(w.appID); app != "" {
 		where += " · " + app
 	}
-	key := fmt.Sprintf("%d|%t|%s|%s|%g", w.width, focused, where, w.title, t.scale)
+	// The look is in the key, so a change to it draws every title bar again.
+	key := fmt.Sprintf("%d|%t|%s|%s|%g|%t|%v", w.width, focused, where, w.title, t.scale, draw.Dark, draw.Red)
 	if key != w.barKey {
 		c := draw.TitleBar(w.width+2, t.scale, t.fonts, focused, w.title, where)
 		if buf := t.showBuffer(w.barSurf, w.barView, c, func() { w.bar.SyncNextCommit() }); buf != nil {

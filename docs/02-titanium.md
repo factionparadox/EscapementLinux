@@ -92,14 +92,21 @@ say); Super+N dismisses the newest.
 ## The lock screen
 
 Locked, only the lock screen shows, with the time and the companion.
-Type your password and press Enter. It locks by itself after 10 minutes
-of not being used, which Settings or `power(lock_after = …)` changes.
+Type your password and press Enter. Left alone for 5 minutes the screen
+dims to a third; any key or movement brings it back. After 10 minutes it
+locks. Settings, or `power(dim_after = …, lock_after = …)`, changes both.
 
 ## Settings
 
-**Super+,** opens Settings: the screen's scale, the plane (cells in a
-row, the space between them, keeping the focused window centred), the
-lock, what the lid does, and the companion.
+**Super+,** opens Settings: the screen's scale and look (light or dark),
+the plane (cells in a row, the space between them, keeping the focused
+window centred), power (dimming, locking, what the lid does, saving power
+on battery), and the companion.
+
+Dark turns Titanium's greys over, and everything that follows the desktop
+goes dark with it at once: Crystal, Scrape, the lock screen, and most
+programs (GTK and Qt ones, Firefox). Titanium tells them through the
+freedesktop "appearance" setting, the same way GNOME and KDE do.
 
 Arrows choose, Left and Right change, Tab moves between sections, Esc
 closes; or click. A change is used straight away and lasts until you log

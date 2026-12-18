@@ -71,6 +71,11 @@ LOGO=escapement
 	// GTK's defaults for everyone: Titanium's icons, the system typeface.
 	// (Each person's own settings, written by Titanium, come first.)
 	gtk := "[Settings]\ngtk-icon-theme-name=Titanium\ngtk-font-name=TeX Gyre Heros 10\n"
+	if c.Desktop.Look.Mode == "dark" {
+		// GTK 3 programs, which don't ask the portal (newer ones do, and
+		// follow Settings at once; these follow the next generation).
+		gtk += "gtk-application-prefer-dark-theme=1\n"
+	}
 	text("etc/gtk-3.0/settings.ini", gtk)
 	text("etc/gtk-4.0/settings.ini", gtk)
 	// 127.0.1.1 for the hostname is the Debian convention: it lets the
@@ -175,6 +180,7 @@ LOGO=escapement
 		},
 		"scale":      c.Desktop.Scale,   // 0: Titanium chooses
 		"lock_after": c.Power.LockAfter, // "": never by itself
+		"dim_after":  c.Power.DimAfter,  // "": never dims
 	}))
 	text("etc/escapement/companion.json", toJSON(map[string]any{
 		"enable":       c.Companion.Enable,

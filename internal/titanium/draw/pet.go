@@ -96,7 +96,7 @@ func CompanionPanel(w, h int, scale float64, f *Fonts, st PanelState) *Canvas {
 	c.Pet(dx+(dw-well)/2+12, dy+32+12, 12, st.Form)
 	sy := dy + 32 + well + 22
 	for i := 0; i < 5; i++ {
-		c.RoundRect(dx+(dw-136)/2, sy+float64(i)*5, 136, 2, 1, rgb(0x6E, 0x73, 0x78))
+		c.RoundRect(dx+(dw-136)/2, sy+float64(i)*5, 136, 2, 1, Grille)
 	}
 	by := sy + 22 + 20
 	circle := func(cx, cy, r float64, face, edge color.RGBA) {

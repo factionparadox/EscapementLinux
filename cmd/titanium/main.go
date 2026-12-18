@@ -54,6 +54,7 @@ func main() {
 		log.Fatal(err)
 	}
 	t.makeWake()
+	t.startLook()
 	t.startNotes()
 	t.startCompanion()
 	t.startVoice()
@@ -119,6 +120,7 @@ func (t *Titanium) bindGlobals() error {
 	}
 	if t.idle != nil && t.wlSeat != nil {
 		t.lockWhenIdle(t.idle, t.wlSeat)
+		t.dimWhenIdle()
 		t.watchIdle(t.idle, t.wlSeat)
 	}
 	switch {

@@ -1,7 +1,6 @@
 package scrape
 
 import (
-	"image/color"
 	"strings"
 
 	"github.com/factionparadox/EscapementLinux/internal/titanium/draw"
@@ -84,12 +83,10 @@ const (
 	glyphBox = 22.0
 )
 
-// Colours of Scrape's own, between Titanium's: the row the cursor is on,
-// a touch lighter than the list.
-var (
-	cursorBg = color.RGBA{0xE3, 0xE5, 0xE7, 0xFF}
-	clutchBg = draw.Cellbg
-)
+// Scrape's colours are all Titanium's (draw's palette), so it follows the
+// light or dark look: the cursor's row is draw.Face, a clutched egg's is
+// draw.Cellbg. They're read when drawing, never copied, since ApplyLook
+// changes them.
 
 // Rows is how many rows fit in a window h points high.
 func Rows(h int) int {
@@ -157,6 +154,12 @@ func View(w, h int, scale float64, f *draw.Fonts, st ViewState) (*draw.Canvas, [
 		whenW, kindW = 0, min(kindW, 110)
 	}
 	nameW := listW - 44 - kindW - sizeW - whenW - 24
+	if nameW < 160 {
+		// Narrower still (half a screen): names matter more than kinds,
+		// which the glyph beside each already shows, so Kind goes too.
+		kindW = 0
+		nameW = listW - 44 - sizeW - whenW - 24
+	}
 	cols := []struct {
 		title string
 		x     float64
@@ -173,7 +176,10 @@ func View(w, h int, scale float64, f *draw.Fonts, st ViewState) (*draw.Canvas, [
 			right bool
 		}{map[bool]string{false: "CHANGED", true: "THROWN"}[st.Shells], W - padX - whenW + 12, false})
 	}
-	for _, col := range cols {
+	for i, col := range cols {
+		if i == 1 && kindW == 0 {
+			continue // no Kind column
+		}
 		x := col.x
 		if col.right {
 			x -= c.Measure(col.title, true, 11)
@@ -191,14 +197,14 @@ func View(w, h int, scale float64, f *draw.Fonts, st ViewState) (*draw.Canvas, [
 		ry := listTop + float64(i-st.Top)*rowH
 		switch {
 		case i == st.Cursor:
-			c.Rect(x0-12, ry, listW+24, rowH, cursorBg)
+			c.Rect(x0-12, ry, listW+24, rowH, draw.Face)
 			bar := draw.Rule
 			if !st.InPlaces {
 				bar = draw.Red
 			}
 			c.Rect(x0-12, ry, 4, rowH, bar)
 		case r.Clutched:
-			c.Rect(x0-12, ry, listW+24, rowH, clutchBg)
+			c.Rect(x0-12, ry, listW+24, rowH, draw.Cellbg)
 		}
 		gx, gy := x0+8+glyphBox/2, ry+rowH/2
 		if r.Nest {
@@ -208,7 +214,9 @@ func View(w, h int, scale float64, f *draw.Fonts, st ViewState) (*draw.Canvas, [
 		}
 		base := ry + rowH/2 + 5
 		c.Text(x0+44, base, c.Fit(r.Name, r.Nest, 15, nameW), r.Nest, 15, draw.Ink)
-		c.Text(cols[1].x, base, c.Fit(r.Kind, false, 13, kindW-12), false, 13, draw.Muted)
+		if kindW > 0 {
+			c.Text(cols[1].x, base, c.Fit(r.Kind, false, 13, kindW-12), false, 13, draw.Muted)
+		}
 		c.Text(cols[2].x-c.Measure(r.Size, false, 13), base, r.Size, false, 13, draw.Muted)
 		if whenW > 0 {
 			c.Text(cols[3].x, base, c.Fit(r.When, false, 13, whenW-12), false, 13, draw.Muted)
@@ -295,7 +303,7 @@ func drawFoot(c *draw.Canvas, x0, H, listW float64, f Footer) {
 		w := c.Text(x0, base, f.Prompt, true, 14, draw.Ink)
 		fx, fw := x0+w+12, listW-w-12-200
 		c.Rect(fx, base-20, fw, 30, draw.Rule)
-		c.Rect(fx+1, base-19, fw-2, 28, draw.White)
+		c.Rect(fx+1, base-19, fw-2, 28, draw.Field)
 		runes := []rune(f.Text)
 		before := string(runes[:min(f.Caret, len(runes))])
 		// Keep the caret in view: drop text from the front if need be.
@@ -339,8 +347,8 @@ func eggGlyph(c *draw.Canvas, cx, cy, size float64, dark bool) {
 	c.Ellipse(cx, cy, rx, ry, 0, draw.Muted)
 	c.Ellipse(cx, cy+size*0.08, rx, ry*0.8, 0, draw.Muted) // broader below
 	if !dark {
-		c.Ellipse(cx, cy, rx-1.5, ry-1.5, 0, cursorBg)
-		c.Ellipse(cx, cy+size*0.08, rx-1.5, ry*0.8-1.5, 0, cursorBg)
+		c.Ellipse(cx, cy, rx-1.5, ry-1.5, 0, draw.Face)
+		c.Ellipse(cx, cy+size*0.08, rx-1.5, ry*0.8-1.5, 0, draw.Face)
 	} else {
 		c.Ellipse(cx, cy, rx, ry, 0, draw.Ink)
 		c.Ellipse(cx, cy+size*0.08, rx, ry*0.8, 0, draw.Ink)
@@ -355,7 +363,7 @@ func nestGlyph(c *draw.Canvas, cx, cy, size float64, dark bool) {
 		bowl = draw.Ink
 	}
 	// The egg first, so the bowl hides its lower half.
-	eggCol := draw.Paper
+	eggCol := draw.Shell
 	if dark {
 		eggCol = draw.Rule
 	}

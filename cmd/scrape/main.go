@@ -21,6 +21,7 @@ import (
 
 	"github.com/factionparadox/EscapementLinux/internal/scrape"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/draw"
+	"github.com/factionparadox/EscapementLinux/internal/titanium/portal"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/shm"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/wl"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/wp"
@@ -96,6 +97,10 @@ func main() {
 	}
 	a.initFiles(start)
 	a.makeWake()
+	// Titanium's look, light or dark, and following it when Settings
+	// changes it: ApplyLook on the loop, then everything drawn again.
+	portal.Apply()
+	portal.Watch(func(l portal.Look) { a.soon(func() { draw.ApplyLook(l.Mode, l.Accent) }) })
 	a.notify, _ = unix.InotifyInit1(unix.IN_NONBLOCK | unix.IN_CLOEXEC)
 
 	if a.display, err = wl.Connect(""); err != nil {

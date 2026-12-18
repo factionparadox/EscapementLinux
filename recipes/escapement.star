@@ -100,6 +100,7 @@ install -Dm644 brand/skylark.svg "$OUT/usr/share/escapement/brand/skylark.svg"
 install -Dm644 brand/skylark.png "$OUT/usr/share/escapement/brand/skylark.png"
 install -Dm644 brand/skylark.ansi "$OUT/usr/share/escapement/brand/skylark.ansi"
 install -Dm644 brand/skylark-crystal.png "$OUT/usr/share/escapement/brand/skylark-crystal.png"
+install -Dm644 brand/skylark-crystal-dark.png "$OUT/usr/share/escapement/brand/skylark-crystal-dark.png"
 install -Dm644 brand/skylark.svg "$OUT/usr/share/icons/hicolor/scalable/apps/escapement.svg"
 # fastfetch: the system-wide config draws the skylark in block characters;
 # the escapement-image preset draws the picture, for sixel terminals

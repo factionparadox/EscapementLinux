@@ -17,5 +17,22 @@ fi
 
 if [[ -n ${CRYSTAL:-} && -z ${CRYSTAL_READOUT:-} ]]; then
     export CRYSTAL_READOUT=1
-    command -v fastfetch >/dev/null && fastfetch -c escapement-image
+    # The skylark on Crystal's own ground: graphite when the desktop is
+    # dark (asked of the desktop portal, which Titanium serves), paper
+    # otherwise.
+    _skylark=/usr/share/escapement/brand/skylark-crystal.png
+    if dbus-send --session --print-reply=literal --reply-timeout=300 \
+        --dest=org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop \
+        org.freedesktop.portal.Settings.ReadOne \
+        string:org.freedesktop.appearance string:color-scheme 2>/dev/null |
+        grep -q 'uint32 1'; then
+        _skylark=/usr/share/escapement/brand/skylark-crystal-dark.png
+    fi
+    # Once the picture is named on the command line, fastfetch no longer
+    # takes its type from the preset (it would draw its own ASCII art), so
+    # the type, and the preset's box and padding with it, are given here.
+    command -v fastfetch >/dev/null && fastfetch -c escapement-image \
+        --logo "$_skylark" --logo-type kitty-direct --logo-width 16 --logo-height 7 \
+        --logo-padding-top 0 --logo-padding-left 1 --logo-padding-right 3
+    unset _skylark
 fi

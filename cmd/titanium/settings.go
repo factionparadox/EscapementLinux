@@ -15,11 +15,12 @@ import (
 
 // Settings (Super+, or "Settings" in the search). Escapement keeps its
 // settings in config.star, so that's where Settings keeps them too: a
-// change is used at once where Titanium can (the scale, the plane, the
-// lock, the companion), and stays in this session; "Make generation" then
+// change is used at once where Titanium can (the scale, the look, the
+// plane, dimming and the lock, the companion), and stays in this session; "Make generation" then
 // writes the changes into config.star with `wind set` and makes the next
 // generation from it, in a Crystal window (it needs doas, so a password).
-// Settings that only a generation can change (the lid, the voice's model)
+// Settings that only a generation can change (the lid, saving power, the
+// voice's model)
 // say so, and take effect when it starts.
 
 // configPath is the running system's config.
@@ -65,7 +66,7 @@ func newSettings() settingsPanel {
 	}
 	list := []*setting{
 		{section: "Screen", label: "Scale",
-			help:   "How large everything is drawn. Automatic works it out from the screen: 2 on a Framework 13 Pro.",
+			help:   "How large things are drawn. Automatic reads the screen.",
 			key:    "desktop.scale",
 			names:  []string{"Automatic", "1×", "1.25×", "1.5×", "1.75×", "2×", "2.5×", "3×"},
 			values: []string{"auto", "1", "1.25", "1.5", "1.75", "2", "2.5", "3"},
@@ -73,6 +74,13 @@ func newSettings() settingsPanel {
 				t.cfg.Scale, _ = strconv.ParseFloat(v, 64) // "auto" is 0
 				t.applyScale()
 			}},
+
+		{section: "Screen", label: "Look",
+			help:   "Dark turns Titanium's greys over, and Crystal, Scrape and programs that follow the desktop go dark with it.",
+			key:    "look.mode",
+			names:  []string{"Light", "Dark"},
+			values: []string{"light", "dark"},
+			use:    func(t *Titanium, v string) { t.setLook(v) }},
 
 		{section: "Plane", label: "Cells in a row", kind: draw.Stepper,
 			help:  "New windows fill a row this long before starting the next. Windows already open stay where they are.",
@@ -103,8 +111,8 @@ func newSettings() settingsPanel {
 				t.focusChanged = true
 			}},
 
-		{section: "Lock", label: "Lock when left for",
-			help:   "Nobody touching the keyboard or the pointer for this long locks the screen. Super+L locks it at once.",
+		{section: "Power", label: "Lock when left for",
+			help:   "Untouched this long, the screen locks. Super+L locks it at once.",
 			key:    "power.lock_after",
 			names:  []string{"Never", "5 min", "10 min", "15 min", "30 min", "1 hour"},
 			values: []string{"", "5m", "10m", "15m", "30m", "1h"},
@@ -112,11 +120,25 @@ func newSettings() settingsPanel {
 				t.cfg.LockAfter = v
 				t.relock()
 			}},
-		{section: "Lock", label: "When the lid closes", later: true,
+		{section: "Power", label: "Dim when left for",
+			help:   "The screen goes down to a third this long before anything else; a touch brings it back.",
+			key:    "power.dim_after",
+			names:  []string{"Never", "1 min", "2 min", "5 min", "10 min"},
+			values: []string{"", "1m", "2m", "5m", "10m"},
+			use: func(t *Titanium, v string) {
+				t.cfg.DimAfter = v
+				t.dimWhenIdle()
+			}},
+		{section: "Power", label: "When the lid closes", later: true,
 			help:   "Hibernating keeps everything through a flat battery; it needs the swap the installer made.",
 			key:    "power.lid",
 			names:  []string{"Sleep", "Hibernate", "Nothing"},
 			values: []string{"sleep", "hibernate", "nothing"}},
+
+		{section: "Power", label: "Save power on battery", kind: draw.Switch, later: true,
+			help:  "On battery, the processor and firmware lean towards lasting longer; plugged in, they balance it with speed.",
+			key:   "power.saving",
+			names: []string{"Off", "On"}, values: []string{"False", "True"}},
 
 		{section: "Companion", label: "Companion", kind: draw.Switch,
 			help:  "Lives in the minimap and the bar and grows with how this machine is used. Off, it keeps its life for later.",
@@ -174,11 +196,14 @@ func (p *settingsPanel) readConfig(c *config.Config) {
 	}
 	value := map[string]string{
 		"desktop.scale":          strconv.FormatFloat(c.Desktop.Scale, 'g', -1, 64),
+		"look.mode":              c.Desktop.Look.Mode,
 		"plane.row_width":        strconv.Itoa(c.Desktop.Plane.RowWidth),
 		"plane.gap":              strconv.Itoa(c.Desktop.Plane.Gap),
 		"plane.centre_focus":     map[bool]string{true: "True", false: "False"}[c.Desktop.Plane.CentreFocus],
 		"power.lock_after":       c.Power.LockAfter,
 		"power.lid":              c.Power.Lid,
+		"power.dim_after":        c.Power.DimAfter,
+		"power.saving":           map[bool]string{true: "True", false: "False"}[c.Power.Saving],
 		"companion.enable":       map[bool]string{true: "True", false: "False"}[c.Companion.Enable],
 		"companion.model":        c.Companion.Model,
 		"companion.loading":      c.Companion.Load,

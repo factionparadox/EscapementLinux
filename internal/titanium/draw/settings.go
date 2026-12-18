@@ -135,17 +135,21 @@ func Settings(w, h int, scale float64, f *Fonts, st SettingsState) (*Canvas, []S
 		case r.Later:
 			c.Text(x+10, y+34, "next generation", false, 13, Muted)
 		}
-		for j, l := range c.Wrap(r.Help, false, 13, labelW, 2) {
-			c.Text(lx, y+56+float64(j)*18, l, false, 13, Muted)
-		}
 		if i < len(st.Rows)-1 {
 			c.Rect(rx, y+settingsRowH, rw, 1, Rule)
 		}
+		// The control first, so the help can wrap short of it: a row of
+		// six choices leaves less room than labelW.
 		cy := y + settingsRowH/2
 		right := rx + rw - 8
+		helpW := labelW
 		for _, hit := range drawControl(c, r, right, cy) {
+			helpW = min(helpW, hit.X-lx-24)
 			hit.Row, hit.Section = i, -1
 			hits = append(hits, hit)
+		}
+		for j, l := range c.Wrap(r.Help, false, 13, helpW, 2) {
+			c.Text(lx, y+56+float64(j)*18, l, false, 13, Muted)
 		}
 	}
 

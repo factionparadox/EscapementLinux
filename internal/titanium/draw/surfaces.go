@@ -218,7 +218,7 @@ func TitleBar(w int, scale float64, f *Fonts, focused bool, title, where string)
 	c := NewCanvas(w, TitleHeight, scale, f)
 	bg := Cellbg
 	if focused {
-		bg = rgb(0xE4, 0xE6, 0xE8) // the focused window's lighter face
+		bg = Face // the focused window's lighter face
 	}
 	c.Rect(0, 0, float64(w), TitleHeight, bg)
 	if focused {
@@ -445,7 +445,7 @@ type LockState struct {
 func Lock(w, h int, scale float64, f *Fonts, st LockState) *Canvas {
 	W, H := float64(w), float64(h)
 	c := NewCanvas(w, h, scale, f)
-	c.Rect(0, 0, W, H, rgb(0xC4, 0xC8, 0xCC))
+	c.Rect(0, 0, W, H, Ground)
 	c.Rect(0, H/2, W, 1, Rule)
 	c.Rect(W*2/3, 0, 1, H, Rule)
 

@@ -30,6 +30,7 @@ import (
 
 	"github.com/factionparadox/EscapementLinux/internal/titanium/companion"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/draw"
+	"github.com/factionparadox/EscapementLinux/internal/titanium/portal"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/shm"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/sysinfo"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/wl"
@@ -80,6 +81,7 @@ func main() {
 	if l.fonts, err = draw.LoadFonts(); err != nil {
 		log.Fatal(err)
 	}
+	portal.Apply()              // light or dark, as the desktop is
 	l.pet, _ = companion.Load() // asleep on the lock screen, if there is one
 
 	if l.display, err = wl.Connect(""); err != nil {

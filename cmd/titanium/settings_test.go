@@ -32,6 +32,7 @@ companion(enable = True, model = "companion-8b")
 		"power.lid": "hibernate", "companion.enable": "True",
 		"companion.model": "companion-8b", "companion.loading": "on_demand",
 		"companion.unload_after": "5m",
+		"look.mode":              "light", "power.dim_after": "5m", "power.saving": "True", // defaults
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("read\n%v\nwant\n%v", got, want)
