@@ -266,7 +266,7 @@ func TestWholeWalkthrough(t *testing.T) {
 			t.Fatalf("a secret reached the log: %q", secret)
 		}
 	}
-	for _, want := range []string{"zpool create", "-n4:0:+512M", "--part 4", "/var/lib/iwd/Home.psk (passphrase"} {
+	for _, want := range []string{"zpool create", "-n4:0:+512M", "--part 4", "/var/lib/NetworkManager/system-connections/Home.nmconnection (passphrase"} {
 		if !strings.Contains(log.String(), want) {
 			t.Fatalf("log is missing %q", want)
 		}

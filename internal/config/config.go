@@ -219,8 +219,32 @@ type Network struct {
 	// Titanium's settings, tell it which) and gets an address on them.
 	Wifi bool
 	// Wired runs dhcpcd for every wired interface (not the wireless ones,
-	// which are iwd's).
+	// which are iwd's), when Manager is "iwd".
 	Wired bool
+	// Manager is what runs the network:
+	//
+	//   "networkmanager"  NetworkManager, with iwd underneath for Wi-Fi. It
+	//                     gets addresses on cables and Wi-Fi itself, and VPNs
+	//                     go through it (Proton VPN's app needs it). The
+	//                     default on an installed system.
+	//   "iwd"             iwd for Wi-Fi and dhcpcd for cables, nothing else:
+	//                     the live image's, where the installer drives iwd.
+	//
+	// "" means the default for the system: iwd on the live image,
+	// NetworkManager otherwise (see NetworkManager).
+	Manager string
+}
+
+// NetworkManager is the network's manager in effect: network(manager =
+// …), or the system's default.
+func (c *Config) NetworkManager() string {
+	switch {
+	case c.Network.Manager != "":
+		return c.Network.Manager
+	case c.System.Live:
+		return "iwd"
+	}
+	return "networkmanager"
 }
 
 // desktopServices are what the desktop needs running: seatd, which gives
@@ -257,6 +281,21 @@ func (c *Config) networkServices() []Service {
 			s.Restart, s.RestartDelay, s.Line = RestartAlways, "2s", "network()"
 			out = append(out, s)
 		}
+	}
+	if c.NetworkManager() == "networkmanager" {
+		// NetworkManager does both, with iwd driving the Wi-Fi card for
+		// it (iwd's own address-getting stays off; see render.go).
+		add(Service{Name: "dbus", Command: []string{"/usr/bin/sh", "-c",
+			"mkdir -p /run/dbus /var/lib/dbus && dbus-uuidgen --ensure && exec dbus-daemon --system --nofork --nopidfile"}})
+		if c.Network.Wifi {
+			add(Service{Name: "iwd", Command: []string{"/usr/lib/iwd/iwd"}, After: []string{"dbus"}})
+		}
+		after := []string{"dbus"}
+		if c.Network.Wifi {
+			after = append(after, "iwd")
+		}
+		add(Service{Name: "networkmanager", Command: []string{"/usr/bin/NetworkManager", "--no-daemon"}, After: after})
+		return out
 	}
 	if c.Network.Wifi {
 		add(Service{Name: "dbus", Command: []string{"/usr/bin/sh", "-c",

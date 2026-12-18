@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -29,12 +30,18 @@ var harmlessClashes = map[string]bool{
 	"usr/share/icons/hicolor/icon-theme.cache": true,
 }
 
+// profileFormat is the version of how profiles are made.
+const profileFormat = "profile 2"
+
 // ProfileName is the entry name of the profile holding the given entries,
 // worked out without building it (for dry runs and diffs).
 func ProfileName(entries []string) string {
 	sorted := append([]string(nil), entries...)
 	sort.Strings(sorted)
-	h := sha256.Sum256([]byte(strings.Join(sorted, "\n")))
+	// The way profiles are made is part of their name, so a change to it
+	// (version 2: Python's interpreter copied, not linked) makes new
+	// profiles rather than finding old ones made the old way.
+	h := sha256.Sum256([]byte(profileFormat + "\n" + strings.Join(sorted, "\n")))
 	return hex.EncodeToString(h[:])[:32] + "-profile"
 }
 
@@ -83,6 +90,16 @@ func (s *Store) Profile(entries []string, hooks []Hook) (string, error) {
 				return fmt.Errorf("both %s and %s provide /%s", prev, e, rel)
 			}
 			owner[rel] = e
+			// python and python3 link to python3.N beside them: kept as
+			// that same relative link, they reach the profile's copy.
+			if d.Type()&fs.ModeSymlink != 0 && pythonLink.MatchString(rel) {
+				if target, err := os.Readlink(p); err == nil && !filepath.IsAbs(target) {
+					return os.Symlink(target, dst)
+				}
+			}
+			if copiedIntoProfile(rel) {
+				return copyFile(p, dst)
+			}
 			// Everything else becomes a link to the file in its package,
 			// by its logical path, so the link is right on the running
 			// system even if the store is mounted elsewhere now.
@@ -134,4 +151,33 @@ func (s *Store) BootFiles(profile string) ([]string, error) {
 	}
 	sort.Strings(out)
 	return out, nil
+}
+
+// pythonLink matches the names Python is run by (usr/bin/python,
+// python3), links to the interpreter.
+var pythonLink = regexp.MustCompile(`^usr/bin/python3?$`)
+
+// pythonBinary matches Python's interpreter (usr/bin/python3.14).
+var pythonBinary = regexp.MustCompile(`^usr/bin/python3\.[0-9]+$`)
+
+// copiedIntoProfile reports whether a file is copied into a profile rather
+// than linked. Python finds its library folder (and so every package's
+// modules, in lib/python3.N/site-packages) from where its executable
+// really is: through a link it would find python's own store entry and
+// none of the other packages' modules. A copy in the profile finds the
+// profile's merged folder. It's a small program; the interpreter itself is
+// libpython, which stays a link.
+func copiedIntoProfile(rel string) bool { return pythonBinary.MatchString(rel) }
+
+// copyFile copies a file with its permissions.
+func copyFile(from, to string) error {
+	data, err := os.ReadFile(from)
+	if err != nil {
+		return err
+	}
+	st, err := os.Stat(from)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(to, data, st.Mode().Perm())
 }

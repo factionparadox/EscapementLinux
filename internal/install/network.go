@@ -174,3 +174,46 @@ func IwdNetworkFile(n Network, passphrase string) (name, contents string) {
 	}
 	return base + ".psk", "[Security]\nPassphrase=" + passphrase + "\n\n[Settings]\nAutoConnect=true\n"
 }
+
+// NetworkManagerFile returns the file name and contents of a NetworkManager
+// connection profile for a Wi-Fi network, kept in
+// /var/lib/NetworkManager/system-connections (see the generation's
+// NetworkManager.conf), so the installed system joins it by itself. The
+// name is the SSID when it's plain, otherwise its hex; inside, a plain
+// SSID is written as it is, others as their bytes (NetworkManager's
+// keyfile form for those).
+func NetworkManagerFile(n Network, passphrase string) (name, contents string) {
+	plain := regexp.MustCompile(`^[A-Za-z0-9 _-]+$`).MatchString(n.SSID)
+	name, ssid := n.SSID, n.SSID
+	if !plain {
+		name = "wifi-" + hex.EncodeToString([]byte(n.SSID))
+		var b strings.Builder
+		for _, c := range []byte(n.SSID) {
+			fmt.Fprintf(&b, "%d;", c)
+		}
+		ssid = b.String()
+	}
+	var f strings.Builder
+	fmt.Fprintf(&f, "[connection]\nid=%s\ntype=wifi\nautoconnect=true\n\n", keyfileEscape(n.SSID))
+	fmt.Fprintf(&f, "[wifi]\nmode=infrastructure\nssid=%s\n\n", ssid)
+	if n.Secured() {
+		fmt.Fprintf(&f, "[wifi-security]\nkey-mgmt=wpa-psk\npsk=%s\n\n", keyfileEscape(passphrase))
+	}
+	f.WriteString("[ipv4]\nmethod=auto\n\n[ipv6]\nmethod=auto\n")
+	return name + ".nmconnection", f.String()
+}
+
+// keyfileEscape writes a value as NetworkManager's keyfiles (GLib key
+// files) read it back: backslashes doubled, and spaces at either end kept
+// as \s, since the reader drops them otherwise.
+func keyfileEscape(s string) string {
+	s = strings.ReplaceAll(s, `\`, `\\`)
+	s = strings.ReplaceAll(s, "\n", `\n`)
+	if strings.HasPrefix(s, " ") {
+		s = `\s` + s[1:]
+	}
+	if strings.HasSuffix(s, " ") && len(s) > 1 {
+		s = s[:len(s)-1] + `\s`
+	}
+	return s
+}

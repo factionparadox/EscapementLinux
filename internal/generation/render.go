@@ -112,7 +112,20 @@ LOGO=escapement
 	// writes them.
 	t["etc/resolv.conf"] = File{Mode: 0o777, Link: "/run/resolv.conf"}
 	text("etc/resolvconf.conf", "# openresolv: where the DNS servers from dhcpcd and iwd go\nresolv_conf=/run/resolv.conf\n")
-	if c.Network.Wifi {
+	switch {
+	case c.NetworkManager() == "networkmanager":
+		// NetworkManager: iwd drives the Wi-Fi card for it, DNS servers
+		// go to openresolv like everything else's, and the connections
+		// it keeps (Wi-Fi networks joined, VPNs) live in /var, which
+		// every generation shares, not in /etc, which each makes afresh.
+		// Without polkit (Escapement has none), auth-polkit=false lets
+		// the person's programs (Proton VPN, nmtui) change the network,
+		// as they could by closing the lid or pulling the cable.
+		text("etc/NetworkManager/NetworkManager.conf", header+
+			"[main]\nauth-polkit=false\nrc-manager=resolvconf\n\n"+
+			"[device]\nwifi.backend=iwd\n\n"+
+			"[keyfile]\npath=/var/lib/NetworkManager/system-connections\n")
+	case c.Network.Wifi:
 		text("etc/iwd/main.conf", "[General]\nEnableNetworkConfiguration=true\n\n[Network]\nNameResolvingService=resolvconf\n")
 	}
 

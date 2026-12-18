@@ -3,7 +3,10 @@
 package sysinfo
 
 import (
+	"sync"
+
 	"encoding/json"
+	"github.com/godbus/dbus/v5"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -25,8 +28,13 @@ func Battery() int {
 }
 
 // Network says how the machine is connected: Wi-Fi (with the network's
-// name, from iwd's state), a cable, or not at all.
+// name), a cable, or not at all, and "· VPN" while a VPN is up. It asks
+// NetworkManager when that's running the network, and otherwise looks at
+// the interfaces and iwd's state itself.
 func Network() string {
+	if s, ok := nmNetwork(); ok {
+		return s
+	}
 	ifaces, _ := filepath.Glob("/sys/class/net/*")
 	wired := false
 	for _, dir := range ifaces {
@@ -87,4 +95,70 @@ func Generation() int {
 	}
 	json.Unmarshal(b, &g)
 	return g.Generation
+}
+
+// nm is the system bus connection NetworkManager is asked over (made once),
+// and its last answer, kept a few seconds: the bar is drawn often.
+var nm struct {
+	mu      sync.Mutex
+	conn    *dbus.Conn
+	failed  bool
+	answer  string
+	ok      bool
+	checked time.Time
+}
+
+// nmNetwork asks NetworkManager what's connected. ok is false when it
+// isn't running (the live image, or network(manager = "iwd")).
+func nmNetwork() (string, bool) {
+	nm.mu.Lock()
+	defer nm.mu.Unlock()
+	if time.Since(nm.checked) < 5*time.Second {
+		return nm.answer, nm.ok
+	}
+	nm.checked = time.Now()
+	nm.answer, nm.ok = "", false
+	if nm.conn == nil && !nm.failed {
+		c, err := dbus.SystemBus()
+		if err != nil {
+			nm.failed = true
+			return "", false
+		}
+		nm.conn = c
+	}
+	if nm.conn == nil {
+		return "", false
+	}
+	const svc = "org.freedesktop.NetworkManager"
+	root := nm.conn.Object(svc, "/org/freedesktop/NetworkManager")
+	v, err := root.GetProperty(svc + ".ActiveConnections")
+	if err != nil {
+		return "", false // not running
+	}
+	paths, _ := v.Value().([]dbus.ObjectPath)
+	main, vpn := "Offline", false
+	for _, p := range paths {
+		ac := nm.conn.Object(svc, p)
+		t, err1 := ac.GetProperty(svc + ".Connection.Active.Type")
+		id, err2 := ac.GetProperty(svc + ".Connection.Active.Id")
+		if err1 != nil || err2 != nil {
+			continue
+		}
+		name, _ := id.Value().(string)
+		switch t.Value() {
+		case "802-11-wireless":
+			main = "Wi-Fi " + name
+		case "802-3-ethernet":
+			if main == "Offline" {
+				main = "Wired"
+			}
+		case "vpn", "wireguard":
+			vpn = true
+		}
+	}
+	if vpn {
+		main += " · VPN"
+	}
+	nm.answer, nm.ok = main, true
+	return main, true
 }

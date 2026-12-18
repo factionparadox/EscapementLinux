@@ -238,12 +238,12 @@ func Plan(c Choices, now time.Time) ([]Step, error) {
 	add("Making logs (/var/log, never rolled back)", "zfs", "create", "-o", "mountpoint=/var/log", Pool+"/log")
 	add("Making your home", "zfs", "create", "-o", "mountpoint=/home", Pool+"/home")
 	// The Wi-Fi network the installer joined, so the new system joins it
-	// by itself on first boot. iwd keeps known networks in /var/lib/iwd,
-	// which is on the var dataset just made.
+	// by itself on first boot: a NetworkManager connection, which it
+	// keeps in /var/lib/NetworkManager, on the var dataset just made.
 	if c.Wifi != nil {
-		name, contents := IwdNetworkFile(*c.Wifi, c.WifiPassphrase)
+		name, contents := NetworkManagerFile(*c.Wifi, c.WifiPassphrase)
 		s = append(s, Step{Title: "Remembering the Wi-Fi network " + c.Wifi.SSID,
-			File: "/var/lib/iwd/" + name, Contents: contents, Mode: 0o600, Secret: c.Wifi.Secured()})
+			File: "/var/lib/NetworkManager/system-connections/" + name, Contents: contents, Mode: 0o600, Secret: c.Wifi.Secured()})
 	}
 	// bootfs is the pool property the boot menu reads to know which boot
 	// environment to start by default. Switching generations is, at heart,

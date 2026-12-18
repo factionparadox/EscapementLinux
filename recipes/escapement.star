@@ -28,7 +28,8 @@ package(
         "procps-ng",
         "opendoas",      # doas, for people in wheel to act as root
         "iwd",           # Wi-Fi
-        "dhcpcd",        # wired networking
+        "dhcpcd",        # wired networking, on the live image
+        "networkmanager", # networking on an installed system (iwd under it)
         "dbus",          # the system bus, which iwd talks over
         "openresolv",    # /etc/resolv.conf, from both
         "iproute2",

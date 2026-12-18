@@ -44,7 +44,7 @@ func TestRenderedFiles(t *testing.T) {
 		"etc/group":                         {"wheel:x:10:ada", "audio:x:11:ada", "ada:x:1000:", "printers:x:2000:ada"},
 		"etc/shadow":                        {"root:!:", "ada:$6$salt$hash:"},
 		"etc/crontab":                       {"@daily", "30 3 * * 0", "'find' '/tmp' '-mtime' '+7' '-delete'"},
-		"etc/escapement/rc.conf":            {"services='net syncthing dbus iwd dhcpcd seatd'", "lid='sleep'"},
+		"etc/escapement/rc.conf":            {"services='net syncthing dbus iwd networkmanager seatd'", "lid='sleep'"},
 		"etc/escapement/services/syncthing": {"user='ada'", "export A='it'\\''s'", "exec 'syncthing' 'serve'", "after='net'"},
 		"etc/escapement/desktop.json":       {`"compositor": "river"`, `"row_width": 5`},
 	}

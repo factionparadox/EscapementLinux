@@ -615,10 +615,14 @@ func friendly(err error) error {
 // network turns Wi-Fi or wired networking off (both are on otherwise):
 //
 //	network(wifi = False)    # a desktop on a cable
+//	network(manager = "iwd") # iwd and dhcpcd rather than NetworkManager
 func (l *loader) network(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	n := Network{Wifi: true, Wired: true}
-	if err := starlark.UnpackArgs(b.Name(), args, kwargs, "wifi?", &n.Wifi, "wired?", &n.Wired); err != nil {
+	if err := starlark.UnpackArgs(b.Name(), args, kwargs, "wifi?", &n.Wifi, "wired?", &n.Wired, "manager?", &n.Manager); err != nil {
 		return nil, err
+	}
+	if n.Manager != "" && n.Manager != "networkmanager" && n.Manager != "iwd" {
+		return nil, fmt.Errorf("network: manager must be \"networkmanager\" or \"iwd\", not %q", n.Manager)
 	}
 	if err := l.once(t, "network"); err != nil {
 		return nil, err

@@ -256,7 +256,7 @@ func TestPlanAlongside(t *testing.T) {
 		}
 	}
 	for _, want := range []string{"-n4:0:+512M", "-t6:BF00", "mkfs.vfat -F 32 -n BOOT /dev/nvme0n1p4",
-		"/dev/nvme0n1p6", "--disk /dev/nvme0n1 --part 4", "/var/lib/iwd/Home.psk (passphrase"} {
+		"/dev/nvme0n1p6", "--disk /dev/nvme0n1 --part 4", "/var/lib/NetworkManager/system-connections/Home.nmconnection (passphrase"} {
 		if !strings.Contains(joined, want) {
 			t.Errorf("missing %q:\n%s", want, joined)
 		}
