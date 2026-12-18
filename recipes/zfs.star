@@ -78,9 +78,15 @@ kver() {
 
 build() {
     cd "$srcdir/zfs-$pkgver"
+    # configure says "enable loadable module support" whenever its test
+    # module doesn't build, whatever the reason; config.log says why.
     ./configure --prefix=/usr --with-config=kernel \
         --with-linux=/usr/lib/modules/$(kver)/build \
-        --with-linux-obj=/usr/lib/modules/$(kver)/build
+        --with-linux-obj=/usr/lib/modules/$(kver)/build || {
+        echo "── what configure tried, from config.log ──"
+        grep -B2 -A25 'error\|Error' config.log | tail -n 80
+        return 1
+    }
     make -C module
 }
 

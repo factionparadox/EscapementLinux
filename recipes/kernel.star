@@ -85,16 +85,20 @@ KERNEL = {
 KERNEL_VERSION = KERNEL["version"]
 KERNEL_TREE = "cachyos-%s-%s" % (KERNEL["version"], KERNEL["release"])
 
+# The kernel's source: CachyOS's tree for this version. kernel-build
+# compiles it; kernel-headers takes one small tool from it too.
+KERNEL_SOURCE = fetch(
+    "https://github.com/CachyOS/linux/releases/download/%s/%s.tar.gz" % (KERNEL_TREE, KERNEL_TREE),
+    sha256 = KERNEL["sha256"],
+)
+
 package(
     name = "kernel-build",
     version = KERNEL_VERSION,
     description = "CachyOS's BORE kernel, compiled with Escapement's configuration (build-only)",
     homepage = "https://github.com/CachyOS/linux-cachyos",
     sources = [
-        fetch(
-            "https://github.com/CachyOS/linux/releases/download/%s/%s.tar.gz" % (KERNEL_TREE, KERNEL_TREE),
-            sha256 = KERNEL["sha256"],
-        ),
+        KERNEL_SOURCE,
         fetch(
             "https://raw.githubusercontent.com/CachyOS/kernel-patches/%s/%s/sched/0001-bore-cachy.patch" % (
                 KERNEL["patches"], ".".join(KERNEL_VERSION.split(".")[:2])),
@@ -229,19 +233,46 @@ package(
     version = KERNEL_VERSION,
     description = "Headers and scripts for building modules for Escapement's kernel",
     homepage = "https://kernel.org",
-    sources = [file("kernel/config")],   # as for kernel, above
-    deps = ["base", "kernel-build"],
-    # What building a module runs: the compiler's linker, pahole for the
-    # module's BTF, and the libraries the build scripts are linked with
+    # The kernel's source too, for resolve_btfids (below).
+    sources = [file("kernel/config"), KERNEL_SOURCE],
+    # base-devel, libelf and zlib build resolve_btfids.
+    deps = ["base", "base-devel", "libelf", "zlib", "kernel-build"],
+    # What building a module runs: the compiler's linker, pahole and
+    # resolve_btfids for the module's BTF, and the libraries the build
+    # scripts are linked with
     needs = ["binutils", "glibc", "libelf", "libgcc", "openssl", "pahole", "xxhash", "zlib", "zstd"],
-    build = pkgbuild("pkgver=" + KERNEL_VERSION + "\n" + r"""
+    build = pkgbuild("pkgver=" + KERNEL_VERSION + "\n_tree=" + KERNEL_TREE + "\n" + r"""
 options=(!strip)
 
+# resolve_btfids, which the last step of every module build runs, since
+# this kernel gives modules BTF (scripts/gen-btf.sh, called from
+# Makefile.modfinal whenever the headers have vmlinux, as these do).
+# kernel-build's headers tree didn't keep it, so no module could be
+# built against it (zfs-kmod's configure took that as "no module
+# support"). It's a small program, built here from the same source in a
+# few seconds, rather than in kernel-build, which would mean compiling
+# the whole kernel again for one file.
+build() {
+    cd "$srcdir/$_tree"
+    make -C tools/bpf/resolve_btfids
+}
+
 package() {
-    local kver
+    local kver builddir
     kver=$(cat /usr/lib/modules/*/build/version)
+    builddir="$pkgdir/usr/lib/modules/$kver/build"
     mkdir -p "$pkgdir/usr/lib/modules/$kver"
     cp -a "/usr/lib/modules/$kver/build" "$pkgdir/usr/lib/modules/$kver/"
+    install -Dt "$builddir/tools/bpf/resolve_btfids" "$srcdir/$_tree/tools/bpf/resolve_btfids/resolve_btfids"
+
+    # Where CachyOS's own headers package keeps things: the Rust
+    # compiler's plug-ins (libmacros.so…) in rust/, not at the top, and
+    # no Documentation folder (it holds only Kconfig files here).
+    if compgen -G "$builddir/*.so" >/dev/null; then
+        mkdir -p "$builddir/rust"
+        mv "$builddir"/*.so "$builddir/rust/"
+    fi
+    rm -rf "$builddir/Documentation"
 }
 """),
 )
