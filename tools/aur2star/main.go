@@ -482,7 +482,6 @@ func translate(name, out string, m *matcher) ([]string, error) {
 type matcher struct {
 	known    recipe.Set        // every recipe, by name
 	provides map[string]string // Artix: provided name → package
-	aur      map[string]string // AUR lookups made: name → package ("" for none)
 }
 
 // resolve finds a dependency: its own recipe ("known"), the Artix package

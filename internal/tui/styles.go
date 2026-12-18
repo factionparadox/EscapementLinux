@@ -18,10 +18,9 @@ var (
 	// paper, so the bar reads as one solid object.
 	track lipgloss.TerminalColor = lipgloss.AdaptiveColor{Light: "#D7DADD", Dark: "#2B2E32"}
 	lcd   lipgloss.TerminalColor = lipgloss.AdaptiveColor{Light: "#2B2F26", Dark: "#C7CFB7"}
-	white lipgloss.TerminalColor = lipgloss.Color("#FFFFFF")
 	paper lipgloss.TerminalColor = lipgloss.AdaptiveColor{Light: "#FFFFFF", Dark: "#141517"}
 
-	sTitle, sHeading, sText, sMuted, sRule, sRed, sCurrent, sSelected, sKey, sKeyOut, sWarnBox, sPet, sErr lipgloss.Style
+	sTitle, sHeading, sText, sMuted, sRule, sRed, sSelected, sKey, sWarnBox, sPet, sErr lipgloss.Style
 )
 
 func init() { makeStyles() }
@@ -34,10 +33,8 @@ func makeStyles() {
 	sMuted = lipgloss.NewStyle().Foreground(muted)
 	sRule = lipgloss.NewStyle().Foreground(rule)
 	sRed = lipgloss.NewStyle().Foreground(red).Bold(true)
-	sCurrent = lipgloss.NewStyle().Background(red).Foreground(white).Bold(true).Padding(0, 1)
 	sSelected = lipgloss.NewStyle().Background(ink).Foreground(paper).Bold(true)
 	sKey = lipgloss.NewStyle().Background(ink).Foreground(paper).Bold(true).Padding(0, 1)
-	sKeyOut = lipgloss.NewStyle().Border(lipgloss.NormalBorder(), false, true).BorderForeground(ink).Foreground(ink).Padding(0, 0)
 	sWarnBox = lipgloss.NewStyle().Border(lipgloss.NormalBorder()).BorderForeground(red).Padding(0, 2)
 	sPet = lipgloss.NewStyle().Foreground(lcd)
 	sErr = lipgloss.NewStyle().Foreground(red)
@@ -57,7 +54,6 @@ func UseConsoleColours() {
 	rule = lipgloss.Color("8")
 	track = lipgloss.Color("8")
 	lcd = lipgloss.Color("7")
-	white = lipgloss.Color("15")
 	paper = lipgloss.Color("0")
 	makeStyles()
 }

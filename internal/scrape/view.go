@@ -307,11 +307,11 @@ func drawFoot(c *draw.Canvas, x0, H, listW float64, f Footer) {
 		runes := []rune(f.Text)
 		before := string(runes[:min(f.Caret, len(runes))])
 		// Keep the caret in view: drop text from the front if need be.
-		shown, cut := f.Text, 0
+		cut := 0
 		for c.Measure(string([]rune(before)[cut:]), false, 15) > fw-24 && cut < len([]rune(before)) {
 			cut++
 		}
-		shown = string(runes[cut:])
+		shown := string(runes[cut:])
 		c.Text(fx+10, base, c.Fit(shown, false, 15, fw-20), false, 15, draw.Ink)
 		cx := fx + 10 + c.Measure(string([]rune(before)[cut:]), false, 15)
 		c.Rect(cx, base-15, 2, 19, draw.Red) // the keyboard is here

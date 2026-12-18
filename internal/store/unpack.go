@@ -133,7 +133,7 @@ func untar(r io.Reader, dir string) error {
 			if err := u.mkdir(dst, mode); err != nil {
 				return err
 			}
-		case tar.TypeReg, tar.TypeRegA:
+		case tar.TypeReg: // (archive/tar reads old-style TypeRegA entries as this)
 			if err := u.file(dst, tr, mode, h.ModTime); err != nil {
 				return err
 			}

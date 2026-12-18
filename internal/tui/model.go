@@ -819,15 +819,6 @@ func (m Model) keys() string {
 	return strings.Join(parts, "    ")
 }
 
-// help is the footer's keys as plain text (the tests read it).
-func (m Model) help() string {
-	var parts []string
-	for _, k := range m.helpKeys() {
-		parts = append(parts, strings.TrimSpace(k[0]+" "+k[1]))
-	}
-	return strings.Join(parts, "   ")
-}
-
 // helpKeys is the current page's keys: key, then what it does. A key of
 // "" is a note rather than a key.
 func (m Model) helpKeys() [][2]string {

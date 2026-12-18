@@ -55,7 +55,7 @@ func packageCalls(f *syntax.File) []pkgCall {
 // AddPackages adds names to config.star's source. Names already in a
 // packages(…) are left as they are and not returned in added.
 func AddPackages(name string, src []byte, names []string) (out []byte, added []string, err error) {
-	f, err := syntax.Parse(name, src, syntax.RetainComments)
+	f, err := fileOpts.Parse(name, src, syntax.RetainComments)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -154,7 +154,7 @@ func RemovePackages(name string, src []byte, names []string) (out []byte, remove
 
 // removeOne takes one name out of the first packages(…) that has it.
 func removeOne(name string, src []byte, n string) ([]byte, bool, error) {
-	f, err := syntax.Parse(name, src, syntax.RetainComments)
+	f, err := fileOpts.Parse(name, src, syntax.RetainComments)
 	if err != nil {
 		return nil, false, err
 	}

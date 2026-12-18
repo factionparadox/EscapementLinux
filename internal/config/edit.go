@@ -16,6 +16,10 @@ import (
 	"go.starlark.net/syntax"
 )
 
+// fileOpts are the language options config.star is read with: Starlark's
+// defaults (see load.go), so the editor parses exactly what the loader does.
+var fileOpts = &syntax.FileOptions{}
+
 // Setting is one change: a keyword argument of one of config.star's
 // functions, and its new value as Starlark source ("1.5", `"15m"`, "True").
 type Setting struct {
@@ -93,13 +97,13 @@ func Set(name string, src []byte, settings []Setting) ([]byte, error) {
 }
 
 func setOne(name string, src []byte, s Setting) ([]byte, error) {
-	f, err := syntax.Parse(name, src, syntax.RetainComments)
+	f, err := fileOpts.Parse(name, src, syntax.RetainComments)
 	if err != nil {
 		return nil, err
 	}
 	// The value must itself be one expression, so nothing else can be
 	// slipped into the file through it.
-	if _, err := syntax.ParseExpr("value", s.Value, 0); err != nil {
+	if _, err := fileOpts.ParseExpr("value", s.Value, 0); err != nil {
 		return nil, fmt.Errorf("%s.%s: %q isn't a value: %v", s.Func, s.Key, s.Value, err)
 	}
 	lines := lineStarts(src)
@@ -227,7 +231,7 @@ func splice(src []byte, start, end int, s string) []byte {
 // if it's there and adding it if not. The rest of the file is untouched.
 // The hash is written as a string, so nothing else can be slipped in.
 func SetPassword(name string, src []byte, user, hash string) ([]byte, error) {
-	f, err := syntax.Parse(name, src, syntax.RetainComments)
+	f, err := fileOpts.Parse(name, src, syntax.RetainComments)
 	if err != nil {
 		return nil, err
 	}
