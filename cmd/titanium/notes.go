@@ -148,8 +148,12 @@ func (t *Titanium) dismissNewest() {
 // watchClicks records where the pointer is and sends clicks on the stack
 // to it.
 func (t *Titanium) watchClicks(s *river.Seat) {
-	s.SetPointerPositionHandler(func(e river.SeatPointerPositionEvent) { t.pointerY = int(e.Y) })
+	s.SetPointerPositionHandler(func(e river.SeatPointerPositionEvent) { t.pointerX, t.pointerY = int(e.X), int(e.Y) })
 	s.SetShellSurfaceInteractionHandler(func(e river.SeatShellSurfaceInteractionEvent) {
+		if t.settings.surface != nil && e.ShellSurface == t.settings.surface.shell {
+			t.clickSettings(t.pointerX, t.pointerY)
+			return
+		}
 		if t.notes.surface != nil && e.ShellSurface == t.notes.surface.shell {
 			t.clickNotes(t.pointerY)
 		}

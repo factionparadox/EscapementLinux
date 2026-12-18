@@ -43,6 +43,10 @@ func lockScreen() {
 // lockWhenIdle asks river to say when the seat has been idle for the
 // configured time, and locks then.
 func (t *Titanium) lockWhenIdle(n *wp.IdleNotifier, seat *wl.Seat) {
+	if t.lockIdle != nil {
+		t.lockIdle.Destroy()
+		t.lockIdle = nil
+	}
 	d, err := time.ParseDuration(t.cfg.LockAfter)
 	if err != nil || d <= 0 {
 		return // never by itself
@@ -53,4 +57,12 @@ func (t *Titanium) lockWhenIdle(n *wp.IdleNotifier, seat *wl.Seat) {
 		return
 	}
 	idle.SetIdledHandler(func(wp.IdleNotificationIdledEvent) { lockScreen() })
+	t.lockIdle = idle
+}
+
+// relock starts the idle lock over with the current lock_after (Settings).
+func (t *Titanium) relock() {
+	if t.idle != nil && t.wlSeat != nil {
+		t.lockWhenIdle(t.idle, t.wlSeat)
+	}
 }

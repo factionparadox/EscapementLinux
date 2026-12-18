@@ -60,6 +60,7 @@ func (t *Titanium) togglePanel() {
 	if t.panel.open {
 		t.search.open = false
 		t.search.dirty = true
+		t.settings.open, t.settings.dirty = false, true
 	}
 }
 

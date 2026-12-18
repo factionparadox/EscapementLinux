@@ -41,18 +41,20 @@ type screen struct {
 	scale   float64 // as it is now
 	enabled bool
 	applied bool // titanium has set its scale once
+	manager *wp.OutputManager
+	serial  uint32 // of the last done event: a change must name it
 }
 
 // watchOutputs listens to wlr-output-management, and sets the screen's
-// scale once its details are in: config.star's desktop(scale = …), or one
-// chosen from the screen. (Only once: if someone changes it later, with
-// wlr-randr say, Titanium leaves their choice alone.)
+// scale once its details are in (see applyScale). Only once by itself: if
+// someone changes it later, with wlr-randr say, Titanium leaves their
+// choice alone unless it's changed in Settings.
 func (t *Titanium) watchOutputs(m *wp.OutputManager) {
 	m.SetHeadHandler(func(e wp.OutputManagerHeadEvent) {
 		if t.screen != nil {
 			return // one screen
 		}
-		sc := &screen{head: e.Head, modes: map[*wp.OutputMode][2]int32{}}
+		sc := &screen{head: e.Head, modes: map[*wp.OutputMode][2]int32{}, manager: m}
 		t.screen = sc
 		h := e.Head
 		h.SetPhysicalSizeHandler(func(e wp.OutputHeadPhysicalSizeEvent) { sc.widthMM = e.Width })
@@ -66,36 +68,51 @@ func (t *Titanium) watchOutputs(m *wp.OutputManager) {
 	})
 	m.SetDoneHandler(func(e wp.OutputManagerDoneEvent) {
 		sc := t.screen
-		if sc == nil || sc.applied || !sc.enabled || sc.current == nil {
+		if sc == nil {
+			return
+		}
+		sc.serial = e.Serial
+		if sc.applied || !sc.enabled || sc.current == nil {
 			return
 		}
 		sc.applied = true
-		want := t.cfg.Scale
-		if want <= 0 {
-			want = autoScale(int(sc.modes[sc.current][0]), int(sc.widthMM))
-		}
-		if math.Abs(want-sc.scale) < 0.01 {
-			return
-		}
-		cfg, err := m.CreateConfiguration(e.Serial)
-		if err != nil {
-			log.Print(err)
-			return
-		}
-		ch, err := cfg.EnableHead(sc.head)
-		if err != nil {
-			log.Print(err)
-			return
-		}
-		ch.SetScale(want)
-		cfg.SetFailedHandler(func(wp.OutputConfigurationFailedEvent) {
-			log.Printf("river wouldn't set the screen's scale to %g", want)
-			cfg.Destroy()
-		})
-		cfg.SetSucceededHandler(func(wp.OutputConfigurationSucceededEvent) { cfg.Destroy() })
-		cfg.SetCancelledHandler(func(wp.OutputConfigurationCancelledEvent) { cfg.Destroy() })
-		cfg.Apply()
+		t.applyScale()
 	})
+}
+
+// applyScale sets the screen's scale to config.star's desktop(scale = …),
+// or the one chosen from the screen, if it isn't that already. It runs once
+// the screen's details are in, and again when Settings changes the scale.
+func (t *Titanium) applyScale() {
+	sc := t.screen
+	if sc == nil || !sc.enabled || sc.current == nil {
+		return
+	}
+	want := t.cfg.Scale
+	if want <= 0 {
+		want = autoScale(int(sc.modes[sc.current][0]), int(sc.widthMM))
+	}
+	if math.Abs(want-sc.scale) < 0.01 {
+		return
+	}
+	cfg, err := sc.manager.CreateConfiguration(sc.serial)
+	if err != nil {
+		log.Print(err)
+		return
+	}
+	ch, err := cfg.EnableHead(sc.head)
+	if err != nil {
+		log.Print(err)
+		return
+	}
+	ch.SetScale(want)
+	cfg.SetFailedHandler(func(wp.OutputConfigurationFailedEvent) {
+		log.Printf("river wouldn't set the screen's scale to %g", want)
+		cfg.Destroy()
+	})
+	cfg.SetSucceededHandler(func(wp.OutputConfigurationSucceededEvent) { cfg.Destroy() })
+	cfg.SetCancelledHandler(func(wp.OutputConfigurationCancelledEvent) { cfg.Destroy() })
+	cfg.Apply()
 }
 
 // scaleSurface ties a surface to the scale river wants it drawn at, and

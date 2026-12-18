@@ -8,6 +8,8 @@
 //	wind diff               what would the next generation change?
 //	wind build [DIR]        write the next generation's files into DIR to look at
 //	wind switch             make the next generation and boot into it next time
+//	wind set K=V...         change settings in config.star (Titanium's Settings uses it)
+//	  --switch             …and then switch
 //	wind list               every generation, with the default and running ones marked
 //	wind current            the running generation number and package count
 //	wind back [N]           boot generation N (default: the one before) next time
@@ -68,6 +70,8 @@ func main() {
 		err = cmdBuild(args)
 	case "switch":
 		err = cmdSwitch(args)
+	case "set":
+		err = cmdSet(args)
 	case "list":
 		err = cmdList(args)
 	case "back":
@@ -111,6 +115,8 @@ func usage() {
   diff             show what the next generation would change
   build [DIR]      write the next generation's files into DIR to inspect
   switch           make the next generation; it starts at the next boot
+  set K=V...       change settings in config.star, e.g. desktop.scale=1.5
+                   power.lock_after=15m (--switch: then switch)
   list             list generations
   back [N]         start generation N at the next boot (default: the previous one)
                    --with-state  also bring back /var as it was then

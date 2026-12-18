@@ -1,0 +1,112 @@
+package config
+
+import (
+	"strings"
+	"testing"
+)
+
+// The config as the installer writes it, with a comment the person added.
+const installed = `system(hostname = "engine", timezone = "Europe/London", keyboard = "gb")
+user("ada", password_hash = "!")
+
+power(
+    saving = True,
+    dim_after = "5m",
+    lid = "sleep",
+)
+
+# my desktop
+desktop(
+    compositor = "river",
+    plane = plane(row_width = 5, gap = 40, centre_focus = False),
+    look = look(mode = "light", accent = "#E2231A"),
+)
+
+companion(
+    enable = True,
+    model = "companion-3b",
+    loading = "on_demand",
+    unload_after = "5m",
+    diary = True,
+)
+`
+
+func set(t *testing.T, src string, args ...string) string {
+	t.Helper()
+	var ss []Setting
+	for _, a := range args {
+		s, err := ParseSetting(a)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ss = append(ss, s)
+	}
+	out, err := Set("config.star", []byte(src), ss)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Whatever Set makes must still be a config wind accepts.
+	if _, err := LoadSource("config.star", out); err != nil {
+		t.Fatalf("result doesn't load: %v\n%s", err, out)
+	}
+	return string(out)
+}
+
+func TestSetReplacesAndAdds(t *testing.T) {
+	out := set(t, installed,
+		"plane.row_width=7",
+		"plane.centre_focus=True",
+		"companion.model=None",
+		"power.lock_after=15m", // not there yet: added on its own line
+		"desktop.scale=1.5",
+	)
+	for _, want := range []string{
+		"plane = plane(row_width = 7, gap = 40, centre_focus = True),",
+		"    model = None,\n",
+		"    lid = \"sleep\",\n    lock_after = \"15m\",\n)",
+		"    look = look(mode = \"light\", accent = \"#E2231A\"),\n    scale = 1.5,\n)",
+		"# my desktop\n", // the person's comment survives
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in:\n%s", want, out)
+		}
+	}
+	c, _ := LoadSource("config.star", []byte(out))
+	if c.Desktop.Scale != 1.5 || c.Desktop.Plane.RowWidth != 7 || c.Power.LockAfter != "15m" || c.Companion.Model != "" {
+		t.Errorf("loaded %+v %+v %+v", c.Desktop, c.Power, c.Companion)
+	}
+}
+
+func TestSetAddsMissingCalls(t *testing.T) {
+	src := "system(hostname = \"dev\", timezone = \"Europe/London\", keyboard = \"gb\")\nuser(\"ada\", password_hash = \"!\")\n"
+	out := set(t, src, "plane.row_width=3", "power.lock_after=", "desktop.scale=auto")
+	c, err := LoadSource("config.star", []byte(out))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Desktop.Plane.RowWidth != 3 || c.Power.LockAfter != "" || c.Desktop.Scale != 0 {
+		t.Errorf("got %+v %+v\n%s", c.Desktop, c.Power, out)
+	}
+}
+
+func TestSetRefusesCode(t *testing.T) {
+	// A value is always one plain value: anything else is quoted as text,
+	// which the config's own checks then refuse.
+	s, err := ParseSetting(`power.lid=sleep") ; system(hostname = "x`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := Set("config.star", []byte(installed), []Setting{s})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(out), `lid = "sleep\") ; system(hostname = \"x"`) {
+		t.Errorf("not quoted:\n%s", out)
+	}
+	if _, err := LoadSource("config.star", out); err == nil {
+		t.Error("a nonsense lid was accepted")
+	}
+	if _, err := ParseSetting("users.name=x"); err == nil {
+		t.Error("users.name accepted")
+	}
+}

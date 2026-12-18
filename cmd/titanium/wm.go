@@ -47,22 +47,24 @@ type Titanium struct {
 	screen     *screen
 	scale      float64
 
-	shell  *shell // the background, the bar and the minimap
-	search search // Super+Space
-	notes  notes  // the notification stack
-	panel  panel  // the companion's panel (Super+C)
+	shell    *shell        // the background, the bar and the minimap
+	search   search        // Super+Space
+	notes    notes         // the notification stack
+	panel    panel         // the companion's panel (Super+C)
+	settings settingsPanel // Super+,
 
 	wakeR, wakeW int // a pipe other goroutines wake the main loop with
 
-	pointerY int // where the pointer is, in points down the screen
+	pointerX, pointerY int // where the pointer is, in points
 
 	wlSeat  *wl.Seat // the seat as programs see it (keyboard, idle)
 	idleNow bool     // nobody's touched anything for two minutes
 
-	pet   companion.State // the companion, if config.star has one
-	petOn bool
-	idle  *wp.IdleNotifier // for locking when idle
-	quit  bool
+	pet      companion.State // the companion, if config.star has one
+	petOn    bool
+	idle     *wp.IdleNotifier     // for locking when idle
+	lockIdle *wp.IdleNotification // the one that locks, remade when lock_after changes
+	quit     bool
 }
 
 // window is one program's window, as river reports it.
@@ -94,9 +96,10 @@ type seat struct {
 func newTitanium(d *wl.Display, cfg desktopConfig, fonts *draw.Fonts) *Titanium {
 	return &Titanium{
 		display: d, cfg: cfg, fonts: fonts,
-		plane:   plane.New(cfg.Plane.RowWidth),
-		scale:   1,
-		windows: map[uint32]*window{},
+		plane:    plane.New(cfg.Plane.RowWidth),
+		settings: newSettings(),
+		scale:    1,
+		windows:  map[uint32]*window{},
 	}
 }
 
@@ -229,6 +232,10 @@ func (t *Titanium) manage() {
 		for _, s := range t.seats {
 			s.s.FocusShellSurface(t.search.column.shell)
 		}
+	} else if t.settings.open && t.settings.surface != nil {
+		for _, s := range t.seats {
+			s.s.FocusShellSurface(t.settings.surface.shell)
+		}
 	} else if t.panel.open && t.panel.surface != nil {
 		for _, s := range t.seats {
 			s.s.FocusShellSurface(t.panel.surface.shell)
@@ -278,6 +285,7 @@ func (t *Titanium) render() {
 		t.statusChanged = false
 		t.placeNotes()
 		t.placePanel()
+		t.placeSettings()
 		t.placeSearch() // over the notifications and the panel
 	}
 	t.wm.RenderFinish()

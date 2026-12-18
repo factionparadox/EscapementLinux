@@ -70,3 +70,12 @@ func (t *Titanium) watchIdle(n *wp.IdleNotifier, seat *wl.Seat) {
 	idle.SetIdledHandler(func(wp.IdleNotificationIdledEvent) { t.idleNow = true })
 	idle.SetResumedHandler(func(wp.IdleNotificationResumedEvent) { t.idleNow = false })
 }
+
+// petForm is the companion's form for the bar and minimap to draw: none
+// while it's turned off.
+func (t *Titanium) petForm() string {
+	if !t.petOn {
+		return ""
+	}
+	return t.pet.Form
+}

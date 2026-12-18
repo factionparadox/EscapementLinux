@@ -35,10 +35,11 @@ type search struct {
 
 // result is one thing Enter can do.
 type result struct {
-	section string
-	row     draw.SearchRow
-	app     *launch.App // open this app…
-	window  uint32      // …or go to this window
+	section  string
+	row      draw.SearchRow
+	app      *launch.App // open this app…
+	settings bool        // …or Settings…
+	window   uint32      // …or go to this window
 }
 
 // watchSeat waits for a wl_seat to have a keyboard (asking for one before
@@ -93,6 +94,8 @@ func (t *Titanium) bindKeyboard(seat *wl.Seat) {
 		switch {
 		case t.search.open:
 			t.searchKey(e.Key)
+		case t.settings.open:
+			t.settingsKey(e.Key)
 		case t.panel.open:
 			t.panelKey(e.Key)
 		}
@@ -118,13 +121,17 @@ func (t *Titanium) closeSearch() {
 
 // Keysyms the search acts on rather than types.
 const (
-	symBackSpace = 0xff08
-	symTab       = 0xff09
-	symReturn    = 0xff0d
-	symEscape    = 0xff1b
-	symUp        = 0xff52
-	symDown      = 0xff54
-	symKPEnter   = 0xff8d
+	symBackSpace  = 0xff08
+	symTab        = 0xff09
+	symReturn     = 0xff0d
+	symEscape     = 0xff1b
+	symUp         = 0xff52
+	symDown       = 0xff54
+	symLeft       = 0xff51
+	symRight      = 0xff53
+	symSpace      = 0x20
+	symISOLeftTab = 0xfe20 // Shift+Tab
+	symKPEnter    = 0xff8d
 )
 
 // searchKey handles a key pressed while the search is open.
@@ -165,6 +172,8 @@ func (t *Titanium) searchKey(key uint32) {
 // choose does what a result is for. It runs in a manage step.
 func (t *Titanium) choose(r result) {
 	switch {
+	case r.settings:
+		t.openSettings()
 	case r.app != nil:
 		spawn(r.app.Command()) // it opens in the next free cell, as the note said
 	case r.window != 0:
@@ -196,6 +205,16 @@ func (t *Titanium) refreshResults() {
 		a := r.App
 		s.results = append(s.results, result{section: "Apps",
 			row: draw.SearchRow{Text: a.Name, Start: r.Match.Start, End: r.Match.End, Note: a.Generic}, app: &a})
+	}
+	for _, name := range []string{"Settings", "Preferences"} {
+		if m := launch.MatchText(q, name); m.Score > 0 {
+			row := draw.SearchRow{Text: "Settings", Note: "Super+,"}
+			if name == "Settings" {
+				row.Start, row.End = m.Start, m.End
+			}
+			s.results = append(s.results, result{section: "Titanium", row: row, settings: true})
+			break
+		}
 	}
 	for _, p := range t.plane.Windows() {
 		w := t.windows[p.ID]
@@ -229,9 +248,12 @@ func (t *Titanium) searchState() draw.SearchState {
 	}
 	if s.sel < len(s.results) {
 		r := s.results[s.sel]
-		if r.app != nil {
+		switch {
+		case r.settings:
+			st.SelectedNote = "Open Settings · Enter"
+		case r.app != nil:
 			st.SelectedNote = "Open at " + t.plane.NextFree().Name() + " · Enter"
-		} else {
+		default:
 			c, _ := t.plane.CellOf(r.window)
 			st.SelectedNote = "Go to " + c.Name() + " · Enter"
 		}

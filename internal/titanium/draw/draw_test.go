@@ -93,3 +93,32 @@ func TestDrawPanel(t *testing.T) {
 			{true, "Sorry. Stuck chapters usually need a walk, not more staring. Go outside for twenty minutes? I'll mind the draft."}}})
 	save(t, "panel", c)
 }
+
+func TestSettings(t *testing.T) {
+	f := fontsForTest(t)
+	st := SettingsState{
+		Sections: []string{"Screen", "Plane", "Lock", "Companion"}, Section: 3, Row: 1,
+		Generation: 12, Pending: 2,
+		Rows: []SettingRow{
+			{Label: "Companion", Help: "Lives in the minimap and the bar, and grows with how this machine is used.", Kind: Switch, Options: []string{"Off", "On"}, Value: 1},
+			{Label: "Voice", Help: "A model that runs on this machine. Bigger ones talk better and need more memory.", Options: []string{"None", "3B", "8B", "14B"}, Value: 2, Later: true, Changed: true},
+			{Label: "Voice stays loaded", Help: "Kept in memory always, or started when talked to.", Options: []string{"When talked to", "Always"}},
+			{Label: "Cells in a row", Help: "New windows fill a row this long.", Kind: Stepper, Options: []string{"1", "2", "3", "4", "5", "6"}, Value: 4, Changed: true},
+		},
+	}
+	c, hits := Settings(1440, 900, 1, f, st)
+	save(t, "settings", c)
+	// Every option of every row can be clicked, and the button.
+	var apply, rows int
+	for _, h := range hits {
+		if h.Apply {
+			apply++
+		}
+		if h.Row >= 0 && h.W > 0 {
+			rows++
+		}
+	}
+	if apply != 1 || rows != 1+4+2+2 {
+		t.Errorf("hits: %d apply, %d row targets", apply, rows)
+	}
+}
