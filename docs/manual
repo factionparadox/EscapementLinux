@@ -1,0 +1,55 @@
+#!/bin/sh
+# manual: Escapement's manuals, read in the terminal.
+#
+#   manual            list them
+#   manual 4          read manual 4
+#   manual config     read the first whose title has "config" in it
+#
+# They're the Markdown files in /usr/share/doc/escapement (docs/ in the
+# source), shown with $PAGER (less): arrows or space to move, / to search,
+# q to leave.
+
+dir=${MANUAL_DIR:-/usr/share/doc/escapement}
+# Run from the source, it reads the docs/ folder beside it.
+[ -d "$dir" ] || dir=$(dirname "$0")
+
+# title prints a manual's title: its first line, without the "# ".
+title() { head -n 1 "$1" | sed 's/^# *//'; }
+
+if [ $# -eq 0 ]; then
+	echo "Escapement's manuals:"
+	echo
+	for f in "$dir"/[0-9]*.md; do
+		printf '  %s\n' "$(title "$f")"
+	done
+	echo
+	echo "manual N reads one (manual 4), or manual WORD (manual config)."
+	exit 0
+fi
+
+want=$*
+file=
+case $want in
+*[!0-9]*) # a word: the first manual whose title has it, ignoring case
+	for f in "$dir"/[0-9]*.md; do
+		if title "$f" | grep -qi -- "$want"; then
+			file=$f
+			break
+		fi
+	done
+	# …or, failing that, the one that mentions it most
+	if [ -z "$file" ]; then
+		file=$(grep -cis -- "$want" "$dir"/[0-9]*.md | sort -s -t: -k2 -rn |
+			awk -F: '$2 > 0 { print $1; exit }')
+	fi
+	;;
+*) # a number
+	file=$(ls "$dir"/$(printf '%02d' "$want")-*.md 2>/dev/null | head -n 1)
+	;;
+esac
+
+if [ -z "$file" ]; then
+	echo "No manual about \"$want\". manual lists them." >&2
+	exit 1
+fi
+exec ${PAGER:-less} "$file"

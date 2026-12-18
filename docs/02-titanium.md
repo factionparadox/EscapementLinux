@@ -1,0 +1,136 @@
+# 2. Titanium, the desktop
+
+Titanium is Escapement's desktop, and its only one. It's built around a
+few ideas:
+
+- **One plane.** Windows sit on a single big grid, the plane, which
+  slides under the screen like a sheet of paper. There are no separate
+  workspaces to lose things in; everything is somewhere on the plane,
+  and the minimap in the corner shows where.
+- **Windows don't overlap**, unless you ask one to float.
+- **The keyboard first.** Everything can be done with keys, and most
+  things with the mouse too.
+- **One red.** The interface is titanium greys; red is kept for where the
+  keyboard is (the focused window's title bar, the row you're on).
+
+The **Super** key is the one with the Windows logo (or ⌘) on it.
+
+## The plane
+
+The screen shows two cells side by side. New windows open in the first
+free cell after the one you're in, along the row, and on to the next row
+when a row's full (5 cells by default; see `plane(row_width = …)` in
+manual 4, or Settings).
+
+The **bar** along the top shows the cell you're in (A1, B1, … columns
+are letters, rows numbers), the focused window's title, the network, the
+date and time, and the companion. The **minimap** in the bottom right
+shows the whole plane: a cell with a window is labelled with its app, the
+red one is where you are.
+
+| Keys | What they do |
+|---|---|
+| Super+arrows | Move to the window that way |
+| Super+Shift+arrows | Take the focused window a cell that way (it swaps with whatever's there) |
+| Super+1 … 9 | Go to row 1 … 9. An empty row too: new windows then open there |
+| Super+Shift+1 … 9 | Take the focused window to that row |
+| Super+Tab | The overview: the whole plane at once. Arrows choose, Enter goes, Tab steps through windows, Esc closes; or click |
+| Super+R | Make the window two cells wide (the whole screen), or one again |
+| Super+F | Fullscreen, and back. Videos ask for it themselves |
+| Super+Shift+Space | Float the window over the plane, or put it back |
+| Super+drag | Move a window (it starts floating) |
+| Super+right-drag | Resize a window (it starts floating) |
+| Super+Q | Close the window (it may ask to save first) |
+| click | Focus a window |
+
+**Floating windows** sit over the plane at a place on the screen, and
+stay there while the plane slides underneath. Dialogs (a "Save as" box,
+a file picker) always float, over the window they belong to. Super+arrows
+from a floating window go back to the plane.
+
+## Starting things
+
+| Keys | What they start |
+|---|---|
+| Super+Space | **Search**: type to find an app to open, a window to go to, or Settings. Enter opens the highlighted one |
+| Super+T, Super+Return | Crystal, the terminal |
+| Super+E | Scrape, the file manager (manual 3) |
+| Super+W | Firefox |
+| Super+D | Discord (or Vesktop) |
+| Super+V | VLC |
+| Super+A | ani-cli, in Crystal |
+| Super+P | Proton VPN |
+| Super+, | Settings |
+| Super+C | The companion |
+
+If an app isn't installed, a notification says so, with the package name
+to add (manual 5).
+
+## The session
+
+| Keys | What they do |
+|---|---|
+| Super+X, Super+L | Lock the screen |
+| Super+Z | Lock, and sleep |
+| Super+Shift+S | Screenshot: drag over a part of the screen. It's saved in Pictures/Screenshots and copied, ready to paste; clicking the notification opens it in swappy, if installed, to draw on |
+| Super+N | Dismiss the newest notification |
+| Super+Shift+Esc | Log out |
+| Alt+Shift | The next keyboard layout, if you have two (`keyboard = "gb,ru"`, manual 4) |
+| Volume, mute, microphone, brightness keys | As marked on the keyboard |
+| Ctrl+Alt+F2, F3 | Plain text consoles, with a login prompt, if the desktop ever stops answering. Ctrl+Alt+F1 comes back |
+
+Closing the lid locks the screen, then sleeps (or whatever
+`power(lid = …)` says).
+
+## Notifications
+
+Programs' notifications appear under the bar on the right. Ordinary ones
+go after six seconds; urgent ones (marked with a red edge) stay until
+you dismiss them. Clicking one does what it offers (opens the message,
+say); Super+N dismisses the newest.
+
+## The lock screen
+
+Locked, only the lock screen shows, with the time and the companion.
+Type your password and press Enter. It locks by itself after 10 minutes
+of not being used, which Settings or `power(lock_after = …)` changes.
+
+## Settings
+
+**Super+,** opens Settings: the screen's scale, the plane (cells in a
+row, the space between them, keeping the focused window centred), the
+lock, what the lid does, and the companion.
+
+Arrows choose, Left and Right change, Tab moves between sections, Esc
+closes; or click. A change is used straight away and lasts until you log
+out. To keep it, press **G** (Make generation): it writes the change into
+your config and makes a new generation, in a Crystal window that asks for
+your password and then asks y or n. (Manual 6 explains generations; the
+point is that your settings live in one file, and every change to it is
+kept and can be undone.) A few settings say "next generation": those only
+change when the new generation starts.
+
+## The companion
+
+The companion is a creature that lives in the corner of the bar and the
+minimap. It hatches the first time you log in, and grows from how the
+computer is used: time spent writing, gaming, late nights, trying new
+generations, music, going back to old ones. There are 38 forms it can
+grow into, some rare. It keeps a diary, says something now and then, and
+never dies; going back to an earlier generation doesn't make it younger.
+
+**Super+C** opens its panel: its form, age and mood, its diary, and, if
+it has a voice, a place to talk to it. Type and press Enter. Its voice is
+a language model running on your own computer (chosen when installing,
+or `companion(model = …)`), started when you talk and put away when
+you're quiet; nothing you say leaves the machine.
+
+Turn it off in Settings or with `companion(enable = False)`; it keeps its
+life for when it's back.
+
+## Scale
+
+On a high-resolution screen everything is drawn larger so it's
+comfortable to read. Titanium works out the scale from the screen's size
+and resolution (2 on a Framework 13 Pro). Settings or
+`desktop(scale = 1.5)` sets it yourself.

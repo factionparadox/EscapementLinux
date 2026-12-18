@@ -1,0 +1,119 @@
+package main
+
+import (
+	"flag"
+	"fmt"
+	"sort"
+	"strings"
+
+	"github.com/factionparadox/EscapementLinux/internal/config"
+	"github.com/factionparadox/EscapementLinux/internal/recipe"
+)
+
+// cmdSearch finds packages by name or description: `wind search pdf`.
+// Names that match come first (an exact match at the top), then
+// descriptions; each says where it comes from (Artix, Arch, the AUR or
+// Escapement's own recipes), and ● marks ones config.star already lists.
+// Adding one is a line in packages(…) and a switch.
+func cmdSearch(args []string) error {
+	fs := flag.NewFlagSet("search", flag.ExitOnError)
+	path := fs.String("config", DefaultConfig, "config file (to mark what it lists)")
+	all := fs.Bool("all", false, "show every match, not the first 40")
+	sf := addStoreFlags(fs)
+	fs.Parse(args)
+	if fs.NArg() == 0 {
+		return fmt.Errorf("search: for what? e.g. wind search \"video player\"")
+	}
+	words := strings.Fields(strings.ToLower(strings.Join(fs.Args(), " ")))
+
+	set, err := recipe.LoadDirs(strings.Split(*sf.recipes, ":")...)
+	if err != nil {
+		return err
+	}
+	listed := map[string]bool{}
+	if c, err := config.Load(*path); err == nil {
+		for _, p := range c.Packages {
+			listed[p] = true
+		}
+	}
+
+	// A match's score: 3 for the exact name, 2 for every word in the name,
+	// 1 for every word in the name or description.
+	type hit struct {
+		r     *recipe.Recipe
+		score int
+	}
+	var hits []hit
+	for _, r := range set {
+		name, desc := strings.ToLower(r.Name), strings.ToLower(r.Description)
+		inName, inEither := true, true
+		for _, w := range words {
+			if !strings.Contains(name, w) {
+				inName = false
+			}
+			if !strings.Contains(name, w) && !strings.Contains(desc, w) {
+				inEither = false
+			}
+		}
+		switch {
+		case name == strings.Join(words, " ") || name == strings.Join(words, "-"):
+			hits = append(hits, hit{r, 3})
+		case inName:
+			hits = append(hits, hit{r, 2})
+		case inEither:
+			hits = append(hits, hit{r, 1})
+		}
+	}
+	sort.Slice(hits, func(i, j int) bool {
+		if hits[i].score != hits[j].score {
+			return hits[i].score > hits[j].score
+		}
+		// Shorter names first: "vlc" before "vlc-plugin-…".
+		if len(hits[i].r.Name) != len(hits[j].r.Name) {
+			return len(hits[i].r.Name) < len(hits[j].r.Name)
+		}
+		return hits[i].r.Name < hits[j].r.Name
+	})
+	if len(hits) == 0 {
+		fmt.Printf("Nothing called or about %q. The AUR may have it: doas aur2star NAME (manual 5).\n", strings.Join(words, " "))
+		return nil
+	}
+	shown := hits
+	if !*all && len(shown) > 40 {
+		shown = shown[:40]
+	}
+	for _, h := range shown {
+		mark := " "
+		if listed[h.r.Name] {
+			mark = "●"
+		}
+		fmt.Printf("%s %-34s %-16s %-7s %s\n", mark, h.r.Name, trimTo(h.r.Version, 16), origin(h.r), trimTo(h.r.Description, 60))
+	}
+	if len(shown) < len(hits) {
+		fmt.Printf("\n…and %d more (--all shows them).\n", len(hits)-len(shown))
+	}
+	fmt.Println("\nTo add one: packages(\"NAME\") in config.star, then wind switch. ● is already there.")
+	return nil
+}
+
+// origin says where a package comes from, by how its recipe gets it.
+func origin(r *recipe.Recipe) string {
+	switch {
+	case strings.Contains(r.URL, "artix"):
+		return "Artix"
+	case strings.Contains(r.URL, "archlinux") || strings.Contains(r.URL, "pkgbuild.com"):
+		return "Arch"
+	case r.Shell == "bash" && strings.Contains(r.Script, "makepkg"):
+		return "AUR"
+	}
+	return "own"
+}
+
+// trimTo shortens s to n characters, with … if cut.
+func trimTo(s string, n int) string {
+	r := []rune(s)
+	if len(r) <= n {
+		return s
+	}
+	return string(r[:n-1]) + "…"
+}

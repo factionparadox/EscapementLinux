@@ -1,0 +1,124 @@
+# 7. The running system
+
+## Being root: doas
+
+Some things change the whole system, and only root (the system's
+administrator account) may do them. You become root for one command by
+putting `doas` in front of it, and typing your own password:
+
+```
+doas wind switch
+```
+
+People in the `wheel` group may use doas (the installer puts you in it).
+It remembers your password for a few minutes, so a run of commands only
+asks once. Escapement uses doas rather than the more common sudo because
+it's far smaller, so there's less to go wrong.
+
+## Services: lark-init
+
+`lark-init` is the first program that runs when the computer starts, and
+it starts everything else: it mounts the disks, starts the services (the
+programs that run all the time in the background, like the network), and
+puts the login prompts up. Then it watches the services, and starts any
+that stop.
+
+```
+doas lark-init status          every service, and whether it's running
+doas lark-init restart NAME    stop a service and start it again
+doas lark-init stop NAME       stop it (it stays stopped until started)
+doas lark-init start NAME
+```
+
+The services on a normal system:
+
+| Service | What it does |
+|---|---|
+| `dbus` | Lets programs talk to each other and to the system |
+| `iwd` | Drives the Wi-Fi card |
+| `networkmanager` | Gets you online: Wi-Fi, cables, VPNs |
+| `seatd` | Lets your desktop use the screen, keyboard and mouse without being root |
+
+and any you add with `service(…)` in your config (manual 4).
+
+A service that keeps crashing (five times in a minute) is given up on
+rather than restarted forever; `doas lark-init status` shows it, and its log
+says why.
+
+`reboot`, `poweroff` and `halt` do what they say, stopping the services
+in turn first.
+
+## Logs
+
+Each service writes to its own log:
+
+```
+/var/log/services/NAME.log
+```
+
+`less /var/log/services/networkmanager.log` reads one (q leaves; G jumps
+to the end, where the newest lines are). Titanium's own log is
+`~/.local/state/titanium/log`.
+
+## The network
+
+NetworkManager gets you online. Wi-Fi networks you join are remembered.
+
+```
+nmtui          menus in the terminal: join Wi-Fi, edit connections
+nmcli device wifi list
+nmcli device wifi connect "Network name" --ask
+```
+
+The bar shows what you're connected to, and "· VPN" while a VPN's on.
+
+## Sound
+
+Sound runs through PipeWire, started with your desktop. The volume keys
+work; so does:
+
+```
+wpctl status             every output and input, and which is used
+wpctl set-volume @DEFAULT_AUDIO_SINK@ 50%
+```
+
+## Sleep and hibernation
+
+- **Sleep** keeps everything in memory, using a little battery: Super+Z,
+  or closing the lid.
+- **Hibernation** saves everything to the disk and turns off, so nothing
+  is lost even if the battery runs flat: `power(lid = "hibernate")` makes
+  the lid do that. It needs swap as big as your memory, which the
+  installer makes unless you chose the small swap.
+
+The screen locks first either way.
+
+## Where things live
+
+| Where | What's there | Belongs to |
+|---|---|---|
+| `/home/you` | Your files | You; never touched by generations |
+| `/etc/escapement/config.star` | Your system's description (manual 4) | You, through doas |
+| `/etc/escapement/recipes/` | Your own recipes (manual 9) | You |
+| `/etc` | The rest of the system's settings | The generation: written from your config, so changes made here by hand are gone at the next switch. Change config.star instead |
+| `/usr` | The programs, as links into the store | The generation |
+| `/store` | Every package, each in its own read-only folder | wind |
+| `/var` | The system's state: logs, services' data | The system; snapshotted with each generation |
+| `/usr/share/escapement/src` | Escapement's own source, recipes included | The generation |
+| `/usr/share/doc/escapement` | These manuals | The generation |
+
+The one rule worth remembering: **to change the system, change
+config.star**. Anything changed by hand in `/etc` or `/usr` is replaced
+at the next switch.
+
+## When something goes wrong
+
+- **A program misbehaves after a switch**: go back (manual 6):
+  `doas wind back`, restart.
+- **The desktop won't start**: Ctrl+Alt+F2 gives a text login. From there,
+  `doas wind back` and `reboot`.
+- **The system won't start at all**: in the Chronograph, choose an earlier
+  generation (Esc, arrows, Enter). If it got far enough to fail while
+  starting, the init offers an emergency shell, where `wind back` works.
+- **A service has stopped**: `doas lark-init status`, then its log in
+  `/var/log/services/`.

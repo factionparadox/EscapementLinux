@@ -18,6 +18,16 @@ step at a time. Its mark is a skylark standing on an escape wheel
 (`brand/`); the init, `lark-init`, is named after it, and `wind`, the tool
 that builds the system, after what winds a watch and what a lark flies on.
 
+## Manuals
+
+`docs/` has the manuals, written for someone new to Linux, Starlark and
+Go: installing, the desktop, Scrape, config.star line by line, installing
+software (`wind search NAME`, then one line in config.star, or `aur2star`
+for the AUR), generations, the running system, reading Starlark, writing
+recipes, reading Go, and a map of every file. On an installed system,
+type `manual` in Crystal to list them and `manual 4` or `manual config`
+to read one. [Start here](docs/README.md).
+
 ## Status
 
 Early. What exists so far:
@@ -223,7 +233,7 @@ user("ada",
 
 packages("firefox", "vesktop")
 
-service("syncthing", ["syncthing", "serve"], user = "ada", after = ["network"])
+service("syncthing", ["syncthing", "serve"], user = "ada", after = ["networkmanager"])
 timer("backup", "daily", "zfs snapshot rpool/home@daily")
 
 power(dim_after = "3m", lid = "hibernate")

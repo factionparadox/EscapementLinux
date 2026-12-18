@@ -72,6 +72,8 @@ func main() {
 		err = cmdSwitch(args)
 	case "set":
 		err = cmdSet(args)
+	case "search":
+		err = cmdSearch(args)
 	case "list":
 		err = cmdList(args)
 	case "back":
@@ -123,6 +125,7 @@ func usage() {
   forget N         delete an old generation for good
   current          the running generation and how many packages it has
 
+  search WORDS     find packages by name or description
   packages         list the packages the config comes to
   gc               remove packages no generation uses
   hash URL         print a download's SHA-256, for writing a recipe

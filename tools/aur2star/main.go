@@ -3,8 +3,11 @@
 //
 //	go run ./tools/aur2star vesktop-bin zfs-utils
 //
-// Run from the top of the repository. With no names it brings every
-// package already in recipes/aur/ up to date with the AUR.
+// Run from the top of the repository, recipes go into recipes/aur and
+// recipes/arch, for everyone. Run anywhere else on an installed system
+// (doas aur2star NAME), they go into /etc/escapement/recipes, beside
+// config.star, for that system alone. With no names it brings every
+// package already in the aur folder up to date with the AUR.
 //
 // For each package it downloads the AUR's snapshot (the PKGBUILD and the
 // files beside it), asks bash what the PKGBUILD says, and writes
@@ -81,10 +84,19 @@ const handEdited = "# edited by hand"
 var client = &http.Client{Timeout: 30 * time.Minute}
 
 func main() {
-	out := flag.String("out", "recipes/aur", "where to write the recipes")
-	recipes := flag.String("recipes", "recipes", "the recipes the AUR packages' dependencies are matched against")
+	// In the source (a recipes/ folder here), recipes go into it, for
+	// everyone. On an installed system they go beside config.star, in
+	// /etc/escapement/recipes, which wind reads and every generation
+	// carries; the system's own recipes are matched against.
+	outDef, archDef, recipesDef := "recipes/aur", "recipes/arch", "recipes"
+	if _, err := os.Stat("recipes/artix"); err != nil {
+		outDef, archDef = "/etc/escapement/recipes/aur", "/etc/escapement/recipes/arch"
+		recipesDef = "/usr/share/escapement/src/recipes:/etc/escapement/recipes"
+	}
+	out := flag.String("out", outDef, "where to write the recipes")
+	recipes := flag.String("recipes", recipesDef, "the recipes dependencies are matched against, separated by ':'")
 	withDeps := flag.Bool("deps", true, "translate dependencies found only on the AUR (or Arch) too")
-	archOut := flag.String("arch-out", "recipes/arch", "where recipes for Arch's own packages go")
+	archOut := flag.String("arch-out", archDef, "where recipes for Arch's own packages go")
 	flag.Parse()
 
 	names := flag.Args()
@@ -101,11 +113,21 @@ func main() {
 
 	// Every package name Escapement already has a recipe for (Artix's and
 	// our own), to match dependencies against.
-	known, err := recipe.LoadDirs(*recipes)
+	dirs := strings.Split(*recipes, ":")
+	var have []string
+	for _, d := range dirs {
+		if _, err := os.Stat(d); err == nil {
+			have = append(have, d)
+		}
+	}
+	if len(have) == 0 {
+		fatal(fmt.Errorf("none of %s is there to match dependencies against", *recipes))
+	}
+	known, err := recipe.LoadDirs(have...)
 	if err != nil {
 		fatal(err)
 	}
-	m := &matcher{known: known, provides: readProvides(filepath.Join(*recipes, "artix", "PROVIDES"))}
+	m := &matcher{known: known, provides: readProvides(filepath.Join(have[0], "artix", "PROVIDES"))}
 
 	// The packages asked for, then any AUR dependencies they turn up, each
 	// once.
