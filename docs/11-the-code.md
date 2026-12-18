@@ -47,7 +47,7 @@ to read Go.
 | `generation` | Turns a config into a generation's files (`/etc/passwd`, `rc.conf`, every service's script…), and compares two generations for `wind diff` |
 | `zfsgen` | Generations on ZFS: making boot environments, snapshots, going back, listing |
 | `recipe` | Reads recipes, and works out what a list of packages comes to with everything they need |
-| `store` | `/store`: downloading and checking, building in a sealed build root, unpacking, profiles (a generation's merged `/usr`), binary caches, gc |
+| `store` | `/store`: downloading and checking, building in a sealed build root, unpacking, profiles (a generation's merged `/usr`, with Artix's own name, release files and debug server left out: `upstream.go`), binary caches, gc |
 | `initd` | The init: the boot steps (`boot.go`), services and restarting them (`supervisor.go`), the control socket (`control.go`), sleep and the lid (`power.go`), power saving on battery (`saving.go`), shutting down (`shutdown.go`) |
 | `install` | The installer's work: disks, partitions, ZFS, the hardware, the config it writes, the steps it runs (`plan.go`) |
 | `tui` | The installer's pages, in the terminal |
@@ -69,7 +69,7 @@ to read Go.
 
 | Tool | What it does |
 |---|---|
-| `artix2star` | Writes `recipes/artix/` from Artix's package indexes, and `PROVIDES` (installed; `wind update` runs it) |
+| `artix2star` | Writes `recipes/artix/` from Artix's package indexes, and `PROVIDES` (installed as `/usr/lib/escapement/lists`; `wind update` runs it) |
 | `aur2star` | Writes recipes for AUR packages, and for Arch's packages Artix lacks (installed as `aur2star`) |
 | `wlgen` | Generates Go from a Wayland protocol's XML |
 | `keysyms` | Generates the table of keyboard symbols |
@@ -124,10 +124,10 @@ to read Go.
 
 ## When you run `wind update`
 
-1. `artix2star` reads Artix's package indexes and writes recipes for all
+1. `artix2star` (as `/usr/lib/escapement/lists`) reads Artix's package indexes and writes recipes for all
    of them into a hidden folder beside the system's own recipes.
 2. `wind` checks the config still resolves with them, and only then moves
-   them into `/etc/escapement/recipes/artix`, in place of the old ones.
+   them into `/etc/escapement/recipes/binary`, in place of the old ones.
 3. `aur2star` brings the AUR recipes in `/etc/escapement/recipes/aur` up
    to date, matching their dependencies against the new Artix ones.
 4. `wind` compares the packages the config came to before and after, lists

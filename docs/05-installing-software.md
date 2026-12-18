@@ -16,15 +16,15 @@ It looks through every package's name and description, and shows the
 best matches first:
 
 ```
-● vlc                                3.0.24-5         Artix   Free and open source cross-platform multimedia player and f…
-  libvlc                             3.0.24-5         Artix   Free and open source cross-platform multimedia player and f…
-  vlc-cli                            3.0.24-5         Artix   Free and open source cross-platform multimedia player and f…
+● vlc                                3.0.24-7         ready   Free and open source cross-platform multimedia player and f…
+  libvlc                             3.0.24-7         ready   Free and open source cross-platform multimedia player and f…
+  vlc-cli                            3.0.24-7         ready   Free and open source cross-platform multimedia player and f…
 ```
 
 Several words find what has all of them: `wind search video player`.
 
 The columns are the name (the thing to write in your config), its
-version, where it comes from, and what it is. **●** marks what your config
+version, how it arrives (below), and what it is. **●** marks what your config
 already has. `wind search --all …` shows every match rather than the
 first 40.
 
@@ -60,17 +60,15 @@ everything no generation uses.
 ## Where packages come from
 
 Every package comes from a **recipe**: a few lines saying where to get it
-and how to install it (manual 9). There are three kinds, and `wind
-search` says which each is:
+and how to install it (manual 9). `wind search` says which of three
+kinds each is:
 
-- **Artix**: about 9,700 ready-built packages from Artix Linux. Artix is
-  Arch Linux without systemd, which suits Escapement exactly. Almost
-  everything is here.
-- **Arch**: a few packages Artix doesn't carry, ready-built from Arch
-  Linux itself (Proton VPN, for one). Never ones that need systemd.
+- **ready**: about 9,700 ready-made packages, downloaded and unpacked,
+  never built against systemd. Almost everything is here. (They're Artix
+  Linux's builds, used Escapement's own way.)
 - **AUR**: packages from the Arch User Repository, which anyone can add
   to, built on your machine from the instructions their maintainers
-  wrote (Vesktop, ani-cli).
+  wrote (Vesktop, ani-cli). These take longer.
 - **own**: Escapement's own recipes: Escapement itself, the kernel,
   OpenZFS, the Chronograph, the companion's voices.
 
@@ -103,8 +101,8 @@ doas wind update
 ```
 
 A package's version is fixed by its recipe, so updating means newer
-recipes. `wind update` reads Artix's package lists and writes recipes
-for the newest of everything into `/etc/escapement/recipes/artix`, which
+recipes. `wind update` reads the package lists and writes recipes for
+the newest of everything into `/etc/escapement/recipes/binary`, which
 `wind` reads before the recipes Escapement came with. It brings the AUR
 recipes `aur2star` wrote up to date too. Then it lists what's changed for
 your system, oldest version first:
@@ -127,15 +125,15 @@ breaks something, `doas wind back` starts the generation before it, with
 the versions it had (manual 6). `doas wind update -y` updates without
 asking.
 
-How often is up to you. Artix publishes changes every day; once a week
+How often is up to you. New versions arrive every day; once a week
 is plenty for most people, and before installing something new is a good
 habit.
 
 ## What there isn't
 
 - **No Flatpak or Snap.** Everything is a package from a recipe.
-- **No pacman.** Escapement uses Artix's packages, but its own way:
-  `wind` installs them into the store, where they can't be changed.
+- **No pacman.** `wind` installs every package into the store, where it
+  can't be changed.
 - **No updates behind your back.** Nothing changes until you run `wind
   update` and say y.
 

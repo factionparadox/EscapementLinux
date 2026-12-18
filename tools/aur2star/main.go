@@ -131,10 +131,15 @@ func main() {
 	}
 	// PROVIDES from the first folder that has one: the newest Artix recipes.
 	var provides map[string]string
+	// (binary/ is where wind update puts them on an installed system;
+	// artix/ is the source tree's folder.)
+find:
 	for _, d := range have {
-		if p := filepath.Join(d, "artix", "PROVIDES"); fileExists(p) {
-			provides = readProvides(p)
-			break
+		for _, sub := range []string{"binary", "artix"} {
+			if p := filepath.Join(d, sub, "PROVIDES"); fileExists(p) {
+				provides = readProvides(p)
+				break find
+			}
 		}
 	}
 	m := &matcher{known: known, provides: provides}

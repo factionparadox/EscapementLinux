@@ -87,7 +87,7 @@ package(
     essential = True,
     build = script("""
 mkdir -p "$OUT/usr/bin" "$OUT/usr/share/escapement"
-CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$OUT/usr/bin/" ./cmd/wind ./cmd/lark-init ./cmd/escapement-install ./cmd/titanium-icons ./cmd/titanium ./cmd/titanium-lock ./cmd/scrape ./tools/aur2star ./tools/artix2star
+CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$OUT/usr/bin/" ./cmd/wind ./cmd/lark-init ./cmd/escapement-install ./cmd/titanium-icons ./cmd/titanium ./cmd/titanium-lock ./cmd/scrape ./tools/aur2star
 # reboot, poweroff and halt are lark-init itself, which acts on its
 # name; dracut and other tools look for them in /usr/bin.
 for n in reboot poweroff halt; do ln -s lark-init "$OUT/usr/bin/$n"; done
@@ -114,6 +114,12 @@ for f in kitty.conf light-theme.auto.conf dark-theme.auto.conf no-preference-the
 done
 install -Dm644 crystal/crystal.desktop "$OUT/usr/share/applications/crystal.desktop"
 install -Dm644 crystal/crystal.bashrc "$OUT/etc/bash/bashrc.d/crystal.bashrc"
+# Who this system is (/etc/os-release links here), and its shell prompt:
+# Artix's are left out of every profile (internal/store/upstream.go).
+# wind update's package-list reader (tools/artix2star), out of PATH
+CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$OUT/usr/lib/escapement/lists" ./tools/artix2star
+install -Dm644 brand/os-release "$OUT/usr/lib/os-release"
+install -Dm644 brand/escapement.bashrc "$OUT/etc/bash/bashrc.d/escapement.bashrc"
 # Titanium, the desktop: titanium (built above) and its session, which
 # logging in on the first console starts
 install -Dm755 titanium/titanium-session "$OUT/usr/bin/titanium-session"

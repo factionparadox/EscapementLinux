@@ -55,18 +55,14 @@ func Render(c *config.Config, created time.Time) (Tree, error) {
 
 	// ── Identity, clock, language, keys ─────────────────────────────────
 	text("etc/hostname", c.System.Hostname+"\n")
-	// Who this system is. (Artix's own os-release and issue are in the
-	// profile too, from its filesystem package; these take their place.)
-	// There is no ID_LIKE: Escapement uses Artix's packages but isn't
-	// managed like Arch (no pacman), and tools read ID_LIKE=arch as
-	// licence to act as if it were, fastfetch drawing Arch's logo among
-	// them. LOGO names the skylark's icon (hicolor's apps/escapement).
-	text("etc/os-release", `NAME="Escapement"
-PRETTY_NAME="Escapement"
-ID=escapement
-HOME_URL="https://github.com/factionparadox/EscapementLinux"
-LOGO=escapement
-`)
+	// Who this system is: /etc/os-release links to the escapement
+	// package's /usr/lib/os-release (brand/os-release), as the
+	// specification suggests. Artix's are left out of the profile
+	// (internal/store/upstream.go). There is no ID_LIKE: Escapement uses
+	// Artix's packages but isn't managed like Arch (no pacman), and tools
+	// read ID_LIKE=arch as licence to act as if it were, fastfetch drawing
+	// Arch's logo among them. LOGO names the skylark's icon.
+	t["etc/os-release"] = File{Link: "../usr/lib/os-release"}
 	text("etc/issue", "Escapement \\l\n\n")
 	// GTK's defaults for everyone: Titanium's icons, the system typeface.
 	// (Each person's own settings, written by Titanium, come first.)

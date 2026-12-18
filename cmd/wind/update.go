@@ -17,8 +17,9 @@ import (
 // wind update: newer versions of everything.
 //
 // A package's version is fixed by its recipe, so updating means newer
-// recipes. Artix's come from its package indexes, through artix2star,
-// written to /etc/escapement/recipes/artix, which wind reads before the
+// recipes. The ready-made packages' come from Artix's package indexes,
+// through artix2star (installed as /usr/lib/escapement/lists), written to
+// /etc/escapement/recipes/binary, which wind reads before the
 // recipes Escapement shipped with; the AUR recipes that aur2star wrote are
 // brought up to date the same way. Then the changes to this system's
 // packages are listed, and a new generation can be made with them. The
@@ -40,9 +41,14 @@ func cmdUpdate(args []string) error {
 	}
 	// The system's own recipes live beside config.star: /etc/escapement/recipes.
 	etcRecipes := filepath.Join(filepath.Dir(*path), "recipes")
-	artix2star, err := exec.LookPath("artix2star")
-	if err != nil {
-		return errors.New("artix2star isn't installed (it comes with the escapement package)")
+	// The tool that reads the package lists: the escapement package keeps
+	// it out of everyone's way in /usr/lib/escapement; in a development
+	// tree it may be on PATH.
+	lists := "/usr/lib/escapement/lists"
+	if _, err := os.Stat(lists); err != nil {
+		if lists, err = exec.LookPath("artix2star"); err != nil {
+			return errors.New("the package-list reader isn't installed (it comes with the escapement package)")
+		}
 	}
 
 	// The old recipes, as the config resolves against them now.
@@ -58,12 +64,15 @@ func cmdUpdate(args []string) error {
 	// 1. Artix's latest, written somewhere hidden (LoadDirs skips folders
 	// starting with a dot) and only put in place once it's all there: a
 	// dropped connection leaves the old recipes as they were.
-	fmt.Println("Reading Artix's package lists")
-	fresh := filepath.Join(etcRecipes, ".artix-new")
+	fmt.Println("Reading the package lists")
+	fresh := filepath.Join(etcRecipes, ".binary-new")
 	os.RemoveAll(fresh)
 	defer os.RemoveAll(fresh)
-	if err := run(artix2star, "-out", fresh); err != nil {
-		return fmt.Errorf("artix2star: %w", err)
+	// Quietly: its own account of what it read is only worth seeing if it
+	// failed.
+	if out, err := exec.Command(lists, "-out", fresh).CombinedOutput(); err != nil {
+		os.Stderr.Write(out)
+		return fmt.Errorf("reading the package lists: %w", err)
 	}
 
 	// What the config comes to with them: the new Artix recipes first,
@@ -71,12 +80,12 @@ func cmdUpdate(args []string) error {
 	newDirs := fresh + ":" + *sf.recipes
 	after, err := planPackages(cfg, storeFlags{store: sf.store, recipes: &newDirs, seed: sf.seed})
 	if err != nil {
-		return fmt.Errorf("the config doesn't resolve with Artix's newest packages, so nothing was changed: %w", err)
+		return fmt.Errorf("the config doesn't resolve with the newest packages, so nothing was changed: %w", err)
 	}
 
 	// 2. Put them in place.
-	dest := filepath.Join(etcRecipes, "artix")
-	old := filepath.Join(etcRecipes, ".artix-old")
+	dest := filepath.Join(etcRecipes, "binary")
+	old := filepath.Join(etcRecipes, ".binary-old")
 	os.RemoveAll(old)
 	if err := os.MkdirAll(etcRecipes, 0o755); err != nil {
 		return err

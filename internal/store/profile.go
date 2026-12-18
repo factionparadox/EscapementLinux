@@ -31,7 +31,7 @@ var harmlessClashes = map[string]bool{
 }
 
 // profileFormat is the version of how profiles are made.
-const profileFormat = "profile 2"
+const profileFormat = "profile 3"
 
 // ProfileName is the entry name of the profile holding the given entries,
 // worked out without building it (for dry runs and diffs).
@@ -39,7 +39,8 @@ func ProfileName(entries []string) string {
 	sorted := append([]string(nil), entries...)
 	sort.Strings(sorted)
 	// The way profiles are made is part of their name, so a change to it
-	// (version 2: Python's interpreter copied, not linked) makes new
+	// (version 2: Python's interpreter copied, not linked; version 3:
+	// Artix's name left out, upstream.go) makes new
 	// profiles rather than finding old ones made the old way.
 	h := sha256.Sum256([]byte(profileFormat + "\n" + strings.Join(sorted, "\n")))
 	return hex.EncodeToString(h[:])[:32] + "-profile"
@@ -69,6 +70,9 @@ func (s *Store) Profile(entries []string, hooks []Hook) (string, error) {
 
 	for _, e := range sorted {
 		root := s.Path(e)
+		// Downloaded binary packages lose Artix's name (upstream.go).
+		info, _ := s.ReadInfo(e)
+		binary := info.Kind == "binary"
 		err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 			if err != nil {
 				return err
@@ -76,6 +80,23 @@ func (s *Store) Profile(entries []string, hooks []Hook) (string, error) {
 			rel, _ := filepath.Rel(root, p)
 			if rel == "." || rel == InfoFile {
 				return nil
+			}
+			if binary && !d.IsDir() {
+				to, comments, keep := upstreamRename(rel)
+				if !keep {
+					return nil
+				}
+				if to != rel || comments {
+					if prev, ok := owner[to]; ok {
+						return fmt.Errorf("both %s and %s provide /%s", prev, e, to)
+					}
+					owner[to] = e
+					dst := filepath.Join(tmp, to)
+					if comments {
+						return copyRewritingComments(p, dst)
+					}
+					return os.Symlink(filepath.Join(s.LogicalPath(e), rel), dst)
+				}
 			}
 			dst := filepath.Join(tmp, rel)
 			// Directories are made for real, so several packages can put

@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"time"
@@ -33,7 +34,9 @@ func (s *Store) Fetch(url, sha string) (string, error) {
 	if _, err := os.Stat(dst); err == nil {
 		return dst, nil // already have it, and it was checked on the way in
 	}
-	s.Log("Downloading %s", url)
+	// The file's name is what's worth showing; where it came from only
+	// matters if it fails, and the error says.
+	s.Log("Downloading %s", path.Base(url))
 	got, tmp, err := download(url, filepath.Join(s.Root, ".tmp"))
 	if err != nil {
 		return "", err

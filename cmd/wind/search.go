@@ -12,7 +12,7 @@ import (
 
 // cmdSearch finds packages by name or description: `wind search pdf`.
 // Names that match come first (an exact match at the top), then
-// descriptions; each says where it comes from (Artix, Arch, the AUR or
+// descriptions; each says how it arrives (ready-made, built from the AUR, or
 // Escapement's own recipes), and ● marks ones config.star already lists.
 // Adding one is a line in packages(…) and a switch.
 func cmdSearch(args []string) error {
@@ -96,13 +96,13 @@ func cmdSearch(args []string) error {
 	return nil
 }
 
-// origin says where a package comes from, by how its recipe gets it.
+// origin says how a package arrives: "ready" (a ready-made binary,
+// downloaded and unpacked), "AUR" (built on this machine from the AUR's
+// recipe, which takes longer), or "own" (Escapement's own recipe).
 func origin(r *recipe.Recipe) string {
 	switch {
-	case strings.Contains(r.URL, "artix"):
-		return "Artix"
-	case strings.Contains(r.URL, "archlinux") || strings.Contains(r.URL, "pkgbuild.com"):
-		return "Arch"
+	case r.Kind == recipe.KindBinary:
+		return "ready"
 	case r.Shell == "bash" && strings.Contains(r.Script, "makepkg"):
 		return "AUR"
 	}
