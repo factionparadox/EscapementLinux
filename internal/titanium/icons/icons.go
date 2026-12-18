@@ -180,6 +180,11 @@ var Full = []Icon{
 	{"apps", "system-search", tile(ring(21, 21, 10, 3.5, Ink) + path("M28 26l9 9-3 3-9-9z", Red)), false},
 	{"apps", "preferences-system", tile(rect(10, 13, 28, 3, Ink) + rect(10, 22.5, 28, 3, Ink) + rect(10, 32, 28, 3, Ink) + rect(15, 10, 5, 9, Ink) + rect(27, 19.5, 5, 9, Red) + rect(19, 29, 5, 9, Ink)), false},
 	{"apps", "system-file-manager", tile(folder("")), false},
+	// Scrape, the file manager: a lark's ground nest, a bowl with two
+	// eggs in it, the one that matters (the one picked out) red.
+	{"apps", "scrape", tile(`<ellipse cx="19" cy="23" rx="5" ry="7" fill="` + Steel + `"/>` +
+		`<ellipse cx="29" cy="22" rx="5" ry="7" fill="` + Red + `"/>` +
+		path("M8 25h32a16 12 0 0 1-32 0z", Ink) + rect(13, 29, 22, 1.5, Steel) + rect(16, 33, 16, 1.5, Steel)), false},
 	{"apps", "web-browser", tile(ring(24, 24, 14, 3, Ink) + rect(10, 22.5, 28, 3, Ink) + path("M23 10h2c4 4 6 9 6 14s-2 10-6 14h-2c4-4 5-9 5-14s-1-10-5-14z", Ink) + circle(24, 24, 3, Red)), false},
 	{"apps", "accessories-text-editor", tile(sheet(lines(15, 19, 4, 19, Steel)) + path("M31 22l6 6-12 12h-6v-6z", Ink) + path("M31 22l6 6 2-2-6-6z", Red)), false},
 	{"apps", "multimedia-video-player", tile(rect(8, 12, 32, 24, Ink) + poly("20,18 30,24 20,30", Red)), false},

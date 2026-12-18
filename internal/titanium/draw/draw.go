@@ -161,6 +161,34 @@ func (c *Canvas) RoundRect(x, y, w, h, r float64, col color.RGBA) {
 	}
 }
 
+// Ellipse fills an ellipse (centre cx, cy; radii rx, ry), antialiased.
+// below cuts it at a height: only the part under y = below is drawn (a
+// bowl), or all of it when below is 0.
+func (c *Canvas) Ellipse(cx, cy, rx, ry, below float64, col color.RGBA) {
+	cx, cy, rx, ry = cx*c.Scale, cy*c.Scale, rx*c.Scale, ry*c.Scale
+	cut := math.Inf(-1)
+	if below != 0 {
+		cut = below * c.Scale
+	}
+	for py := int(cy - ry); py < int(math.Ceil(cy+ry)); py++ {
+		for px := int(cx - rx); px < int(math.Ceil(cx+rx)); px++ {
+			cov := 0
+			for sy := 0; sy < 4; sy++ {
+				for sx := 0; sx < 4; sx++ {
+					fx, fy := float64(px)+(float64(sx)+0.5)/4, float64(py)+(float64(sy)+0.5)/4
+					dx, dy := (fx-cx)/rx, (fy-cy)/ry
+					if dx*dx+dy*dy <= 1 && fy >= cut {
+						cov++
+					}
+				}
+			}
+			if cov > 0 {
+				c.blend(px, py, col, float64(cov)/16)
+			}
+		}
+	}
+}
+
 func inRoundRect(x, y, x0, y0, x1, y1, r float64) bool {
 	if x < x0 || x >= x1 || y < y0 || y >= y1 {
 		return false

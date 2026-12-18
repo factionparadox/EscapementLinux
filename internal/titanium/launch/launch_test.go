@@ -3,6 +3,7 @@ package launch
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -56,5 +57,18 @@ func TestMatchOrder(t *testing.T) {
 		MatchText("fire", "Bon fire").Score > MatchText("fire", "campfire").Score &&
 		MatchText("fire", "water").Score == 0) {
 		t.Error("start of text, then start of a word, then anywhere")
+	}
+}
+
+// Opening a file puts it where the Exec line's field code says, keeps
+// quoted arguments whole, and leaves out the codes that mean nothing here.
+func TestOpenCommand(t *testing.T) {
+	a := App{RawExec: `mpv --player-operation-mode=pseudo-gui -- %U`}
+	if got := a.OpenCommand("/m/a b.mkv"); strings.Join(got, "|") != "mpv|--player-operation-mode=pseudo-gui|--|/m/a b.mkv" {
+		t.Errorf("%q", got)
+	}
+	a = App{RawExec: `"/opt/My App/run" --icon %i`, Terminal: true}
+	if got := a.OpenCommand("/x"); strings.Join(got, "|") != "crystal|-e|/opt/My App/run|--icon|/x" {
+		t.Errorf("%q", got)
 	}
 }

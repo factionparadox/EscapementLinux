@@ -54,7 +54,7 @@ type binding struct {
 //
 //	Super+1…9           go to row 1…9 of the plane (with Shift: take the window)
 //	Super+Tab           the whole plane at once
-//	Super+W T D V E A P Firefox, Crystal, Discord, VLC, files, ani-cli, Proton VPN
+//	Super+W T D V E A P Firefox, Crystal, Discord, VLC, Scrape, ani-cli, Proton VPN
 //	Super+Return        Crystal, as before
 //	Super+Space         search (apps, windows, Settings)
 //	Super+Q             close the window

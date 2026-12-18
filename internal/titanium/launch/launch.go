@@ -20,6 +20,14 @@ type App struct {
 	Exec     string // the command, field codes (%u, %F…) removed
 	Terminal bool   // runs in a terminal (Crystal)
 	ID       string // the file's name without .desktop, e.g. "firefox"
+
+	// For opening files with it (Scrape): the kinds of file it opens
+	// (image/png, …), its Exec line as written, with its field codes, and
+	// whether it's listed among the apps at all (a helper that only opens
+	// files has NoDisplay=true).
+	MimeTypes []string
+	RawExec   string
+	Listed    bool
 }
 
 // AppDirs are where .desktop files are looked for, the person's own first
@@ -37,6 +45,18 @@ func AppDirs() []string {
 // leaves out what isn't meant to be listed (NoDisplay, Hidden, not an
 // Application), sorted by name.
 func Apps(dirs []string) []App {
+	var out []App
+	for _, a := range AllApps(dirs) {
+		if a.Listed {
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
+// AllApps is Apps with the unlisted ones too (NoDisplay helpers), which can
+// still be what opens a kind of file.
+func AllApps(dirs []string) []App {
 	seen := map[string]bool{}
 	var out []App
 	for _, dir := range dirs {
@@ -65,7 +85,8 @@ func readDesktop(path string) (App, bool) {
 	}
 	defer f.Close()
 	var a App
-	in, show, isApp := false, true, false
+	in, hidden, isApp := false, false, false
+	a.Listed = true
 	sc := bufio.NewScanner(f)
 	for sc.Scan() {
 		line := strings.TrimSpace(sc.Text())
@@ -91,16 +112,83 @@ func readDesktop(path string) (App, bool) {
 				}
 			}
 		case "Exec":
-			a.Exec = cleanExec(val)
+			a.Exec, a.RawExec = cleanExec(val), val
+		case "MimeType":
+			for _, m := range strings.Split(val, ";") {
+				if m = strings.TrimSpace(m); m != "" {
+					a.MimeTypes = append(a.MimeTypes, m)
+				}
+			}
 		case "Terminal":
 			a.Terminal = val == "true"
-		case "NoDisplay", "Hidden":
+		case "NoDisplay":
 			if val == "true" {
-				show = false
+				a.Listed = false
 			}
+		case "Hidden": // deleted, as far as the spec is concerned
+			hidden = val == "true"
 		}
 	}
-	return a, isApp && show && a.Name != "" && a.Exec != ""
+	return a, isApp && !hidden && a.Name != "" && a.Exec != ""
+}
+
+// OpenCommand is the command (as arguments, not for a shell) that opens a
+// file with the app: its Exec line split as the desktop entry spec quotes
+// it, with %f, %F, %u and %U standing for the file (or the file added at
+// the end if it has none of them), and the codes that mean nothing here
+// (%i, %c, %k) left out. In Crystal if it wants a terminal.
+func (a App) OpenCommand(path string) []string {
+	var out []string
+	used := false
+	for _, w := range splitExec(a.RawExec) {
+		switch w {
+		case "%f", "%F", "%u", "%U":
+			out = append(out, path)
+			used = true
+			continue
+		case "%i", "%c", "%k", "%d", "%D", "%n", "%N", "%v", "%m":
+			continue
+		}
+		out = append(out, strings.ReplaceAll(w, "%%", "%"))
+	}
+	if !used {
+		out = append(out, path)
+	}
+	if a.Terminal {
+		out = append([]string{"crystal", "-e"}, out...)
+	}
+	return out
+}
+
+// splitExec splits an Exec line into arguments: spaces separate them,
+// except inside double quotes, where a backslash escapes ", `, $ and \.
+func splitExec(s string) []string {
+	var out []string
+	var cur strings.Builder
+	inArg, quoted := false, false
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		switch {
+		case quoted && c == '\\' && i+1 < len(s):
+			i++
+			cur.WriteByte(s[i])
+		case c == '"':
+			quoted, inArg = !quoted, true
+		case !quoted && (c == ' ' || c == '\t'):
+			if inArg {
+				out = append(out, cur.String())
+				cur.Reset()
+				inArg = false
+			}
+		default:
+			cur.WriteByte(c)
+			inArg = true
+		}
+	}
+	if inArg {
+		out = append(out, cur.String())
+	}
+	return out
 }
 
 // cleanExec drops the field codes (%f, %U…) that a launcher with no file

@@ -34,9 +34,8 @@ var (
 	// Discord, or Vesktop (Discord with Vencord), which Escapement packages.
 	appDiscord = appKey{"Discord", []string{"discord", "vesktop"}, false, "vesktop-bin"}
 	appVLC     = appKey{"VLC", []string{"vlc"}, false, "vlc"}
-	// Whichever file manager is installed; Escapement doesn't choose one.
-	appFiles = appKey{"A file manager", []string{"thunar", "pcmanfm", "pcmanfm-qt", "nemo", "caja",
-		"dolphin", "nautilus", "spacefm", "yazi"}, false, "thunar"}
+	// Scrape, Escapement's own file manager (or another, if Scrape's gone).
+	appFiles = appKey{"Scrape", []string{"scrape", "thunar", "pcmanfm", "nemo", "dolphin", "yazi"}, false, "escapement"}
 	appAniCLI = appKey{"ani-cli", []string{"ani-cli"}, true, "ani-cli"}
 	appProton = appKey{"Proton VPN", []string{"protonvpn-app"}, false, "proton-vpn-gtk-app"}
 )

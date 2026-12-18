@@ -84,7 +84,7 @@ package(
     essential = True,
     build = script("""
 mkdir -p "$OUT/usr/bin" "$OUT/usr/share/escapement"
-CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$OUT/usr/bin/" ./cmd/wind ./cmd/lark-init ./cmd/escapement-install ./cmd/titanium-icons ./cmd/titanium ./cmd/titanium-lock
+CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$OUT/usr/bin/" ./cmd/wind ./cmd/lark-init ./cmd/escapement-install ./cmd/titanium-icons ./cmd/titanium ./cmd/titanium-lock ./cmd/scrape
 # reboot, poweroff and halt are lark-init itself, which acts on its
 # name; dracut and other tools look for them in /usr/bin.
 for n in reboot poweroff halt; do ln -s lark-init "$OUT/usr/bin/$n"; done
@@ -113,6 +113,9 @@ install -Dm644 crystal/crystal.bashrc "$OUT/etc/bash/bashrc.d/crystal.bashrc"
 # Titanium, the desktop: titanium (built above) and its session, which
 # logging in on the first console starts
 install -Dm755 titanium/titanium-session "$OUT/usr/bin/titanium-session"
+# Scrape, the file manager (built above): its entry, which also makes it
+# what opens folders (inode/directory).
+install -Dm644 scrape/scrape.desktop "$OUT/usr/share/applications/scrape.desktop"
 install -Dm644 titanium/titanium.sh "$OUT/etc/profile.d/titanium.sh"
 # Silkscreen, the companion's voice (SIL Open Font License, beside it)
 install -Dm644 brand/fonts/Silkscreen-Regular.ttf "$OUT/usr/share/fonts/silkscreen/Silkscreen-Regular.ttf"

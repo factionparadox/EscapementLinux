@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Scrape
+GenericName=Files
+Comment=Escapement's file manager: nests, eggs and Shells
+Keywords=files;folders;file manager;nest;
+Exec=scrape %f
+Icon=scrape
+Terminal=false
+Categories=System;FileManager;
+MimeType=inode/directory;
