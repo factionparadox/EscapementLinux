@@ -23,6 +23,22 @@ import (
 // it is up to date.
 const defaultRecipes = "/etc/escapement/recipes:/usr/share/escapement/src/recipes"
 
+// recipesDefault is defaultRecipes on an Escapement system. Elsewhere
+// (another Linux, building the live image from a clone of the source)
+// neither folder is there, so it's the source's own recipes/, when wind is
+// run from the top of it.
+func recipesDefault() string {
+	for _, d := range strings.Split(defaultRecipes, ":") {
+		if _, err := os.Stat(d); err == nil {
+			return defaultRecipes
+		}
+	}
+	if _, err := os.Stat("recipes/escapement.star"); err == nil {
+		return "recipes"
+	}
+	return defaultRecipes
+}
+
 // storeFlags are the flags every command that touches packages shares.
 type storeFlags struct {
 	store   *string
@@ -33,7 +49,7 @@ type storeFlags struct {
 func addStoreFlags(fs *flag.FlagSet) storeFlags {
 	return storeFlags{
 		store:   fs.String("store", "/store", "where the package store is"),
-		recipes: fs.String("recipes", defaultRecipes, "recipe directories, separated by ':'"),
+		recipes: fs.String("recipes", recipesDefault(), "recipe directories, separated by ':'"),
 		seed:    fs.String("seed", "", "other stores to copy packages from before downloading, separated by ':' (the live image's /store)"),
 	}
 }

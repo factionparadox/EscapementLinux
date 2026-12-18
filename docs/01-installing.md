@@ -16,16 +16,22 @@ network is only for adding things afterwards.
 ## Making the stick
 
 There are no ready-made images to download yet, so the image is built
-from the source with `wind iso`, on a Linux machine with Go installed:
+from the source with `wind iso`, on any Linux machine with Go and git
+installed (it needs root, for the sealed rooms packages are built in):
 
 ```
 git clone https://github.com/factionparadox/EscapementLinux
 cd EscapementLinux
-go run ./cmd/wind iso --config live/config.star --out escapement.iso
+go build -o wind ./cmd/wind
+sudo ./wind iso
 ```
 
-It downloads every package (a few gigabytes) the first time, and keeps
-them, so later builds are quick.
+That makes `escapement.iso` in the same folder. The first time, it
+downloads a few gigabytes of packages and builds six itself: Escapement,
+the kernel, OpenZFS and its kernel module, the Chronograph, and the
+language files. The kernel takes longest, about half an hour on a
+Framework 13 Pro and hours on a small machine. Everything is kept in
+`/store`, so later builds take minutes.
 
 Then write `escapement.iso` to the stick. **This erases the stick**; make
 sure `/dev/sdX` really is the stick (`lsblk` lists disks with their
