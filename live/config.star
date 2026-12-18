@@ -4,8 +4,14 @@
 #
 # It is an ordinary generation, made from this file the way an installed
 # system is made from its own config.star. live = True makes it boot from
-# the image with no pool, and puts the installer on the first console
-# (ctrl+alt+F2 and F3 are root shells).
+# the image with no pool.
+#
+# It starts into Titanium, the desktop, as "live", with the installer open
+# in a window: so you can try Escapement (Crystal, Scrape, Settings, the
+# companion and its voice) before deciding, and install when you're ready
+# ("Install Escapement" in the search opens it again). Ctrl+Alt+F2 and F3
+# are root shells, for when something needs fixing. A machine with no
+# graphics runs the installer on the console instead.
 #
 # Everything the installer installs by default comes with it, in its
 # /store, so installing needs no network: the installer copies packages
@@ -25,11 +31,19 @@ system(
 # image.
 packages("device-mapper", "squashfs-tools")
 
-# The installer's screen: sway to show it full screen in Crystal (which,
-# with IBM Plex Mono, every generation has), seatd to hand sway the
-# screen, mesa to draw, and Terminus for the console if there are no
-# graphics.
-packages("sway", "seatd", "mesa", "terminus-font")
+# The person trying it: no password (the account is locked, and the first
+# console logs it in by itself), and doas without asking, since there's
+# no password to ask for. The screen never locks, for the same reason.
+user("live", password_hash = "!", groups = ["wheel", "seat", "audio", "video", "input"])
+power(lock_after = "", dim_after = "")
+
+# The companion, with the smallest voice, which also rides along for the
+# installer to copy if it's chosen there, so it works with no network.
+companion(enable = True, model = "companion-3b")
+
+# Terminus for the installer on the console, if there are no graphics;
+# mesa to draw where there are.
+packages("mesa", "terminus-font")
 
 # What the installer adds for the hardware it finds (internal/install,
 # hardware.go) rides along in the image's store, outside the live system,

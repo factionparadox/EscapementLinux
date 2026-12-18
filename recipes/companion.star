@@ -25,16 +25,38 @@ package(
     name = "llama-server",
     version = LLAMA_TAG,
     description = "llama.cpp's server, for the companion's voice",
-    sources = [git("https://github.com/ggml-org/llama.cpp", ref = LLAMA_TAG, commit = LLAMA_COMMIT)],
+    sources = [git("https://github.com/ggml-org/llama.cpp", ref = LLAMA_TAG, commit = LLAMA_COMMIT)] + [
+        # Its Vulkan backend builds its own Shaderc (the shader compiler)
+        # from these, at the revisions its ggml/src/ggml-vulkan/cmake/
+        # shaderc/sources.json pins. llama.cpp would download them while
+        # building; here they're fetched first, by commit, so the build
+        # itself needs no network.
+        git("https://github.com/" + repo, commit = commit, name = name)
+        for name, repo, commit in [
+            ("shaderc", "google/shaderc", "b64fd42c4a2a9d501c47aca5d3571f7673a5e9cc"),
+            ("glslang", "KhronosGroup/glslang", "e1b562a8bed273a02f30b59b66a5d499793cede5"),
+            ("spirv-tools", "KhronosGroup/SPIRV-Tools", "ef96ed763b43b59b33b31b362f09a02b729fa1c9"),
+            ("spirv-headers", "KhronosGroup/SPIRV-Headers", "04fd3caa1e8267e4d95c806cad901181728e1006"),
+        ]
+    ],
     # glslc (shaderc) compiles the Vulkan shaders while building
     deps = ["cmake", "ninja", "gcc", "bash", "coreutils", "sed", "grep", "findutils",
-            "vulkan-headers", "vulkan-icd-loader", "shaderc", "glslang", "spirv-headers"],
+            "vulkan-headers", "vulkan-icd-loader", "shaderc", "glslang", "spirv-headers",
+            "python"],  # SPIRV-Tools generates code with Python while building
     needs = ["glibc", "gcc-libs", "vulkan-icd-loader"],
     # One static program, nothing else: the server only (no tests, no
     # examples), built for any x86-64 rather than this CPU, with no
-    # downloading of models by itself (wind does that, pinned).
-    build = script("""
+    # downloading of models by itself (wind does that, pinned). It builds
+    # in a build root, since it runs the store's own cmake and gcc.
+    build = script(build_root = True, body = """
+# The sources sit side by side in $SRC: llama.cpp, and Shaderc and the
+# three it needs, which go where a Shaderc checkout keeps them.
+cd "$SRC"
+mkdir -p shaderc/third_party
+mv glslang spirv-tools spirv-headers shaderc/third_party/
+cd llama.cpp
 cmake -S . -B _build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    -DGGML_VULKAN_SHADERC_SOURCE_DIR="$SRC/shaderc" \
     -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_VULKAN=ON -DGGML_BACKEND_DL=OFF \
     -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF \
     -DLLAMA_BUILD_SERVER=ON -DLLAMA_BUILD_TOOLS=ON

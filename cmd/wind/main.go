@@ -25,6 +25,7 @@
 //	wind remove NAME...     uninstall: out of config.star, then a generation
 //	wind update [-y]        newer versions of everything, then a new generation
 //	wind gc                 remove store entries no generation uses
+//	wind prepare NAME...    download or build packages, without a generation
 //	wind hash URL           print a download's SHA-256, for writing a recipe
 //	wind cache export DIR   pack the store's entries for publishing as a cache
 //	wind iso                build the live image (from live/config.star)
@@ -78,6 +79,8 @@ func main() {
 		err = cmdSwitch(args)
 	case "set":
 		err = cmdSet(args)
+	case "prepare":
+		err = cmdPrepare(args)
 	case "add":
 		err = cmdAdd(args)
 	case "remove":
@@ -146,6 +149,7 @@ func usage() {
   update [-y]      newer versions of every package, then a new generation
   packages         list the packages the config comes to
   gc               remove packages no generation uses
+  prepare NAME...  download or build packages into the store, no generation
   hash URL         print a download's SHA-256, for writing a recipe
   cache export DIR pack the store for publishing as a binary cache
   iso              build the live image that installs Escapement

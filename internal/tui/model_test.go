@@ -110,7 +110,7 @@ func TestWholeWalkthrough(t *testing.T) {
 	t.Setenv("LANG", "en_GB.UTF-8")
 
 	v := snap(t, "1-welcome", m)
-	if !strings.Contains(v, "Welcome to Escapement.") || !strings.Contains(v, "dry run · step 1 of 8") {
+	if !strings.Contains(v, "Welcome to Escapement.") || !strings.Contains(v, "dry run · step 1 of 10") {
 		t.Fatalf("welcome:\n%s", v)
 	}
 
@@ -222,6 +222,39 @@ func TestWholeWalkthrough(t *testing.T) {
 		t.Fatalf("8B should be preselected on 31 GB:\n%s", v)
 	}
 	m = press(m, "enter")
+	v = snap(t, "7b-your-config", m)
+	for _, want := range []string{"Your config.star", `system(hostname = "engine"`, `user("ada"`, `"intel-ucode"`,
+		`companion(enable = True, model = "companion-8b")`, "doas wind switch"} {
+		if !strings.Contains(v, want) {
+			t.Fatalf("config page missing %q:\n%s", want, v)
+		}
+	}
+	m = press(m, "enter")
+	if m.screen != scHaveAGo {
+		t.Fatal("enter on the config page didn't go to Have a go")
+	}
+	// A mistake first: a missing quote, explained, and nothing changed.
+	m.goTry.input.SetValue(`desktop(look = look(mode = dark))`)
+	m = press(m, "enter")
+	v = snap(t, "7c-have-a-go-wrong", m)
+	if m.goTry.ok || !strings.Contains(v, "Not quite.") || !strings.Contains(v, "missing quote") {
+		t.Fatalf("a mistake wasn't explained:\n%s", v)
+	}
+	m = press(m, "enter")
+	if m.screen != scHaveAGo {
+		t.Fatal("went on with a wrong line")
+	}
+	// Then right: checked, praised, and on the second Enter, kept.
+	m.goTry.input.SetValue(`desktop(look = look(mode = "dark"))`)
+	m = press(m, "enter")
+	v = snap(t, "7d-have-a-go-right", m)
+	if !m.goTry.ok || !strings.Contains(v, "start dark") {
+		t.Fatalf("a right line wasn't recognised:\n%s", v)
+	}
+	m = press(m, "enter")
+	if m.c.DesktopLine != `desktop(look = look(mode = "dark"))` {
+		t.Fatalf("their line wasn't kept: %q", m.c.DesktopLine)
+	}
 	v = snap(t, "8-summary", m)
 	for _, want := range []string{"nvme0n1 · WD SN850X · 600 GB free used, the rest kept", "Ada Lovelace (ada)", "engine",
 		"English, Britain", "Europe/London · English (UK)", "Wi-Fi: Home, remembered", "Framework Laptop 13 Pro · Intel processor",

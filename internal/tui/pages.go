@@ -272,9 +272,9 @@ func (m Model) viewWelcome(w int) string {
 	lines := []string{
 		sHeading.Render("Welcome to Escapement."),
 		"",
-		para(w, "This will put Escapement on this computer. It takes a few minutes and asks a few questions."),
+		para(w, "Hello. This puts Escapement on this computer. It takes a few minutes, and we'll go through it together, one question at a time."),
 		"",
-		para(w, "Everything after this is built from one readable config file. Every change makes a new generation, and you can always go back to an earlier one from the boot menu."),
+		para(w, "There's no wrong answer here that can't be put right later. Your whole system will be described in one readable file, and every change to it can be undone from the boot menu. Before we finish, you'll see that file and have a go at changing it yourself."),
 		"",
 	}
 	f := m.opt.Firmware
@@ -288,7 +288,7 @@ func (m Model) viewWelcome(w int) string {
 			sHeading.Render("Secure Boot is on.")+"\n\n"+
 				sText.Render("Escapement's boot menu isn't signed with a key your firmware trusts, so it won't start while Secure Boot is on. You can install now; before restarting into Escapement, turn Secure Boot off in the firmware settings.")))
 	default:
-		lines = append(lines, sMuted.Render("Nothing is changed until you say yes on the last page."))
+		lines = append(lines, sMuted.Render("Nothing on this computer changes until you say yes on the last page."))
 	}
 	return strings.Join(lines, "\n")
 }

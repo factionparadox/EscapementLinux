@@ -34,7 +34,7 @@ to read Go.
 | `wind` | Builds generations and installs packages: every `wind …` command | `main.go` (the commands, switch, back, list), `packages.go` (search, gc, forget), `set.go` (wind set), `search.go`, `update.go` (wind update), `password.go` (wind password), `boot.go` (installing the Chronograph), `iso.go` (the live image), `current.go`, `term.go` (single-key y/n) |
 | `lark-init` | The init: process 1 at boot, and `lark-init status` and friends after | `main.go` only; the init itself is `internal/initd` |
 | `escapement-install` | The installer | `main.go` only; the pages are `internal/tui`, the work `internal/install` |
-| `titanium` | The desktop: manages windows, draws the bar, minimap, search, notifications, Settings and the overview | `main.go` (start, the main loop), `wm.go` (windows: manage and render), `keys.go` (every key), `float.go` (floating, fullscreen, dragging), `overview.go`, `search.go`, `notes.go` (notifications), `settings.go`, `scale.go`, `look.go` (light or dark, and the portal), `dim.go` (dimming), `lock.go`, `companion.go`, `panel.go` (the companion's panel), `shell.go` (bar and minimap), `status.go`, `apps.go` (app keys, screenshots, media keys, sleep) |
+| `titanium` | The desktop: manages windows, draws the bar, minimap, search, notifications, Settings and the overview | `main.go` (start, the main loop), `wm.go` (windows: manage and render), `keys.go` (every key), `float.go` (floating, fullscreen, dragging), `overview.go`, `search.go`, `notes.go` (notifications), `settings.go`, `scale.go`, `look.go` (light or dark, and the portal), `keyboard.go` (changing layout while running), `live.go` (the live image), `dim.go` (dimming), `lock.go`, `companion.go`, `panel.go` (the companion's panel), `shell.go` (bar and minimap), `status.go`, `apps.go` (app keys, screenshots, media keys, sleep) |
 | `titanium-lock` | The lock screen | `main.go` |
 | `titanium-icons` | Writes Titanium's icon theme | `main.go`; the icons are `internal/titanium/icons` |
 | `scrape` | The file manager's window | `main.go` (the window, the loop), `state.go` (what's shown, every action), `input.go` (keys and the pointer) |
@@ -50,7 +50,7 @@ to read Go.
 | `store` | `/store`: downloading and checking, building in a sealed build root, unpacking, profiles (a generation's merged `/usr`, with Artix's own name, release files and debug server left out: `upstream.go`), binary caches, gc |
 | `initd` | The init: the boot steps (`boot.go`), services and restarting them (`supervisor.go`), the control socket (`control.go`), sleep and the lid (`power.go`), power saving on battery (`saving.go`), keeping logs small (`logs.go`), shutting down (`shutdown.go`) |
 | `install` | The installer's work: disks, partitions, ZFS, the hardware, the config it writes, the steps it runs (`plan.go`) |
-| `tui` | The installer's pages, in the terminal |
+| `tui` | The installer's pages, in the terminal (`learn.go`: "Your config.star" and "Have a go") |
 | `scrape` | Scrape's knowledge of files: reading nests (`nest.go`), carrying, moving and Shells (`ops.go`), opening eggs (`open.go`), drawing the window (`view.go`) |
 | `titanium/plane` | The plane: cells, windows' places, spans, moving, the view |
 | `titanium/draw` | Drawing everything of Titanium's own: text, shapes, the bar, minimap, title bars, Settings, the overview, the companion |

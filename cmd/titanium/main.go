@@ -55,12 +55,18 @@ func main() {
 	}
 	t.makeWake()
 	t.startLook()
+	t.watchKeyboardRequests()
 	t.startNotes()
 	t.startCompanion()
 	t.startVoice()
 	go lockOnLid()
-	// A new session starts with a terminal open rather than a bare plane.
-	spawn("crystal")
+	// A new session starts with a terminal open rather than a bare plane;
+	// on the live image, with the installer (live.go).
+	if t.cfg.Live {
+		t.startLive()
+	} else {
+		spawn("crystal")
+	}
 	if err := t.run(); err != nil {
 		log.Fatal(err)
 	}
@@ -110,6 +116,10 @@ func (t *Titanium) bindGlobals() error {
 			m := wp.NewOutputManager(ctx)
 			reg.Bind(e.Name, e.Interface, min(e.Version, 4), m)
 			t.watchOutputs(m)
+		case "river_xkb_config_v1":
+			c := river.NewXkbConfig(ctx)
+			reg.Bind(e.Name, e.Interface, min(e.Version, 3), c)
+			t.bindKeyboards(c)
 		case "river_xkb_bindings_v1":
 			t.xkb = river.NewXkbBindings(ctx)
 			reg.Bind(e.Name, e.Interface, min(e.Version, 1), t.xkb)

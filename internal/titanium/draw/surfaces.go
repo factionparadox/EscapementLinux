@@ -191,6 +191,9 @@ func plural(n int, one, many string) string {
 	return many
 }
 
+// ownNames are the names of Escapement's own windows whose app IDs aren't.
+var ownNames = map[string]string{"escapement-installer": "Installer"}
+
 // AppName turns a Wayland app ID into the name the bar and minimap show:
 // the last part of a reverse-domain ID, capitalised ("org.mozilla.firefox"
 // → "Firefox", "crystal" → "Crystal").
@@ -200,6 +203,10 @@ func AppName(appID string) string {
 	}
 	if appID == "" {
 		return ""
+	}
+	// Escapement's own, whose IDs aren't their names.
+	if n, ok := ownNames[appID]; ok {
+		return n
 	}
 	r := []rune(appID)
 	r[0] = unicode.ToUpper(r[0])

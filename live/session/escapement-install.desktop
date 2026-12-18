@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Install Escapement
+Comment=Put Escapement on this computer
+Exec=escapement-install-window
+Icon=escapement
+Categories=System;
+# Titanium lists this on the live image only.
+X-Escapement-LiveOnly=true

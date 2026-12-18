@@ -100,7 +100,7 @@ recipe.
 | `make(args = […])` | Source with a plain Makefile |
 | `go_build(packages = ["./cmd/…"])` | Go programs |
 | `pkgbuild(r"""…""")` | An Arch PKGBUILD, as the AUR has them, run as makepkg would |
-| `script("…")` | Shell commands written by hand, for anything else |
+| `script("…")` | Shell commands written by hand, for anything else. `script(build_root = True, body = "…")` runs them sealed in a build root made of the recipe's `deps`, which any script running the store's own tools (its bash, cmake, gcc) needs |
 
 Build scripts install into `$OUT` (with `/usr` as the prefix), may use
 `$JOBS` (the number of processors) and run with the network cut off, so a

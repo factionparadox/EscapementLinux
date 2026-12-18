@@ -112,17 +112,27 @@ func RenderConfig(c Choices, now time.Time) string {
 	w("    lid = \"sleep\",\n")
 	w(")\n\n")
 
-	w("desktop(\n")
-	w("    compositor = \"river\",\n")
-	// The plane as designed: rows five cells wide, 40 apart, the view
-	// moving only as far as it must to follow focus.
-	w("    plane = plane(row_width = 5, gap = 40, centre_focus = False),\n")
-	w("    look = look(mode = \"light\", accent = \"#E2231A\"),\n")
-	w(")\n\n")
+	if c.DesktopLine != "" {
+		// Their own line, from the installer's "Have a go" page.
+		w("# Written by you in the installer.\n")
+		w("%s\n\n", strings.TrimSpace(c.DesktopLine))
+	} else {
+		w("desktop(\n")
+		w("    compositor = \"river\",\n")
+		// The plane as designed: rows five cells wide, 40 apart, the view
+		// moving only as far as it must to follow focus.
+		w("    plane = plane(row_width = 5, gap = 40, centre_focus = False),\n")
+		w("    look = look(mode = \"light\", accent = \"#E2231A\"),\n")
+		w(")\n\n")
+	}
 
 	w("companion(\n")
 	w("    enable = %s,\n", pyBool(c.Companion))
 	if c.Companion && c.CompanionModel != "" {
+		if c.CompanionLater != "" {
+			w("    # The voice chosen in the installer wasn't on the stick. Once\n")
+			w("    # online, change the model to %s, then: doas wind switch\n", q(c.CompanionLater))
+		}
 		w("    model = %s,\n", q(c.CompanionModel))
 		w("    loading = \"on_demand\",\n")
 		w("    unload_after = \"5m\",\n")

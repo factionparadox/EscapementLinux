@@ -101,3 +101,30 @@ func TestInstalledConfigResolves(t *testing.T) {
 		t.Fatalf("the live image doesn't resolve: %v", err)
 	}
 }
+
+// A voice not on the stick, chosen offline, waits in config.star: the
+// stick's voice is installed, and the chosen one is written in for later.
+func TestVoiceForLater(t *testing.T) {
+	dir := t.TempDir()
+	os.WriteFile(filepath.Join(dir, "companion-3b.gguf"), []byte("x"), 0o644)
+	install.StickModels = dir
+	if got := install.DefaultVoice(31); got != "companion-3b" {
+		t.Fatalf("default voice with 3B on the stick = %q", got)
+	}
+	c := install.Choices{Username: "ada", Password: "pw", Hostname: "engine",
+		Companion: true, CompanionModel: "companion-3b", CompanionLater: "companion-8b",
+		DesktopLine: `desktop(look = look(mode = "dark"))`}
+	src := install.RenderConfig(c, time.Date(2026, 12, 18, 0, 0, 0, 0, time.UTC))
+	path := filepath.Join(t.TempDir(), "config.star")
+	os.WriteFile(path, []byte(src), 0o644)
+	cfg, err := config.Load(path)
+	if err != nil {
+		t.Fatalf("%v\n%s", err, src)
+	}
+	if cfg.Companion.Model != "companion-3b" || !strings.Contains(src, `change the model to "companion-8b"`) {
+		t.Errorf("voice %q:\n%s", cfg.Companion.Model, src)
+	}
+	if cfg.Desktop.Look.Mode != "dark" || !strings.Contains(src, "# Written by you in the installer.") {
+		t.Errorf("their desktop line wasn't used:\n%s", src)
+	}
+}

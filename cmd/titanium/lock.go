@@ -20,6 +20,9 @@ var lockRunning sync.Mutex // held while a titanium-lock is running
 
 // lockScreen starts titanium-lock unless one is already running.
 func lockScreen() {
+	if neverLock {
+		return
+	}
 	if !lockRunning.TryLock() {
 		return
 	}
@@ -39,6 +42,10 @@ func lockScreen() {
 		log.Print("titanium-lock keeps failing; the screen stays locked. Unlock from another console with: pkill -x river")
 	}()
 }
+
+// neverLock is set on the live image, whose person has no password: a
+// locked screen there could never be unlocked. (The lid still sleeps.)
+var neverLock bool
 
 // lockWhenIdle asks river to say when the seat has been idle for the
 // configured time, and locks then.

@@ -56,7 +56,19 @@ with Secure Boot on won't start it. Turn Secure Boot off in the
 firmware settings (on a Framework: F2 at power on, then Security). The
 installer warns you if it's still on.
 
-The stick starts straight into the installer.
+## Trying it first
+
+The stick starts into Titanium, the desktop, with the installer open in
+a window. Nothing is installed yet, and nothing on the computer changes
+until you say so. So you can try Escapement before deciding: open
+Crystal (Super+T), Scrape (Super+E), Settings (Super+,), search with
+Super+Space, and talk to the companion in the corner (Super+C), whose
+small voice is on the stick. Manual 2 has every key. If you close the
+installer, **Install Escapement** in the search opens it again.
+
+What you do here is forgotten when the computer restarts: the stick runs
+from memory. On a computer whose graphics the stick can't drive, the
+installer starts on its own, full screen, instead.
 
 ## The installer
 
@@ -85,11 +97,20 @@ written to any disk until you press **y** on the last page.
    a laptop. Forget the passphrase and nothing can be recovered.
 6. **You**: your name, the name you log in with, your password, and the
    computer's name.
-7. **Companion**: the creature that lives on the desktop (manual 2), and
-   whether it talks: no voice, or a small, full or rich one. A voice is a
-   language model that runs on your computer, never on the internet; the
-   bigger ones need more memory, and the page shows how much.
-8. **Summary**: everything you chose. **y** installs; **n** goes back.
+7. **Companion**: meet the creature that lives on the desktop (manual 2),
+   and choose whether it talks: no voice, or a small, full or rich one. A
+   voice is a language model that runs on your computer, never on the
+   internet; the bigger ones need more memory, and the page shows how
+   much. The small voice is on the stick; the others download, so with no
+   internet the small one is installed now and yours is written into your
+   config, ready to switch on once you're online.
+8. **Your config.star**: the file your answers have made, part by part,
+   in plain words, and the two commands that change it.
+9. **Have a go**: a real line from that file for you to change (the
+   desktop can be dark). It's checked just as Escapement checks your
+   config, mistakes are explained, and what you write goes into your
+   config.
+10. **Summary**: everything you chose. **y** installs; **n** goes back.
 
 While it installs, **l** shows the log of every command it runs (never
 your passwords). It takes a few minutes. When it's done, it asks to

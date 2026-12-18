@@ -1,0 +1,19 @@
+#!/bin/sh
+# escapement-install-window: opens the installer in a Crystal window on
+# the live image's desktop. Titanium runs it when the live session starts,
+# and "Install Escapement" in the search runs it again.
+#
+# The installer runs as root (doas; the live person needs no password)
+# and so can't ask the desktop whether it's light or dark itself: this
+# asks the desktop portal first and tells it. ESCAPEMENT_DESKTOP tells it
+# it's on Titanium, so choosing a keyboard layout changes the desktop's.
+
+bg=light
+if dbus-send --session --print-reply=literal --reply-timeout=300 \
+	--dest=org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop \
+	org.freedesktop.portal.Settings.ReadOne \
+	string:org.freedesktop.appearance string:color-scheme 2>/dev/null | grep -q 'uint32 1'; then
+	bg=dark
+fi
+exec crystal --class escapement-installer --title "Install Escapement" -o font_size=12 -o "window_padding_width=28 36" \
+	doas env ESCAPEMENT_DESKTOP=1 ESCAPEMENT_BACKGROUND=$bg escapement-install

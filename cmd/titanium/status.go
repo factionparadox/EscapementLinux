@@ -24,6 +24,7 @@ type desktopConfig struct {
 	Scale     float64 `json:"scale"`      // 0: chosen from the screen
 	LockAfter string  `json:"lock_after"` // "": never by itself
 	DimAfter  string  `json:"dim_after"`  // "": never dims
+	Live      bool    `json:"live"`       // the live image (live.go)
 }
 
 // readDesktopConfig reads it, with the design's defaults for anything not

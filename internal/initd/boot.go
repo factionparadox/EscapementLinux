@@ -349,14 +349,15 @@ func (in *Init) startLogins(live bool) {
 		// prompt; "linux" is the terminal type of the kernel console.
 		args := []string{"--noclear", tty, "linux"}
 		if live {
-			// --autologin skips the prompt; on tty1, --login-program
-			// runs the installer in place of a shell.
-			args = append([]string{"--autologin", "root"}, args...)
-			if tty == "tty1" {
-				// escapement-live runs the installer full screen when
-				// there are graphics, on the console when not.
-				args = append([]string{"--login-program", "/usr/bin/escapement-live"}, args...)
+			// --autologin skips the prompt. On tty1 it's the person
+			// trying Escapement, whose login starts Titanium with the
+			// installer open (or the installer alone on the console, with
+			// no graphics: see titanium.sh); tty2 and 3 are root shells.
+			who := "root"
+			if p := livePerson("/etc/passwd"); tty == "tty1" && p != "" {
+				who = p
 			}
+			args = append([]string{"--autologin", who}, args...)
 		}
 		in.Add(ServiceSpec{
 			Name:         "login-" + tty,
@@ -378,6 +379,25 @@ func (in *Init) startLogins(live bool) {
 		}
 		in.Add(ServiceSpec{Name: "login-" + dev, Script: getty, Args: args, User: "root", Restart: "always", RestartDelay: "1s"})
 	}
+}
+
+// livePerson is the live image's person: the first account in passwd
+// with a person's number (1000 and up), "" if there's none.
+func livePerson(passwd string) string {
+	b, err := os.ReadFile(passwd)
+	if err != nil {
+		return ""
+	}
+	for _, line := range strings.Split(string(b), "\n") {
+		f := strings.Split(line, ":")
+		if len(f) < 7 {
+			continue
+		}
+		if uid, err := strconv.Atoi(f[2]); err == nil && uid >= 1000 && uid < 60000 {
+			return f[0]
+		}
+	}
+	return ""
 }
 
 // serialConsole returns the serial console named on the kernel command

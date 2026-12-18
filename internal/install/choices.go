@@ -156,6 +156,14 @@ type Choices struct {
 	// its voice, as an ID from CompanionModels ("" for no voice).
 	Companion      bool
 	CompanionModel string
+	// CompanionLater is a voice chosen that isn't on the stick, with no
+	// network to download it: CompanionModel is then the stick's voice, and
+	// this one is written into config.star ready to switch to once online.
+	CompanionLater string
+
+	// DesktopLine is the desktop(…) line as the person wrote it on the
+	// "Have a go" page, checked; "" keeps the installer's own.
+	DesktopLine string
 
 	// SwapGB is the size of the swap partition, normally the size of RAM so
 	// the machine can hibernate.

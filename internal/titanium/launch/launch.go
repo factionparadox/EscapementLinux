@@ -30,6 +30,10 @@ type App struct {
 	Listed    bool
 }
 
+// Live is whether this is the live image (Titanium sets it). Apps marked
+// X-Escapement-LiveOnly=true (Install Escapement) are listed only there.
+var Live bool
+
 // AppDirs are where .desktop files are looked for, the person's own first
 // so theirs replace the system's of the same name.
 func AppDirs() []string {
@@ -123,6 +127,10 @@ func readDesktop(path string) (App, bool) {
 			a.Terminal = val == "true"
 		case "NoDisplay":
 			if val == "true" {
+				a.Listed = false
+			}
+		case "X-Escapement-LiveOnly":
+			if val == "true" && !Live {
 				a.Listed = false
 			}
 		case "Hidden": // deleted, as far as the spec is concerned

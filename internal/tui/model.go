@@ -48,6 +48,8 @@ const (
 	scEncryption
 	scYou
 	scCompanion
+	scConfig  // "Your config.star" (learn.go)
+	scHaveAGo // "Have a go" (learn.go)
 	scSummary
 	scInstalling
 	scDone
@@ -56,7 +58,7 @@ const (
 
 // stepNames label the question pages in the sidebar. Installing, Done and
 // Failed aren't questions, so they share a last "Install" entry.
-var stepNames = []string{"Welcome", "Language", "Network", "Disk", "Encryption", "You", "Companion", "Summary"}
+var stepNames = []string{"Welcome", "Language", "Network", "Disk", "Encryption", "You", "Companion", "Your config", "Have a go", "Summary"}
 
 // Fields on the "You" page, in the order tab moves through them.
 const (
@@ -141,6 +143,9 @@ type Model struct {
 	// Companion page: 0 = no companion; i > 0 = CompanionModels[i-1].
 	compIdx int
 
+	// "Have a go" page (learn.go).
+	goTry goState
+
 	// Install progress.
 	steps   []install.Step // the plan, built when y is pressed on the summary
 	cur     int            // index of the step running (or that failed)
@@ -207,7 +212,8 @@ func New(opt Options) Model {
 	m.c.Encrypt = true
 	m.c.SwapGB = install.SwapForHibernation(opt.RAMGB)
 	m.c.Companion = true
-	rec := install.RecommendedModel(opt.RAMGB)
+	rec := install.DefaultVoice(opt.RAMGB)
+	m.goTry.input = newGoInput()
 	m.compIdx = 1 // no voice, but a companion
 	for i, cm := range install.CompanionModels {
 		if cm.ID == rec {
@@ -442,8 +448,14 @@ func (m Model) key(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 			}
 		case "enter":
 			m.applyCompanion()
-			m.screen = scSummary
+			m.screen = scConfig
 		}
+
+	case scConfig:
+		return m.configKey(k)
+
+	case scHaveAGo:
+		return m.haveAGoKey(k)
 
 	case scSummary:
 		switch key {
@@ -460,7 +472,8 @@ func (m Model) key(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.screen = scInstalling
 			return m, tea.Batch(m.spin.Tick, m.runStep(0))
 		case "n", "N":
-			m.screen = scCompanion
+			m.screen = scHaveAGo
+			return m, m.goTry.input.Focus()
 		}
 
 	case scDone:
@@ -521,6 +534,20 @@ func (m *Model) applyCompanion() {
 	}
 	m.c.Companion = true
 	m.c.CompanionModel = install.CompanionModels[m.compIdx-1].ID
+	m.c.CompanionLater = ""
+	// A voice that isn't on the stick has to be downloaded. With no
+	// network, install the stick's voice now and write the chosen one in,
+	// ready to switch to once online.
+	if id := m.c.CompanionModel; id != "" && !install.OnStick(id) && m.netVia == "" && !m.opt.DryRun {
+		m.c.CompanionLater = id
+		m.c.CompanionModel = ""
+		for _, cm := range install.CompanionModels {
+			if install.OnStick(cm.ID) {
+				m.c.CompanionModel = cm.ID
+				break
+			}
+		}
+	}
 }
 
 // back handles esc: one page back, or out of a sub-step (the erase box, the
@@ -561,8 +588,14 @@ func (m Model) back() (tea.Model, tea.Cmd) {
 	case scCompanion:
 		m.screen = scYou
 		return m, m.focusYou()
-	case scSummary:
+	case scConfig:
 		m.screen = scCompanion
+	case scHaveAGo:
+		m.goTry.input.Blur()
+		m.screen = scConfig
+	case scSummary:
+		m.screen = scHaveAGo
+		return m, m.goTry.input.Focus()
 	}
 	return m, nil
 }
@@ -857,6 +890,13 @@ func (m Model) helpKeys() [][2]string {
 		return [][2]string{{"tab", "next field"}, {"enter", "continue"}, {"esc", "back"}}
 	case scCompanion:
 		return [][2]string{{"↑↓", "move"}, {"enter", "choose"}, {"esc", "back"}}
+	case scConfig:
+		return [][2]string{{"enter", "have a go"}, {"esc", "back"}}
+	case scHaveAGo:
+		if m.goTry.ok && strings.TrimSpace(m.goTry.input.Value()) == m.goTry.checked {
+			return [][2]string{{"enter", "continue"}, {"ctrl+r", "start again"}, {"esc", "back"}}
+		}
+		return [][2]string{{"type", "edit"}, {"enter", "check it"}, {"ctrl+r", "start again"}, {"esc", "back"}}
 	case scSummary:
 		return [][2]string{{"y", "install"}, {"n", "go back"}}
 	case scInstalling:
@@ -908,6 +948,10 @@ func (m Model) body(w int) string {
 		out = m.viewYou(w)
 	case scCompanion:
 		out = m.viewCompanion(w)
+	case scConfig:
+		out = m.viewConfig(w)
+	case scHaveAGo:
+		out = m.viewHaveAGo(w)
 	case scSummary:
 		out = m.viewSummary(w)
 	case scInstalling, scDone, scFailed:
@@ -1054,13 +1098,15 @@ func (m Model) viewYou(w int) string {
 
 func (m Model) viewCompanion(w int) string {
 	lines := []string{
-		sHeading.Render("Your companion"),
+		sHeading.Render("Meet your companion"),
 		"",
-		para(w, "A small creature that lives on your desktop. It grows from how you use the computer, keeps a diary of the system's life, and never dies. A voice lets it talk back; the model runs only on this computer, and nothing it hears leaves it."),
+		para(w, "Escapement comes with a small creature that lives in the corner of your desktop. It starts as an egg and hatches the first time you start up. Then it grows into one of its forms from how you use the computer (writing, making, watching), keeps a diary of the system's life, and never dies."),
+		"",
+		para(w, "With a voice it can talk back, a little. The voice runs only on this computer: nothing it hears ever leaves it. Choose one below, or none; you can change your mind later in Settings."),
 		"",
 	}
 	opts := []struct{ label, note string }{{"No companion", "A plain desktop"}}
-	rec := install.RecommendedModel(m.opt.RAMGB)
+	rec := install.DefaultVoice(m.opt.RAMGB)
 	for _, cm := range install.CompanionModels {
 		note := cm.Note
 		if cm.RAMGB > 0 {
@@ -1068,6 +1114,13 @@ func (m Model) viewCompanion(w int) string {
 		}
 		if cm.ID != "" && cm.ID == rec {
 			note += " · recommended"
+		}
+		if cm.ID != "" && !m.opt.DryRun {
+			if install.OnStick(cm.ID) {
+				note += " · on the stick"
+			} else {
+				note += " · downloads"
+			}
 		}
 		opts = append(opts, struct{ label, note string }{"Companion · " + cm.Label, note})
 	}
@@ -1098,6 +1151,11 @@ func (m Model) viewSummary(w int) string {
 		for _, cm := range install.CompanionModels {
 			if cm.ID != "" && cm.ID == c.CompanionModel {
 				comp = "Yes · " + cm.Label
+			}
+		}
+		for _, cm := range install.CompanionModels {
+			if cm.ID != "" && cm.ID == c.CompanionLater {
+				comp += " for now; " + cm.Label + " once online"
 			}
 		}
 	}
@@ -1233,7 +1291,7 @@ func (m Model) viewInstalling(w int) string {
 		if m.opt.DryRun {
 			head = sHeading.Render("Dry run finished. Nothing was changed.")
 		} else {
-			head = sHeading.Render("Escapement is installed.") + "\n\n" + para(w, "Take out the USB stick, then restart. Generation 1 is waiting in the boot menu.")
+			head = sHeading.Render("Escapement is installed. Well done.") + "\n\n" + para(w, "Take out the USB stick, then restart. Generation 1 is waiting in the boot menu, and your companion's egg will hatch when you log in. If you're ever unsure, type manual in Crystal: the manuals are on the system, no internet needed.")
 		}
 	} else {
 		head = sHeading.Render("Installing")

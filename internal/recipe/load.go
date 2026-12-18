@@ -744,14 +744,26 @@ func buildUnpack(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, k
 	return step(sb.String()), nil
 }
 
-// script("…"): shell commands written out by hand, for anything the
-// helpers don't cover.
+// script("…", build_root = False): shell commands written out by hand,
+// for anything the helpers don't cover.
 func buildScript(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var s string
-	if err := starlark.UnpackPositionalArgs(b.Name(), args, kwargs, 1, &s); err != nil {
+	var root bool
+	if err := starlark.UnpackArgs(b.Name(), args, kwargs, "body", &s, "build_root?", &root); err != nil {
 		return nil, err
 	}
-	return step(s + "\n"), nil
+	if !root {
+		return step(s + "\n"), nil
+	}
+	// build_root = True: run sealed in a build root made of the recipe's
+	// deps, like a PKGBUILD. Any build that runs the store's own programs
+	// (Artix's bash, cmake, gcc from deps = […]) needs it: outside one,
+	// they'd load the libraries of whatever machine is doing the building,
+	// which on another Linux are a different version.
+	return starlarkstruct.FromStringDict(starlark.String("build"), starlark.StringDict{
+		"script":     starlark.String(s + "\n"),
+		"build_root": starlark.True,
+	}), nil
 }
 
 // shq single-quotes a word for the shell.

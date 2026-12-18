@@ -91,9 +91,12 @@ CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$OUT/usr/bin/" ./cmd/wind 
 # reboot, poweroff and halt are lark-init itself, which acts on its
 # name; dracut and other tools look for them in /usr/bin.
 for n in reboot poweroff halt; do ln -s lark-init "$OUT/usr/bin/$n"; done
-# The live image's session: the installer full screen in sway and Crystal
+# The live image's installer on the console, for machines with no graphics
+# (on the desktop, Titanium opens it in a window), and its entry in the
+# search, which Titanium shows on the live image only.
 install -Dm755 live/session/escapement-live "$OUT/usr/bin/escapement-live"
-install -Dm644 live/session/sway.conf "$OUT/usr/share/escapement/live/sway.conf"
+install -Dm755 live/session/escapement-install-window "$OUT/usr/bin/escapement-install-window"
+install -Dm644 live/session/escapement-install.desktop "$OUT/usr/share/applications/escapement-install.desktop"
 # The skylark: Escapement's mark (brand/README.md), for anything that
 # shows it, and as the icon os-release's LOGO=escapement names
 install -Dm644 brand/skylark.svg "$OUT/usr/share/escapement/brand/skylark.svg"

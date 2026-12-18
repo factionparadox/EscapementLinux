@@ -80,6 +80,7 @@ type Titanium struct {
 	portal   *portal.Service      // light or dark, for every program (look.go)
 	lockIdle *wp.IdleNotification // the one that locks, remade when lock_after changes
 	dim      dimmer               // dimming when idle (dim.go)
+	kbd      keyboards            // river's keyboards, for changing layout (keyboard.go)
 	quit     bool
 }
 
@@ -271,6 +272,9 @@ func (t *Titanium) manage() {
 		} else {
 			w.w.SetTiled(15) // top | bottom | left | right
 			t.plane.Add(w.id)
+			if w.appID == installerID {
+				t.plane.SetWide(w.id, true) // the installer has room (live.go)
+			}
 		}
 		t.focusChanged = true
 	}

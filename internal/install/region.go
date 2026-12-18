@@ -193,13 +193,19 @@ func ConsoleKeymap(layout string) string {
 	return "us"
 }
 
-// ApplyKeyboard sets the live system's layout as it is chosen: under the
-// graphical session through sway, on the bare console with loadkeys. A
-// failure only means typing keeps the old layout, so it is reported but
-// nothing depends on it.
+// ApplyKeyboard sets the live system's layout as it is chosen, so the
+// password typed for the new system is typed on the layout it will be
+// typed on afterwards. On the live desktop it asks Titanium (which
+// watches KeyboardRequest; see cmd/titanium/keyboard.go); on the bare
+// console, where there are no graphics, loadkeys does it. A failure only
+// means typing keeps the old layout, so it is reported but nothing
+// depends on it.
 func ApplyKeyboard(layout string) error {
-	if os.Getenv("SWAYSOCK") != "" || os.Getenv("WAYLAND_DISPLAY") != "" {
-		return exec.Command("swaymsg", "input", "type:keyboard", "xkb_layout", layout).Run()
+	if _, err := os.Stat(filepath.Dir(KeyboardRequest)); err == nil && os.Getenv("ESCAPEMENT_DESKTOP") != "" {
+		return os.WriteFile(KeyboardRequest, []byte(layout+"\n"), 0o644)
 	}
 	return exec.Command("loadkeys", ConsoleKeymap(layout)).Run()
 }
+
+// KeyboardRequest is where Titanium takes a layout to switch to.
+const KeyboardRequest = "/run/escapement/keyboard-now"

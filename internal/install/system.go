@@ -261,6 +261,33 @@ func LocalTimezone() string {
 	return "UTC"
 }
 
+// StickModels is where the live image keeps the voice it carries (the
+// companion's model files; a test changes it).
+var StickModels = "/usr/share/escapement/companion"
+
+// OnStick reports whether a voice is on the stick, so installing it needs
+// no network.
+func OnStick(id string) bool {
+	_, err := os.Stat(filepath.Join(StickModels, id+".gguf"))
+	return id != "" && err == nil
+}
+
+// DefaultVoice is the voice the installer starts on: the one the stick
+// carries, which installs with no network and is the one the live desktop
+// has been talking with, unless the recommended one is on the stick too.
+func DefaultVoice(ramGB int) string {
+	rec := RecommendedModel(ramGB)
+	if OnStick(rec) {
+		return rec
+	}
+	for _, cm := range CompanionModels {
+		if OnStick(cm.ID) {
+			return cm.ID
+		}
+	}
+	return rec
+}
+
 // RecommendedModel picks the companion voice to preselect for this much
 // RAM. A model qualifies when the machine has at least twice what it needs,
 // leaving the other half for everything else that's open. The largest that
