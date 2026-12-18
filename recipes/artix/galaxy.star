@@ -149,22 +149,22 @@ artix("artixforge", "9.5.1.0-1", "5790bd5488a10647ae43761a7a730bae44916ed2e0ba3c
 artix("artixnews", "0.2.0-5", "61837946d85b36fbb9050c21e6b3a3f38825acc176509147c956d32b21a187f7",
     needs = ["python", "python-setuptools", "python-importlib-metadata"],
     description = "Utility for displaying Artixlinux news feed in console")
-artix("aspnet-runtime", "10.0.14.sdk114-2", "4d077665eb0003aae4e797fdf7b516017e1b43ae6c16c6a837149c24d7213671",
+artix("aspnet-runtime", "11.0.1.sdk101-1", "929eba8043e5c051d16cc29b36b730b0f938b52a1da1dc730710dbb37016540c",
     needs = ["dotnet-runtime"],
     description = "The ASP.NET Core runtime")
-artix("aspnet-runtime-10.0", "10.0.14.sdk114-2", "7e8776c90420988a528f89463580359195fcae53112d036191bfcc50d6bd7d22",
+artix("aspnet-runtime-10.0", "10.0.16.sdk116-1", "12131944eeaf9ab7865ff84b70f41261f5c073b94557ae22df7af24828fc1695",
     needs = ["dotnet-runtime-10.0"],
     description = "The ASP.NET Core runtime")
-artix("aspnet-runtime-8.0", "8.0.33.sdk133-2", "061ab3323627b5335fbc5ed7e9f6b79afb9d6d438ae6d89a4c52d16d80adea6d",
+artix("aspnet-runtime-8.0", "8.0.34.sdk134-1", "b747b0d500bc2dd569e07de252b59f5ea14a517269b7e017a007336b30ba32df",
     needs = ["dotnet-runtime-8.0"],
     description = "The ASP.NET Core runtime")
-artix("aspnet-targeting-pack", "10.0.14.sdk114-2", "041c4d9da9229b1f4b4361904754d0b3d9208dabe342f65e0175b1ba890b4c28",
+artix("aspnet-targeting-pack", "11.0.1.sdk101-1", "fb8d32809e66aa052ede89d0cc82884a1c69508b0c5a98675711b348a4c395ab",
     needs = ["dotnet-targeting-pack"],
     description = "The ASP.NET Core targeting pack")
-artix("aspnet-targeting-pack-10.0", "10.0.14.sdk114-2", "01e63ba1c112cc30b07c307fadea6ea6a2dd04884bbe04d9ec9596c4788c7dad",
+artix("aspnet-targeting-pack-10.0", "10.0.16.sdk116-1", "9ade9fe7b18d8b4238690651acc4f384155c62a5fcefbf8b62623b903d08a326",
     needs = ["dotnet-targeting-pack-10.0"],
     description = "The ASP.NET Core targeting pack")
-artix("aspnet-targeting-pack-8.0", "8.0.33.sdk133-2", "44c1655b2768c827c8e9d84a41a1b47946488a5c818733793ff2e2cab15ab095",
+artix("aspnet-targeting-pack-8.0", "8.0.34.sdk134-1", "32513fe5fc8eeba407472f85568d980a55e5e27c17109ed1ea38630849b6c00e",
     needs = ["dotnet-targeting-pack-8.0"],
     description = "The ASP.NET Core targeting pack")
 artix("at", "3.2.5-5", "160552c43d9d809b601d57f120b40207fa54f44d22cbb68dc79046e168b7a831",
@@ -465,8 +465,8 @@ artix("chawan", "0.5.4-1", "92023ce835e2dd72baa625ead99423f8df5235ee0fe810f33598
 artix("chcgs", "0.1-3", "3dc6b8cd24c60b87935d520c63aceba7163f6f91773cfb124264b0ed41c10723",
     needs = ["skalibs"],
     description = "Daemonless and painless management of Linux cgroups")
-artix("chess-tui", "2.9.0-1", "550c3db81f1477eeda6a40ec1bac61a69d4621aa40f8be92155caab838288466",
-    needs = ["alsa-lib", "glibc", "libgcc", "openssl"],
+artix("chess-tui", "2.9.0-2", "ea9c63e508b9c8204704adacbb77c7e526a5d42a80f3d49c909f6d700da6f009",
+    needs = ["alsa-lib", "glibc", "libcrypto-awslc", "libgcc", "openssl"],
     description = "Play chess in your terminal")
 artix("chromium-bsu", "0.9.16.1-4", "f10ec04d82dd225869c0178c779869fc38b483313ff6bb1e3807cfcaf8f5c445",
     needs = ["freealut", "ftgl", "fontconfig", "glu", "hicolor-icon-theme", "libglvnd", "openal", "sdl2-compat", "sdl2_image"],
@@ -669,7 +669,7 @@ artix("darkhttpd-runit", "20200711-2", "255e0cffaef3fc55beff9873cc090dece6ad6d1f
 artix("darkhttpd-s6", "20261202-1", "a96a6dab23c7af5875ce2d3fdf6286ab1c0bcc77d0d30bcf47e7c5494e6195b3", arch = "any",
     needs = ["darkhttpd", "s6-base"],
     description = "s6-rc service scripts for darkhttpd")
-artix("dbeaver", "26.2.5.2-1", "630ec8929c2ca57a99689fb467a8ba86d7450408710004644401fdffa3e5973e",
+artix("dbeaver", "26.3.0-1", "114f68c6eab58f3ba9694dc135eee0f85dc5d03a7b1b631ac4623e03ed1f397d",
     needs = ["jdk-openjdk", "gtk3", "gtk-update-icon-cache", "libsecret"],
     description = "Free universal SQL Client for developers and database administrators (community edition)")
 artix("ddclient", "4.0.0-1.1", "2ca470a7bf073c17c8edd0894b7a6e421b307326d891c9bdf533fa14496aa566", arch = "any",
@@ -739,38 +739,38 @@ artix("dnscrypt-proxy-s6", "20261202-1", "467f4fda4795c30cc068e138f93a1c4775a3a3
 artix("dosbox", "0.74.3-4", "4babcf3774bdf2e93e52d40f70c7e07f0ac868e6ba74aa6b6edc2bcd591c406d",
     needs = ["alsa-lib", "glibc", "glu", "libgcc", "libglvnd", "libpng", "libstdc++", "libx11", "sdl12-compat", "sdl_net", "sdl_sound", "zlib"],
     description = "Emulator with builtin DOS for running DOS Games")
-artix("dotnet-host", "10.0.14.sdk114-2", "60d87c20a844db3c188ca51ef3cb1a400c103dbfcb04e40016461736a8851a43",
+artix("dotnet-host", "11.0.1.sdk101-1", "74d275d74e1b2d27d7052c4a4ef4812e0978759d2f9d8b9426c0bcde7bb35f40",
     needs = ["glibc", "libgcc", "libstdc++"],
     description = "A generic driver for the .NET Core Command Line Interface")
-artix("dotnet-runtime", "10.0.14.sdk114-2", "4014780a461cdc70fa5ad6921d561a6e1c75ced48c87ade71e7a4b3cdf3d2d81",
+artix("dotnet-runtime", "11.0.1.sdk101-1", "c0b58cacbb5ba2b66d6395d268642865a3e468bc0d585f6e548310875534e434",
     needs = ["dotnet-host", "glibc", "icu", "krb5", "libgcc", "libstdc++", "libunwind", "zlib", "openssl-3"],
     description = "The .NET Core runtime")
-artix("dotnet-runtime-10.0", "10.0.14.sdk114-2", "67e560933589a5492348fb7115e23ab78b164e11c178a250c0aafe60e5048db9",
+artix("dotnet-runtime-10.0", "10.0.16.sdk116-1", "0df35953bf9704d5c505673815283ecc1e0933a7bc76809155fc5720044a8fbd",
     needs = ["dotnet-host", "glibc", "libgcc", "libstdc++", "icu", "krb5", "libunwind", "zlib", "openssl-3"],
     description = "The .NET Core runtime")
-artix("dotnet-runtime-8.0", "8.0.33.sdk133-2", "b28d7232626402c6669e0892ffb78ef920f3aed681c10b12488e26e0b17a7b25",
+artix("dotnet-runtime-8.0", "8.0.34.sdk134-1", "8bc90edec45d401c00ae2c1ed321a74822e7e070e93736abea3123593f58549f",
     needs = ["dotnet-host", "glibc", "icu", "krb5", "libgcc", "libstdc++", "libunwind", "zlib", "openssl-3"],
     description = "The .NET Core runtime")
-artix("dotnet-sdk", "10.0.14.sdk114-2", "4fea92406f67e476c554fb8b868f50fe3dc6ba8914dfb20ae8e437ce603b63ba",
+artix("dotnet-sdk", "11.0.1.sdk101-1", "0582551cb2887319871dd618b2f0f9cd1d075cd3818446d599df29dcb380413c",
     needs = ["dotnet-runtime", "dotnet-targeting-pack", "glibc", "libgcc", "libstdc++"],
     description = "The .NET Core SDK")
-artix("dotnet-sdk-10.0", "10.0.14.sdk114-2", "d3c2639f978de61b4e7147d0c75fe45defcb92df1ed0452899c2585e3858f478",
+artix("dotnet-sdk-10.0", "10.0.16.sdk116-1", "81147b7c1ad4d7e6dcbb7cc5673ce6d606f46e734cc227f212c45cc7a2418a7b",
     needs = ["dotnet-runtime-10.0", "dotnet-targeting-pack-10.0", "glibc", "libgcc", "libstdc++"],
     description = "The .NET Core SDK")
-artix("dotnet-sdk-8.0", "8.0.33.sdk133-2", "69eb5207b45434fb1fe78a227333b20938e58069e95baeca848d7d29aabdc8b4",
+artix("dotnet-sdk-8.0", "8.0.34.sdk134-1", "74ce4dc4b251742e348ea3aac66d71be127a7325d76954e9f396b6b1a8f5f298",
     needs = ["dotnet-runtime-8.0", "dotnet-targeting-pack-8.0", "glibc", "libgcc", "libstdc++", "netstandard-targeting-pack"],
     description = "The .NET Core SDK")
-artix("dotnet-source-built-artifacts", "10.0.14.sdk114-2", "cc284d7c8b0131f68afcd9a4babfe76b75002262158a4c05f2902be04b6670de",
+artix("dotnet-source-built-artifacts", "11.0.1.sdk101-1", "ded93fc1dbda0d11585a47b777349129d10cde6aac7c0f1040afb9ab516c36fc",
     description = "Internal package for building the .NET Core SDK")
-artix("dotnet-source-built-artifacts-10.0", "10.0.14.sdk114-2", "b417e55e0c6163b25aa62f2db13d11c63e7dd34c281e8a618ece205925756f24",
+artix("dotnet-source-built-artifacts-10.0", "10.0.16.sdk116-1", "876bf77b332db4d40a78546bcd3155915ab7b653716582e887f56e0c29296994",
     description = "Internal package for building the .NET Core SDK")
-artix("dotnet-source-built-artifacts-8.0", "8.0.33.sdk133-2", "b966cfb2f5c20f8f85e77ee33e168d7d2237312bc51b939998ec9feaa1763597",
+artix("dotnet-source-built-artifacts-8.0", "8.0.34.sdk134-1", "b03bd550add8877be098734919da7aa8907a6e909b12f19cb0d770542c1d9130",
     description = "Internal package for building the .NET Core SDK")
-artix("dotnet-targeting-pack", "10.0.14.sdk114-2", "13b05584081d472f1674d5f4d76ccd344189ca9cb1d9e0110e6f7a4fc5eecfcf",
+artix("dotnet-targeting-pack", "11.0.1.sdk101-1", "c77cf841710206a94b0797a182d18c3fe30106dfb8e68cedbfbff7412d8dda7e",
     description = "The .NET Core targeting pack")
-artix("dotnet-targeting-pack-10.0", "10.0.14.sdk114-2", "d55158e999a92a3cf2468c80086dcdc7674e883dd0b1fd432c66ab3eea023050",
+artix("dotnet-targeting-pack-10.0", "10.0.16.sdk116-1", "3ce4ac688f771ad51b24913ffd3fb46ccf51941b8542a03c2fe2efb876518249",
     description = "The .NET Core targeting pack")
-artix("dotnet-targeting-pack-8.0", "8.0.33.sdk133-2", "198b5b4759a41562cddf53e81b33c044fb29a2ff3a5c8f785989e16396ca6cef",
+artix("dotnet-targeting-pack-8.0", "8.0.34.sdk134-1", "eb7d1af5e217e9edbfecd5f65792a53e5f5b2502e907f95fa73c171b28a1a982",
     needs = ["netstandard-targeting-pack"],
     description = "The .NET Core targeting pack")
 artix("doublecmd-qt5", "1.2.11-1", "c77ec2d5debf5e0b9d8b24daa7178856a57772b20a5a1e31e74f19586bd59859",
@@ -1754,11 +1754,11 @@ artix("gnome-themes-extra-gtk2", "3.28+r6+g45b1d457-1", "c39f5a09e423a05e19a89ed
 artix("gnote", "51.0-1", "8be6b3040df4d4dd89225ccf9c7f9f2ce84164d4f25e938b263fc4e69b0fbeef",
     needs = ["cairomm-1.16", "dconf", "glib2", "glibc", "glibmm-2.68", "gtk4", "gtkmm-4.0", "hicolor-icon-theme", "libadwaita", "libgcc", "libsecret", "libsigc++-3.0", "libstdc++", "libxml2", "libxslt", "pango", "pangomm-2.48", "util-linux-libs"],
     description = "A note taking application")
-artix("godot", "4.7.2-2", "f18fb8cd3404a62b24642aa31537e3710a98b76899871f55c7ec6c1d82526674",
-    needs = ["brotli", "ca-certificates", "embree", "freetype2", "graphite", "libglvnd", "libspeechd", "libsquish", "libtheora", "libvorbis", "libwebp", "libwslay", "libxcursor", "libxi", "libxinerama", "libxrandr", "miniupnpc", "openxr", "pcre2"],
+artix("godot", "4.8-1", "59ec019be32cc5ac3ab537a3be1f3adc4b18f57d8b4ef52bf7733eceeffa5a98",
+    needs = ["brotli", "ca-certificates", "embree", "freetype2", "glslang", "graphite", "harfbuzz", "harfbuzz-icu", "icu", "libglvnd", "libjpeg-turbo", "libspeechd", "libtheora", "libvorbis", "libwebp", "libwslay", "libxcursor", "libxi", "libxinerama", "libxrandr", "mbedtls3", "miniupnpc", "pcre2", "recastnavigation", "sdl3"],
     description = "Advanced cross-platform 2D and 3D game engine")
-artix("godot-mono", "4.7.2-2", "b82bfb65596b17695818e4ceb7e4d72acd3bab5e96914be8657d6bd9d253241e",
-    needs = ["brotli", "ca-certificates", "embree", "freetype2", "graphite", "libglvnd", "libspeechd", "libsquish", "libtheora", "libvorbis", "libwebp", "libwslay", "libxcursor", "libxi", "libxinerama", "libxrandr", "miniupnpc", "openxr", "pcre2", "dotnet-sdk"],
+artix("godot-mono", "4.8-1", "878dd7c9741847c3c3e56801ff24bc30321baa4412620c393a054af4f7bc0779",
+    needs = ["brotli", "ca-certificates", "embree", "freetype2", "glslang", "graphite", "harfbuzz", "harfbuzz-icu", "icu", "libglvnd", "libjpeg-turbo", "libspeechd", "libtheora", "libvorbis", "libwebp", "libwslay", "libxcursor", "libxi", "libxinerama", "libxrandr", "mbedtls3", "miniupnpc", "pcre2", "recastnavigation", "sdl3", "dotnet-sdk"],
     description = "Advanced cross-platform 2D and 3D game engine")
 artix("goocanvas", "3.0.0-10", "4128d2f69ae551ae423cdcafcf6d66b537b228adabb7225b852e7ba4b0a83c0a",
     needs = ["at-spi2-core", "cairo", "gdk-pixbuf2", "glib2", "glibc", "gtk3", "pango"],
@@ -1766,7 +1766,7 @@ artix("goocanvas", "3.0.0-10", "4128d2f69ae551ae423cdcafcf6d66b537b228adabb7225b
 artix("gopass", "1.17.5-1", "59554269ebf1b792bc41ee501bbd0f784d0192d7379951483a049d12636ac65f",
     needs = ["glibc"],
     description = "The slightly more awesome standard unix password manager for teams.")
-artix("goverlay", "2.0-1", "61071cb724ebe489211e69dd439985db54122846d166a815cb4d8c7753b75ec4",
+artix("goverlay", "2.1.1-1", "6a35a01151320384c3ab089fd5b56d25eb69f07edaeb26c80d6de5e7d9c9bc2c",
     needs = ["glu", "qt6pas", "mangohud", "7zip", "wget", "fontconfig", "sdl2-compat", "ttf-nerd-fonts-symbols"],
     description = "A GUI to help manage Vulkan/OpenGL overlays")
 artix("gpu-screen-recorder", "6.2.3-1", "afd43c2d6b757c1f8c7c0978102e874d2e74bc8800802f2c0511f72c2a8a60c2",
@@ -2122,6 +2122,9 @@ artix("libchamplain", "0.12.21-1.3", "45f3f3d89b1d6ba3dd3440d73263e3ce7e9d1f7314
 artix("libcmis", "0.6.3-2", "4926ecec267fa0a9e9a1fa050be26f098d6ee5063c9f803bf2984602975bbcbd",
     needs = ["boost-libs", "curl", "libxml2", "glibc", "libstdc++", "libgcc"],
     description = "a C/C++ client library for the CMIS protocol")
+artix("libcrypto-awslc", "5.18.0-1", "de1b864b300adeb3d8ed581a33edead838d60e54a1dec8370c77d80650356207",
+    needs = ["glibc"],
+    description = "General-purpose cryptographic library maintained by the AWS Cryptography team")
 artix("libcryptui", "1:3.12.2+r71+ged4f890e-2", "5da5e5a97eca1f7b3cb42f55e85af1c1fca81e7e60b87842aba5da53fffcde6a",
     needs = ["gtk3", "gpgme", "dbus-glib", "libnotify", "gcr", "dconf", "libsm"],
     description = "Library for OpenPGP prompts")
@@ -2152,7 +2155,7 @@ artix("libgadu", "1.12.2-14", "442ec9a972cb4758db7ec616de7a155987b29c58dab6e0066
 artix("libglade", "2.6.4-9", "478a6f1c6c8266ff63e8176145bda7a7e544709b3edbfe41b357f0d0ecaaa996",
     needs = ["gtk2", "libxml2"],
     description = "Allows you to load glade interface files in a program at runtime")
-artix("libhx", "5.7-1", "60f7e4fb23a2caff29eeebbd7726e485213a7d5932c6094962be8cf1739290f6",
+artix("libhx", "5.8-1", "2b07b6f409834a283b8b4cd3a81eba70ee07f4e8830bf3cea5247de05cb559f2",
     needs = ["glibc"],
     description = "A library providing queue, tree, I/O and utility functions")
 artix("libime", "1.1.18-1", "be7ce289f9a2a05efe63cfa39a107213b1bc4d44f1ec198bd8501a544ac0af7a",
@@ -2200,7 +2203,7 @@ artix("libmspub", "0.1.6-1", "8d72b6ab54775498452aa5fc9a7d842622139a213eda4fd6be
 artix("liboctopi", "1.0.1-3", "efbaa00046cec5e5d46a7b6f02510f6efb73eef634a31066475c4e9ccc4bdfbb",
     needs = ["glibc", "glib2", "pacman"],
     description = "Alpm utils for Octopi (alpm_octopi_utils fork)")
-artix("libopenshot", "1.1.1-2", "0898977f6b37636c55a76e49c30b23f04e7b35f234212ec5cc28efbe9ccfa682",
+artix("libopenshot", "1.1.1-3", "e542bae7d206c7d9c1f34a9379e30f15cd27ae632259002e75b48b9fb569109c",
     needs = ["babl", "libgomp", "libstdc++", "libgcc", "glibc", "imagemagick", "python", "qt6-base", "ffmpeg", "jsoncpp", "libopenshot-audio", "protobuf", "zeromq"],
     description = "A video editing, animation, and playback library for C++, Python, and Ruby")
 artix("libopenshot-audio", "1.0.2-1", "153c31178229ddf664ff5ac6e3078892cb1c81dd82c8db046fed6c7c2d1906c4",
@@ -3042,9 +3045,6 @@ artix("libstrophe-doc", "1:0.14.0-2", "d2e95e27ad92715a579891dc0570ee5e1462a93a0
 artix("libsysstat", "1.1.0-1", "e616161d6840123c4cdd1efc7f60223ed0a96299ad58e40527d57c83f54b4c2d",
     needs = ["qt6-base"],
     description = "Library to query system statistics (net, resource usage, ...)")
-artix("libtg_owt", "1:r572.a9aea5d-1", "f68d7a9622c877bef876dbdeea9e04e5b7b5b9af2edd7345fd372eb8701caf6c",
-    needs = ["libdrm", "libxdamage"],
-    description = "WebRTC library")
 artix("libtree", "3.1.1-1", "ea1d7c3e81c0ce2a757062e00db491ab22b348021a70b70178fdfc9c5dd7b50a",
     needs = ["gcc-libs"],
     description = "ldd as a tree")
@@ -3160,13 +3160,13 @@ artix("linux-hardened-docs", "7.3.7.hardened1-1", "13687c56efa0218d0c74194c75ec9
 artix("linux-hardened-headers", "7.3.7.hardened1-1", "5d23f8168b8580e776139b92857e837712b70a99301dda318c15c5f63f44cf52",
     needs = ["binutils", "glibc", "libelf", "libgcc", "openssl", "pahole", "xxhash", "zlib", "zstd"],
     description = "Headers and scripts for building modules for the Security-Hardened Linux kernel")
-artix("linux-lts515", "5.15.226-1", "4d37626f093decc42b4fcdd0dd7ba3c88f2d3e67b7c8fe3a86b0979788f8668b",
+artix("linux-lts515", "5.15.227-1", "8efd89a68d822491fb5f10443cca6ee647ac22425d16aaefb3ca2f67b59bd4f7",
     needs = ["coreutils", "kmod", "dracut"],
     description = "The LTS Linux 5.15.x kernel and modules",
     extra = "for k in usr/lib/modules/*/vmlinuz; do\n    [ -e \"$k\" ] || continue\n    v=${k#usr/lib/modules/}\n    install -Dm644 \"$k\" \"boot/vmlinuz-${v%/vmlinuz}\"\ndone")
-artix("linux-lts515-docs", "5.15.226-1", "d58e1d0edc5e1234b13d226d3d6543d86380528823b3cbefe767a1647731b504",
+artix("linux-lts515-docs", "5.15.227-1", "4bcf48dc076210b9eb23810bbc15050863b51dc846ce070de6a068fffd7b8130",
     description = "Documentation for the LTS Linux 5.15.x kernel")
-artix("linux-lts515-headers", "5.15.226-1", "27128ebb9a0d2a6734fbe1eb98fe067a18eed3c9e26c1740e1d07e594308f12e",
+artix("linux-lts515-headers", "5.15.227-1", "0e58b24dbd04ddb0f51608fd99bd46348e1e38eb1cec4c1263b2883da37df003",
     needs = ["pahole"],
     description = "Headers and scripts for building modules for the LTS Linux 5.15.x kernel")
 artix("linux-rt", "7.2.15.rt3.artix1-5", "25d5f9459ac721a3a0beda0add0af0ca05689d15bbe0aad1076a2dbe4eb92e50",
@@ -3189,13 +3189,13 @@ artix("linux-rt-lts-headers", "6.18.67.rt10.artix1-1", "8c1b94c29df4440a8f439473
 artix("linux-wifi-hotspot", "4.7.2-1", "019b3c0cc21c2d011176fe16ce17bfe0964f745c304dd9b0486b15dba86ee675",
     needs = ["gtk3", "hostapd", "iproute2", "iw", "procps-ng", "qrencode"],
     description = "Feature-rich wifi hotspot creator")
-artix("linux-zen", "7.3.8.zen1-1", "2da5556fb0bbaa084de9c4a02b377c339dadf92c5e6a23d9ddaae7cf7264230c",
+artix("linux-zen", "7.3.9.zen1-1", "1309dc92de995a146996867f4c3d751f71823b58a0fbfc8dcab6843707ef9e0a",
     needs = ["coreutils", "dracut", "kmod"],
     description = "The Linux ZEN kernel and modules",
     extra = "for k in usr/lib/modules/*/vmlinuz; do\n    [ -e \"$k\" ] || continue\n    v=${k#usr/lib/modules/}\n    install -Dm644 \"$k\" \"boot/vmlinuz-${v%/vmlinuz}\"\ndone")
-artix("linux-zen-docs", "7.3.8.zen1-1", "083217f1cbf4bd901b3189c8b6a0ee06b77e356e271860db98d0cf9d20a05cf0",
+artix("linux-zen-docs", "7.3.9.zen1-1", "0acbf14a67638baf808fb40a106017ce3763641f58f9933dc25088cfd68bdde7",
     description = "Documentation for the Linux ZEN kernel")
-artix("linux-zen-headers", "7.3.8.zen1-1", "b48571f9bb794a08789638c7699f497bc3a8711fb2381fe982879b43a251058f",
+artix("linux-zen-headers", "7.3.9.zen1-1", "c0d9e0693b0e4004f841715fae01519830565d11470f821a17815d4e56af0b44",
     needs = ["binutils", "glibc", "libelf", "libgcc", "openssl", "pahole", "xxhash", "zlib", "zstd"],
     description = "Headers and scripts for building modules for the Linux ZEN kernel")
 artix("localepurge", "0.7.3.10-0", "da146f0e832603ffb089fc4abb65adc924e27509c0514cec08b28fa46ab20c81", arch = "any",
@@ -3803,7 +3803,7 @@ artix("mint-y-icons", "1.9.1-1", "44173a2935c3d37efb5a7ba4f826425cdd4507c2ef93d0
 artix("mintlocale", "1.5.8-2", "a5d13c2a268100674c9a6c0e80c3fe3643b87aeee2afe61e78b1c8944ea210bd", arch = "any",
     needs = ["accountsservice", "gdk-pixbuf2", "glib2", "gtk3", "python", "python-cairo", "python-gobject", "xapp"],
     description = "Language and locale selection tool")
-artix("mixxx", "2.5.6-9", "ff25ca26e86170179a7329499571ce43aa548b3e924189816673e66dfc8ddc28",
+artix("mixxx", "2.5.6-10", "02174d76d8f40622887b357c859b8e40e9a4422ffad423993c22f71e2bfc8e4b",
     needs = ["glibc", "hicolor-icon-theme", "hidapi", "lame", "libebur128", "libgcc", "libkeyfinder", "libmad", "libmodplug", "libstdc++", "libx11", "openssl", "opus", "opusfile", "qt6-5compat", "qt6-base", "qt6-declarative", "qt6-svg", "qtkeychain-qt6", "soundtouch", "sqlite", "taglib", "upower", "wavpack", "chromaprint", "flac", "ffmpeg", "glib2", "libglvnd", "libid3tag", "libogg", "libsndfile", "libusb", "libvorbis", "lilv", "portaudio", "portmidi", "protobuf", "rubberband", "zlib"],
     description = "Free, open source software for digital DJing")
 artix("mkinitcpio-utils", "0.0.6-1", "147afac3ae7a11570d42b118a56c3c24b6fddc714c1fc88e2555a748b0d43cb6", arch = "any",
@@ -4081,10 +4081,10 @@ artix("muffin", "6.8.7-2", "06b4357b23005daf4bdc61895a7fcca4df7b03f2bbee4e7df798
 artix("mugshot", "0.4.3-7", "442a217c3459d20448e0fba89bccfbe385bd4a76c1dda410fda8e6ad34ad0296", arch = "any",
     needs = ["gtk3", "python", "python-pexpect", "python-cairo", "python-gobject", "accountsservice", "hicolor-icon-theme", "which"],
     description = "User Management Utility for Linux")
-artix("mullvad-vpn", "2026.5-1", "46d930b0d4ea0c86e3bddbc3f99b7592114f94e938557144445dc2563152eee4",
-    needs = ["electron41", "hicolor-icon-theme", "mullvad-vpn-daemon"],
+artix("mullvad-vpn", "2026.6-1", "c7f6e650f36c9aa019ea79c99e1fcb1d83a346a88dc057738e194c4aefa381f8",
+    needs = ["electron42", "hicolor-icon-theme", "mullvad-vpn-daemon"],
     description = "Mullvad VPN client (desktop application)")
-artix("mullvad-vpn-daemon", "2026.5-1", "32a6b42aef248095d4ce791e8d3f16000feec9a9d5d2335ea9abe58fb98dd5af",
+artix("mullvad-vpn-daemon", "2026.6-1", "e660d99a0f05ffe493e8304889eb5a70bdb748da60c2d5a0da6ec9fb08d2d641",
     needs = ["dbus", "glibc", "libgcc"],
     description = "Mullvad VPN client (daemon and CLI)")
 artix("mullvad-vpn-dinit", "1.1-1", "eed5138528fbbb7552de6c3001a609eedb314561c9b7fc39f502515fc2ab0acd", arch = "any",
@@ -4739,7 +4739,7 @@ artix("qbittorrent-openrc", "20261204-2", "0a1f7811b836d69ef46fa5bded5e7d7b54c1c
 artix("qdirstat", "2.0.1-1", "bdb57c9b077ab9b75c0cdcb32c6d40662d9eece527f73498315f69edf116dc43",
     needs = ["qt6-base", "qt6-5compat", "glibc", "gcc-libs", "zlib", "hicolor-icon-theme"],
     description = "Qt-based directory statistics (KDirStat/K4DirStat without any KDE - from the original KDirStat author)")
-artix("qgis", "4.4.0-3", "3b644e4cac9f67b67cc1f20bee9b09b62700121f0c04e6ef6ed7db46a2264ea7",
+artix("qgis", "4.4.0-4", "9ab7654e0524be7bb891970f2aae52c69db6f2c72ec739d6dd9482a0406c7be1",
     needs = ["abseil-cpp", "draco", "exiv2", "expat", "libgcc", "libstdc++", "gdal", "geos", "glibc", "gsl", "hdf5", "hicolor-icon-theme", "libspatialite", "libxml2", "libzip", "netcdf", "ocl-icd", "pdal", "postgresql-libs", "proj", "protobuf", "python", "python-gdal", "python-jinja", "python-numpy", "python-owslib", "python-packaging", "python-psycopg2", "python-pyqt6", "python-qscintilla-qt6", "python-yaml", "qca-qt6", "qscintilla-qt6", "qt6-3d", "qt6-5compat", "qt6-base", "qt6-declarative", "qt6-imageformats", "qt6-multimedia", "qt6-positioning", "qt6-serialport", "qt6-svg", "qt6-tools", "qt6-webengine", "qtkeychain-qt6", "qwt", "sqlite", "zlib", "zstd"],
     description = "Geographic Information System (GIS) that supports vector, raster & database formats")
 artix("qgit", "2.13-1", "4de6b8db5d4556f2c831ba1bd133a7f57bbd1c4ec04362ab75d9616d6955b43d",
@@ -4835,7 +4835,7 @@ artix("quickshell", "0.3.2-1", "24ed34fc6b7c2e558e038f16f2c9975ce03505cbaa8fd3b3
 artix("r-linux", "6.3.191269-1", "db7ded093f91c788c29169bebbf24089a6909a81024f247b86f4f9a8bd563632",
     needs = ["xorg-xhost"],
     description = "File recovery utility for the ext2/ext3/ext4 file system")
-artix("radicale", "3.9.0-1", "47412debab1f465f93c1cb3bc430475770cf420a224870f019724361ffd443e5", arch = "any",
+artix("radicale", "3.9.3-1", "81282c2d9d9fafa73c5163f993aecc4ddce9eaf1c83935f6dfb32feca14e3185", arch = "any",
     needs = ["python", "python-bcrypt", "python-defusedxml", "python-passlib", "python-pika", "python-vobject"],
     description = "Simple calendar (CalDAV) and contact (CardDAV) server")
 artix("radicale-dinit", "20211102-4", "1c6dd21952a5ce8feda07efe3793bc627a63696a707daf512f0046f870fb0bc5", arch = "any",
@@ -5007,23 +5007,17 @@ artix("safeint", "3.0.28-1", "11e9189fb2600f6103ff986799054e6d173a69dc142f45f53f
 artix("sakura", "3.8.9-1.1", "acab0fa586da09755a9612984212a5eac374745cee63bec134382d67d434bb58",
     needs = ["glib2", "gtk3", "vte3", "libx11"],
     description = "A terminal emulator based on GTK and VTE")
-artix("salt", "3007.1-1", "256c61485584acecf287de14457df1b588cba78570f04c96b2d6547c342d409e", arch = "any",
-    needs = ["python-jinja", "python-jmespath", "python-msgpack", "python-yaml", "python-markupsafe", "python-requests", "python-distro", "python-psutil", "python-packaging", "python-pyzmq", "python-importlib-metadata", "python-pycryptodomex"],
-    description = "Central system and configuration manager")
 artix("salt-dinit", "20211102-4", "b96c71eb2408e677255598d274993d7fd523f34979b682245a9db3a057dc81b2", arch = "any",
-    needs = ["salt"],
     description = "dinit service scripts for salt")
 artix("salt-openrc", "20210505-1", "70fa6608f4079c3bfc5a68ca679110d030c8c58270c6a5f4460704e5682fc199", arch = "any",
-    needs = ["salt"],
     description = "OpenRC salt init scripts")
 artix("salt-runit", "20180314-4", "b21277512513111645322dfc4976dcbffa62b3ad6fed09768cdcbb2c1f50a1dc", arch = "any",
-    needs = ["salt"],
     description = "Runit service script for salt")
 artix("satty", "0.23.0-1", "5fa84be102967f83be8c53f9341075d9ac8b33b6cad9dc3dc5f88e88b5274c17",
     needs = ["fontconfig", "gdk-pixbuf2", "glib2", "glibc", "gtk4", "hicolor-icon-theme", "libadwaita", "libgcc", "pango"],
     description = "Modern screenshot annotation tool, inspired by Swappy and Flameshot")
-artix("scrcpy", "5.0.1-1", "8301c41729871d0e834dd808bb541e9f04ffe65da3ea1d39fa5a28c9c97828c6",
-    needs = ["android-tools", "ffmpeg", "sdl3", "glibc", "libusb"],
+artix("scrcpy", "5.1-1", "dc58acacd8874335c589341a681dd5a982e89e3d41bbaf2e892e5e37b476b2fc",
+    needs = ["android-tools", "ffmpeg", "glibc", "libusb", "sdl3"],
     description = "Display and control your Android device")
 artix("screengrab", "3.3.0-2", "677bf66103b5415c99173652ff69f7417c58df3a577d71b80159baae29228b33",
     needs = ["qt6-base", "kwindowsystem", "libqtxdg", "libx11", "libxcb", "layer-shell-qt"],
@@ -5091,6 +5085,9 @@ artix("simplescreenrecorder", "0.4.4-3", "6a4c613f47109a4ed57ac83009c52e76e9a9a0
 artix("sl", "5.05-6", "56afa8b53b032c0267866fb06b318aef54a517fb89c963b663b45709ae856d2a",
     needs = ["ncurses"],
     description = "Steam Locomotive runs across your terminal when you type \"sl\" as you meant to type \"ls\"")
+artix("sl-artixinstall", "0.5.0.56-2", "8845bd71660bf8bc6fe4915c7a4b25dfbb35889cd92fe7fceb7369ed0bc1ab17", arch = "any",
+    needs = ["python", "python-textual"],
+    description = "Multi-init Artix edition of Arch Linux Installer TUI")
 artix("sl-artixinstall-git", "0.5.0.56-1", "5efbbe352562f7a2ac555d8144f7f38ff9552c13df2b528732660dd04c1967ed", arch = "any",
     needs = ["python", "python-textual"],
     description = "Multi-init Artix edition of Arch Linux Installer TUI")
@@ -5296,7 +5293,7 @@ artix("tcpdump", "4.99.7-2", "f58bc4647d843416c56e3bfcbf92ec309caa31099037c49870
 artix("tealdeer", "1.9.1-1", "413b67c98fe1ecd97089ddaef26dfc7a49872201864f64c3b8c661b3fef7cc88",
     needs = ["glibc", "libgcc"],
     description = "A fast tldr client in Rust")
-artix("telegram-desktop", "7.5.2-2", "0bda98ec33c44ab5e2307cb6c1a5b42d2b44e5b4815bb9230a0e7164c167ce59",
+artix("telegram-desktop", "7.5.3-1", "0886d2a8186e66a0b7cf30ae157d5b81094a9837dd22ee737427e8738a83f9c8",
     needs = ["abseil-cpp", "cairo", "ffmpeg", "fontconfig", "glib2", "glibc", "hicolor-icon-theme", "hunspell", "kcoreaddons", "libavif", "libdispatch", "libdrm", "libfido2", "libgcc", "libheif", "libjpeg-turbo", "libjxl", "libpipewire", "libsrtp", "libstdc++", "libvpx", "libx11", "libxcb", "libxcomposite", "libxdamage", "libxext", "libxfixes", "libxkbcommon", "libxrandr", "libxtst", "lz4", "minizip", "openal", "openh264", "openssl", "opus", "pango", "pipewire", "qrcodegencpp-cmake", "qt6-base", "qt6-declarative", "qt6-imageformats", "qt6-svg", "qt6-wayland", "rnnoise", "ttf-opensans", "xxhash", "zlib"],
     description = "Official Telegram Desktop client")
 artix("tenacity", "1.3.5-3", "cff41bb1750aceadb282cf5141950307e43015cb3294ce4daea8ed8eeca0a788",
@@ -5799,7 +5796,7 @@ artix("v2ray", "5.53.0-1", "a773d0a0001d4bd6f3cf5bc8e640bfe0d5acca223dd6ce8a197b
 artix("v2ray-dinit", "20211103-4", "b4917b907ee56b7138c6ad3475c4e91c9aa42131faf0ddcbaf17a9096d186733", arch = "any",
     needs = ["v2ray"],
     description = "dinit service scripts for v2ray")
-artix("v2ray-domain-list-community", "20261216124411-1", "d403cc8ba420b3aa4f3456b264e1a02014253d1e2d39428cb6f207e448b4cadb", arch = "any",
+artix("v2ray-domain-list-community", "20261216140025-1", "fb32de8fa54e458e3f81a6dcff88fb0e54aa4a6448b01589fd3a24fb609d0843", arch = "any",
     description = "A list of domains to be used as geosites for routing purpose in Project V")
 artix("v2ray-geoip", "202612050636-1", "8b129f8d4117cd30f76d242c933f345801ff9cdb3b707d637af8abc201dbfd2f", arch = "any",
     description = "GeoIP List for V2Ray")
@@ -5952,7 +5949,7 @@ artix("woff2-font-awesome", "7.3.1-1", "53a6ce92e2ecb4dba480cefada17474be46a80ae
 artix("wofi", "1.5.3-1", "eec503bc846186134f883295ec0927cadd13de89c8cc663d71812fb5ab599023",
     needs = ["glibc", "cairo", "gdk-pixbuf2", "glib2", "gtk3", "pango", "wayland"],
     description = "launcher for wlroots-based wayland compositors")
-artix("wxsvg", "1.5.25-7", "83452bd1f48fe0683bff1efefc3e15fbbbb5c35469cfb70baa9afa8e4b8d98b2",
+artix("wxsvg", "1.5.25-8", "d2ee5ade2f64ad5dbdd43743910d7849b5d94dd115b0568c1dfd025116a0d5af",
     needs = ["cairo", "expat", "ffmpeg", "glib2", "glibc", "libexif", "libgcc", "libstdc++", "pango", "wxwidgets-common", "wxwidgets-gtk3"],
     description = "C++ library to create, manipulate and render SVG files")
 artix("xapp", "3.4.4-1", "ba13a8eed3cef41d38f2049766071b69fc2ca4edc67635e0cc2f6497947dc51a",

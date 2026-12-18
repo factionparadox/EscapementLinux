@@ -291,7 +291,7 @@ artix("filesystem", "2026.09.10-1", "29bb5e76eaf9cf029cf54dda520982ecb6c173dc6b4
 artix("findutils", "4.11.0-1", "851ded0a5d9c9565469ba81894122057075e3834bfdad46d9bf7621133dca0c5",
     needs = ["glibc"],
     description = "GNU utilities to locate files")
-artix("flex", "2.7.15-1", "5924351ae5609edb3ae518660fb9d95e1335f83f31da4ba18e8441475e74afe6",
+artix("flex", "2.7.20-1", "679cc9472a9f5ab7e2a4e0fe88fce50f51b56f024f2a26c1d2ecc413222970a4",
     needs = ["glibc", "m4", "bash"],
     description = "A tool for generating text-scanning programs")
 artix("fuse2fs", "1.47.4-1", "22af715c624c469c9a1818ec39adbe24835b06baebd35f5475ae2d8e7b92049b",
@@ -473,7 +473,7 @@ artix("keyutils", "1.6.3-4", "0c995fb064293a3fa67b350df807eee68edc19cdebaff1d4ee
 artix("kmod", "34.4-1", "0ab2d755566f6f878ef7d526abd9a7fd4e9795265ec8ccff031e8cc4d16c0e98",
     needs = ["glibc", "zlib", "openssl", "xz", "zstd"],
     description = "Linux kernel module management tools and library")
-artix("krb5", "1.22.2-2", "c8e578b56ee60816d9fb61f989c6d5e3acf228bf7735f6be09eadddffe9978a4",
+artix("krb5", "1.22.4-1", "86ec2e1e4697b5661e9b07caa68dfb907438d17af53249009922898967e143c8",
     needs = ["bash", "e2fsprogs", "glibc", "keyutils", "libldap", "libverto", "openssl", "lmdb"],
     description = "The Kerberos network authentication system")
 artix("krb5-dinit", "20230907-2", "6c02762310ca527ed6c810a57904467f66e1f2f6cf2e0201e0144d67042e77f5", arch = "any",
@@ -727,13 +727,13 @@ artix("licenses", "20240728-1", "66794f5c0ff9a9f7606dfbd2bd459afa2f1e0e7cc9fbcd2
 artix("links", "2.30-3", "f791dfece23397df96943c629f50a21f1e50d3cb9e48382e3ecbc632c50130e1",
     needs = ["brotli", "bzip2", "glibc", "gpm", "libevent", "openssl", "xz", "zstd", "zlib"],
     description = "A text WWW browser, similar to Lynx")
-artix("linux", "7.3.8.artix1-1", "cb68705c9767c4655d7bd0f67b904c12925b16cb6bcb54113ce28cec17db9767",
+artix("linux", "7.3.9.artix1-1", "e902de6fcdaadfc11a6d61f67136753471cdfb792ea81e0ea3f68d74d471bd53",
     needs = ["coreutils", "dracut", "kmod"],
     description = "The Linux kernel and modules",
     extra = "for k in usr/lib/modules/*/vmlinuz; do\n    [ -e \"$k\" ] || continue\n    v=${k#usr/lib/modules/}\n    install -Dm644 \"$k\" \"boot/vmlinuz-${v%/vmlinuz}\"\ndone")
 artix("linux-api-headers", "7.3-1", "414d10df9406bb814e2a7e35c595375d827c4e5feca08679d111d3a0dc82951a",
     description = "Kernel headers sanitized for use in userspace")
-artix("linux-docs", "7.3.8.artix1-1", "a853e0aa44d6f83fdda8c118f7962b4ad88b4750352befbb3c21ec8bddcd5136",
+artix("linux-docs", "7.3.9.artix1-1", "47593339621f0801da8b1129a64a4bc8a8ec4b765c2703dffa4aea1c6cd0ddde",
     description = "Documentation for the Linux kernel")
 artix("linux-firmware", "20261124-1", "58ef85a92694d8d1cfb0c3ca555d334d38277353f1c9b83be1dc99eb770afc70", arch = "any",
     needs = ["linux-firmware-amd", "linux-firmware-amdgpu", "linux-firmware-atheros", "linux-firmware-broadcom", "linux-firmware-cirrus", "linux-firmware-intel", "linux-firmware-mediatek", "linux-firmware-nvidia", "linux-firmware-other", "linux-firmware-radeon", "linux-firmware-realtek", "linux-firmware-ti"],
@@ -796,7 +796,7 @@ artix("linux-firmware-ti", "20261124-1", "aacb0c56378cec923cf87b008801c6bac0b042
     description = "Firmware files for Linux - Firmware for Texas Instruments devices")
 artix("linux-firmware-whence", "20261124-1", "20f3d047793b9bf45b3926477be9fa6d42d4a3575c9c005ec7e206035b6eeaa3", arch = "any",
     description = "Firmware files for Linux - WHENCE file (vendor licenses)")
-artix("linux-headers", "7.3.8.artix1-1", "39733f70a486d0fc24aac136925e3b9e4f8536509e4c683dd8630ec20a24db95",
+artix("linux-headers", "7.3.9.artix1-1", "74e21a8c8c2dbd9835a67d43723d5f7102a0dbb7d8a7e51052e70e9694a4b6ab",
     needs = ["binutils", "glibc", "libelf", "libgcc", "openssl", "pahole", "xxhash", "zlib", "zstd"],
     description = "Headers and scripts for building modules for the Linux kernel")
 artix("linux-lts", "6.18.66-1", "a592cf485ed4916baaf2e502762a88a95a2d29a285a7e5b7e056cdcc1ba624a1",
@@ -885,7 +885,7 @@ artix("mpdecimal", "4.0.1-3", "380dff32537cc2661333b014f8170adc79e883407fb251e45
 artix("mpfr", "4.2.2-1", "071a5594f900f0889f4610c5ed6add6cd7f71f3a474dc80721a17551054fb77a",
     needs = ["glibc", "gmp"],
     description = "Multiple-precision floating-point library")
-artix("nano", "9.3-1", "c49875895c55e356b5aae315edfc3d5248829877a9e6eff225df60972f12648a",
+artix("nano", "9.4-1", "34f157eecd3ecdd2d638929dd283653b9e8af07b687060d91af8d8341b9113b6",
     needs = ["ncurses", "file", "glibc"],
     description = "Pico editor clone with enhancements")
 artix("ncurses", "6.6-2", "574baa46e92bfae583a674aacb63c70b660dcfb4efc47c9549c54dd46e5a48ee",

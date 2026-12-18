@@ -1,4 +1,4 @@
-# Artix Linux's "world" repository: 6934 packages, as prebuilt binaries.
+# Artix Linux's "world" repository: 6937 packages, as prebuilt binaries.
 #
 # Written by tools/artix2star (go run ./tools/artix2star); edits here are
 # lost the next time it runs. To change a package, write your own recipe
@@ -69,7 +69,7 @@ artix("abseil-cpp", "20260817.0-2", "c3d172634d7c1997f7c1bf4c646663920df6ff498a6
 artix("accerciser", "3.50.0-1", "5c7d02482519022793dbf7449d24222c208a9f1bdef28844e3d78cf1e0c8bfcd", arch = "any",
     needs = ["at-spi2-core", "dconf", "gdk-pixbuf2", "glib2", "gtk3", "hicolor-icon-theme", "ipython", "librsvg", "libwnck3", "pango", "python", "python-atspi", "python-cairo", "python-dbus", "python-gobject", "python-packaging", "python-traitlets", "python-pyxdg"],
     description = "Interactive Python accessibility explorer for the GNOME desktop")
-artix("accessibility-inspector", "26.08.3-1", "55db5d7e89fc5af78b91a3929a7ff1c7df0b26b41b55221c9678cfb6735554a4",
+artix("accessibility-inspector", "26.12.0-1", "2c9182a0a69ee3abbe0e84f9a5dd84bf5d9b307ec02d764bafe49143c0542ad0",
     needs = ["glibc", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kxmlgui", "libqaccessibilityclient-qt6", "libstdc++", "qt6-base"],
     description = "Inspect your application accessibility tree")
 artix("accountsservice", "26.27.3-1", "3595c63f2e50f358026110eebf57cbd90d8ea0871331b57e591318cb69c0c07a",
@@ -81,7 +81,7 @@ artix("acme-tiny", "5.0.3-1", "08e7d06579cee12e2bfd4e52abf8e04a7115e0b794863fecf
 artix("acpi", "1.8-2", "c8114ba10d8b0db16ff1d63ab5d1e2923fea5d8f6f790d5aabe0ff35582c33d7",
     needs = ["glibc"],
     description = "Client for battery, power, and thermal readings")
-artix("acpi_call", "1.2.2-405", "fec45e3f3d41941d3af73ecd2bf8c9c73acb6c759dc75c98837f8e4981e50f4a",
+artix("acpi_call", "1.2.2-406", "9e3dde9d6211f3d64eef0e0fc158355ea38fc0799ce65bd8f26f369c039a4996",
     needs = ["linux"],
     description = "A linux kernel module that enables calls to ACPI methods through /proc/acpi/call")
 artix("acpi_call-dkms", "1.2.2-3", "15420eb3f858b60ed6c1cadc95688335449cb000c236faffcbd8c95a3c925d20", arch = "any",
@@ -137,32 +137,32 @@ artix("afpfs-ng", "0.8.2-4", "e31996c06478917cb65f713f46011cc4cbc16057f2cdc74e49
 artix("aha", "0.5.1-3", "486cddd2012712c2c8ac30b95c71184522306362a88ab48e7277f61786d6bdde",
     needs = ["glibc"],
     description = "Ansi HTML Adapter: convert ANSI escape sequences to HTML")
-artix("akonadi", "26.08.3-1", "0a28e8b6436c60c4498d093aa99c2ec651312a18b01c5579558cf8801b59bb07",
+artix("akonadi", "26.12.0-2", "1ba43a1eafd54eb805bed419494beceee1041e7bd553e2f8fcbaff47bca3197c",
     needs = ["glibc", "kcolorscheme", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kiconthemes", "kitemmodels", "kwidgetsaddons", "kxmlgui", "libgcc", "libstdc++", "libxml2", "qt6-base", "xz"],
     description = "PIM layer, which provides an asynchronous API to access all kind of PIM data")
-artix("akonadi-calendar", "26.08.3-1", "63140ecd08cb52b7108e7a499d3f064ec652ba72326dc8694de55ae9e1499bb0",
-    needs = ["akonadi", "akonadi-contacts", "akonadi-mime", "glibc", "gpgmepp", "kcalendarcore", "kcalutils", "kcodecs", "kconfig", "kcontacts", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kidentitymanagement", "kio", "kitemmodels", "kmailtransport", "kmime", "knotifications", "kservice", "kwidgetsaddons", "kxmlgui", "libgcc", "libkleo", "libstdc++", "messagelib", "qgpgme", "qt6-base"],
+artix("akonadi-calendar", "26.12.0-2", "a566456990f15a471a30dc4089becb3dd5c57b633ce4d6f12c10a2de6413c980",
+    needs = ["akonadi", "akonadi-contacts", "akonadi-mime", "glibc", "gpgmepp", "kcalendarcore", "kcodecs", "kconfig", "kcontacts", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kidentitymanagement", "kio", "kitemmodels", "kmailtransport", "kmime", "knotifications", "kservice", "kwidgetsaddons", "kxmlgui", "libgcc", "libkleo", "libstdc++", "messagelib", "qgpgme", "qt6-base"],
     description = "Akonadi calendar integration")
-artix("akonadi-calendar-tools", "26.08.3-1", "a7748d5caa50831a14991d6d993b28b1b5126aca8a88ebf8ee25630f043a8865",
+artix("akonadi-calendar-tools", "26.12.0-1", "9fc164573bffce3ef4e2c5b52522335e460e5c71864a773388357914edae335e",
     needs = ["akonadi", "akonadi-calendar", "calendarsupport", "glibc", "kcalendarcore", "kcoreaddons", "ki18n", "libgcc", "libstdc++", "qt6-base"],
     description = "CLI tools to manage akonadi calendars")
-artix("akonadi-contacts", "26.08.3-1", "34b2a0cceb0addf7f6c1198daa93bd07c43a659a121c881826a652faf3714071",
+artix("akonadi-contacts", "26.12.0-1", "f48e433b5edd53272910c3917d67d4aad247a206979d62392f5cabef5cc8e52f",
     needs = ["akonadi", "glibc", "grantleetheme", "ki18n", "kcodecs", "kcolorscheme", "kcompletion", "kconfig", "kcontacts", "kcoreaddons", "kguiaddons", "kiconthemes", "kio", "kmime", "ktextaddons", "ktexttemplate", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libgcc", "libstdc++", "prison", "qt6-base"],
     description = "Libraries and daemons to implement Contact Management in Akonadi")
-artix("akonadi-import-wizard", "26.08.3-1", "cfe6247b8b90f9a885a2c6c15f57672cb51a4dcc07e8f30d10aa4af36a030f44",
+artix("akonadi-import-wizard", "26.12.0-1", "82345f91e2af48f155dd76bfa7cb2acc6c5857c76af39e1dcf2b40114e03dfca",
     needs = ["akonadi", "glibc", "kconfig", "kconfigwidgets", "kcontacts", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kidentitymanagement", "kmailtransport", "kwidgetsaddons", "kxmlgui", "libgcc", "libstdc++", "mailcommon", "mailimporter", "messagelib", "pimcommon", "qt6-base", "qtkeychain-qt6"],
     description = "Import data from other mail clients to KMail")
-artix("akonadi-mime", "26.08.3-1", "acccb59bafc17b31775214a697c76042d3778780cdfb510d2c5c027dd2b04be5",
+artix("akonadi-mime", "26.12.0-1", "1e91d6de21ede159dbb1ab526097917b9028b968616e7fc550b1d54bef575e27",
     needs = ["akonadi", "glibc", "kconfig", "kcoreaddons", "ki18n", "kio", "kmime", "kwidgetsaddons", "kxmlgui", "libgcc", "libstdc++", "qt6-base"],
     description = "Libraries and daemons to implement basic email handling")
-artix("akonadi-search", "26.08.3-1", "a1c4584c9134c8acfcb991e44b90ba46880e4996b610da9cb63d0de5800292d4",
+artix("akonadi-search", "26.12.0-1", "d78bfcb9eac0eac34a794cc3d8a877265185094559cc43aa5e13f0a7f020fd35",
     needs = ["akonadi", "akonadi-mime", "glibc", "kcalendarcore", "kcmutils", "kcodecs", "kconfig", "kcontacts", "kcoreaddons", "ki18n", "kmime", "krunner", "ktextaddons", "kwidgetsaddons", "libgcc", "libstdc++", "qt6-base", "xapian-core"],
     description = "Libraries and daemons to implement searching in Akonadi")
-artix("akonadiconsole", "26.08.3-1", "ab8705e234bd0f1232389fa58fb8a4f7650895875ed88fcff8c5eadf40790f37",
+artix("akonadiconsole", "26.12.0-1", "633dba022628370027c81c0ee6565aa165bd2b53fda230d9ae11ae4494d0aa5b",
     needs = ["akonadi", "akonadi-contacts", "akonadi-search", "calendarsupport", "glibc", "kcalendarcore", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcontacts", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kitemmodels", "kmime", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libgcc", "libkdepim", "libstdc++", "messagelib", "qt6-base", "xapian-core"],
     description = "Akonadi management and debugging console")
-artix("akregator", "26.08.3-1", "51fc232808286925edc436a5578147374d7d68b0d7258f740206d06a397d32c1",
-    needs = ["glibc", "grantleetheme", "kcmutils", "kcodecs", "kcolorscheme", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kiconthemes", "kio", "knotifications", "knotifyconfig", "kontactinterface", "kparts", "kstatusnotifieritem", "ktextaddons", "ktexttemplate", "kuserfeedback", "kwidgetsaddons", "kxmlgui", "libgcc", "libkdepim", "libstdc++", "messagelib", "pimcommon", "qt6-base", "qt6-webengine", "syndication"],
+artix("akregator", "26.12.0-1", "80a45dd29474545ed6d751ce40d2b4c65e932d0aa3987d3eba90d50469183518",
+    needs = ["glibc", "grantleetheme", "kcmutils", "kcodecs", "kcolorscheme", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kiconthemes", "kio", "knotifications", "knotifyconfig", "kontactinterface", "kparts", "kstatusnotifieritem", "ktextaddons", "ktexttemplate", "kuserfeedback", "kwidgetsaddons", "kxmlgui", "libgcc", "libkdepim", "libstdc++", "messagelib", "pimcommon", "qt6-base", "qt6-webengine", "qtkeychain-qt6", "syndication"],
     description = "A Feed Reader by KDE")
 artix("alacarte", "1:3.58.0-2", "e5a0ff8a830c9b616d076345bb1d7eefdf52b94f75852e4b08966e70bd053c55", arch = "any",
     needs = ["gdk-pixbuf2", "glib2", "gnome-menus", "gtk3", "hicolor-icon-theme", "python", "python-cairo", "python-gobject"],
@@ -170,11 +170,11 @@ artix("alacarte", "1:3.58.0-2", "e5a0ff8a830c9b616d076345bb1d7eefdf52b94f75852e4
 artix("alacritty", "0.17.0-1", "69502bf356438cb41a888eb47b01130f7a21aaff4b7947481ce86504a590745b",
     needs = ["freetype2", "fontconfig", "libxi", "libxcursor", "libxkbcommon", "libxkbcommon-x11", "libxrandr"],
     description = "A cross-platform, GPU-accelerated terminal emulator")
-artix("alembic", "1.8.12-1", "9c169da99eeb90f6c1b24921ee5df498b20c0992231d50bf1540a8956cc80d37",
+artix("alembic", "1.8.13-1", "0afefbf8062d7f5351e4851c52cc45b9e29273b4bd93c668302aa4f214f6ea25",
     needs = ["glibc", "libgcc", "libstdc++", "imath", "hdf5"],
     description = "An open framework for storing and sharing scene data")
-artix("alligator", "26.08.3-1", "9aabbbdf15b88a3678b6923be65f1de3c08d59c30f36cefa58791be795fd2a81",
-    needs = ["glibc", "kcolorscheme", "kconfig", "kcoreaddons", "kcrash", "ki18n", "kirigami", "kirigami-addons", "libgcc", "libstdc++", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "syndication"],
+artix("alligator", "26.12.0-1", "412b6e754e6d29260770d9cb3ad1e5abba228058ee6da21a8073c6a7e2415430",
+    needs = ["glibc", "kconfig", "kcoreaddons", "ki18n", "kirigami", "kirigami-addons", "libgcc", "libstdc++", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "syndication"],
     description = "Kirigami-based RSS reader")
 artix("alsa-card-profiles", "1:1.6.12-1", "5393db3fcf2f08b0c10e6dc308fbf8eb8cf62c2610dff1cd838cc435e7a13caa",
     description = "Low-latency audio/video router and processor - ALSA card profiles")
@@ -222,7 +222,7 @@ artix("amfora", "1.11.0-1", "afa6d326bc844e7897c2d3954f79fd6bd3a743f72b7f818ed54
 artix("aml", "1.0.0-1.1", "aadcc5604abce6026adbe718764325a46b08218000572257893ebb07843ce989",
     needs = ["glibc"],
     description = "Another Main Loop")
-artix("analitza", "26.08.3-1", "994440b7bae2e5a2ec0c12832d4cc0129bd348242b9976539a3a664122682e38",
+artix("analitza", "26.12.0-1", "5e9ce729954a19ea21f699be6280eb03b8dd91d565683bb658b4a7c7df72ff96",
     needs = ["glibc", "libgcc", "libstdc++", "qt6-base", "qt6-declarative", "qt6-svg"],
     description = "A library to add mathematical features to your program")
 artix("analitza5", "23.08.5-1", "3434f51748d33dca62a48eddf320faa3b1cc37f94180b572ef8a4c260f431ba3",
@@ -234,14 +234,14 @@ artix("anari-sdk", "0.17.1-1", "02a888563ed57865dbb235cf3e8369039317a546f0a977a4
 artix("android-file-transfer", "4.6-2", "2c4fecf999ec7fd32e1f34dff253a01091ad1d05ce6cbe61d784fba1e825aad8",
     needs = ["qt6-base", "fuse3", "hicolor-icon-theme", "file", "android-udev", "taglib"],
     description = "Android MTP client with minimalistic UI")
-artix("android-tools", "37.0.1-1", "97eb1a5cb271cdce7f3ddeff9a69ccfc9335df4bc38de68de2b2edfc7c6ed3bc",
+artix("android-tools", "37.0.1-2", "778a0bbc47f00e4405989df8b29067bafd68feee1a142c79f61b454a5f3092bf",
     needs = ["abseil-cpp", "brotli", "fmt", "glibc", "libgcc", "libstdc++", "libusb", "lz4", "pcre2", "protobuf", "zlib", "zstd"],
     description = "Android platform tools")
 artix("android-udev", "20260922-1", "c1321384708f87ff527761407efe483b6c62d2d4f20f4ac4e21e93a5d00d3cb0", arch = "any",
     needs = ["udev", "libmtp"],
     description = "Udev rules to connect Android devices to your linux box")
-artix("angelfish", "26.08.3-1", "695d238932b98e58b4281305a3eede9233109c46e4d8b87b513ee404fa209f33",
-    needs = ["futuresql", "glibc", "kconfig", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kirigami", "kirigami-addons", "knotifications", "kwindowsystem", "libgcc", "libstdc++", "purpose", "qcoro", "qqc2-desktop-style", "qt6-5compat", "qt6-base", "qt6-declarative", "qt6-webengine"],
+artix("angelfish", "26.12.0-1", "8c39a1c39c46137acd0cd085466a7640e3e25ac60d2b82073772177974a698e3",
+    needs = ["futuresql", "glibc", "kconfig", "kcoreaddons", "kdbusaddons", "ki18n", "kirigami", "kirigami-addons", "knotifications", "kwindowsystem", "libgcc", "libstdc++", "purpose", "qcoro", "qqc2-desktop-style", "qt6-5compat", "qt6-base", "qt6-declarative", "qt6-webengine"],
     description = "Web browser for Plasma Mobile")
 artix("ansible", "15.1.0-1", "d1430d23a6e7c42794b83b550965756d458d5f62c3176431db30b1176b73642c", arch = "any",
     needs = ["python", "ansible-core"],
@@ -282,7 +282,7 @@ artix("apache-dinit", "20211025-4", "f0ea9b3751af0791c9e55a20245c1483c4c3ffded59
 artix("apache-openrc", "20261208-1", "652afb107f4ecc6cc2ab58ff0c1dde29065122b0009ecf1177389bdf530f1de8", arch = "any",
     needs = ["apache"],
     description = "OpenRC apache init script")
-artix("apache-orc", "2.3.1-5", "a7a357646d52fdbd10f7b9cfe3a915932ccc3f31c7076d6e3055567025be5a87",
+artix("apache-orc", "2.3.1-6", "583eedc5fe05fec3f116d302c09ce58fa28fbb819b6480fa3a8057cb68b23644",
     needs = ["abseil-cpp", "glibc", "libgcc", "libstdc++", "lz4", "protobuf", "snappy", "zlib", "zstd"],
     description = "Columnar storage for Hadoop workloads.")
 artix("apache-runit", "20220314-1", "c41272a8b6cd748505d5932b990cad185f3324366b8f219d37f7608f80c05bf4", arch = "any",
@@ -353,8 +353,8 @@ artix("argyllcms", "3.5.0-2", "eed80bc9d33826f0ecd9d0435b13f898ed5a6e3b32bb3380c
 artix("aria2", "1.37.0-3", "a0f625a1f3b5f0028dc7fe91651882883acd8a3f3d994c3454837fbf78aba600",
     needs = ["gnutls", "libxml2", "sqlite", "c-ares", "ca-certificates", "libssh2"],
     description = "Download utility that supports HTTP(S), FTP, BitTorrent, and Metalink")
-artix("arianna", "26.08.3-1", "3cf333f8ddfbe8c34c0b0b0e5b6156a606a5e806375b4fb0467885427c4c66ce",
-    needs = ["baloo", "glibc", "karchive", "kcolorscheme", "kconfig", "kcoreaddons", "kcrash", "kdbusaddons", "kfilemetadata", "ki18n", "kirigami", "kirigami-addons", "kitemmodels", "kquickcharts", "kwindowsystem", "libstdc++", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "qt6-httpserver", "qt6-webchannel", "qt6-webengine"],
+artix("arianna", "26.12.0-1", "086e3adb82d0da32b8896858c2972871c4ac727688284c2f9099a98968f428d8",
+    needs = ["baloo", "glibc", "karchive", "kcolorscheme", "kconfig", "kcoreaddons", "kdbusaddons", "kfilemetadata", "ki18n", "kirigami", "kirigami-addons", "kitemmodels", "kquickcharts", "kwindowsystem", "libstdc++", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "qt6-httpserver", "qt6-webchannel", "qt6-webengine"],
     description = "EPub Reader for mobile devices")
 artix("aribb24", "1.0.3-4", "6a01c4ae285218cfe971138cb8661d26cbbe8ad5e0c59966b7dd3e7d47feb00f",
     needs = ["libpng"],
@@ -365,7 +365,7 @@ artix("aribb25", "0.2.7-3", "5c8ca9954f3bdf2035ec6ceaaae04e5251eec583285447d90a9
 artix("arj", "3.10.22-14", "f60a06d6cf2b311f3b90ae57ddbe25e7d7f27653a54398c609ec1e5e886fa571",
     needs = ["glibc"],
     description = "Free and portable clone of the ARJ archiver")
-artix("ark", "26.08.3-1", "9d8f315abb06b2ac613288c7be9251b52d4590a9c76934f92b3c8140c1c2b9ab",
+artix("ark", "26.12.0-1", "6c4a5ba2c4c3b1c22acbf2ae55b60697b2825ced8e103629431da36d631ab18e",
     needs = ["breeze-icons", "glibc", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "kfilemetadata", "ki18n", "kio", "kjobwidgets", "kparts", "kpty", "kservice", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libarchive", "libgcc", "libstdc++", "libzip", "qt6-base", "zlib"],
     description = "Archiving Tool")
 artix("arm-none-eabi-binutils", "2.47-1", "a2d44ef622e80588cc523ab6b31644850c19276b2f783f2d3ea048bd0518955a",
@@ -382,10 +382,10 @@ artix("armagetronad", "0.2.9.3.1-1", "4a056cf0d133fe0025fa861cf125a664c8ef8772c9
 artix("arpack", "3.9.1-3", "ed80f1a6414d8309d11791499c4b3f44297e0bae855f2dd1e30b13e6f4d3626c",
     needs = ["lapack", "openmpi"],
     description = "Fortran77 subroutines for solving large scale eigenvalue problems")
-artix("arrow", "26.0.1-4", "2421cb15ed745bac080b9be532ee0280a50b0bcff087f5a881ba74494425410e",
+artix("arrow", "26.0.1-5", "1a1edf0f96a2d7397612bca711fb2cfae86e7a23bcba3efc8071a1df190f8103",
     needs = ["abseil-cpp", "apache-orc", "aws-crt-cpp", "aws-sdk-cpp-core", "aws-sdk-cpp-iam", "aws-sdk-cpp-s3", "brotli", "bzip2", "glibc", "google-glog", "grpc", "libgcc", "libstdc++", "libutf8proc", "lz4", "openssl", "protobuf", "re2", "simdjson", "snappy", "thrift", "uriparser", "zlib", "zstd"],
     description = "Columnar in-memory analytics layer for big data.")
-artix("artikulate", "26.08.3-1", "04ee187e8344271adb360f2d69c584e9b3b77fe6045c259c8bdef4fe30497f71",
+artix("artikulate", "26.12.0-1", "f10913754c6867bbdbb14f20c8f3837e56577620d94f248a5be8f2ddd328f721",
     needs = ["glibc", "karchive", "kconfig", "kcoreaddons", "kcrash", "ki18n", "kirigami", "kirigami-addons", "kitemmodels", "knewstuff", "libstdc++", "libxml2", "qt6-base", "qt6-declarative", "qt6-multimedia"],
     description = "Improve your pronunciation by listening to native speakers")
 artix("artix-appstream-generator", "1.2.1-1", "2ecdcc6d84ee59bf7d8c2a788815bf5ba62cfe61477082db7e3862abe05ddc99", arch = "any",
@@ -535,22 +535,22 @@ artix("attica5", "5.116.0-2", "bb3760b9db8bf61f9f5a0d3df20be9eb87b6bdef7ce5cc971
 artix("aubio", "0.4.9-25", "071f1249fbabb463e889a968008efcac6c5fb2055bb8c2a7479aa4dca434e566",
     needs = ["ffmpeg", "fftw", "glibc", "jack2", "libsamplerate", "libsndfile"],
     description = "A tool for extracting annotations from audio signals")
-artix("audacity", "1:3.7.9-1", "15ac92b6ba2087a9d43126f7921b55b3bad1791eb2f3058c9b7f2018a1f7cba9",
+artix("audacity", "1:3.7.9-2", "df5b782ab4fba3be163dc6b5d26cb28177bdae6b0785e054e4fa1d01209c8743",
     needs = ["alsa-lib", "expat", "flac", "glibc", "gdk-pixbuf2", "glib2", "gtk3", "hicolor-icon-theme", "jack2", "lame", "libgcc", "libid3tag", "libogg", "libsbsms", "libsndfile", "libsoxr", "libstdc++", "libvorbis", "libx11", "lilv", "mpg123", "opus", "opusfile", "portaudio", "portmidi", "portsmf", "soundtouch", "sqlite", "suil", "twolame", "util-linux-libs", "wxwidgets-gtk3", "vamp-plugin-sdk", "wavpack", "wxwidgets-common"],
     description = "A program that lets you manipulate digital audio waveforms")
-artix("audacity-docs", "1:3.7.9-1", "90560fec34b5e094f7f0ea95fafc569ce7f545b017d56b24e623463cb08b47fb",
+artix("audacity-docs", "1:3.7.9-2", "d614b3e090cab16ee0aa2bd26fee04f9fbceedd3b619465b6186459168933999",
     description = "A program that lets you manipulate digital audio waveforms - documentation")
-artix("audex", "26.08.3-1", "ee19efb223db6fb43713aaa6b6784bc32ab60d618449f6f03a3e7b94e97b37d9",
-    needs = ["glibc", "kcmutils", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kiconthemes", "kio", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libcdio", "libcdio-paranoia", "libkcddb", "libstdc++", "qt6-base", "solid"],
+artix("audex", "26.12.0-1", "1ee90d3a84cb65dd6fcb624073a151010b37247428bc8532a33f5b98b712ed5c",
+    needs = ["glibc", "kcmutils", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kiconthemes", "kio", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libcdio-paranoia", "libkcddb", "libstdc++", "qt6-base", "solid"],
     description = "Tool for ripping compact discs")
-artix("audiocd-kio", "26.08.3-1", "d16188c8cf9761fe0880c456aeb2c94a114d518b2a8648b8f35ef439c2bd0e31",
+artix("audiocd-kio", "26.12.0-1", "25f44515462735fe3c6e75293a75dc6a0f8b1d76a9233abe74de1c8df538a92e",
     needs = ["cdparanoia", "flac", "glibc", "kcmutils", "kconfig", "kconfigwidgets", "kcoreaddons", "ki18n", "kio", "kwidgetsaddons", "lame", "libkcddb", "libogg", "libstdc++", "libvorbis", "qt6-base", "solid"],
     description = "Kioslave for accessing audio CDs")
 artix("audiofile", "0.3.6-12", "5f50009f0263c3d275872583f3404ae2752544dc1a4b66e72e7bb62cb24751c4",
     needs = ["flac", "glibc", "libgcc", "libstdc++"],
     description = "Silicon Graphics Audio File Library")
-artix("audiotube", "26.08.3-1", "9b280aacf8e54c8554a4e3c1f8ca65c5f0837dd371b4d2e9b1e359904f73afaa",
-    needs = ["futuresql", "glibc", "gst-plugins-bad", "gst-plugins-good", "kconfig", "kcoreaddons", "kcrash", "ki18n", "kiconthemes", "kirigami", "kirigami-addons", "kwindowsystem", "libgcc", "libstdc++", "purpose", "python", "python-ytmusicapi", "qt6-base", "qt6-declarative", "qt6-imageformats", "qt6-multimedia", "qt6-multimedia-gstreamer", "qt6-svg", "yt-dlp"],
+artix("audiotube", "26.12.0-1", "a299ce46310e62ac502544fe231f767ad73b2f467978f2c110f167a4cd741bd9",
+    needs = ["futuresql", "glibc", "gst-plugins-bad", "gst-plugins-good", "kconfig", "kcoreaddons", "ki18n", "kirigami", "kirigami-addons", "kwindowsystem", "libgcc", "libstdc++", "purpose", "python", "python-ytmusicapi", "qt6-base", "qt6-declarative", "qt6-imageformats", "qt6-multimedia", "qt6-multimedia-gstreamer", "qt6-svg", "yt-dlp"],
     description = "Client for YouTube Music")
 artix("augeas", "1.15.0-1", "2b608b510e7ea81ec6d2177383b3b3e09004e1690e47bac4eab8ccfe5dd557ae",
     needs = ["glibc", "libgcc", "libxml2", "readline"],
@@ -710,7 +710,7 @@ artix("backward-cpp", "1.6-2", "f43c7abf06b7b29307698b3b8e2f17dcbe5fb3d8cf071376
 artix("baloo", "6.33.0-1", "710ee897f88a4639d38fae838833521bd43f634fc114ff9c931d2f811655fbbd",
     needs = ["glibc", "kconfig", "kcoreaddons", "kcrash", "kdbusaddons", "kfilemetadata", "ki18n", "kidletime", "kio", "libstdc++", "lmdb", "qt6-base", "solid"],
     description = "A framework for searching and managing metadata")
-artix("baloo-widgets", "26.08.3-1", "4d060f17ab9428e4c6df1bf8cdc0d71c8b50be687a2740508db188e311374feb",
+artix("baloo-widgets", "26.12.0-1", "6f4d7aef11b885cf37849da1d3986f7491b69f939f98d80d54fcae43a9fbef2c",
     needs = ["glibc", "baloo", "kconfig", "kcoreaddons", "kfilemetadata", "ki18n", "kio", "kservice", "kwidgetsaddons", "libstdc++", "qt6-base"],
     description = "Widgets for Baloo")
 artix("bamf", "0.5.6-4", "4e3bd641fbb9825f4409589be37566755e431fc3e7bab4c099c3abca3303d363",
@@ -832,7 +832,7 @@ artix("blas64", "3.12.1-2", "e8069136adaddf3d1f7d34ebe4a0b36b0fe9d6569dc7c7633fc
 artix("blas64-openblas", "0.3.34-1", "ab15e7246d2b9551b81055aae1d196bdd5c9f63bf78a4cb2f8b5c885dae1a4fb",
     needs = ["openblas64"],
     description = "An optimized BLAS library based on GotoBLAS2 1.13 BSD (64-bit integers, provides BLAS/CBLAS/LAPACK/LAPACKE system-wide)")
-artix("blinken", "26.08.3-1", "6753c0363b020088d88f6c6d08c4925232fda51c0b0ce4f018efc11706445c2d",
+artix("blinken", "26.12.0-1", "d50c8337cdb32a4381e0bec2bd4f843c1932c3bb5f0a004218ccb373bbadbead",
     needs = ["glibc", "kconfig", "kcoreaddons", "kcrash", "kdbusaddons", "kguiaddons", "ki18n", "kxmlgui", "libstdc++", "qt6-base", "qt6-multimedia", "qt6-svg"],
     description = "Memory Enhancement Game")
 artix("blocaled", "0.7-1", "b45088ec8b517e53cb8996a9176b05781ff3783cc3ff43e9f56d5a6c84b3a5be",
@@ -921,7 +921,7 @@ artix("bolt-runit", "20210426-1", "5410b3e7e2b604453ca3b4a3c5cc826d3eea1900b3a50
 artix("bolt-s6", "20261202-1", "f75e6ef6e72a4071fada13a7ff237e90b3a0c83f796844423be2807371bb1ab9", arch = "any",
     needs = ["bolt", "s6-base"],
     description = "s6-rc service scripts for bolt")
-artix("bomber", "26.08.3-1", "f53e355dbe8cdb9a1ec47a88e35d64ef896b4492c01471de966e201798b45c01",
+artix("bomber", "26.12.0-1", "930bef6bd4b4dac68f7b9941d14646d01975a2f0c700073fb467cb2a7868c30f",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base"],
     description = "A single player arcade game")
 artix("boost", "1.92.0-2", "2f6be9acecb28971b7b05d04804938f185ed7f545b8e97b01985863e8db763c4",
@@ -932,7 +932,7 @@ artix("boost-libs", "1.92.0-2", "ff46e537219425b1dec54f9c4b7decab51ba5869f68272a
 artix("booster", "0.13-1", "d8a7d240d7b9205f3d8af642fd5c1cf67b2be48caaa370966d4772bb99724b99",
     needs = ["bash"],
     description = "Fast and secure initramfs generator")
-artix("bootconfig", "7.3.8-1", "aa6f1b7371542009bd714167198ea48ba10afc0638c5f4b21c51c5471dcc167c",
+artix("bootconfig", "7.3.9-1", "ad146607d0cf3d49befce03b185f39298a1761b5a0ec50d7d1821fd7beb953ad",
     needs = ["glibc"],
     description = "Apply, delete or show boot config to initrd")
 artix("bootlogd", "2.89-4", "81e461e020da36d2ec87fb292e6362f03c34056245e48722a89aa983d1195e03",
@@ -941,13 +941,13 @@ artix("bootlogd", "2.89-4", "81e461e020da36d2ec87fb292e6362f03c34056245e48722a89
 artix("botan", "3.14.1-1", "6235fd2626d53462accddba18ddd3628cd09e2e1b2ae04773d467701a25fd32c",
     needs = ["bzip2", "glibc", "libgcc", "libstdc++", "sqlite", "xz", "zlib"],
     description = "Crypto library written in C++")
-artix("bovo", "26.08.3-1", "984c5718acfd5c27cd785dafd66029c4e6ead3a1f9f8827015e3a4631eb239f0",
+artix("bovo", "26.12.0-1", "3473e281a090b48ccd81aa2cc4f30ac3f5f5c31ed39f63cec637c4fd57cdc3ca",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "kiconthemes", "ki18n", "kwidgetsaddons", "kxmlgui", "libgcc", "libkdegames", "libstdc++", "qt6-base", "qt6-svg"],
     description = "A Gomoku like game for two players")
 artix("bower", "1.8.14-3", "713e85317c54a0390b779907aa0bc27c8fa8ced349ed6e31a6178318652327c0", arch = "any",
     needs = ["nodejs", "semver", "uglify-js"],
     description = "A package manager for the web")
-artix("bpf", "7.3.8-1", "ab9ff16c92ca1748a77db66f0038ac3d1751a1a3f786aed92edd0a9750748e3e",
+artix("bpf", "7.3.9-1", "c47a37f8c6f8923da460d38762afb48a21ab37f7779f14ae23f1eff212081559",
     needs = ["glibc", "readline", "zlib", "libelf", "libcap", "zstd", "llvm-libs", "binutils"],
     description = "BPF tools")
 artix("bpf-linker", "0.11.0-2", "92a7d5eef29b243fe4d5bf7013a6b7e383ab79b8ffe532c979c2878b98ed6ba4",
@@ -1043,7 +1043,7 @@ artix("bzip3", "1.5.5-1", "a2212c18e47e4da2f5da0e5bed729de9c82bf179f9e2d642812bf
 artix("c-ares", "1.34.9-1", "229f1d54f372998c71339539b1c2d2993ccd7fe908166a949795dade30e11b05",
     needs = ["glibc"],
     description = "A C library for asynchronous DNS requests")
-artix("cabextract", "1.11-3", "c31eb00ba59ff25217720b55b23156093862afcedd1097605eb958df7de35e69",
+artix("cabextract", "1.12-1", "1a42fe6648d89d089f9b67db793ed765dea1b5acf8e2da47b3b56b9d92e145d5",
     needs = ["glibc"],
     description = "A program to extract Microsoft cabinet (.CAB) files")
 artix("cairo", "1.18.6-1", "5862f09ac74e822c4f0c4d205c5f75c42b0ac1a96e63181136003ce04ed598ce",
@@ -1073,21 +1073,21 @@ artix("calc", "2.17.0.2-1", "e89a3932e5d0fff65eb090425af60ffd65d4ed35f03e8826ef8
 artix("calcurse", "4.9.1-1", "73de4574324f21f1a2b74dd0b228b0f9ab1f4b3936b3f9652c21bd6d46cb02c1",
     needs = ["ncurses"],
     description = "A text-based personal organizer")
-artix("calendarsupport", "26.08.3-1", "4c42b012049c667262011686589b48ea18d722506041c1d170ed018e768d942c",
-    needs = ["akonadi", "akonadi-calendar", "glibc", "kcalendarcore", "kcalutils", "kcodecs", "kconfig", "kcoreaddons", "kguiaddons", "kholidays", "ki18n", "kidentitymanagement", "kio", "kmime", "kservice", "kwidgetsaddons", "libgcc", "libstdc++", "qt6-base"],
+artix("calendarsupport", "26.12.0-1", "92ee9ab8fa140a3e1dd9bc9922570b757a249a54c886891d6bc8bee58b0ee3e9",
+    needs = ["akonadi", "akonadi-calendar", "glibc", "grantleetheme", "kcalendarcore", "kcodecs", "kconfig", "kcoreaddons", "kguiaddons", "kholidays", "ki18n", "kiconthemes", "kidentitymanagement", "kio", "kmime", "kservice", "ktexttemplate", "kwidgetsaddons", "libgcc", "libstdc++", "qt6-base"],
     description = "Calendar support library")
 artix("calf", "0.90.9-2", "3d01e55c65fb564adee0f026629b3655fe9372520ef9aa68f2296ca2003fd592",
     needs = ["expat", "fluidsynth", "glibc", "hicolor-icon-theme", "libgcc", "libstdc++"],
     description = "LV2 plug-in suite")
-artix("calligra", "26.08.3-3", "b0498abaadceae8a3b82223a324c758f381d4ab571dd1b03d775224325a2c4cb",
-    needs = ["cauchy", "fontconfig", "freetype2", "glibc", "gsl", "imath", "karchive", "kcolorscheme", "kcompletion", "kconfigwidgets", "kcoreaddons", "kdbusaddons", "kdiagram", "kcmutils", "kconfig", "kcrash", "kguiaddons", "ki18n", "kiconthemes", "kio", "kitemviews", "knotifications", "knotifyconfig", "ktextwidgets", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libgcc", "libodfgen", "librevenge", "libstdc++", "openssl", "phonon-qt6", "qca-qt6", "qt6-base", "qt6-declarative", "qt6-svg", "qtkeychain-qt6", "sonnet", "zlib"],
+artix("calligra", "26.12.0-2", "95d4946372a97fc33a7629752c3452ee09684b0b48646346422aa1fff0c9edc5",
+    needs = ["cauchy", "fontconfig", "freetype2", "glibc", "gsl", "imath", "karchive", "kcolorscheme", "kcompletion", "kconfigwidgets", "kcoreaddons", "kdbusaddons", "kdiagram", "kcmutils", "kconfig", "kcrash", "kguiaddons", "ki18n", "kiconthemes", "kio", "kitemviews", "knotifications", "knotifyconfig", "ktextwidgets", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libgcc", "libodfgen", "librevenge", "libstdc++", "openssl", "phonon-qt6", "qca-qt6", "qrtfreader", "qt6-base", "qt6-declarative", "qt6-svg", "qtkeychain-qt6", "sonnet", "zlib"],
     description = "A set of applications for productivity and creative usage")
 artix("camlp-streams", "5.0.1-13", "332fae55f97685dbe94f0134ed2d217cbdba27148fb336e6c50510a87b00ad9e",
     needs = ["ocaml", "ocaml-compiler-libs"],
     description = "The Stream and Genlex libraries for use with Camlp4 and Camlp5.")
 artix("cantarell-fonts", "1:0.311-1", "342654b43f80203e7921bc47f10a2febf39b8edb6e2e12c72520ae32298fe2d4", arch = "any",
     description = "Humanist sans serif font")
-artix("cantor", "26.08.3-1", "9df002f5e6221d0050fbfdf8a69460da4393740916b0229261fa4af6833c1b10",
+artix("cantor", "26.12.0-1", "e6d622ac7fc31cc892e1eddc436559891dcef093facdbc53c12a43cb4b44e5aa",
     needs = ["glibc", "karchive", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kiconthemes", "kio", "knewstuff", "kparts", "ktexteditor", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libgcc", "libqalculate", "libstdc++", "libxml2", "libxslt", "poppler-qt6", "qt6-base", "qt6-svg", "qt6-tools", "qt6-webengine", "syntax-highlighting"],
     description = "KDE Frontend to Mathematical Software")
 artix("capnproto", "1.5.0-2", "8ca6475324b1f7fe6ecf26ac42ec2aace7408e684e019cb61ba3cf24088830fe",
@@ -1221,10 +1221,10 @@ artix("clamav-runit", "20180731-3", "df3f04feff2d682f22ea4c68b5cfe86ac8e081bf5d3
 artix("clamav-s6", "20261202-1", "7eee25af7d75b037773de7f7bd1cf125ea2173cfb201fbc80b9f55e6949c7898", arch = "any",
     needs = ["clamav", "s6-base"],
     description = "s6-rc service scripts for clamav")
-artix("clang", "23.1.7-1", "3329c7a432665a081923f8b82a8707ac1031da1f444dfc10273b69e52574e0ea",
+artix("clang", "23.1.7-3", "125fda45365871da6e95b07d04cb99fb4bf7e188035a7316efdc1f4fc3711ed8",
     needs = ["clang-libs", "llvm-libs", "llvm", "gcc", "compiler-rt", "libgcc", "libxml2"],
     description = "C language family frontend for LLVM")
-artix("clang-libs", "23.1.7-1", "4f854d413015ed98865d9cc28a6d1545ec0860de6c83c2301e59d64a0291b075",
+artix("clang-libs", "23.1.7-3", "cb8ec46bd96bf46a0076b352cdab0ce110168a2cf23c28771d57ab4fb58c74f3",
     needs = ["llvm-libs"],
     description = "Clang runtime libraries")
 artix("clang18", "18.1.8-2", "b3546e1a10e86f5c51ea0f10cdb383b355d74a1f5ce20f8006e1744bc049e35f",
@@ -1361,7 +1361,7 @@ artix("colorgcc", "1.4.5-3", "2b906249d14367c71f39ba1da1003f6f5b43744cccfe2511b3
 artix("comgr", "2:10.2-2", "159f0ba5fa326d56db63a563c5fd7ecdd46256d3bdc302800bc78ad80273ed98",
     needs = ["glibc", "libgcc", "libstdc++", "zstd", "zlib", "ncurses", "rocm-core", "rocm-llvm-libs", "rocm-device-libs"],
     description = "AMDGPU GPU Code Object Manager")
-artix("compiler-rt", "23.1.7-1", "6b8bec2956961cf05d634bb6128a5da5faa3eae36a8a2637fca145bc7255e84e",
+artix("compiler-rt", "23.1.7-3", "537f1fe9914cf8b7337815edb0428ac931bf3037c5b01a8443255c290f667197",
     needs = ["glibc", "libgcc", "libstdc++"],
     description = "Compiler runtime libraries for clang")
 artix("compiler-rt18", "18.1.8-1", "20077c0a263fd069d3cb3745147650fff2cbcc26adb334258fba14b214636af3",
@@ -1474,7 +1474,7 @@ artix("cppzmq", "4.11.0-1", "db9807615e0226c8598d690bc0736b48157632d58b66b4cf805
 artix("cpuinfo", "r843.ea6b9f1-1", "e8b7299c366edc999e5f46c53d997e1e2de74ba660db7430b512ee81f58429b0",
     needs = ["glibc"],
     description = "CPU INFOrmation library")
-artix("cpupower", "7.3.8-1", "2534ea47ee7c862dab992fd29579e98b1c08f4cdbff5ea9bb284ccca220040f9",
+artix("cpupower", "7.3.9-1", "05963249532d6ac0b2e9f76ef42daf0419f90fa54de0cbdc598160baae8c8c33",
     needs = ["glibc", "bash", "pciutils"],
     description = "Linux kernel tool to examine and tune power saving related features of your processor")
 artix("cpupower-dinit", "20240615-1", "e9f1e80df8aa46b65a53b87fbccbd8d3ef9453d49bb277888d674b4699332307", arch = "any",
@@ -1538,7 +1538,7 @@ artix("cups-filters", "2.0.1-3", "7d5ef4131d93b1cf2b69d928ff03eedbb71802fa5bceec
 artix("cups-openrc", "20261208-1", "125f343daff26893777b62f277b81787203fbaa58f9c664461888adabf5cf63c", arch = "any",
     needs = ["cups"],
     description = "OpenRC cups init script")
-artix("cups-pdf", "3.0.3-1", "fa83e7e8452a32b1a8273b7b1902f9a961cf10a313e7dc6b283a3cff585ee1dc",
+artix("cups-pdf", "3.1.0-1", "ef6a8e912a5ae3746070fbac2f0519ae63c61daf45535d3742c415d1d49a11bf",
     needs = ["cups", "libcups", "ghostscript", "glibc"],
     description = "PDF printer for cups")
 artix("cups-pk-helper", "0.2.7-2", "7c4a7555f5d1f35da0c456159e7a0ae369942bdd2c2dcaa10719c9d7c4fc050f",
@@ -1713,8 +1713,8 @@ artix("dialog", "1:1.3_20260721-1", "8a855e82a6c38e30485b4b25d10e2476436eb2f8e40
 artix("diffstat", "1.69-1", "68444800bad2273895de0c6e6f8d759d10faae35f63327523f69967c8b65480e",
     needs = ["glibc"],
     description = "Display a histogram of diff changes")
-artix("diffuse", "0.11.0-1", "8fa28d8a8080ca747c14925573bffa89c7e26fce47d8e012460666fb06cf4831", arch = "any",
-    needs = ["python-cairo", "python-gobject"],
+artix("diffuse", "0.11.0-3", "c2fe00c2baefa0e54c3985def21a9bc9ef233e726638346a23dcfabcaa892913", arch = "any",
+    needs = ["gtk3", "python-cairo", "python-gobject"],
     description = "Graphical tool for merging and comparing text files")
 artix("digikam", "9.2.0-3", "ee7a16f2c8b1b00d507f1c6b4ffaa74e75e9421a02ff398df0e85b6f768ed088",
     needs = ["akonadi-contacts", "exiv2", "expat", "ffmpeg", "glib2", "glibc", "imagemagick", "jasper", "kcalendarcore", "kcompletion", "kconfig", "kconfigwidgets", "kcontacts", "kcoreaddons", "kfilemetadata", "ki18n", "kiconthemes", "kio", "knotifications", "knotifyconfig", "kservice", "kwallet", "kwidgetsaddons", "kxmlgui", "lcms2", "lensfun", "libgcc", "libglvnd", "libgomp", "libgphoto2", "libheif", "libjpeg-turbo", "libjxl", "libksane", "libpng", "libstdc++", "libtiff", "libx11", "libxml2", "libxslt", "opencv", "perl", "perl-image-exiftool", "qt6-base", "qt6-multimedia", "qt6-networkauth", "qt6-scxml", "qt6-svg", "qt6-webengine", "bash", "solid", "sonnet", "threadweaver", "x265", "zlib"],
@@ -1815,7 +1815,7 @@ artix("docbook2x", "0.8.8-19", "19c11e59c9fc05eb620dc2c13d2cba0db504a75f20873bf9
 artix("docbook5-xml", "5.1-5", "c4a311777336eb61ab2354340653cf7d6ff1315e6e6b354a56f5c0af6ad8b834", arch = "any",
     needs = ["libxml2"],
     description = "a complete rewrite of the well-known DocBook 4 XML schema (DTD, Relax NG, W3C schema) for Docbook 5.X")
-artix("docker", "1:29.10.1-1", "76805ae57d2bfbd5afcfa73453ad60718b273da695fe45cb0d3036ead2f90e4c",
+artix("docker", "1:29.10.2-1", "678322b0a4d5b2fcf889762ff0b8c7d805475e185809745bf82eed6171da9810",
     needs = ["glibc", "iproute2", "device-mapper", "sqlite", "libudev", "libseccomp", "libtool", "nftables", "runc", "containerd"],
     description = "Pack, ship and run any application as a lightweight container")
 artix("docker-buildx", "0.39.1-1", "4d54afc08d276ffc5e6180797509deead8b0ca844b2e9577762a8df4fc3ea7ae",
@@ -1840,7 +1840,7 @@ artix("doctest", "2.5.3-1", "81522eed84e034f0fdc9ca4e67fc4abd9e0c9d3d24922f7e259
 artix("docx2txt", "1.4-6", "c970c957b91410a6c98d49d77f8f8699844a037aec8cc742df83722135a9f513", arch = "any",
     needs = ["perl", "unzip"],
     description = "Recovers text from DOCX files, with good formatting.")
-artix("dolphin", "26.08.3-1", "10c420e4f3d6c489c7355d096d31fc83a51eaa5695a364f0ededb352f092e101",
+artix("dolphin", "26.12.0-1", "94e8bccd512858fda239301381c2a9ba0de79ba886cbbbb27beb4e0e8d42bc9a",
     needs = ["baloo", "baloo-widgets", "glibc", "kbookmarks", "kcmutils", "kcodecs", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "kfilemetadata", "kguiaddons", "ki18n", "kiconthemes", "kio", "kio-extras", "kjobwidgets", "knewstuff", "knotifications", "kparts", "kservice", "ktextwidgets", "kuserfeedback", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libstdc++", "qt6-base", "qt6-multimedia", "solid"],
     description = "KDE File Manager")
 artix("dolphin-emu", "1:2609-1", "2a810797c1250723d8d6b0f7386f09c9385e33562bf50131fd3fd8bd38481460",
@@ -1849,7 +1849,7 @@ artix("dolphin-emu", "1:2609-1", "2a810797c1250723d8d6b0f7386f09c9385e33562bf501
 artix("dolphin-emu-tool", "1:2609-1", "7cb230ea97d48d07e97df8cbc03c995af88aad4529a50645e3553a6f961b4545",
     needs = ["bluez-libs", "bzip2", "curl", "enet", "ffmpeg", "glibc", "glslang", "hidapi", "libgcc", "libglvnd", "libspng", "libstdc++", "libusb", "libx11", "libxi", "libxrandr", "lz4", "lzo", "pugixml", "sdl3", "sfml", "speexdsp", "xxhash", "xz", "zlib", "zlib-ng", "zstd", "alsa-lib", "libevdev", "libpulse", "qt6-base"],
     description = "A Gamecube and Wii emulator")
-artix("dolphin-plugins", "26.08.3-1", "6480d28811592c1cbe1a88bb82483d27f8b37b747a391ecb072d42e79aa54be3",
+artix("dolphin-plugins", "26.12.0-1", "2f0172af273bbe4b3957a18eeb7fd8dcf03fbd5cd57e5a8deb13644dfdcd04f3",
     needs = ["glibc", "dolphin", "kcompletion", "kconfig", "kcoreaddons", "ki18n", "kio", "kjobwidgets", "kservice", "ktexteditor", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libstdc++", "qt6-base", "solid"],
     description = "Extra Dolphin plugins")
 artix("dontpanic", "1.02-3", "30568bdcc2ef4785d91925f16a3f2f13a1db30630cfe2edc21bb1c3d3cdea00c",
@@ -1887,8 +1887,8 @@ artix("dracut", "111-1", "ba5e8a210fd5cf8cca24d94d22270e97d345307dd8d304db242dfa
 artix("dracut-brltty", "6.9.1-3", "e0d96831115a8647a2d81de6d8c0fb8ea1fa5e894f6e3a9b0bafb8868e581503",
     needs = ["bash", "brltty", "dracut"],
     description = "Braille display driver for Linux/Unix - dracut modules")
-artix("dragon", "26.08.3-1", "48b27019318de50529d5c0f230bd92d8c20bd7a418662c15668355e96c6de51c",
-    needs = ["ffmpeg", "glibc", "kconfig", "kcoreaddons", "kcrash", "ki18n", "kio", "kirigami", "kservice", "kwindowsystem", "libstdc++", "qt6-base", "qt6-declarative", "qt6-multimedia", "qt6-multimedia-ffmpeg"],
+artix("dragon", "26.12.0-1", "75b4239cdb934182ec45b67ee81c255716da88a8ca7ea50b2e84522a965a5d30",
+    needs = ["ffmpeg", "glibc", "kconfig", "kcoreaddons", "kcrash", "kdeclarative", "kguiaddons", "ki18n", "kio", "kirigami", "kservice", "kwindowsystem", "libstdc++", "qt6-base", "qt6-declarative", "qt6-multimedia", "qt6-multimedia-ffmpeg"],
     description = "A multimedia player where the focus is on simplicity, instead of features")
 artix("dragon-media-backend", "0.90.1-1", "f922299afb921b9afe71cf45c799b13f3c6dd3ab8185edaa78ec6d9875faca03",
     needs = ["ffmpeg", "glibc", "kcoreaddons", "ki18n", "kio", "libgcc", "libpulse", "libstdc++", "qt6-base", "qt6-declarative", "sdl3"],
@@ -2000,8 +2000,8 @@ artix("electrum", "4.8.3-1", "d2b2c40c42469d95a65c48aeed090a268d3a30524a5215497a
 artix("elinks", "0.20.1.1-1", "191e0f4e5e542716740d81226205f5b5eb06ff9aa6e71aae163f0fc1306a10ba",
     needs = ["glibc", "libgcc", "libstdc++", "brotli", "bzip2", "gpm", "openssl", "lua", "libdom", "libcss", "libidn2", "xz", "libwapcaplet", "expat", "zlib", "curl", "tre"],
     description = "Advanced feature-rich text-mode web browser")
-artix("elisa", "26.08.3-1", "5d9ebbc35c535056c9f1e5277928ca0423e98b1242e915e873f4cde2cdc56655",
-    needs = ["glibc", "kcodecs", "kcolorscheme", "kconfig", "kcoreaddons", "kcrash", "kdbusaddons", "kfilemetadata", "ki18n", "kiconthemes", "kio", "kirigami", "kirigami-addons", "kitemviews", "kxmlgui", "libstdc++", "libvlc", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "qt6-multimedia", "vlc-plugins-base", "vlc-plugin-ffmpeg"],
+artix("elisa", "26.12.0-1", "7a648297693f4886865f6995d3c8d61f4f8feccfb902e5fae46dbf9c006ff76f",
+    needs = ["dragon-media-backend", "glibc", "kcodecs", "kcolorscheme", "kconfig", "kcoreaddons", "kdbusaddons", "kfilemetadata", "ki18n", "kiconthemes", "kio", "kirigami", "kirigami-addons", "kitemviews", "kxmlgui", "libstdc++", "qt6-base", "qt6-declarative", "qt6-multimedia"],
     description = "A simple music player aiming to provide a nice experience for its users")
 artix("elixir", "1.20.4-1", "f5e434b267472cc1ac194617c3a98441feb5d3756e687c71058301ed60645817", arch = "any",
     needs = ["erlang-core"],
@@ -2059,115 +2059,115 @@ artix("eog-docs", "50.4-1", "f7fa67df08d4d125e4aa03290e8384153f837a84064582ad16f
 artix("epiphany", "51.3-1", "ca2b0316e48b6b485f1913441b436129d4154e5d6bdf9d5338af30f39d494af4",
     needs = ["cairo", "dconf", "gcr-4", "gdk-pixbuf2", "glib2", "glibc", "gmp", "gstreamer", "gtk4", "hicolor-icon-theme", "json-glib", "libadwaita", "libarchive", "libgcc", "libportal", "libportal-gtk4", "libpwquality", "libsecret", "libsoup3", "libxml2", "nettle", "pango", "sqlite", "webkitgtk-6.0"],
     description = "A GNOME web browser based on the WebKit rendering engine")
-artix("erlang", "29.2-1", "5aacfefddf4546e4cf5d088c0acc784489fe575b886bd876dba4cf749136347d",
+artix("erlang", "29.2-2", "a5e921837db06593515fa39e15c44ae58fdaaf37f16ab83ad9bff93cbed06c7d",
     needs = ["erlang-asn1", "erlang-common_test", "erlang-core", "erlang-debugger", "erlang-dialyzer", "erlang-diameter", "erlang-edoc", "erlang-eldap", "erlang-erl_interface", "erlang-et", "erlang-eunit", "erlang-ftp", "erlang-inets", "erlang-jinterface", "erlang-megaco", "erlang-mnesia", "erlang-observer", "erlang-odbc", "erlang-os_mon", "erlang-parsetools", "erlang-public_key", "erlang-reltool", "erlang-runtime_tools", "erlang-sasl", "erlang-snmp", "erlang-ssh", "erlang-ssl", "erlang-syntax_tools", "erlang-tftp", "erlang-tools", "erlang-wx", "erlang-xmerl"],
     description = "General-purpose concurrent functional programming language developed by Ericsson")
-artix("erlang-asn1", "29.2-1", "e1f0dcdbfbd5b4f7662b8022448edce0906c0a6f23cc78a23d5b8c3f0b96a6f3",
+artix("erlang-asn1", "29.2-2", "bebcbd81508dd8b800252ceb1514b8ac33794dac1572e877a49c04982a9ad843",
     needs = ["erlang-core", "glibc"],
     description = "Provides support for Abstract Syntax Notation One")
-artix("erlang-common_test", "29.2-1", "23d0d6f88f80f90bb679d50bfad4246f44956d54f10b3dbf785db10af0edbfcf",
+artix("erlang-common_test", "29.2-2", "29cb58795a88ed2aa8e1a88f40dda738f38f669d4e0397e9f7210ad59d3759ff",
     needs = ["erlang-core", "erlang-inets", "erlang-runtime_tools", "erlang-sasl", "erlang-snmp", "erlang-ssh", "erlang-syntax_tools", "erlang-tools", "erlang-xmerl", "glibc"],
     description = "A portable framework for automatic testing")
-artix("erlang-core", "29.2-1", "50730651cb1eff297f16b487e3ea8f3d840aec4f7872398208be0db6cdbb7076",
+artix("erlang-core", "29.2-2", "e0e1aac441685b76c3850d424f4c688e772d4120efb944e8a4e4d9025db13117",
     needs = ["glibc", "libgcc", "libstdc++", "lksctp-tools", "ncurses", "openssl", "zlib"],
     description = "Erlang core components (compiler, crypto, erts, kernel, stdlib)")
-artix("erlang-debugger", "29.2-1", "5d9badf9c320b009c2b6796986866c01fe95cb62b22f55caa7b5e610e8a35d6b",
+artix("erlang-debugger", "29.2-2", "af9bea4a5561c42186f183326550e292d2c3380b24258f4a66fdedcb78c9f5ae",
     needs = ["erlang-core", "erlang-wx"],
     description = "A debugger for debugging and testing of Erlang programs")
-artix("erlang-dialyzer", "29.2-1", "fc5bbd79c0b703483965a8c1977b9eefd75bbcb310d51b51ed64f5876ef9ed80",
+artix("erlang-dialyzer", "29.2-2", "2649485ebbf12e7a523992d86342d6588077064e2c599680f9ce292d5bd1e7e5",
     needs = ["erlang-core", "erlang-syntax_tools", "glibc"],
     description = "A DIscrepancy AnaLYZer for ERlang programs")
-artix("erlang-diameter", "29.2-1", "c5abab1522f1979140a68a289add371200f81c6ee0a7f93dd5c21e408bb5eeb3",
+artix("erlang-diameter", "29.2-2", "4b9f36215d0b5ad0a389f2cdd22a56b1aa40a346a18dc6aa8a3e8698ad27c532",
     needs = ["erlang-core", "erlang-runtime_tools", "erlang-ssl", "erlang-syntax_tools", "glibc"],
     description = "Diameter (RFC 3588) library")
-artix("erlang-edoc", "29.2-1", "2886bba8fa3380de0f086415f908da5835598327dc347eceab1d95bb21fbb0c6",
+artix("erlang-edoc", "29.2-2", "5371ad969be85006e25bae57350b00548b27106e309c68ca4a1a06719cd04bda",
     needs = ["erlang-core", "erlang-inets", "erlang-syntax_tools", "erlang-xmerl"],
     description = "A utility used to generate documentation out of tags in source files")
-artix("erlang-eldap", "29.2-1", "8085e9368e4098210b34b7765d2d7eacea3a06fabcb48f2252616bff79e99568",
+artix("erlang-eldap", "29.2-2", "f31b5d948aa4156d85044866248492e2c4ea01ad283934bb02fd55be0a6056e0",
     needs = ["erlang-asn1", "erlang-core", "erlang-ssl"],
     description = "Erlang LDAP library")
-artix("erlang-erl_interface", "29.2-1", "588c2f8738d85ba621fcf00768b68814184f6e93bb8c97b761bc5a59d2a78e8b",
+artix("erlang-erl_interface", "29.2-2", "f48dcf2a675df659a72dddb907c053b7aa43d645111baa50b131ea5b69143087",
     needs = ["erlang-core", "glibc"],
     description = "Low level interface to C")
-artix("erlang-et", "29.2-1", "c77329c91200cf9d7779731ab3c3d12954c54f5ae6b5839563777908b97ba1fe",
+artix("erlang-et", "29.2-2", "64b50fbf02441ad88409faaaab8e8ec81d07adcaac0ef9d34de46e814610bf0b",
     needs = ["erlang-core", "erlang-runtime_tools", "erlang-wx"],
     description = "An event tracer for Erlang programs")
-artix("erlang-eunit", "29.2-1", "bd22b140ad508550f52cd381f3d0594969c34c633679d17d31facdf3cbe712fe",
+artix("erlang-eunit", "29.2-2", "0548cf0238575139472c556435278bdacf5524ab0a94971aeaf01069612c2881",
     needs = ["erlang-core"],
     description = "Support for unit testing")
-artix("erlang-ftp", "29.2-1", "12109b079289c5cd4bd92ed5a92793f3ba6ba2c34b81c5e7144ff9497c595822",
+artix("erlang-ftp", "29.2-2", "cbcc9ce98135e6f3ed2d0db52b38b8cd9770ebecc374b83a38d573ff1844103d",
     needs = ["erlang-core"],
     description = "FTP client")
-artix("erlang-headless", "29.2-1", "2701845434a71d8d619564041d64ed66771c624f54556ef46e32444c1efcc0af",
+artix("erlang-headless", "29.2-2", "98bfa6568f877a3c91e7bd90b48f6052f77a33d0d939535999a92daad2090bf2",
     needs = ["erlang-asn1", "erlang-common_test", "erlang-core", "erlang-dialyzer", "erlang-diameter", "erlang-edoc", "erlang-eldap", "erlang-erl_interface", "erlang-eunit", "erlang-ftp", "erlang-inets", "erlang-mnesia", "erlang-odbc", "erlang-os_mon", "erlang-parsetools", "erlang-public_key", "erlang-runtime_tools", "erlang-sasl", "erlang-snmp", "erlang-ssh", "erlang-ssl", "erlang-syntax_tools", "erlang-tftp", "erlang-tools", "erlang-xmerl"],
     description = "General-purpose concurrent functional programming language developed by Ericsson (headless, replaces erlang-nox)")
-artix("erlang-inets", "29.2-1", "fb9223340080f67455f3b97fb687f01581618f4a3235a2967484e8c6357fb83c",
+artix("erlang-inets", "29.2-2", "71c1960829c3e74b9d9987d6f55b52562f45e507d05e55e290be7dad6ceb4bbf",
     needs = ["erlang-core", "erlang-mnesia", "erlang-runtime_tools", "erlang-ssl"],
     description = "A set of services such as a Web server and a HTTP client etc")
-artix("erlang-jinterface", "29.2-1", "50c76af96e9f16fa45017a7f1fdb73dff9395cf6907089c1281596322e117252",
+artix("erlang-jinterface", "29.2-2", "484b2c06086a555f842186ec0a7c839b08c6dd9b68755e86206cc9d28e726d33",
     needs = ["erlang-core", "jdk-openjdk"],
     description = "A library for accessing Java from Erlang")
 artix("erlang-libguestfs", "1.60.1-2", "8339d96a984cbd6c443b3b517d523ec6d2a3624e366522a61d754bae4da19b7b",
     needs = ["glibc", "libgcc", "libguestfs"],
     description = "Access and modify virtual machine disk images - Erlang support")
-artix("erlang-megaco", "29.2-1", "11cf093e336a057a446bf3b2f8a700072831fe160f93ac03cad098de228ab59b",
+artix("erlang-megaco", "29.2-2", "48f55ef8c84f9f405729e3713c1e1ed31db5fd1f8e51b94a13ea72003efb421b",
     needs = ["erlang-asn1", "erlang-core", "erlang-debugger", "erlang-et", "erlang-runtime_tools", "glibc"],
     description = "Megaco/H.248 support library")
-artix("erlang-mnesia", "29.2-1", "bdacd82f7ed6fcbf0d59011a45f657d084e0910b04b14a8c47e570808f0db70c",
+artix("erlang-mnesia", "29.2-2", "449aa3eb8e754289c6b6e6912e6e4785050706aace0edbb1e4ddf48d4ae90370",
     needs = ["erlang-core"],
     description = "A heavy duty real-time distributed database")
-artix("erlang-observer", "29.2-1", "64b4f46e096992a5a1bd078bf6d6bac76994d0857a12877dbb0f6773a28a0818",
+artix("erlang-observer", "29.2-2", "1609ad67f349a51ffc7268ece6a915c3285035e64f004b8691769340a81da546",
     needs = ["erlang-core", "erlang-et", "erlang-inets", "erlang-runtime_tools", "erlang-wx"],
     description = "A set of tools for tracing and investigation of distributed systems")
-artix("erlang-odbc", "29.2-1", "973c3dbb5e68b4645a5e7e0852ba6384b85c54866ee3e7512d630f933111e488",
+artix("erlang-odbc", "29.2-2", "d9cdd80218372391f3f3be0c96bb316b70e45c18a36288056ad2e7fdeef26ce4",
     needs = ["erlang-core", "glibc", "unixodbc"],
     description = "A library for unixODBC support in Erlang")
-artix("erlang-os_mon", "29.2-1", "e2e8cdbd0c3998d81a56ef4a2ed5dfd3b5a38b431742d173b038f25ada818f80",
+artix("erlang-os_mon", "29.2-2", "a81672ce982956f9382007a19cef69bdd9ac637578b376b0962d29fa2fdb3da8",
     needs = ["erlang-core", "erlang-mnesia", "erlang-sasl", "erlang-snmp", "glibc"],
     description = "A monitor which allows inspection of the underlying operating system")
-artix("erlang-parsetools", "29.2-1", "e06d1156bcd2c266b6bd277b068075ce466eecbea6b501d2670ad83cfdf23ed6",
+artix("erlang-parsetools", "29.2-2", "4e80d3f0cd481335df465ec819b523f7ee57bb5e667a9efcee62e58db1289ba2",
     needs = ["erlang-core"],
     description = "A set of parsing and lexical analysis tools")
-artix("erlang-public_key", "29.2-1", "4f7573170dc1058a70064a4f7eb3f3eb2cff119c6a9f0cdc09683aad160c35a8",
+artix("erlang-public_key", "29.2-2", "152f511002be5a057184f100bb83cd4d6c8bb0cb459e418afaf8e26af148894f",
     needs = ["erlang-asn1", "erlang-core"],
     description = "API to public key infrastructure")
-artix("erlang-reltool", "29.2-1", "07522e87898faf2aefb11b78680fac8ceafc9ec36700a0ae98861b157c8876e4",
+artix("erlang-reltool", "29.2-2", "a6d958319aa1acda91bfbc4112d522a300a888a959b1ed8b37814146d0b3cc1f",
     needs = ["erlang-core", "erlang-sasl", "erlang-tools", "erlang-wx"],
     description = "A release management tool")
-artix("erlang-runtime_tools", "29.2-1", "c158a0b08324bbe901115cf20bd83062683bd89a557b4f03b93c73a767e7d609",
+artix("erlang-runtime_tools", "29.2-2", "f9c819069c37ae01483a6f0fac48c80a572566ccd54c32f5171c826eb13c20af",
     needs = ["erlang-core", "erlang-mnesia", "glibc"],
     description = "A set of tools to include in a production system")
 artix("erlang-s6", "20261202-1", "ced68b4b9714cc476b4d714e0c77b03da1a14bb67e1685d2a50d2de93e5f05e7", arch = "any",
     needs = ["erlang-core", "s6-base"],
     description = "s6-rc service scripts for epmd")
-artix("erlang-sasl", "29.2-1", "4f8d2222f1612aaa148aa4f2491418572008e184e726aced521d622aefd535e2",
+artix("erlang-sasl", "29.2-2", "2e6677c5e6df2f9afaf122d15532f2d8ef2407c32003df1bd3b1f6a291635363",
     needs = ["erlang-core", "erlang-tools"],
     description = "The System Architecture Support Libraries")
-artix("erlang-snmp", "29.2-1", "6554541f000eb16ce34dcb2b828e263f24d27a6b15ee4d1490863b7afcdbe587",
+artix("erlang-snmp", "29.2-2", "b74c2e052bd22cc82a6fa302dcdac8096da3de45012ccbf3a02023a9117d195a",
     needs = ["erlang-core", "erlang-mnesia", "erlang-runtime_tools"],
     description = "Simple Network Management Protocol (SNMP) support")
-artix("erlang-ssh", "29.2-1", "f99c65928e2d2238372684cd34ad4ac64ffa82510bcae271e11ae098b1b01be7",
+artix("erlang-ssh", "29.2-2", "39964c84c13aa61d076f3e2f77279dd5ff2fae1391d56f00646e1fa4cf2ff259",
     needs = ["erlang-core", "erlang-public_key"],
     description = "Secure Shell application with sftp and ssh support")
-artix("erlang-ssl", "29.2-1", "60753b43ea6dc59b1bf8dde7bbd94da005b32edd0ee890db6ebcff6ea2909165",
+artix("erlang-ssl", "29.2-2", "68428e94bbe2d309d539500717ca5dcb07c13a9a6af06b314059d2924eaaf503",
     needs = ["erlang-core", "erlang-inets", "erlang-public_key"],
     description = "Secure Socket Layer support")
-artix("erlang-syntax_tools", "29.2-1", "9f90b9a32b764f2f83b8de0bc088b2d696427e8b6537c6c955f594be88858f79",
+artix("erlang-syntax_tools", "29.2-2", "46e2e53b37c9deeee0415cac50aab2ab6cf9d5682f788ffe772bb6938b9a1f0c",
     needs = ["erlang-core"],
     description = "A set of tools for dealing with erlang sources")
-artix("erlang-tftp", "29.2-1", "69ed59b533951a6eb170336b9260b677e975770e4f7e1a1f5476886d1a6820f6",
+artix("erlang-tftp", "29.2-2", "6606e33b382d66a47efc2d81b2a68db3a7f1818a224de1eb8cc0f0ed976bf5b9",
     needs = ["erlang-core"],
     description = "TFTP client")
-artix("erlang-tools", "29.2-1", "438fd13473fd900f548a9dfab29cce4d7c9e057750f1764dc4202dfa981405f2",
+artix("erlang-tools", "29.2-2", "48e4bbfb3393b5ffa956cb318b59396d5b0df86c3a44a5ea998f6718f1773fa3",
     needs = ["erlang-core", "erlang-inets", "erlang-runtime_tools"],
     description = "A set of programming tools including a coverage analyzer etc")
 artix("erlang-unixodbc", "26.2.3-1", "f7d6382b55140c41149f5777aaad729de98836a48e0be681aaca0c667a01ec66",
     needs = ["unixodbc"],
     description = "Unixodbc support for Erlang")
-artix("erlang-wx", "29.2-1", "2fa4ea1e48a0fbbd8374433389547c7526c61dcb8be3d3fa603a5f81942acd34",
+artix("erlang-wx", "29.2-2", "ef077b47f133af126aab3d5572642efadb051ca1a043b514eef93d519ddec622",
     needs = ["erlang-core", "glib2", "glibc", "glu", "libgcc", "libglvnd", "libstdc++", "webkit2gtk-4.1", "wxwidgets-common", "wxwidgets-gtk3"],
     description = "A library for wxWidgets support in Erlang")
-artix("erlang-xmerl", "29.2-1", "2147b0416ac95d5a9f15142961bec2593a5ec048302a6a59b0560bef8188cac9",
+artix("erlang-xmerl", "29.2-2", "830c86e650c7f856ae84563545bf841becc04832971f4e931f529a85360277a0",
     needs = ["erlang-core"],
     description = "Provides support for XML 1.0")
 artix("esettingsd", "1.4.0-3", "3f2030fe9165f245ea92f240fbdb62ff732b1cf251b4c09744ff55ef0fb216bf",
@@ -2179,8 +2179,8 @@ artix("espeak-ng", "1.52.0-1", "82d4ad04c82647f98c1532727e9ed03fea1e1ce9030915de
 artix("ethtool", "1:7.2-1", "6abcd25a4f3f394107f8bef2ac6d43f8de758b4145cd131fa6ac3959a6fa572d",
     needs = ["glibc", "libmnl"],
     description = "Utility for controlling network drivers and hardware")
-artix("eventviews", "26.08.3-1", "7534af307e75a28dacec4f71ca22fc97364d001e2f402349705cd5707a0a924e",
-    needs = ["akonadi", "akonadi-calendar", "calendarsupport", "glibc", "kcalendarcore", "kcalutils", "kcodecs", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcontacts", "kcoreaddons", "kdiagram", "kguiaddons", "kholidays", "ki18n", "kiconthemes", "kitemmodels", "kwidgetsaddons", "libgcc", "libkdepim", "libstdc++", "qt6-base"],
+artix("eventviews", "26.12.0-1", "3ef6ae94a5ac4c53e6aa5f405524fd8aeb62a4237f03ce6da949ea4ae11454a2",
+    needs = ["akonadi", "akonadi-calendar", "calendarsupport", "glibc", "kcalendarcore", "kcodecs", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcontacts", "kcoreaddons", "kdiagram", "kguiaddons", "kholidays", "ki18n", "kiconthemes", "kitemmodels", "kwidgetsaddons", "libgcc", "libkdepim", "libstdc++", "qt6-base"],
     description = "Library for creating events")
 artix("evince", "1:48.6-1", "ca02db504883287c3f91151f32a2c6464cc4076a6d6d4629e963b512248539b4",
     needs = ["at-spi2-core", "cairo", "dconf", "djvulibre", "exempi", "gdk-pixbuf2", "glib2", "glibc", "gnome-desktop", "gsettings-desktop-schemas", "gsfonts", "gspell", "gst-plugins-base-libs", "gstreamer", "gtk3", "gvfs", "hicolor-icon-theme", "libarchive", "libgcc", "libgxps", "libhandy", "libsecret", "libspectre", "libsynctex", "libtiff", "libxml2", "pango", "poppler-glib"],
@@ -2266,13 +2266,13 @@ artix("facter", "4.10.0-3", "da8f98d9b739f7071e5687bee5aec7970325cebf22260866adf
 artix("fakechroot", "2.20.1-5", "9efed4ac0c81856673fc5409f6839f195fb1f4af0ad81c14082e1f2cbf383c02",
     needs = ["bash", "perl"],
     description = "Gives a fake chroot environment")
-artix("falkon", "26.08.3-2", "123717713577407bda2901d33b427e802b2fcedb6e5387dae09ba7d5bb84acc9",
+artix("falkon", "26.12.0-2", "a0693ad419df13ef5750bf95a01be775a99135f44fa9cbd1d04548887671a8c8",
     needs = ["glibc", "karchive", "libgcc", "libstdc++", "libxcb", "openssl", "qt6-base", "qt6-declarative", "qt6-webchannel", "qt6-webengine"],
     description = "Cross-platform QtWebEngine browser")
 artix("farstream", "0.2.9-4", "e7fed3fad3587b3bbd7dd603e1e3190e0cc24613fb59b7add97000f6ab664ab9",
     needs = ["gst-plugins-base-libs", "libnice"],
     description = "Farstream (formerly Farsight) - Audio/Video Communications Framework")
-artix("fast_float", "9.0.0-1", "e5c92ffd941ed9bd7e893438817b8b996d7433933ca5f4087f3a075ef7238b78", arch = "any",
+artix("fast_float", "9.0.1-1", "9d8f4623a9051b3d078efd7799b5049d0cca3ee889c69823005038e41e5ee3e1", arch = "any",
     description = "Fast and exact implementation of the C++ from_chars functions for float and double types")
 artix("fastjar", "0.98-7", "d4baf89d8a4558b605ac64d81155148a42c558ad8169ebd2ef7e44a6982bf626",
     needs = ["zlib", "texinfo"],
@@ -2331,10 +2331,10 @@ artix("ffmpeg", "2:9.1-4", "753f47a65401719140983a1cef6d625eebed076c99f01e8894bb
 artix("ffmpeg4.4", "4.4.8-6", "e54d2c893742248804abc353d1adb15b1cd6c6b80cefe1c351eda303078e6af2",
     needs = ["alsa-lib", "aom", "bzip2", "cairo", "fontconfig", "fribidi", "glib2", "glibc", "gmp", "gnutls", "gsm", "jack2", "lame", "libass", "libavc1394", "libbluray", "dav1d", "libdrm", "freetype2", "libiec61883", "libmodplug", "libpulse", "rav1e", "libraw1394", "librsvg", "libsoxr", "libssh", "libtheora", "libva", "libvdpau", "vid.stab", "libvorbis", "libvpx", "libwebp", "libx11", "x264", "x265", "libxcb", "libxext", "libxml2", "libxv", "xvidcore", "zimg", "opencore-amr", "openjpeg2", "opus", "sdl2-compat", "speex", "srt", "svt-av1", "v4l-utils", "xz", "zlib", "libmfx"],
     description = "Complete solution to record, convert and stream audio and video")
-artix("ffmpegthumbnailer", "2.3.1-1", "eafa8d802d1b3557022b75ca9b9cb0be513e5131f6ab821aaae68d3414500ccb",
+artix("ffmpegthumbnailer", "2.4.2-1", "291eb324181e7e39144d0243c50e85c10f19228a99ec13d01e2ec88cf5a10a34",
     needs = ["ffmpeg", "libjpeg-turbo", "libpng"],
     description = "Lightweight video thumbnailer that can be used by file managers")
-artix("ffmpegthumbs", "26.08.3-1", "0f98fad16df372b16725efa8ca19bfeeb3aed3db0657c3b07ed3fa384dab88d3",
+artix("ffmpegthumbs", "26.12.0-1", "a29e18a8f110bbaa33592d44893dd6379deb4a2677b1b7ee441f7ad4dedbb115",
     needs = ["ffmpeg", "glibc", "kconfig", "kcoreaddons", "kio", "libstdc++", "qt6-base"],
     description = "FFmpeg-based thumbnail creator for video files")
 artix("ffnvcodec-headers", "13.1.15.0-1", "eef84f46183da4c9faa6b2247c1b82d7f8bf877cd06a6b18fc6e32810d7b397c", arch = "any",
@@ -2354,7 +2354,7 @@ artix("figlet", "2.2.5-6", "f411211d841efd53ae2c2210cfe875dd57bede9b64b581c27dff
 artix("file-roller", "44.8-1", "d42e0f9e0f3e00803eec63d5ce2a55d253f2ca6565ca7a353c3c00d0cfa95169",
     needs = ["dconf", "glib2", "glibc", "gtk4", "hicolor-icon-theme", "json-glib", "libadwaita", "libarchive", "libgcc", "libnautilus-extension", "pango"],
     description = "Create and modify archives")
-artix("filelight", "26.08.3-1", "b895f3591ecd40619320defa4c573ae785cfbd50fb2ebe5edf028bd9cc307120",
+artix("filelight", "26.12.0-1", "d607a3dff8f655bb2ef00babc95cb79e099a907d222e6e861bdf5c039e337599",
     needs = ["glibc", "kconfig", "kcoreaddons", "kcrash", "ki18n", "kio", "kirigami", "kirigami-addons", "kwidgetsaddons", "libstdc++", "qqc2-desktop-style", "qt6-base", "qt6-declarative"],
     description = "View disk usage information")
 artix("filezilla", "3.72.1-4", "bbbcd398a03a29a9f77fb5499158f4109d2c987e3bf47e27f203a10470c8fd3e",
@@ -2363,13 +2363,13 @@ artix("filezilla", "3.72.1-4", "bbbcd398a03a29a9f77fb5499158f4109d2c987e3bf47e27
 artix("firejail", "0.9.80-1", "c6c824876b1e723549b2435f54fdd4973cd2c638b65b9a1e671aad3fc08d4d10",
     needs = ["apparmor"],
     description = "Linux namespaces sandbox program")
-artix("firewall-applet", "2.5.2-1", "8cfa557b25b30308e1c5ca2da16d707ed81e58b1fa97ad7c7ee9663214a2a10a", arch = "any",
+artix("firewall-applet", "2.5.2-2", "0dc089d0a5f9eb977e547184953aefd0d38f5f7739fbe529370aefebc13b2c80", arch = "any",
     needs = ["firewalld", "firewall-config", "libnotify", "python-pyqt6", "hicolor-icon-theme"],
     description = "Systray applet for firewallD")
-artix("firewall-config", "2.5.2-1", "9c7443a1c6c7028e8a2816d824f23d047a3ee636d93220aebda60e632e3e3cdb", arch = "any",
+artix("firewall-config", "2.5.2-2", "12c38409a78abc4c095b08f8db36b7be0b2605086892e840158ed1dbb9dcd3c8", arch = "any",
     needs = ["firewalld", "gtk3", "hicolor-icon-theme"],
     description = "Graphical user interface for firewallD configuration")
-artix("firewalld", "2.5.2-1", "799fd34f2e67a710cc9ebd4e353d85319b620ffab352b4b5fd66cd9334c7da65", arch = "any",
+artix("firewalld", "2.5.2-2", "0869fd55c27815c86ced7e4bac6ea5bc64a93470870a3de3a81a44e245182130", arch = "any",
     needs = ["glib2", "python-firewall", "python-capng"],
     description = "Firewall daemon with D-Bus interface")
 artix("firewalld-dinit", "20211101-3", "aa6411ed06da14568d91f623b32da45da359fa57469ec5fb37cc3016790b65f6", arch = "any",
@@ -2384,7 +2384,7 @@ artix("firewalld-runit", "20200623-2", "4ec3f3f82124e73e0068c1437aeb41aff496b010
 artix("firewalld-s6", "20261202-1", "968e9a8955f34a96c6fe838e87fd6da6f2a773ddec727b7f675d84f32c6dfcad", arch = "any",
     needs = ["firewalld", "s6-base"],
     description = "s6-rc service scripts for firewalld")
-artix("firewalld-test", "2.5.2-1", "6cfe9adf73db868a8b6d02735f68291de6358ceb6f6162264c76aaa0e5dee05d", arch = "any",
+artix("firewalld-test", "2.5.2-2", "3d9cbe0b959b0bd97eb1951025eac8cdab3bf0bfadbbfa6763d389a328a4cdd1", arch = "any",
     needs = ["firewalld"],
     description = "FirewallD test suite")
 artix("fish", "4.9.3-1", "3e29929aff28324e06ed2a90fd27a97a72b834d548efa304391653051a696bf9",
@@ -2489,7 +2489,7 @@ artix("frameworkintegration", "6.33.0-1", "30d18614dcef6c75250c4cbd57e7d0de0c329
 artix("frameworkintegration5", "5.116.0-3", "7323b50bdaccf37245b46880d0ae9a7c5c7bdcdaae93076dc16bc84538a892fc",
     needs = ["glibc", "kconfig5", "kconfigwidgets5", "kiconthemes5", "knotifications5", "kwidgetsaddons5", "libstdc++", "qt5-base"],
     description = "Framework providing components to allow applications to integrate with a KDE Workspace")
-artix("francis", "26.08.3-1", "7dc6d301050580e9ba6c8340823e0b8fa3270342415c23b91b0888f3cdcd2c3b",
+artix("francis", "26.12.0-1", "429bb027b865183d11bfefa1eac0eed4bc10bd8eebe7857b3f229b1a987f0391",
     needs = ["glibc", "kconfig", "kcoreaddons", "kdbusaddons", "ki18n", "kirigami", "kirigami-addons", "libstdc++", "qqc2-desktop-style", "qt6-base", "qt6-declarative"],
     description = "Track your time")
 artix("freealut", "1.1.0-10", "c17764124ec50fe1df319d9cae50a1f653dfa7339a18e2f24c5ad5cdbd855cea",
@@ -2504,7 +2504,7 @@ artix("freeglut", "3.8.0-1", "31a94a0a859817437eb4c8d99233395dec02d5e6c57d6f1960
 artix("freerdp", "2:3.33.1-2", "5a214c84843cf87e72bf4a4003a4b3b3e72926000cb6e0289e1bf6adecf4e1a2",
     needs = ["fuse3", "glibc", "jansson", "libcups", "libgcc", "libstdc++", "libx11", "libxcursor", "libxext", "libxdamage", "libxfixes", "libxkbcommon", "libxi", "libxinerama", "libxkbfile", "libxrandr", "libxrender", "libxtst", "sdl3", "sdl3_ttf", "sndio", "wayland", "alsa-lib", "ffmpeg", "icu", "krb5", "libcbor", "libfido2", "libjpeg-turbo", "libpng", "libpulse", "libusb", "libwebp", "openssl", "pam", "zlib"],
     description = "Free implementation of the Remote Desktop Protocol (RDP)")
-artix("freetds", "1.6.4-1", "4d79ff116d5904cc1163a299e7e4b0f0ff97890f40f79cdd84e79e4fa27d4b9c",
+artix("freetds", "1.6.5-1", "85388d7d1c1f222e55b534bbb09f39c3bc788ee525c32440a7d999307dfcd159",
     needs = ["glibc", "krb5", "openssl", "readline", "unixodbc"],
     description = "Library for accessing Sybase and MS SQL Server databases")
 artix("freetype2", "2.15.0-1", "b461ed17c506af40d8ce94d901811c436d112ea29c3249fad60dfa941765a1ee",
@@ -2616,11 +2616,11 @@ artix("gd", "2.3.3-9", "41ad5b6f0a6915a4ede136f3ad648559e3fabd3bec26822dca5b59c5
 artix("gdal", "3.13.3-12", "80364d4bcb2e5848e69c47b66aad5309c81448fe611794356e9e42091f3ab557",
     needs = ["blosc", "crypto++", "curl", "expat", "geos", "giflib", "glibc", "json-c", "libaec", "libarchive", "libdeflate", "libfreexl", "libgcc", "libgeotiff", "libgomp", "libjpeg-turbo", "libpng", "libspatialite", "libstdc++", "libtiff", "libxml2", "lz4", "muparser", "ocl-icd", "openssl", "pcre2", "proj", "qhull", "sqlite", "unixodbc", "xerces-c", "xz", "zlib", "zstd"],
     description = "A translator library for raster and vector geospatial data formats")
-artix("gdb", "18.1-2", "582bbbe2c43af923908c3d0989d42bab71593116b2213a84c71c8835942a41dd",
-    needs = ["bash", "boost-libs", "expat", "libgcc", "libstdc++", "gdb-common", "glibc", "gmp", "guile", "libelf", "xz", "mpfr", "ncurses", "readline", "xxhash", "zstd", "python", "source-highlight"],
+artix("gdb", "18.1-3", "affd8099e521ce8f7e025a6a5819945e8582dcec0ed90e4f7d5fed7779eac125",
+    needs = ["bash", "boost-libs", "expat", "libgcc", "libstdc++", "gdb-common", "glibc", "gmp", "libelf", "xz", "mpfr", "ncurses", "readline", "xxhash", "zstd", "python", "source-highlight"],
     description = "The GNU Debugger")
-artix("gdb-common", "18.1-2", "700fa0ef0669319c90818992b37692f09b2d4b9464679957771b0b60c7c5e121",
-    needs = ["python", "guile"],
+artix("gdb-common", "18.1-3", "399d18a99d81d358cad5291e0ace2d55886bc715b081cc44b135a067177e85b9",
+    needs = ["python"],
     description = "The GNU Debugger")
 artix("gdk-pixbuf-xlib", "2.40.2-3", "f909567fea373dcc9cc80f5bec14836001a4be138324a250caf5c5a3a2ee78f3",
     needs = ["gdk-pixbuf2", "libx11"],
@@ -2834,7 +2834,7 @@ artix("gitea-openrc", "20261208-1", "ceca6b8a203f3a016f20dfec115aacba693948ceee9
 artix("gitea-runit", "20200914-2", "945202a964a51b88fec212e459485bcb21970c608cc7683c6a283560faddac63", arch = "any",
     needs = ["gitea"],
     description = "Runit service script for gitea")
-artix("gitea-runner", "6.2.0-1", "d42950305a1e4afc07adc5883a8b4286302405baabb4c69f8c3ca10f2cd20466",
+artix("gitea-runner", "6.2.1-1", "487b8cab87448331f4ecaf21450068707e1a857404b2cbb397623924cbf570ef",
     needs = ["glibc", "git"],
     description = "Official runner for Gitea")
 artix("gitea-runner-openrc", "20261208-1", "f465df90acf3a3223a29989261d868e4c48b7d07c1ae543687ec37fb9c3bb555", arch = "any",
@@ -3213,7 +3213,7 @@ artix("gradle-doc", "9.9.3-1", "59c8d1a03efede9b2c92c3dce8b5aa072377812ae85d5fc7
 artix("gradle-src", "9.9.3-1", "e7932160ac99e2ebbb8b5e1adf18b25cb7e6569c0beaa56b01e450080d3c2a46", arch = "any",
     needs = ["bash", "coreutils", "findutils", "jdk-openjdk", "sed", "which"],
     description = "Powerful build system for the JVM (sources)")
-artix("granatier", "26.08.3-1", "2e9e98a7666fc4418cda523c4389d82fbeb410f1d3adf1ebc21dc6f1cd7ebefc",
+artix("granatier", "26.12.0-1", "a38bcc9f47ac6f492af5fd10b878fb6c7d4b9067be5aacde25f54db3132d0191",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base", "qt6-svg"],
     description = "A clone of the classic Bomberman game")
 artix("granite", "1:6.2.0-3", "8cf8419ff6e59ca5d6606be84c66f1c35adb55ee84929af39e3b6eda77b6c03e",
@@ -3222,10 +3222,10 @@ artix("granite", "1:6.2.0-3", "8cf8419ff6e59ca5d6606be84c66f1c35adb55ee84929af39
 artix("granite7", "7.8.1-5", "d394755d558c51c021a897885eace765ecb59e09e6bed6d19fb4e1aaeddd0059",
     needs = ["glib2", "glibc", "gsettings-desktop-schemas", "gtk4", "hicolor-icon-theme", "libgee", "pango"],
     description = "Library that extends GTK")
-artix("grantlee-editor", "26.08.3-1", "05f76d50d81eebc950eee6afc4b0d079fa3535ffa0a21e047c7372bef5ed2a2d",
+artix("grantlee-editor", "26.12.0-1", "18bb6507aa287e9c15a90b9489296fde117a2ccab36b2067b45767a461fac898",
     needs = ["akonadi-contacts", "glibc", "grantleetheme", "karchive", "kcompletion", "kconfig", "kconfigwidgets", "kcontacts", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kio", "kmime", "ktextaddons", "kwidgetsaddons", "kxmlgui", "libgcc", "libstdc++", "messagelib", "pimcommon", "qt6-base", "qt6-webengine", "syntax-highlighting"],
     description = "Editor for Grantlee themes")
-artix("grantleetheme", "26.08.3-1", "6d94c05997bf16eaf3bad427ffdc6e63e9e57d70ef6e2e7b9f0fec884bec9459",
+artix("grantleetheme", "26.12.0-1", "438aa4d76905b2ef0da52b1784c9623319a703efb18334dbd3dbf4fe4d55cf67",
     needs = ["glibc", "kcolorscheme", "kconfig", "kcoreaddons", "kguiaddons", "ki18n", "kiconthemes", "knewstuff", "ktexttemplate", "kwidgetsaddons", "kxmlgui", "libgcc", "libstdc++", "qt6-base"],
     description = "Library for Grantlee theming support")
 artix("graphene", "1.10.8-2", "b7b1c8cf4e068251e5c2b6bd10321763d630d5361992945f87b407b7560dc1cd",
@@ -3274,10 +3274,10 @@ artix("grim", "1.5.0-2", "d3fcca73baef7860593dd3bc25ddbc40216a43c6a8614358a1adc5
 artix("groovy", "6.0.0-1", "fd673325bf2f1524f5d87029f1dd2c2a69dcf9c074205c20464fac1443b3eb27", arch = "any",
     needs = ["jdk-openjdk"],
     description = "Programming language for the Java platform, inspired by Python, Ruby and Smalltalk")
-artix("grpc", "1.85.4-2", "fdb1666bfe4afb37a3a40afb18b9efc257d219e61336580d374e334c896ce2a7",
+artix("grpc", "1.85.4-3", "054e27904262cb15cef17cd890e66b1b0e86112fc13aa2f7d3d037d3762eeb90",
     needs = ["glibc", "libgcc", "zlib", "c-ares", "protobuf", "openssl", "re2", "abseil-cpp"],
     description = "High performance, open source, general RPC framework that puts mobile and HTTP/2 first.")
-artix("grpc-cli", "1.85.4-2", "fa369f726ae400a29dc2f32127329a2d2eabaccf4ed0c5dae79ad2db1d34b830",
+artix("grpc-cli", "1.85.4-3", "23b2d50125a236e2b749a3d80e2af52467515571059892202f7d1e45c68024a2",
     needs = ["glibc", "libgcc", "libstdc++", "grpc", "protobuf", "abseil-cpp"],
     description = "gRPC protocol buffers cli")
 artix("grsync", "1.3.1-3", "e30b3125a5a20ffe735d4c5d00b479b29fa9e7c2e8ab680f0a0d899b3352780d",
@@ -3286,7 +3286,7 @@ artix("grsync", "1.3.1-3", "e30b3125a5a20ffe735d4c5d00b479b29fa9e7c2e8ab680f0a0d
 artix("grunt-cli", "1.5.0-1", "2eb5b9c72950c461c50c473202e330cf5760769bf10d287d369b3d0a4faef0b9", arch = "any",
     needs = ["nodejs", "nodejs-nopt"],
     description = "The grunt command line interface.")
-artix("gsasl", "2.2.4-1", "450f54c8b0e21c2837de210e0f41a9de5641c6be191e701046584a4eac016bd7",
+artix("gsasl", "2.2.5-1", "73fe208c3d86b6c9832e4bdb6ba118d0093ebd5c7cb6ae4cb997889741617b70",
     needs = ["gnutls", "libidn", "krb5"],
     description = "Simple Authentication and Security Layer framework and a few common SASL mechanisms")
 artix("gsettings-desktop-schemas", "51.0-1", "8b88a600bde7b514651d195f07ffb066ef334979709f641e67eae385382b104a", arch = "any",
@@ -3732,7 +3732,7 @@ artix("gwenhywfar-gtk", "5.14.4-1", "72b165c4476c3b74f0482c085d129ced79f4248461c
 artix("gwenhywfar-qt", "5.14.4-1", "7ca8a9dc21b0310d753d8dcc740f0a39c3f1abc71f26869aa561d0cfab8d90b8",
     needs = ["glibc", "gwenhywfar", "libgcc", "libstdc++", "qt6-base"],
     description = "OS abstraction functions for various projects (Qt6 GUI library)")
-artix("gwenview", "26.08.3-1", "236aba403ab2643b00563d15431ff5af8e453baa2d53c1d792f1dbe56850342f",
+artix("gwenview", "26.12.0-1", "58cf71ecc36ce6519af57bdeb2ee9fabda0ca74479d6b0b2b548624a96bb0607",
     needs = ["baloo", "cfitsio", "exiv2", "glibc", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kfilemetadata", "kguiaddons", "ki18n", "kiconthemes", "kimageannotator", "kio", "kitemmodels", "kitemviews", "kjobwidgets", "kparts", "kservice", "kwidgetsaddons", "kxmlgui", "lcms2", "libgcc", "libjpeg-turbo", "libkdcraw", "libpng", "libstdc++", "libtiff", "libx11", "plasma-activities", "purpose", "qt6-base", "qt6-multimedia", "qt6-svg", "solid", "wayland"],
     description = "A fast and easy to use image viewer")
 artix("gyp", "20240207.1615ec32-2", "8e7e2193754f0d2522370cdb88f0396d1c230bb4f29c38702a58735aed91e359", arch = "any",
@@ -3994,7 +3994,7 @@ artix("hyperkitty", "1.3.12-7", "c89239e3b501d8a5ab005f09cabc8ef0544bb2e5e974fee
 artix("hyperscan", "5.4.2-3", "51305993080332d47c4e627ae734cedd73e72df5efe00fe954ae5dd276e80a7b",
     needs = ["glibc", "libgcc", "libstdc++"],
     description = "High-performance regular expression matching library")
-artix("hyperv", "7.3.8-1", "cbbd5a943e42daba1bb4580e507c5cb50267a2002588af255a2c56edc2410d3a",
+artix("hyperv", "7.3.9-1", "941342f353bad150455a5b1edde00d81490c3739b790c2ee85de39dd4ae7d985",
     needs = ["glibc"],
     description = "Hyper-V tools")
 artix("hyphen", "2.8.10-1", "89ee0daf9d66a4e08af45e060b63e6844c31091a37946b1d4a0288eb632b75d2",
@@ -4135,8 +4135,8 @@ artix("immer", "0.9.1-1", "6934afa1f55e0e7f1ca58e4d060ad92e9495e68a38fdda0466fbe
 artix("inchi", "1.07.5-1", "91d57ba40b1bb1e5c06722ec87456b8862841fc9ae38bfb8b34cb06c11e54ed9",
     needs = ["glibc"],
     description = "The IUPAC International Chemical Identifier")
-artix("incidenceeditor", "26.08.3-1", "81011393cedcee14a960d2e2703023d7734c54d225e8f50b055d0e5271cadd88",
-    needs = ["akonadi", "akonadi-calendar", "akonadi-contacts", "akonadi-mime", "calendarsupport", "eventviews", "glibc", "kcalendarcore", "kcalutils", "kcodecs", "kcompletion", "kconfig", "kcontacts", "kcoreaddons", "kdiagram", "kguiaddons", "ki18n", "kidentitymanagement", "kio", "kitemmodels", "kldap", "kmime", "kpimtextedit", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libgcc", "libkdepim", "libstdc++", "pimcommon", "qt6-base"],
+artix("incidenceeditor", "26.12.0-1", "caf4a15dde33d1eb39b7f0fb39382646c460f28943510507da0fd6e610936e79",
+    needs = ["akonadi", "akonadi-calendar", "akonadi-contacts", "akonadi-mime", "calendarsupport", "eventviews", "glibc", "kcalendarcore", "kcodecs", "kcompletion", "kconfig", "kcontacts", "kcoreaddons", "kdiagram", "kguiaddons", "ki18n", "kidentitymanagement", "kio", "kitemmodels", "kldap", "kmime", "kpimtextedit", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libgcc", "libkdepim", "libstdc++", "pimcommon", "qt6-base"],
     description = "KDE PIM incidence editor")
 artix("indent", "2.2.13-2", "a9c4b83a4cf095c94afc92875fecae353aa6fb81bdf665d9202507b6214e1cbb",
     needs = ["glibc"],
@@ -4218,7 +4218,7 @@ artix("intel-oneapi-tcm", "1.6.0_178-1", "0eff5d343f207dfc015e7f4cff58289e7752b3
 artix("intel-oneapi-umf", "1.2.0_116-1", "d8ed22f2b5caa13329003d843ade60acd76e36164dfd89221660f751b8a9f41f",
     needs = ["intel-oneapi-common", "intel-oneapi-tcm", "glibc", "hwloc"],
     description = "Unified Memory Framework")
-artix("intel-speed-select", "7.3.8-1", "9949e3b7cdbd50d5ad341bbdc61471533eaa008ceaf8029208c703e1f584acd3",
+artix("intel-speed-select", "7.3.9-1", "8d6f9bbe36e8860d76ebab37693144c98efa9ad54d0219013bc5dd566df31313",
     needs = ["libnl"],
     description = "Intel Speed Select")
 artix("intel-ucode", "20261110-1", "5fbc9b5c7a8f35d79e19d7ef015a05b983ddff4788d0302ab90ae7bccb0c4936", arch = "any",
@@ -4266,7 +4266,7 @@ artix("iso-initcpio", "4.1-1", "0fb547495b7795d41bb205eadf37238523e7c70542c17cef
     description = "Development tools for Artix (ISO initcpio)")
 artix("iso-profiles", "2025.09-2", "8a49e074a2e315adb1df84d5bdf538e9e6091f0d7f8bc4b4ffac3e0948f0ed87", arch = "any",
     description = "Artix iso profiles")
-artix("isoimagewriter", "26.08.3-1", "9761568067c48440f17a57ef612732ff36947ddebbe7c67f977e6f5e00945438",
+artix("isoimagewriter", "26.12.0-1", "5f29c474d4fa2ecadd1b1b4ec5a22175e9fa1194a16c31a6f0dc67cf5fa10ede",
     needs = ["glibc", "gpgmepp", "karchive", "kcoreaddons", "kcrash", "ki18n", "kiconthemes", "kwidgetsaddons", "libgcc", "libstdc++", "qgpgme", "qt6-base", "solid"],
     description = "Program to write hybrid ISO files onto USB disks")
 artix("ispc", "1.32.0-1", "38d4d8bce1ea393db6e047dd6ac1ab3d06a9c464c12bb53e167260728716fa47",
@@ -4278,7 +4278,7 @@ artix("ispell", "3.4.06-1", "17fa0633d9c7439fd3d5352baa463e644aa096d96d1632c23f1
 artix("isync", "1.5.1-3", "2def9d8e2ad4c5440c8aa2f55cfad831ea0c9c3f41be11fff5c72fea8e401ad9",
     needs = ["libsasl", "zlib", "db5.3"],
     description = "IMAP and MailDir mailbox synchronizer")
-artix("itinerary", "26.08.3-1", "a932e5d8b7251f148e3a30438336ddee4e21dd90ada32f98c2384be89cc353cc",
+artix("itinerary", "26.12.0-1", "e29262302ff0f2f455047cb77f3c10fcefc4e5c066c84f3dd3e140ba0fccdd80",
     needs = ["glibc", "kcalendarcore", "kcontacts", "kcoreaddons", "kcrash", "kdbusaddons", "kfilemetadata", "kguiaddons", "khealthcertificate", "kholidays", "ki18n", "kio", "kirigami", "kirigami-addons", "kitinerary", "kitemmodels", "knotifications", "kosmindoormap", "kpkpass", "kpublictransport", "kunitconversion", "kwindowsystem", "libquotient", "libstdc++", "prison", "qcoro", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "qt6-location", "qt6-multimedia", "qt6-positioning", "qtkeychain-qt6", "zlib"],
     description = "Itinerary and boarding pass management application")
 artix("itstool", "1:2.0.7-3", "f93157305d14f5a28d1179ec18a8cfca02234bfc492d3d689f60144c5d879951", arch = "any",
@@ -4392,7 +4392,7 @@ artix("jedi-language-server", "0.47.0-1", "127b4edb632a0d120f3f5493793ff3c3756d6
 artix("jemalloc", "1:5.4.0-1", "d652b525bfe01979b44a58bc2b5443a064fa257146eab5a7617b6336e32a3adc",
     needs = ["glibc", "libgcc", "libstdc++"],
     description = "General-purpose scalable concurrent malloc implementation")
-artix("jenkins", "2.594-1", "d73c8793fe04daf4914813ea0d9a8748ce58e290513f3ed1340653c8b68067ed", arch = "any",
+artix("jenkins", "2.595-1", "40ebacce1fcbf7812c98b94243464699aff734ead24a8d326ee46e6a08e1b8c2", arch = "any",
     needs = ["jdk25-openjdk", "ttf-dejavu", "fontconfig"],
     description = "Extendable continuous integration server (latest)")
 artix("jenkins-dinit", "20211102-4", "6dba95ca860a19312d23ff0f6005032ca9b3439a6b5b8fcb8847e271be59cad4", arch = "any",
@@ -4499,7 +4499,7 @@ artix("judy", "1.0.5-10", "cb27cbfa4186b7c18eec4662ab7b031f0c1d285e3d1749dda4b7e
 artix("jujutsu", "0.48.0-1", "9ed55c486bdb6bbcf9694e6ea38959bd68b2863bb01271a2ef84b89f5fe41d74",
     needs = ["glibc", "git", "libgcc"],
     description = "Git-compatible VCS that is both simple and powerful")
-artix("juk", "26.08.3-1", "448fd17eb1d15fe1bb927a12627e08179563b55d2e2cfc9a062979ca5dc5369f",
+artix("juk", "26.12.0-1", "cc11946c4d933c71233ed66959fac98ef585d83d29177d2ebed19002b2f0fc7e",
     needs = ["glibc", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "kglobalaccel", "ki18n", "kiconthemes", "kio", "knotifications", "kstatusnotifieritem", "ktextwidgets", "kwallet", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libgcc", "libstdc++", "qt6-base", "qt6-multimedia", "qt6-svg", "taglib"],
     description = "A jukebox, tagger and music collection manager")
 artix("julia", "2:1.13.4-1", "a39858231a2a011c2a7254b800d701cdcb35fb8456712695a4ccd455fdba6f8e",
@@ -4514,13 +4514,13 @@ artix("jupyter-console", "6.6.3-5", "62fc1424a220b74273a35f73c8d85d701a4fc170729
 artix("jupyter-nbclient", "0.11.0-1", "11681c2a98e7342c2c14ef3b221d8f34105ade8ceac4b1dedaff84668d5b91b2", arch = "any",
     needs = ["jupyter-nbformat", "python", "python-jupyter-client", "python-jupyter-core", "python-traitlets"],
     description = "A tool for running Jupyter Notebooks in different execution contexts")
-artix("jupyter-nbconvert", "7.17.2-1", "13bb2344b194fe0a6e91f9ff94fdc9b91fd4a261e5c12b52ed80d99cc105a6bc", arch = "any",
-    needs = ["ipython", "jupyter-nbclient", "jupyter-nbformat", "jupyterlab-pygments", "python", "python-beautifulsoup4", "python-bleach", "python-defusedxml", "python-importlib-metadata", "python-jinja", "python-jupyter-client", "python-jupyter-core", "python-markupsafe", "python-mistune", "python-packaging", "python-pandocfilters", "python-pygments", "python-tinycss2", "python-tornado", "python-traitlets"],
+artix("jupyter-nbconvert", "7.18.0-1", "006b08f9875a16be1408e5a1cefec4a6892a16e2af1e5599de9de7a7ceaf4bee", arch = "any",
+    needs = ["ipython", "jupyter-nbclient", "jupyter-nbformat", "jupyterlab-pygments", "python", "python-beautifulsoup4", "python-defusedxml", "python-jinja", "python-jupyter-client", "python-jupyter-core", "python-markupsafe", "python-mistune", "python-packaging", "python-pandocfilters", "python-pygments", "python-tornado", "python-traitlets", "python-turbohtml"],
     description = "Jupyter Notebook Conversion")
 artix("jupyter-nbformat", "5.11.1-1", "a0658496b9a00b8bf373863d3e2f6bc25c9c7c3cf8900af4fae9ce2b158ed719", arch = "any",
     needs = ["python", "python-fastjsonschema", "python-jsonschema", "python-jupyter-core", "python-traitlets"],
     description = "The base implementation of the Jupyter Notebook format and Python APIs for working with notebooks")
-artix("jupyter-notebook", "7.6.6-1", "5bd9da2f12744b15fb6458b9230965456f57177b2f5e882b6d503b432949b1aa", arch = "any",
+artix("jupyter-notebook", "7.7.0-1", "306dcd54eb797650bdb7795d31c32f72202f0560a2fe69447ab21e8e4a48f6f4", arch = "any",
     needs = ["jupyter-notebook-shim", "jupyter-server", "jupyterlab", "python", "python-jupyter-client", "python-jupyter-core", "python-jupyterlab-server", "python-tornado", "python-traitlets"],
     description = "The language-agnostic HTML notebook application for Project Jupyter")
 artix("jupyter-notebook-shim", "0.2.4-4", "3eb60b7be22414ce9087da1312fc0a5a59e3bd1e6168d176324a35b4468afbd3", arch = "any",
@@ -4532,22 +4532,22 @@ artix("jupyter-server", "2.21.2-1", "c57de04fbc1df856df73a944110a3d2555ad6406ac8
 artix("jupyter-server-fileid", "0.10.0-1", "f3b3333a6362d5e2053400c58df11bb97dfb74e8d2195c9006be67ae32d568eb", arch = "any",
     needs = ["jupyter-server", "python", "python-click", "python-jupyter-core", "python-jupyter-events", "python-tornado", "python-traitlets"],
     description = "A Jupyter Server extension providing an implementation of the File ID service")
-artix("jupyterlab", "4.6.7-1", "eccca11b79efe6c9b80e925bbc3408502515bc4624b740d106dc5de6f9c2d33e", arch = "any",
-    needs = ["jupyter-notebook-shim", "jupyter-server", "python", "python-async-lru", "python-httpx", "python-ipykernel", "python-jupyter-builder", "python-jupyter-core", "python-jupyterlab-server", "python-packaging", "python-tornado", "python-traitlets"],
+artix("jupyterlab", "4.7.0-1", "1f01b76dede92a1184eebbaf00eabe02193d079916cca102b48b8cadd0e04a7d", arch = "any",
+    needs = ["jupyter-notebook-shim", "jupyter-server", "python", "python-async-lru", "python-httpx2", "python-ipykernel", "python-jupyter-builder", "python-jupyter-core", "python-jupyterlab-server", "python-packaging", "python-tornado", "python-traitlets"],
     description = "JupyterLab computational environment")
 artix("jupyterlab-pygments", "0.3.0-4", "d7c8bf3d3cd390891d1a020c627facfa330ac812466e1aea0a112f1776d21f11", arch = "any",
     needs = ["python-pygments"],
     description = "Pygments theme using JupyterLab CSS variables")
-artix("jxrlib", "1.4.8-1", "1914ae0b011ca93f3ffcd7b60700a16d0f7640accd2558e8486f293517b5471f",
+artix("jxrlib", "1.4.9-1", "1fd49a26a805ebbb68dcc45f853d4a59c8e95aeb7a5a01ce076de7c66db9be2a",
     needs = ["glibc"],
     description = "Open source implementation of jpegxr")
-artix("k3b", "1:26.08.3-1", "a371bf2c6d31e23ca8695aa895423f3f36aeacc922e891972e00b7ba01095ead",
+artix("k3b", "1:26.12.0-1", "5ab85acb50e817f44eadbc4b7f98a9f2ef11508495fab2c6fc97f2c194af2155",
     needs = ["ffmpeg", "flac", "glibc", "karchive", "kauth", "kbookmarks", "kcmutils", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kfilemetadata", "ki18n", "kiconthemes", "kio", "knewstuff", "knotifications", "knotifyconfig", "kwidgetsaddons", "kxmlgui", "lame", "libburn", "libdvdread", "libkcddb", "libmad", "libmpcdec", "libogg", "libsamplerate", "libsndfile", "libstdc++", "libvorbis", "qt6-base", "qt6-webengine", "solid", "taglib"],
     description = "Feature-rich and easy to handle CD burning application")
-artix("kaccounts-integration", "26.08.3-1", "973d6bcf500d7a055f7d4751c4a3fbac8b877faaa26cb010afd1585584915661",
+artix("kaccounts-integration", "26.12.0-1", "e5181d47ca5a30a66ebe81cdff7db68e0417bbb70e96c5ae3d41038bd995780d",
     needs = ["glibc", "kcmutils", "kconfig", "kcoreaddons", "kdbusaddons", "ki18n", "kio", "kirigami", "kwallet", "libaccounts-qt", "libstdc++", "qt6-base", "signon-kwallet-extension", "signon-plugin-oauth2", "signon-ui", "signond"],
     description = "Online account management system and its Plasma integration components")
-artix("kaccounts-providers", "26.08.3-1", "fdad8578527e3c4ee5f311a88067421cc60cc554267033ccd0316b6a4a8f859f",
+artix("kaccounts-providers", "26.12.0-1", "fbb10aa4665b5046703b704f39c06082050f68e65d7f85157c9114f9d21d8a30",
     needs = ["glibc", "kaccounts-integration", "kcoreaddons", "ki18n", "kio", "kirigami", "kpackage", "libstdc++", "qt6-base", "qt6-declarative", "qt6-webengine"],
     description = "Online account providers for the KAccounts system")
 artix("kactivities5", "5.116.0-2", "ed71b6531f17b3dac6292acde5517ac5660335e89a28a691d77de18fe0817d95",
@@ -4556,44 +4556,44 @@ artix("kactivities5", "5.116.0-2", "ed71b6531f17b3dac6292acde5517ac5660335e89a28
 artix("kactivitymanagerd", "6.8.4-1", "b1911147c85160108a613563848deac704610073259743cabb2570ca19cef97c",
     needs = ["glibc", "kconfig", "kcoreaddons", "kcrash", "kglobalaccel", "ki18n", "kio", "kservice", "kxmlgui", "libstdc++", "qt6-base"],
     description = "System service to manage user activities and track the usage patterns")
-artix("kaddressbook", "26.08.3-1", "e3c37ba611f87bda649f4e834e5c09947b17f8bed3af7fe7be6ad077aacc060e",
+artix("kaddressbook", "26.12.0-1", "8dd3b8865bcd0acfd604faa8c56cb9616542afa23fcf01b96f20f29425b02b69",
     needs = ["akonadi", "akonadi-contacts", "akonadi-search", "glibc", "grantleetheme", "kcmutils", "kcolorscheme", "kconfig", "kconfigwidgets", "kcontacts", "kcoreaddons", "kcrash", "kdepim-runtime", "ki18n", "kiconthemes", "kitemmodels", "kldap", "kontactinterface", "kparts", "ktextaddons", "kuserfeedback", "kwidgetsaddons", "kxmlgui", "libgcc", "libkdepim", "libstdc++", "pimcommon", "qt6-base"],
     description = "KDE contact manager")
-artix("kajongg", "26.08.3-1", "9209d934eea0db4bbc020bd97d6cbb37932082ffdcc10fb99b7731d2e15f7640", arch = "any",
+artix("kajongg", "26.12.0-1", "caf82be32b061108ae9f550f312e6890b324e36f1a1ae0f5b2da782a332ca14b", arch = "any",
     needs = ["libkmahjongg", "python", "python-qtpy", "python-twisted", "python-zope-interface"],
     description = "The ancient Chinese board game for 4 players")
-artix("kalarm", "26.08.3-1", "d20a19af0015e28d87b041a5712f72dbb47433e26c3583bd4637ee7c08f0a159",
-    needs = ["akonadi", "akonadi-contacts", "akonadi-mime", "glibc", "kauth", "kcalendarcore", "kcalutils", "kcodecs", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcontacts", "kcoreaddons", "kcrash", "kdbusaddons", "kglobalaccel", "kguiaddons", "kholidays", "ki18n", "kiconthemes", "kidentitymanagement", "kio", "kitemmodels", "kmailtransport", "kmime", "knotifications", "knotifyconfig", "kstatusnotifieritem", "ktextaddons", "ktextwidgets", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libgcc", "libstdc++", "qt6-base"],
+artix("kalarm", "26.12.0-1", "7a700646d217d4a6db87da7f191e0e21b9d6b3e23be0f9bd80bfc22637831ee4",
+    needs = ["akonadi", "akonadi-contacts", "akonadi-mime", "glibc", "kauth", "kcalendarcore", "kcodecs", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcontacts", "kcoreaddons", "kcrash", "kdbusaddons", "kglobalaccel", "kguiaddons", "kholidays", "ki18n", "kiconthemes", "kidentitymanagement", "kio", "kitemmodels", "kmailtransport", "kmime", "knotifications", "knotifyconfig", "kstatusnotifieritem", "ktextaddons", "ktextwidgets", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libgcc", "libstdc++", "qt6-base"],
     description = "Personal alarm scheduler")
-artix("kalgebra", "26.08.3-1", "4dd7a1fff732cabb15341770d0ec6a5fe652c26afc928e2e08dfbcaf6fab3993",
+artix("kalgebra", "26.12.0-1", "09bb3d215b982613aa3432a49c9f3c34d51754cdc7c4a2d7fce079bdfafc8232",
     needs = ["analitza", "glibc", "kcolorscheme", "kconfig", "kconfigwidgets", "kcoreaddons", "ki18n", "kio", "kwidgetsaddons", "kxmlgui", "libstdc++", "qt6-base", "qt6-declarative", "qt6-webengine", "readline"],
     description = "Graph Calculator")
-artix("kalk", "26.08.3-1", "1011f6806dabee8f65ab342ab46ecc61cc9afbe5b49177a47a9fc188318502a2",
+artix("kalk", "26.12.0-1", "e18152d9d191c0cc01eb81672ba9bdb35486110c328de60af509043f54663512",
     needs = ["glibc", "kconfig", "kcoreaddons", "ki18n", "kirigami", "kirigami-addons", "kunitconversion", "libqalculate", "libstdc++", "qqc2-desktop-style", "qt6-base", "qt6-declarative"],
     description = "A powerful cross-platform calculator application built with the Kirigami framework")
-artix("kalm", "26.08.3-1", "38e1770fd86eec646a936e88242aa9ccb8055def5c41e0404f0f8235759110cf",
+artix("kalm", "26.12.0-1", "bab0d02b689b93265cc97bb3999bdb9b4015cac02a4b4581735d6cd384fc31aa",
     needs = ["glibc", "kconfig", "kcoreaddons", "kcrash", "ki18n", "kirigami", "kirigami-addons", "libstdc++", "qqc2-desktop-style", "qt6-base", "qt6-declarative"],
     description = "Kalm can teach you different breathing techniques")
-artix("kalzium", "26.08.3-1", "07c2ca4d1372aa7bf64ef22b7b239ce36a6088c3b7525e1721589f64cfd0c189",
+artix("kalzium", "26.12.0-1", "fa96d9df456bf0885339fdb7d4425654399b8187093056295df2232c55580975",
     needs = ["avogadrolibs", "avogadrolibs-qt", "glibc", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kio", "kitemviews", "knewstuff", "kplotting", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "kunitconversion", "libstdc++", "openbabel", "qt6-5compat", "qt6-base", "qt6-declarative", "qt6-scxml", "qt6-svg"],
     description = "Periodic Table of Elements")
-artix("kamera", "26.08.3-1", "cb9b875eaf65dfd168b035c8934156832c70cc1091d0d0cee7042bf43023406c",
+artix("kamera", "26.12.0-1", "741488137cb57b796cca73c72acb7532c1d875a5c78f96556d9cf0932264336e",
     needs = ["glibc", "kcmutils", "kconfig", "kcoreaddons", "ki18n", "kio", "kwidgetsaddons", "kxmlgui", "libgphoto2", "libstdc++", "qt6-base"],
     description = "KDE integration for gphoto2 cameras")
-artix("kamoso", "26.08.3-1", "1e1887f03c1f953b6f5c3e52a01a0d0339d1c2f6aa509e4c9f41ef3f578318fc",
+artix("kamoso", "26.12.0-1", "abd77da3463ecfa38ae4d190b058f9a56ba1e50c9f887f06c2ddd6fd99f38d4d",
     needs = ["glib2", "glibc", "gst-plugin-qml6", "gst-plugins-bad", "gst-plugins-base-libs", "gst-plugins-good", "gstreamer", "kconfig", "kcoreaddons", "ki18n", "kio", "kirigami", "kirigami-addons", "kitemviews", "knotifications", "libgcc", "libstdc++", "purpose", "qt6-base", "qt6-declarative"],
     description = "A webcam recorder from KDE community")
-artix("kanagram", "26.08.3-1", "c46b9c8cd0e16d4eae2fa2a57acd5d86c9190f11cd609d5a31451eb18b4b87a0",
+artix("kanagram", "26.12.0-1", "d62e9b2976d895d93069f4cbfa61c4a46ab9eaeb6b0db7b845317215aad2d664",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "knewstuff", "kwidgetsaddons", "kxmlgui", "libkeduvocdocument", "libstdc++", "qt6-base", "qt6-declarative", "qt6-multimedia", "qt6-speech", "sonnet"],
     description = "Letter Order Game")
 artix("kapidox", "6.33.0-1", "efa59a98a560998ac99e6972782509910869deee39f15df771018f65f30b6245", arch = "any",
     needs = ["python-jinja", "python-yaml"],
     description = "Frameworks API Documentation Tools")
-artix("kapman", "26.08.3-1", "f8189b0bf367fad6f4a785de9454857280fbb344ba52eb983cecbe53169e1a45",
+artix("kapman", "26.12.0-1", "b733d26b6a9d868afec8b69b5297eeb65304d789d9ecaa8a2091df48481bd329",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base", "qt6-svg"],
     description = "A clone of the well known game Pac-Man")
-artix("kapptemplate", "26.08.3-1", "2e0a0f3b4c500f3ffc5633277e3f070a0cccd1b9de77c53c6d48987fe7c20d9d",
-    needs = ["glibc", "karchive", "kconfig", "kconfigwidgets", "kcoreaddons", "ki18n", "kiconthemes", "kirigami", "kirigami-addons", "libstdc++", "qqc2-desktop-style", "qt6-base", "qt6-declarative"],
+artix("kapptemplate", "26.12.0-1", "d9f4d1b346b75be3a53d75207fe41330d244a9e51355ff6b91e97b657379f8ae",
+    needs = ["glibc", "karchive", "kconfig", "kconfigwidgets", "kcoreaddons", "ki18n", "kiconthemes", "kirigami", "kirigami-addons", "kitemmodels", "libstdc++", "qqc2-desktop-style", "qt6-base", "qt6-declarative"],
     description = "KDE Template Generator")
 artix("karchive", "6.33.0-1", "1809da7a1493fb657107a0747e2e81616ae61022378f2d1bd03d20636506c809",
     needs = ["bzip2", "glibc", "libstdc++", "openssl", "qt6-base", "xz", "zlib", "zstd"],
@@ -4601,13 +4601,13 @@ artix("karchive", "6.33.0-1", "1809da7a1493fb657107a0747e2e81616ae61022378f2d1bd
 artix("karchive5", "5.116.0-3", "ab132892c102402bcc60b12730c130430e407fdda7b47adefc19dbc0bf089048",
     needs = ["bzip2", "glibc", "libstdc++", "qt5-base", "xz", "zlib", "zstd"],
     description = "Qt 5 addon providing access to numerous types of archives")
-artix("kasts", "26.08.3-1", "9c02d7ce87b7f55b1c53148376c5f06690a2ef803e9fec979431213569c25510",
-    needs = ["breeze-icons", "glibc", "kcolorscheme", "kconfig", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kirigami", "kirigami-addons", "kwindowsystem", "libgcc", "libstdc++", "libvlc", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "qt6-multimedia", "qtkeychain-qt6", "syndication", "taglib", "threadweaver", "vlc-plugins-base"],
+artix("kasts", "26.12.0-1", "b5e2b9a427754ccee79fcc9aba9d260edb1c2ec826a8cad131a3f297927cc569",
+    needs = ["breeze-icons", "glibc", "kcolorscheme", "kconfig", "kcoreaddons", "kdbusaddons", "ki18n", "kirigami", "kirigami-addons", "kwindowsystem", "libgcc", "libstdc++", "libvlc", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "qt6-multimedia", "qtkeychain-qt6", "syndication", "taglib", "threadweaver", "vlc-plugins-base"],
     description = "Kirigami-based podcast player")
-artix("kate", "26.08.3-1", "049ab0b126527204aad2345c2838b30afcef277d1dff506dcfb777ac229a2fce",
+artix("kate", "26.12.0-1", "7d4c0eed1608459cd23f9da067683c7f83e300722dae06fa3e5431226af38f64",
     needs = ["glibc", "gpgmepp", "karchive", "kbookmarks", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "kguiaddons", "ki18n", "kiconthemes", "kio", "knewstuff", "kparts", "kservice", "ktexteditor", "kuserfeedback", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libstdc++", "qt6-base", "bash", "syntax-highlighting"],
     description = "Advanced text editor")
-artix("katomic", "26.08.3-1", "8922b7cd4cc416476260979dc89d1e5e853c7638c855f6265a3e3eb20b4cefee",
+artix("katomic", "26.12.0-1", "84e4e2c13c606a5a1565a16ebb86e98445623971af5d8f4932e67d7cc32b75c3",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "knewstuff", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base"],
     description = "A fun and educational game built around molecular geometry")
 artix("kauth", "6.33.0-1", "bb35bfdd5fb42d07e65b2fcad05a795704806e56bdf31722d258bc356a93c86c",
@@ -4616,13 +4616,13 @@ artix("kauth", "6.33.0-1", "bb35bfdd5fb42d07e65b2fcad05a795704806e56bdf31722d258
 artix("kauth5", "5.116.0-2", "7eb080efedc4b26dd91e4345210d5c18a763c64a6b632193160b85c082e4b6ac",
     needs = ["kcoreaddons5", "polkit-qt5"],
     description = "Abstraction to system policy and authentication features")
-artix("kbackup", "26.08.3-1", "4195657892dcdad05b593ee5d3889719ea89c9266d439fdb31425d90a1a8a9d9",
+artix("kbackup", "26.12.0-1", "fad8320d5b795e8150409139f9797fe5b2ce120864651d485f93df586d360c55",
     needs = ["glibc", "karchive", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kguiaddons", "ki18n", "kiconthemes", "kio", "kservice", "kstatusnotifieritem", "kwidgetsaddons", "kxmlgui", "libarchive", "libstdc++", "qt6-5compat", "qt6-base"],
     description = "A program that lets you back up any directories or files")
-artix("kblackbox", "26.08.3-1", "68cf5d9401c893792b9f03715a1c639176c531c319e61dae6ee1d5ed8ad7e78c",
+artix("kblackbox", "26.12.0-1", "2dc5e28d2cbabac1f823e80ebe0b9c8af280fe3e1f49c5735dc4618768b7cf4d",
     needs = ["glibc", "karchive", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base", "qt6-svg"],
     description = "A game of hide and seek played on a grid of boxes")
-artix("kblocks", "26.08.3-1", "36bdae285b94ce4e80bb8b500d7916f5b5274e3c111973f0853339cb9a682466",
+artix("kblocks", "26.12.0-1", "2069b84090de3bcc7dabaa8b3f7f406b1011175af92e40803ce64b61111f42ba",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base", "qt6-svg"],
     description = "The classic falling blocks game")
 artix("kbookmarks", "6.33.0-1", "612443d5052fde46588090fbdc4bc1091d7eae03679a654c645396b5f9be7746",
@@ -4631,34 +4631,31 @@ artix("kbookmarks", "6.33.0-1", "612443d5052fde46588090fbdc4bc1091d7eae03679a654
 artix("kbookmarks5", "5.116.0-2", "b35ed0d30bc4c2db31801d79885401d156a3c2ce6bcf463a8b6095c72b9e3ca2",
     needs = ["kxmlgui5"],
     description = "Support for bookmarks and the XBEL format")
-artix("kbounce", "26.08.3-1", "974dcb3e072cc2ed8039d5c83073f40bae8d3c0261c4aa42e8fb8984ebc119f3",
+artix("kbounce", "26.12.0-1", "036b66e9d575143b4a688f4346a00a896351e8d44097051808b9fc9dfda5e195",
     needs = ["glibc", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kio", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base", "qt6-svg"],
     description = "A single player arcade game with the elements of puzzle")
-artix("kbreakout", "26.08.3-1", "288fe97a7c14ef7a6be46d4d323b3011f9d69b2518f52080633f41f0638ba618",
+artix("kbreakout", "26.12.0-1", "e73e16cc65d68a9ea1db454180557da1b218fc9697a4b7692b220451e6689763",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base", "qt6-declarative"],
     description = "A Breakout-like game")
-artix("kbruch", "26.08.3-1", "116a793a0aa9ba1170d9e3c2fe70e75658005ecf04701778aa423f1a2fc2c139",
+artix("kbruch", "26.12.0-1", "b46ff63c72e9f23f40fd2d0d0e4736c0f50fe8f8a73757e86d30cc34d6f113d7",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kwidgetsaddons", "kxmlgui", "libgcc", "libstdc++", "qt6-base"],
     description = "Exercise Fractions")
-artix("kcachegrind", "26.08.3-1", "a08e80c36ab0bbc50f2ad49d95f689114a0b6fdc9771cb4fb04b4c820a1aca78",
+artix("kcachegrind", "26.12.0-1", "c0c3c3603b297cd704e6fadba5182e866d06bc2ddb6f5a2baaa16f7a7a0d8738",
     needs = ["glibc", "karchive", "kcachegrind-common", "kconfig", "kconfigwidgets", "kcoreaddons", "kdbusaddons", "ki18n", "kio", "kwidgetsaddons", "kxmlgui", "libstdc++", "qt6-base"],
     description = "Visualization of Performance Profiling Data")
-artix("kcachegrind-common", "26.08.3-1", "1e3c6911f13eb2ed94c044717afbb60111ee27afad361792628c9501f0ada0db",
+artix("kcachegrind-common", "26.12.0-1", "a8dee54e3a3d00dc67149043ddf44c42b07c8d8b4848b9cb91c5dd16a8886df9",
     needs = ["hicolor-icon-theme"],
     description = "Visualization of Performance Profiling Data (common files)")
-artix("kcalc", "26.08.3-1", "8eecf584e6e483bb63af4463c0f4e807d00135f83030df80c1d314d8be31f00e",
+artix("kcalc", "26.12.0-1", "75df668725b1cc61fc9f77e846fe8425e89372aff9db4e764f4ffc472bb13521",
     needs = ["glibc", "gmp", "kcolorscheme", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kguiaddons", "ki18n", "kiconthemes", "knotifications", "kwidgetsaddons", "kxmlgui", "libmpc", "libstdc++", "mpfr", "qt6-base"],
     description = "Scientific Calculator")
 artix("kcalendarcore", "6.33.0-1", "2ee76e8e70060afb2a65cf043962374f84d3d0b45a06484a04f92a0ead314412",
     needs = ["glibc", "libical", "libstdc++", "qt6-base"],
     description = "The KDE calendar access library")
-artix("kcalutils", "26.08.3-1", "3042f06e904d1b1fed7d4a945e8b4d044013c7f5d38c949ca7605744ecc3013e",
-    needs = ["glibc", "kcalendarcore", "kcodecs", "kcoreaddons", "ki18n", "kiconthemes", "kidentitymanagement", "ktexttemplate", "kwidgetsaddons", "libgcc", "libstdc++", "qt6-base"],
-    description = "The KDE calendar utility library")
-artix("kcharselect", "26.08.3-1", "c08ac63b330a31d3ffbbbd5f48ce6aa2c1f42f880c397b7c5d2c446d15fb319b",
+artix("kcharselect", "26.12.0-1", "6b64654d43c8a8e7949e76333445f844791c77d93ecfb328b8ff195787d5d170",
     needs = ["glibc", "kbookmarks", "kcolorscheme", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kiconthemes", "kwidgetsaddons", "kxmlgui", "libstdc++", "qt6-base"],
     description = "Character Selector")
-artix("kclock", "26.08.3-1", "6fb0d21694a2af84c922f4fd721035d9db246a34b69febab946a7d9f71180dd0",
+artix("kclock", "26.12.0-1", "001de184eefcceb73a1ebd42600ecb715d1d7154b6f80eb9c2d2fe4f8804cf94",
     needs = ["glibc", "kcmutils", "kconfig", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kio", "kirigami", "kirigami-addons", "kjobwidgets", "knotifications", "kservice", "kstatusnotifieritem", "ksvg", "kwindowsystem", "libplasma", "libstdc++", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "qt6-multimedia", "qt6-svg", "wayland"],
     description = "Clock app for Plasma Mobile")
 artix("kcmutils", "6.33.0-1", "563de9325a08d3a22c88e2476a58e0eece2dc7f4dbcd13d0f360bddc2ada80ba",
@@ -4673,7 +4670,7 @@ artix("kcodecs", "6.33.0-1", "3e84f1afecdeaca0694aa08381fd215a40506423d8e71a4841
 artix("kcodecs5", "5.116.0-2", "c2b70e6c4065c7f5ecd240d404798be363bcfec32fcc9bef1974c2f4e3cea5c8",
     needs = ["qt5-base"],
     description = "Provide a collection of methods to manipulate strings using various encodings")
-artix("kcolorchooser", "26.08.3-1", "f7f1e31624ee8b1c7d9a73466117822a21e6afe30ac74bf175afce66bc54cfc2",
+artix("kcolorchooser", "26.12.0-1", "090fb962e39ff5421f1b5e3ca2a19503f369430bfb1f0e4cd102eb44b4b0a54f",
     needs = ["glibc", "kcoreaddons", "ki18n", "kxmlgui", "libstdc++", "qt6-base"],
     description = "Color Chooser")
 artix("kcolorpicker", "0.3.1-6", "9927de02cb91caadbbac008196a84b737fe727ebf9e7c49c8d15af06672e18ef",
@@ -4715,7 +4712,7 @@ artix("kcoreaddons", "6.33.0-1", "95d70a885408e243fb3f27c5520eb9d40a8863df8757cf
 artix("kcoreaddons5", "5.116.0-2", "b88ebde6cd3fe5a4b58fbb591626b1a789ed2fa86b8ed0aa2d0b44dabea5404a",
     needs = ["qt5-base"],
     description = "Addons to QtCore")
-artix("kcpuid", "7.3.8-1", "fc22b7066695d4ad08401da2bdb1734536b7c7a8666e9597db9230dfc3c0885c",
+artix("kcpuid", "7.3.9-1", "82393de6627eabfd80401567f34e1767be12e027ad5580e947103f7661f9e70e",
     needs = ["glibc"],
     description = "Kernel tool for various cpu debug outputs")
 artix("kcrash", "6.33.0-1", "1e54a0fe2c9fad57a53a298b5a8fc3e3c61ab654bb8b87a523a8f96dd90be8ed",
@@ -4724,8 +4721,8 @@ artix("kcrash", "6.33.0-1", "1e54a0fe2c9fad57a53a298b5a8fc3e3c61ab654bb8b87a523a
 artix("kcrash5", "5.116.0-2", "f38c49f4eef31717155dd56b3c89f75977edb77a3c0af76b0c3724dd9743ea26",
     needs = ["kcoreaddons5", "kwindowsystem5"],
     description = "Support for application crash analysis and bug report from apps")
-artix("kcron", "26.08.3-1", "eec362ac37db7ec6dc0aef8c1c6f840ce8de284ddeab7557ef532b5e3f573f93",
-    needs = ["cronie", "glibc", "kauth", "kcoreaddons", "kcmutils", "ki18n", "kirigami", "kirigami-addons", "libstdc++", "qt6-base", "qt6-declarative"],
+artix("kcron", "26.12.0-1", "22aa980d3dda876510a751f906eb5292ad98b782a003e04882834802bdb03a0f",
+    needs = ["cronie", "glibc", "kauth", "kconfig", "kcoreaddons", "kcmutils", "ki18n", "kirigami", "kirigami-addons", "libstdc++", "qt6-base", "qt6-declarative"],
     description = "Configure and schedule tasks")
 artix("kdav", "1:6.33.0-1", "a7626188a4cadaccaea00c1151c5f9cc53dd7ad4afd63eca560ff388a7050096",
     needs = ["glibc", "kcoreaddons", "ki18n", "libstdc++", "qt6-base"],
@@ -4748,10 +4745,10 @@ artix("kde-applications-meta", "26.08-2", "a15f53417ba9cfb5710bf51bcbca70b56d54d
 artix("kde-cli-tools", "6.8.4-1", "9f7a7836ccd1213b4bcb018b63f01cde17ffb88a7b9306f3785ab9ddaba3b3dc",
     needs = ["glibc", "kcmutils", "kcompletion", "kconfig", "kcoreaddons", "kdesu", "ki18n", "kiconthemes", "kio", "kparts", "kservice", "kwidgetsaddons", "kwindowsystem", "libstdc++", "qt6-base", "qt6-svg", "bash"],
     description = "Tools based on KDE Frameworks to better interact with the system")
-artix("kde-dev-scripts", "26.08.3-1", "f2d8c7a0b66b417fa6b0ede78441443a37bab8216cb4950a7c48f182ab827e92", arch = "any",
+artix("kde-dev-scripts", "26.12.0-1", "b3d89d7050ce378562b7add52a6c92b84210f38f97f77bab4bebf926ad518bb2", arch = "any",
     needs = ["perl", "python", "bash"],
     description = "Scripts and setting files useful during development of KDE software")
-artix("kde-dev-utils", "26.08.3-1", "214dbab037d7249749081fa81962cd1cd13e3fd1ce4d07291a1623d7de2b7d96",
+artix("kde-dev-utils", "26.12.0-1", "404e94a75c06866200fd074ff490093d06ef0074b6bb32450adcaa6c832cf1e0",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "ki18n", "kio", "kparts", "kwidgetsaddons", "kxmlgui", "libstdc++", "qt6-base", "qt6-tools"],
     description = "Small utilities for developers using KDE/Qt libs/frameworks")
 artix("kde-education-meta", "26.08-2", "c1edc3c945a9f6f58d8966c60391d5481633e078202902a87543992f897d8295", arch = "any",
@@ -4766,7 +4763,7 @@ artix("kde-graphics-meta", "26.08-2", "d82df0e79f9edd9c809ed5af5ecb19b5d2cbd7146
 artix("kde-gtk-config", "6.8.4-1", "5463e2f5a865533f52af4e62d2e0c073238708f387f1884af6983a575ea48e28",
     needs = ["glib2", "glibc", "kcolorscheme", "kconfig", "kcoreaddons", "kdbusaddons", "kdecoration", "kguiaddons", "kwindowsystem", "libstdc++", "qt6-base", "qt6-svg", "bash", "xdg-desktop-portal-gtk", "xsettingsd"],
     description = "Syncs KDE settings to GTK applications")
-artix("kde-inotify-survey", "26.08.3-1", "57016c85d1b96f5796e806795b7aad5955750dd422eaa281ef68d8b1046c3ef7",
+artix("kde-inotify-survey", "26.12.0-1", "c0c0f30019a404e490865eb272fd05d9cb8109b90e7d256cb1862bda103d0dcb",
     needs = ["glibc", "kauth", "kcoreaddons", "kdbusaddons", "ki18n", "knotifications", "libstdc++", "qt6-base"],
     description = "Tooling for monitoring inotify limits and informing the user when they have been or about to be reached")
 artix("kde-multimedia-meta", "26.08-2", "59bbba529ceb0f60e073b70468e9cb9f684bcac6b8c39c6af86f560502750d69", arch = "any",
@@ -4790,8 +4787,8 @@ artix("kde-system-meta", "26.08-2", "f3b88b1c10b622f7f1a4144bfcc9c42719ee589d423
 artix("kde-utilities-meta", "26.08-2", "0c64e7538ed43033b34cd4c696d7662b703ece80b4eabed86791b6971a203909", arch = "any",
     needs = ["ark", "filelight", "francis", "isoimagewriter", "kalk", "kalm", "kate", "kbackup", "kcalc", "kcharselect", "kclock", "kdebugsettings", "kdf", "kdialog", "keditbookmarks", "keepsecret", "keysmith", "kfind", "kgpg", "kongress", "konsole", "krecorder", "kteatime", "ktimer", "ktrip", "kwalletmanager", "kweather", "markdownpart", "qrca", "skanpage", "sweeper", "telly-skout", "yakuake"],
     description = "Meta package for KDE utilities applications")
-artix("kdebugsettings", "26.08.3-1", "68751f7730b4febd3db3eb6e2b63258c98f39e8c1706ffe1526be8afdda349fa",
-    needs = ["glibc", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libstdc++", "qt6-base"],
+artix("kdebugsettings", "26.12.0-1", "1b70c327b4952899113eddb3c978ce0aa68e92f3e180b3b2f8c254a36387ec6d",
+    needs = ["glibc", "kcmutils", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kirigami", "kirigami-addons", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libstdc++", "qt6-base", "qt6-declarative"],
     description = "An application to enable/disable qCDebug")
 artix("kdeclarative", "6.33.0-1", "fd688cec3e13b09fc466c18ba1b9ff90868d30980302422d3358d8708cea1eee",
     needs = ["libstdc++", "glibc", "kconfig", "kguiaddons", "kglobalaccel", "ki18n", "kwidgetsaddons", "qt6-base", "qt6-declarative"],
@@ -4799,7 +4796,7 @@ artix("kdeclarative", "6.33.0-1", "fd688cec3e13b09fc466c18ba1b9ff90868d309803024
 artix("kdeclarative5", "5.116.0-2", "79ee653d9fa4329d5649c324359e779aa5cec25c8e066de9047b92fac756cb7d",
     needs = ["kio5", "kpackage5", "libepoxy", "knotifications5"],
     description = "Provides integration of QML and KDE Frameworks")
-artix("kdeconnect", "26.08.3-2", "5fcde6c75f452f08731b647cf672f782031f35a948debc2d2d1ac71ec3fd3d7a",
+artix("kdeconnect", "26.12.0-1", "7f1b76f684dfcc9ecd39e2d62b3f52a06c043d89595772802941f0703592996c",
     needs = ["dbus", "glib2", "glibc", "kconfig", "kcoreaddons", "kcrash", "kdbusaddons", "kdeclarative", "kguiaddons", "ki18n", "kio", "kirigami", "kirigami-addons", "kitemmodels", "kjobwidgets", "knotifications", "kpeople", "kservice", "kstatusnotifieritem", "kwindowsystem", "libei", "libevdev", "libfakekey", "libstdc++", "libx11", "libxkbcommon", "libxtst", "modemmanager-qt", "openssl", "pulseaudio-qt", "qqc2-desktop-style", "qt6-base", "qt6-connectivity", "qt6-declarative", "qt6-multimedia", "solid", "wayland"],
     description = "Adds communication between KDE and your smartphone")
 artix("kdecoration", "6.8.4-1", "0ef901432a30a172a25751fa3545fe73bf74fe760d186d1aa44655a01bd4ca33",
@@ -4811,40 +4808,40 @@ artix("kded", "6.33.0-1", "16223a4fa86ed9170150d7929123955b40a06fa097ec06a9241a7
 artix("kded5", "5.116.0-2", "a5daa445caaa521d5cf12f0d97a87411f99031ecefdf42d04c0386f9f1928a05",
     needs = ["kservice5", "kcrash5"],
     description = "Extensible deamon for providing system level services")
-artix("kdeedu-data", "26.08.3-1", "e54eefce322f91cbd00841fc0502f121309b9b2261a0c6bec469cc13d15efa51", arch = "any",
+artix("kdeedu-data", "26.12.0-1", "cbbf4afad56deda90b333e061bb7d18a16574ff828659fef2b2a05abc7b12901", arch = "any",
     needs = ["hicolor-icon-theme"],
     description = "Common data for KDE Edu applications")
-artix("kdegraphics-mobipocket", "26.08.3-1", "b52f86ba9402a29e485f3d7a0b1057f35b4cf4767230f857018c0c3658c9c094",
+artix("kdegraphics-mobipocket", "26.12.0-1", "f09bfc60bbee288699ed8d32357042ba992c6f754143cd9c35242014155f6b90",
     needs = ["glibc", "libstdc++", "qt6-base"],
     description = "A library to handle mobipocket files")
-artix("kdegraphics-thumbnailers", "26.08.3-1", "409751e84b13e42cf2e03504e54dcba4cd19da9e8f7c2f56e4a3dae2a9288124",
+artix("kdegraphics-thumbnailers", "26.12.0-1", "e3da5bc290bed4b8f06f52d686946e44cd43dc9e9deda94b8166bb25e78d6560",
     needs = ["ghostscript", "glibc", "karchive", "kcoreaddons", "kdegraphics-mobipocket", "kio", "libkdcraw", "libkexiv2", "libstdc++", "qt6-base"],
     description = "Thumbnailers for various graphics file formats")
-artix("kdenetwork-filesharing", "26.08.3-1", "b04fd99464fce7b61b2167f7a4649e533a94c2de058062ed916925f6e2945dc5",
+artix("kdenetwork-filesharing", "26.12.0-1", "6783260118e1dd483f01bfab13b66229d0b8ea2737e98c1420a276d2e0baea75",
     needs = ["glibc", "kauth", "kcoreaddons", "ki18n", "kio", "kirigami", "kwidgetsaddons", "libstdc++", "qcoro", "qt6-base", "qt6-declarative", "samba"],
     description = "Properties dialog plugin to share a directory with the local network")
-artix("kdenlive", "26.08.3-1.2", "0241cb4409a529680a084d12abc968ae4c3ce6eb5335b78ab44536b40e384c13",
+artix("kdenlive", "26.12.0-2", "32eb1d3fa1d03a5ae3e6fb0781fa7ae16328960e658311d226f141b9d5789050",
     needs = ["ffmpeg", "frei0r-plugins", "glibc", "karchive", "kbookmarks", "kcodecs", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "kddockwidgets", "kfilemetadata", "kguiaddons", "ki18n", "kiconthemes", "kio", "kitemviews", "knewstuff", "knotifications", "knotifyconfig", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libstdc++", "mlt", "opentimelineio", "purpose", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "qt6-multimedia", "qt6-networkauth", "qt6-svg", "solid"],
     description = "A non-linear video editor for Linux using the MLT video framework")
-artix("kdepim-addons", "26.08.3-1", "cea6dfa8c9d1284d3f60565fede554bd1def44f40d897281931329bbba285fdf",
-    needs = ["akonadi", "akonadi-calendar", "akonadi-contacts", "akonadi-import-wizard", "akonadi-mime", "calendarsupport", "discount", "glibc", "gpgmepp", "grantleetheme", "incidenceeditor", "kcalendarcore", "kcalutils", "kcmutils", "kcodecs", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcontacts", "kcoreaddons", "kdeclarative", "kguiaddons", "ki18n", "kiconthemes", "kidentitymanagement", "kimap", "kio", "kirigami", "kirigami-addons", "kitemmodels", "kitemviews", "kitinerary", "kldap", "kmailtransport", "kmime", "kpimtextedit", "kpkpass", "kservice", "ktextaddons", "ktexttemplate", "ktnef", "kwidgetsaddons", "kxmlgui", "libgcc", "libgravatar", "libkleo", "libksieve", "libstdc++", "mailcommon", "mailimporter", "messagelib", "pimcommon", "prison", "qgpgme", "qt6-base", "qt6-declarative", "qt6-webengine", "bash", "syntax-highlighting"],
+artix("kdepim-addons", "26.12.0-1", "4048318bb07f2031f5195b24d8deba8ebc8b52f97aa3588f8fc01b08d6bb5476",
+    needs = ["akonadi", "akonadi-calendar", "akonadi-contacts", "akonadi-import-wizard", "akonadi-mime", "calendarsupport", "discount", "glibc", "gpgmepp", "grantleetheme", "incidenceeditor", "kcalendarcore", "kcmutils", "kcodecs", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcontacts", "kcoreaddons", "kdeclarative", "kguiaddons", "ki18n", "kiconthemes", "kidentitymanagement", "kimap", "kio", "kirigami", "kirigami-addons", "kitemmodels", "kitemviews", "kitinerary", "kldap", "kmailtransport", "kmime", "kpimtextedit", "kpkpass", "kservice", "ktextaddons", "ktexttemplate", "kwidgetsaddons", "kxmlgui", "libgcc", "libgravatar", "libkleo", "libksieve", "libstdc++", "mailcommon", "mailimporter", "messagelib", "pimcommon", "prison", "qgpgme", "qt6-base", "qt6-declarative", "qt6-webengine", "bash", "syntax-highlighting"],
     description = "Addons for KDE PIM applications")
-artix("kdepim-runtime", "26.08.3-1", "7b81444d82b900c0931c29f95dfcc99bf6c013b93a66113ad29a53543a211372",
+artix("kdepim-runtime", "26.12.0-1", "89c3892a177c824707b90151805e495c185110592e3909029cec5c638907f0ff",
     needs = ["akonadi", "akonadi-calendar", "akonadi-contacts", "akonadi-mime", "glibc", "kcalendarcore", "kcmutils", "kcodecs", "kconfig", "kconfigwidgets", "kcontacts", "kcoreaddons", "kdav", "ki18n", "kidentitymanagement", "kimap", "kio", "kldap", "kmailtransport", "kmime", "kmbox", "knotifications", "knotifyconfig", "kservice", "ktextaddons", "kwidgetsaddons", "kwindowsystem", "libgcc", "libkgapi", "libsasl", "libstdc++", "pimcommon", "qca-qt6", "qt6-base", "qt6-networkauth", "qt6-speech", "qt6-webengine", "qtkeychain-qt6"],
     description = "Extends the functionality of kdepim")
 artix("kdeplasma-addons", "6.8.4-1", "f3eeebf33211f6bad2f3ae0c34016242068d582c513e7b4b920bcac06535aa36",
     needs = ["glibc", "icu", "kauth", "kcmutils", "kconfig", "kcoreaddons", "kdbusaddons", "kdeclarative", "kglobalaccel", "kguiaddons", "kholidays", "ki18n", "kiconthemes", "kio", "kirigami", "kirigami-addons", "kitemmodels", "kjobwidgets", "knewstuff", "knotifications", "kpackage", "krunner", "kservice", "ksvg", "kunitconversion", "kwidgetsaddons", "kwin", "kwindowsystem", "kxmlgui", "libgcc", "libplasma", "libstdc++", "plasma-workspace", "qt6-5compat", "qt6-base", "qt6-declarative", "qt6-quick3d", "sonnet"],
     description = "All kind of addons to improve your Plasma experience")
-artix("kdesdk-kio", "26.08.3-1", "0a15c714435c6b7629787e4709f8ea736c09725b5d673e8b2060baba4d253a4f",
+artix("kdesdk-kio", "26.12.0-1", "a6c6e49b5abdc68f4596a5b3edbdfa2f9d8a5ee962d1f7892081d30fe1ea6167",
     needs = ["glibc", "kcoreaddons", "ki18n", "kio", "libstdc++", "qt6-base", "perl"],
     description = "KDE SDK KIO-Slaves")
-artix("kdesdk-thumbnailers", "26.08.3-1", "c521674e6d0020c1c726778ba55a90de8764e989237b056dce03ffcee8f0c3c4",
+artix("kdesdk-thumbnailers", "26.12.0-1", "14199720e9610b40d25dfb0d4f874055db44ee074c9a78be469314127d85e68c",
     needs = ["gettext", "glibc", "kcoreaddons", "kio", "libstdc++", "qt6-base"],
     description = "Plugins for the thumbnailing system")
 artix("kdesu", "6.33.0-1", "97d36921b36a92540da5cac72a326edb30fa571974a4e8bad1903768b5eb8012",
     needs = ["libstdc++", "glibc", "kconfig", "kcoreaddons", "ki18n", "kpty", "libx11", "qt6-base"],
     description = "Integration with su for elevated privileges")
-artix("kdevelop", "26.08.3-2", "9a09389338a5cb52339781dcb0d023723681485ac4aad73b33a742b2a87b6011",
+artix("kdevelop", "26.12.0-1", "144092cfa51a6248253eaa554b47cddf16090eaee63c35468ba68476d4c4730b",
     needs = ["clang", "glibc", "karchive", "kbookmarks", "kcmutils", "kcodecs", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kguiaddons", "ki18n", "kiconthemes", "kio", "kitemmodels", "kitemviews", "kjobwidgets", "knewstuff", "knotifications", "knotifyconfig", "kparts", "kservice", "ktexteditor", "ktexttemplate", "ktextwidgets", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libgcc", "libkomparediff2", "libksysguard", "libstdc++", "qt6-5compat", "qt6-base", "qt6-declarative", "qt6-webengine", "bash", "sonnet", "syntax-highlighting", "threadweaver"],
     description = "C++ IDE using KDE technologies")
 artix("kdevelop-meta", "26.08-2", "eba269934af3a2612b597c82f7e4f44d12b0e771cf624b3557ac5b6bf9a1b6da", arch = "any",
@@ -4853,22 +4850,22 @@ artix("kdevelop-meta", "26.08-2", "eba269934af3a2612b597c82f7e4f44d12b0e771cf624
 artix("kdevelop-pg-qt", "2.4.0-2", "cb25b128235f6eacf34455a4b7f782c49890c3ab5912fc7176e9b0fd9c6ff363",
     needs = ["glibc", "libgcc", "libstdc++", "qt6-base"],
     description = "KDevelop Parser Generator, a LL(1) parser generator used by KDevelop language plugins")
-artix("kdevelop-php", "26.08.3-1", "958bb1a85ffa3ffd2c185473488ab25896bccdc05ed242962124552c50ce728d",
+artix("kdevelop-php", "26.12.0-1", "7c8f49085dee6df7d2c57f369d3927c9b1b7938b80b7e7c00f1a45f525816638",
     needs = ["glibc", "kconfig", "kcoreaddons", "kdevelop", "ki18n", "kio", "ktexteditor", "kwidgetsaddons", "kxmlgui", "libstdc++", "qt6-5compat", "qt6-base", "threadweaver"],
     description = "PHP language and documentation plugin for KDevelop")
-artix("kdevelop-python", "26.08.3-1", "6be6f4c03c27c8f202e0bb0d8aafb8cbcc8faa56c22708f4f2ad7ba3b5db3cf0",
+artix("kdevelop-python", "26.12.0-1", "7441a543a650ce235c17503a6edf0ad2c4494fbe66cdb32fd484637f0928809b",
     needs = ["glibc", "kconfig", "kcoreaddons", "kdevelop", "ki18n", "kparts", "ktexteditor", "kwidgetsaddons", "kxmlgui", "libstdc++", "python", "qt6-base", "threadweaver"],
     description = "Python language and documentation plugin for KDevelop")
-artix("kdf", "26.08.3-1", "12896eaffe36766feb85cd59f6aa7c369df41be073c017893d7a224e2083db79",
+artix("kdf", "26.12.0-1", "1293285ffeb7181c5f6fc7a0db87fcf2f7428ec02a2f9093f8bb492f9a8989a0",
     needs = ["glibc", "kcmutils", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kiconthemes", "kio", "kjobwidgets", "kservice", "kstatusnotifieritem", "kwidgetsaddons", "kxmlgui", "libstdc++", "qt6-base"],
     description = "View Disk Usage")
 artix("kdiagram", "3.0.1-5", "215b2cdd30f6dc68d271eec8739a28e32f61200d799bd889b7512fcfa07b44a3",
     needs = ["glibc", "libstdc++", "qt6-base", "qt6-svg"],
     description = "Powerful libraries for creating business diagrams")
-artix("kdialog", "26.08.3-1", "0419b18dd1fe6287c6231d956b8131082d737ec142e45a4fec1eb0df53817c6b",
+artix("kdialog", "26.12.0-1", "bed76eb4833ce8f1797064d16cd39373a0913dcfa635c93b6e18679a461311da",
     needs = ["glibc", "kconfig", "kcoreaddons", "kdbusaddons", "kguiaddons", "ki18n", "kiconthemes", "kio", "ktextwidgets", "kwidgetsaddons", "kwindowsystem", "libstdc++", "libx11", "qt6-base"],
     description = "A utility for displaying dialog boxes from shell scripts")
-artix("kdiamond", "26.08.3-1", "c8057905b364ce5d0f050f777a005bf59944f68db8cd7b667b1f561b83636196",
+artix("kdiamond", "26.12.0-1", "4253daf50bb75a05ac57d7ba93191acb9ca6e897e0cfe37971a07ea4a7a173bb",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "knotifications", "knotifyconfig", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base"],
     description = "A single player puzzle game")
 artix("kdnssd", "6.33.0-1", "baa274f362bc4dd75566bc8139f95ef4766fbfa27313ac679db05247f621a5da",
@@ -4877,7 +4874,7 @@ artix("kdnssd", "6.33.0-1", "baa274f362bc4dd75566bc8139f95ef4766fbfa27313ac679db
 artix("kdoctools", "6.33.0-1", "ab0b28fd9db1ec663e226cb58f86bb0f8e7d8edf60dd1603806d89cf2a91f33b",
     needs = ["docbook-xsl", "libstdc++", "glibc", "karchive", "libxml2", "libxslt", "qt6-base"],
     description = "Documentation generation from docbook")
-artix("kdominate", "26.08.3-1", "2a34e261bbb11255f83dadc4bcb19bd4ccace7f37b0e9d294197381ee9ee09c8",
+artix("kdominate", "26.12.0-1", "afee92119fc8db9e2f0637fed35c836b425cbe26b004b18db9b920b30e2cdf2c",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base", "qt6-svg"],
     description = "A tactical game for one or two players, where players place and convert tiles with the goal of controlling the majority of the board")
 artix("kdsingleapplication", "1.2.1-1", "befd3805b47f4ffcb9fd631403169e5145db8043865d6c06d22a3354d2ba84cd",
@@ -4894,13 +4891,13 @@ artix("kea", "1:3.2.1-2", "52bd193923114133fcba9a5f19946807a8a63e61dcc1a78b16444
     description = "High-performance, extensible DHCP server engine from ISC, supporting both DHCPv4 and DHCPv6")
 artix("kea-docs", "1:3.2.1-2", "3474ac2e018ea23b04b739a1916fc4333c48dc74c453d3938e7be98290ac2399",
     description = "High-performance, extensible DHCP server engine from ISC, supporting both DHCPv4 and DHCPv6 (user and developer documentation)")
-artix("keditbookmarks", "26.08.3-1", "d8fbe489a0283f58dec9f74bd6ee5b6ea7500fbeb574ff3d2fc0d8d55b98922e",
+artix("keditbookmarks", "26.12.0-1", "a4c0141113c1c70c7ee84170688e6b07bdad413eec5b4befe5d2fc01ef1b776a",
     needs = ["glibc", "kbookmarks", "kcodecs", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kiconthemes", "kio", "kparts", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libstdc++", "qt6-base"],
     description = "Bookmark Organizer and Editor")
 artix("keepassxc", "2.8.0-6", "6f1250bd87ed23a62d8536a7501375480933180da9330561246d28acd762e755",
     needs = ["botan", "glibc", "hicolor-icon-theme", "keyutils", "libgcc", "libstdc++", "libusb", "libxi", "libxtst", "libx11", "minizip", "pcsclite", "qrencode", "qt6-base", "qt6-svg", "readline", "zlib"],
     description = "Cross-platform community-driven port of Keepass password manager")
-artix("keepsecret", "26.08.3-1", "10d3f5f6cfbea76378042c6dcc541fa7690fb7f8025be5d38a3ae4bd32129989",
+artix("keepsecret", "26.12.0-1", "d72ee957ce0dc3afb359bc403bbf7109582cf2deae2e7b9cdf2cba6dbef8b44a",
     needs = ["glib2", "glibc", "kconfig", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kitemmodels", "kirigami", "kirigami-addons", "kirigami-app-components", "libsecret", "libstdc++", "gnome-keyring", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "qt6-svg"],
     description = "Password manager")
 artix("kexec-tools", "2.0.32-1", "0bd69598c7fb65b3167217cb4a0ac7f48f04d1e7989cd94b8f0fc2691383fd9f",
@@ -4909,7 +4906,7 @@ artix("kexec-tools", "2.0.32-1", "0bd69598c7fb65b3167217cb4a0ac7f48f04d1e7989cd9
 artix("keychain", "3.0.11-1", "a6f25662742b997d32202fa05fee1790af610ca1c7a08f2d65bf5495a8531078", arch = "any",
     needs = ["python"],
     description = "A front-end to ssh-agent, allowing one long-running ssh-agent process per system, rather than per login")
-artix("keysmith", "26.08.3-2", "d94ffac152df96b06806b604e77e14296e25240d85208e119d62e5b2bf6abf2f",
+artix("keysmith", "26.12.0-1", "63697b36fb0e9936a3443273219f354ae40f997363fe215ded3fb11418db411b",
     needs = ["glibc", "kconfig", "kcoreaddons", "kdbusaddons", "ki18n", "kirigami", "kirigami-addons", "kwindowsystem", "libsodium", "libstdc++", "openssl", "prison", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "qt6-multimedia"],
     description = "OTP client for Plasma Mobile and Desktop")
 artix("keystone", "0.9.2-9", "55c64c6e38bd2a50511f3e4fac3b5b4e97e41393fb688c30fcbe5b466521c2f0",
@@ -4918,16 +4915,16 @@ artix("keystone", "0.9.2-9", "55c64c6e38bd2a50511f3e4fac3b5b4e97e41393fb688c30fc
 artix("kfilemetadata", "6.33.0-1", "52f72fc9c4bba502e42dfea6b527b8e5fe600f7656ef42b37cbf9651228b7329",
     needs = ["libgcc", "libstdc++", "glibc", "ebook-tools", "exiv2", "ffmpeg", "karchive", "kcodecs", "kconfig", "kcoreaddons", "ki18n", "poppler-qt6", "qt6-base", "taglib"],
     description = "A library for extracting file metadata")
-artix("kfind", "26.08.3-1", "7b3bddbd989ea34d2d8891c7485f823fc6f6237ac983e4f2bcff1f0a1d720c3c",
+artix("kfind", "26.12.0-1", "f5b6e744416b15828fd46b1a0691414bb82128680ed7873a49d2dbf527f27270",
     needs = ["glibc", "karchive", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kfilemetadata", "ki18n", "kio", "kwidgetsaddons", "kxmlgui", "libstdc++", "qt6-5compat", "qt6-base"],
     description = "Find Files/Folders")
-artix("kfourinline", "26.08.3-1", "8a1b988ecda61b8f4aabdd46a524b6fd6047a62ca75fe41962f33c4e1fccb1da",
+artix("kfourinline", "26.12.0-1", "5aaa299dad24a1605be622adc8ecd26462ed18c8b9d09bcfa5836c90ea924e5e",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "kdnssd", "ki18n", "kiconthemes", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base", "qt6-svg"],
     description = "A four-in-a-row game")
-artix("kgeography", "26.08.3-1", "9296bc5aadaf04a22ea151e2e7a03b0fc878b9c50e83bd7b888957586d18401b",
+artix("kgeography", "26.12.0-1", "f557a224c7fce924e90493a51663356a8dfce247db0eb299d86516032df141e2",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kitemviews", "kwidgetsaddons", "kxmlgui", "libstdc++", "qt6-base"],
     description = "Geography Trainer")
-artix("kget", "26.08.3-1", "8d43b7ee18c49b92eda8c91cedb6297b2470bb0ef8885a278c7f456c42363a6e",
+artix("kget", "26.12.0-1", "25b7e98a1d8d75e767cd5fb8234381bb6f00314c99747da2ebc18f5d5bc4ecf6",
     needs = ["glibc", "gpgmepp", "kcmutils", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "kiconthemes", "ki18n", "kio", "kitemviews", "knotifications", "knotifyconfig", "kstatusnotifieritem", "kwallet", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libgcc", "libstdc++", "qgpgme", "qt6-base"],
     description = "Download Manager")
 artix("kglobalaccel", "6.33.0-1", "014b21409628a563c95c3e13cffd6485f3ed0f59420608d4cb6662819575fa9b",
@@ -4939,14 +4936,14 @@ artix("kglobalaccel5", "5.116.0-2", "c859045e190abc61a28751ae9126280909b41d0c3ee
 artix("kglobalacceld", "6.8.4-1", "322637e8ff0b2e1dd23c8b151b2cce54b0caa848614f46df82a58a3ff2dc3ffa",
     needs = ["glibc", "kconfig", "kcoreaddons", "kglobalaccel", "kio", "kjobwidgets", "kservice", "libstdc++", "qt6-base"],
     description = "Daemon providing Global Keyboard Shortcut (Accelerator) functionality")
-artix("kgoldrunner", "26.08.3-1", "31e220b47d169aa3417271a5ba0fb9b6432a5c97de9623a7eaf62301b9f3e624",
+artix("kgoldrunner", "26.12.0-1", "1f446e78c19d1d382b0810ec46b17d294968b8a3f4ef7701656f3b287fd3dfc1",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kio", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base"],
     description = "A game of action and puzzle solving")
-artix("kgpg", "26.08.3-1", "7abd6d09bdc1434460e172826fa9518d12c8b96795edb0ff28a5e218b730f194",
+artix("kgpg", "26.12.0-1", "f64964f75c548170933b4632226f6ebc29e49dd0992b8441ef590a2cd18de3cc",
     needs = ["akonadi", "akonadi-contacts", "glibc", "karchive", "kcodecs", "kconfig", "kconfigwidgets", "kcontacts", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kio", "kservice", "kstatusnotifieritem", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libgcc", "libstdc++", "qt6-base"],
     description = "A GnuPG frontend")
-artix("kgraphviewer", "26.08.3-1", "caab855db71065901fb0dfd8f0613390618521e7f36c24541f99eb34da66a955",
-    needs = ["glibc", "graphviz", "kconfig", "kconfigwidgets", "kcoreaddons", "ki18n", "kparts", "kwidgetsaddons", "kxmlgui", "libstdc++", "qt6-5compat", "qt6-base", "qt6-svg"],
+artix("kgraphviewer", "26.12.0-1", "15ddd054499e35f145d66ba5701660314fb933e442262179377628a5decb30a6",
+    needs = ["glibc", "graphviz", "kconfig", "kconfigwidgets", "kcoreaddons", "ki18n", "kparts", "kwidgetsaddons", "kxmlgui", "libstdc++", "qt6-base", "qt6-svg"],
     description = "A Graphviz dot graph file viewer")
 artix("kguiaddons", "6.33.0-1", "c0c576c563f489f2ef7ea70c941620019847a75614cbc7c28554c793a0fbd402",
     needs = ["glibc", "libstdc++", "libx11", "qt6-base", "wayland"],
@@ -4954,13 +4951,13 @@ artix("kguiaddons", "6.33.0-1", "c0c576c563f489f2ef7ea70c941620019847a75614cbc7c
 artix("kguiaddons5", "5.116.0-2", "bbc4db7ad1aec904f1779a627da34de28cec8402356b31e4b3f4f64c173bbb18",
     needs = ["qt5-x11extras", "qt5-wayland"],
     description = "Addons to QtGui")
-artix("khangman", "26.08.3-1", "f7293de3534e6995754f3bc97629932fc3636b9f9d88a321800e456a5939611f",
+artix("khangman", "26.12.0-1", "f768d0b7486b5b68243d27997579624ca4c8e33fe4afcc1103387f449c8611f3",
     needs = ["glibc", "kconfig", "kcoreaddons", "kcrash", "ki18n", "kirigami", "kirigami-addons", "knewstuff", "libkeduvocdocument", "libstdc++", "qt6-base", "qt6-declarative", "qt6-multimedia"],
     description = "Hangman Game")
-artix("khealthcertificate", "26.08.3-2", "4033ac70d626c66de4d3de89e39931626984eb7dea4948824aa20d4ed7ad25f9",
+artix("khealthcertificate", "26.12.0-1", "bd75bfafaf9220ef5cf810da3cfa431da6aa408979c293541cb314fed3969694",
     needs = ["glibc", "karchive", "kcodecs", "ki18n", "libstdc++", "openssl", "qt6-base", "zlib"],
     description = "Handling of digital vaccination, test and recovery certificates")
-artix("khelpcenter", "26.08.3-1", "193c4bfd849b86192c04e3e9ac026df7ea4f25dd6d1b60fdde20e774a5217071",
+artix("khelpcenter", "26.12.0-1", "62f1d8136c8298675e79be423439cfcc8daff792f676563d5ce6d7eb69d1f0cf",
     needs = ["glibc", "karchive", "kbookmarks", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kdbusaddons", "kdoctools", "ki18n", "kio", "kservice", "ktexttemplate", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libgcc", "libstdc++", "libxml2", "qt6-base", "qt6-webengine", "xapian-core"],
     description = "Application to show KDE Applications documentation")
 artix("kholidays", "1:6.33.0-1", "b6fdaddbe1359e829313731fb868295eaa7d025a907d74f4dd60cd964c178a49",
@@ -4972,10 +4969,10 @@ artix("ki18n", "6.33.0-1", "5c614d9b7cfb09010698bf186426be1a84131ae8e0579b3929bd
 artix("ki18n5", "5.116.0-2", "2961abd667ada13fa2d55e4c65b2fda5c384d0d4d5ed044d5f3def1a0faa75c0",
     needs = ["qt5-declarative", "iso-codes"],
     description = "Advanced internationalization framework")
-artix("kicad", "10.0.8-2", "42a7c539895e4bb8d9b1e34a2e45b4dd01e57759b4803d72ca1fc0852834affc",
+artix("kicad", "10.0.9-3", "53d4d5749661b39264befcd6c5f21f4f29a9e3f3a7df3ad4c9a36057a086753f",
     needs = ["boost-libs", "fontconfig", "zstd", "abseil-cpp", "freetype2", "hicolor-icon-theme", "libsecret", "glibc", "glib2", "gtk3", "wayland", "glu", "cairo", "harfbuzz", "libstdc++", "libgcc", "libglvnd", "libspnav", "wxwidgets-common", "zlib", "curl", "glm", "ngspice", "opencascade", "python", "python-wxpython", "wxwidgets-gtk3", "webkit2gtk-4.1", "unixodbc", "libgit2", "nng", "protobuf", "poppler-glib"],
     description = "Electronic schematic and printed circuit board (PCB) design tools")
-artix("kicad-demos", "10.0.8-2", "3c73c7ad27f8c855b6fc4b385e2633b0d6f3a141b37be42d5c3060d59bd2a9c9",
+artix("kicad-demos", "10.0.9-3", "06faccc897fb06fe62e9f96d774835651db9040ef8864834f0876e233ce7393f",
     needs = ["kicad", "python"],
     description = "Demo projects for KiCad")
 artix("kicad-library", "10.0.8-1", "b220256ab80824c1e486c3af7390ef8198d60dcc5abeceacae8d08b4fc81222f", arch = "any",
@@ -4997,7 +4994,7 @@ artix("kid3-common", "3.10.2-1", "e8aea1dcdc2e82df8f9dda5fd28cde90b2652933044d0a
 artix("kid3-qt", "3.10.2-1", "b3d98b3c33de36943cccdfa5798aa1602421d7e9aca207ae196aabe5b88771a1",
     needs = ["kid3-common", "qt6-declarative", "qt6-multimedia"],
     description = "An MP3, Ogg/Vorbis and FLAC tag editor, Qt version")
-artix("kidentitymanagement", "26.08.3-1", "8b61e4311e0b4b9c7ddd755db76e6fa7f8aeb1b84b3bd1da2611b3f0c4720e49",
+artix("kidentitymanagement", "26.12.0-1", "0b67fd66ff5da2bf46253c31ab69ba3acc6e94478edda4a0cccee3f11d6c7831",
     needs = ["glibc", "kcodecs", "kcompletion", "kconfig", "kcoreaddons", "ki18n", "kio", "kpimtextedit", "ktextaddons", "kwidgetsaddons", "kxmlgui", "libstdc++", "qt6-base"],
     description = "Library to assist in handling user identities")
 artix("kidletime", "6.33.0-1", "3a0fe2c0a7f8af7142a2cc9281df5901bd761dcb6f637e95f3981696c300ad84",
@@ -5006,13 +5003,13 @@ artix("kidletime", "6.33.0-1", "3a0fe2c0a7f8af7142a2cc9281df5901bd761dcb6f637e95
 artix("kidletime5", "5.116.0-2", "a43a8e075f7e63633737ce162f5102ad6876d4b7bd96aa0135caf202b316fd22",
     needs = ["qt5-x11extras", "libxss"],
     description = "Monitoring user activity")
-artix("kig", "26.08.3-1", "ab26aac902750376e23e23e9ae3c2f8f6eb6a7e0eb28959bedff86af63d8770c",
+artix("kig", "26.12.0-1", "e170315bdfd086c05bbfde998e56d807b71d59a3d51ceb75483fe33ca0f7b1aa",
     needs = ["boost-libs", "glibc", "karchive", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kiconthemes", "kparts", "ktexteditor", "kwidgetsaddons", "kxmlgui", "libgcc", "libstdc++", "python", "qt6-base", "qt6-svg"],
     description = "Interactive Geometry")
-artix("kigo", "26.08.3-1", "6bf86817f391a39688e940ff725464112d3e0b43ff59c7c1e37a5148d8b697e2",
+artix("kigo", "26.12.0-1", "be240e71ac98a3cfb4ae1317971db3ff42b7a0d2fe3a6896e3fbecb3179da1d7",
     needs = ["glibc", "gnugo", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kio", "knewstuff", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base", "qt6-svg"],
     description = "An open-source implementation of the popular Go game")
-artix("killbots", "26.08.3-1", "15cbfbb3ce84eac2962207a0a1c8dfab955d200ffc672769a0214d55c6548e92",
+artix("killbots", "26.12.0-1", "4f579b4e4d920df17dae1b6df6417c9fecb85498854e1ae30cb321a089f267df",
     needs = ["glibc", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base"],
     description = "A simple game of evading killer robots")
 artix("kimageannotator", "0.7.2-2", "f2783b730e44f0c86fa81331cc4815817352c10b72175ad072ea5b0e01ca84de",
@@ -5030,10 +5027,10 @@ artix("kimageformats", "6.33.0-1", "cb47b90ec3fab3064cbbf6ddebf11a1fd212ad1e3de7
 artix("kimageformats5", "5.116.0-10", "dce5133f6b525b361da1413f3fe2c194d4a473d2e3ecfd199914530695657150",
     needs = ["qt5-base"],
     description = "Image format plugins for Qt5")
-artix("kimagemapeditor", "26.08.3-1", "08df197f49e7b6aded56fc646d40cbe763a8e62209b72acc947a805c98e8ab0a",
+artix("kimagemapeditor", "26.12.0-1", "6a3708b2fd2f2b0c72e9b7ab88eb623b2a9f9529b1d10791fd91a9be6568535d",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "ki18n", "kio", "kparts", "kwidgetsaddons", "kxmlgui", "libstdc++", "qt6-base", "qt6-webengine"],
     description = "HTML Image Map Editor")
-artix("kimap", "26.08.3-1", "c794c5e7083b67dac85abd40b1206bf1d22d6c205ac16ce5b6fd79ebeac61b11",
+artix("kimap", "26.12.0-1", "3cf04b52389a667b7504b5888418b67b41f1212e9d017e41126f20fe30d53718",
     needs = ["glibc", "kcoreaddons", "ki18n", "kio", "kmime", "libgcc", "libsasl", "libstdc++", "qt6-base"],
     description = "Job-based API for interacting with IMAP servers")
 artix("kinfocenter", "6.8.4-1", "69e9a2acefb731b15e49977a389fe5ce41ea59c614fde93008b3f0e8c6ddb480",
@@ -5042,19 +5039,19 @@ artix("kinfocenter", "6.8.4-1", "69e9a2acefb731b15e49977a389fe5ce41ea59c614fde93
 artix("kio", "6.33.0-1", "06a88b3295458d96fe30614092a2e4106229bb04237121815bdf7005e3827b32",
     needs = ["acl", "libstdc++", "glibc", "karchive", "kbookmarks", "kcolorscheme", "kcompletion", "kconfig", "kcoreaddons", "kcrash", "kdbusaddons", "kguiaddons", "ki18n", "kiconthemes", "kitemviews", "kjobwidgets", "kservice", "kwallet", "kwidgetsaddons", "kwindowsystem", "libxml2", "libxslt", "qt6-base", "solid", "util-linux-libs"],
     description = "Resource and network access abstraction")
-artix("kio-admin", "26.08.3-1", "afc49a06fbeb7c8aee41a6a491c6233bb7a2ed3cb47979e19e97a0eeea3914b4",
+artix("kio-admin", "26.12.0-1", "1d6cb7a30d9d2f54724b6912ddc161df73515fda3823039eb629cba61f92f946",
     needs = ["glibc", "kcoreaddons", "ki18n", "kio", "libatomic", "libstdc++", "polkit-qt6", "qt6-base"],
     description = "Manage files as administrator using the admin:// KIO protocol")
-artix("kio-extras", "26.08.3-1", "af5e0fc8cf721a4bd1db9f4c6f21431ee5edf8b87a86b18098a266d5366e5214",
-    needs = ["glibc", "karchive", "kcmutils", "kconfig", "kcoreaddons", "kdbusaddons", "kdnssd", "kdsoap", "kdsoap-ws-discovery-client", "ki18n", "kio", "knotifications", "kservice", "kwidgetsaddons", "libgcc", "libimobiledevice", "libkexiv2", "libmtp", "libplist", "libproxy", "libssh", "libstdc++", "libtirpc", "libxcursor", "plasma-activities", "qt6-base", "qt6-svg", "ripgrep-all", "bash", "smbclient", "solid", "syntax-highlighting"],
+artix("kio-extras", "26.12.0-1", "0ec251e76e62b46d5394e42f2ee778107207637edb72e70f9c006e418c393dcc",
+    needs = ["glibc", "karchive", "kcmutils", "kconfig", "kcoreaddons", "kdbusaddons", "kdnssd", "kdsoap", "kdsoap-ws-discovery-client", "ki18n", "kio", "knotifications", "kservice", "kwidgetsaddons", "libgcc", "libimobiledevice", "libkexiv2", "libmtp", "libplist", "libproxy", "libssh", "libstdc++", "libtirpc", "libxcursor", "plasma-activities", "qt6-base", "qt6-declarative", "qt6-svg", "ripgrep-all", "bash", "smbclient", "solid", "syntax-highlighting"],
     description = "Additional components to increase the functionality of KIO")
 artix("kio-fuse", "5.1.1-2", "a22728d5b015cd9f8d99aed1058e5028eb4ab47965c0c29b8159a452510867e3",
     needs = ["fuse3", "glibc", "kcoreaddons", "kio", "libstdc++", "qt6-base"],
     description = "FUSE interface for KIO")
-artix("kio-gdrive", "26.08.3-1", "f993c3796887630cc277c21c769ef5f599a1ecef893e0d1307f918ca9290e382",
+artix("kio-gdrive", "26.12.0-1", "ff5614956e92e86aff4e6a50eb94c5a0da2da4c8ded2dc5aa65cd9a2932c3041",
     needs = ["glibc", "kaccounts-integration", "kaccounts-providers", "kcoreaddons", "kdeclarative", "ki18n", "kio", "kirigami", "knotifications", "kwidgetsaddons", "libaccounts-qt", "libkgapi", "libstdc++", "qt6-base", "qt6-declarative"],
     description = "KIO Slave to access Google Drive")
-artix("kio-zeroconf", "26.08.3-1", "56e87358b836e10cf5e7eff4c8d041532dee3ba565de5478de1f1eb92c09b5f1",
+artix("kio-zeroconf", "26.12.0-1", "35bf5d5eeba7881f2c90f25aee2fffe25c5487772db96fe34937e1f7b6ce1b8b",
     needs = ["glibc", "kcoreaddons", "kdbusaddons", "kdnssd", "ki18n", "kio", "libstdc++", "qt6-base"],
     description = "Network Monitor for DNS-SD services (Zeroconf)")
 artix("kio5", "5.116.0-6", "2fa68644b0a7c8c16c9b1d9c145cea3f078942cb6d9f1e7b2540f11f3ccc3e2f",
@@ -5069,10 +5066,10 @@ artix("kirigami-addons", "1.16.2-1", "c0a62dc709fb4e6a6f980c24012732b74a6e8e110f
 artix("kirigami-app-components", "1.1.1-1", "4ae751525284a336a702cb4504754fcb53d584678abef6bfbd0e0ed1b80e8996",
     needs = ["glibc", "kconfig", "kcoreaddons", "kguiaddons", "ki18n", "kirigami", "kitemmodels", "libstdc++", "qt6-base", "qt6-declarative"],
     description = "Kirigami addons and modules necessary to do a full featured KDE application")
-artix("kirigami-gallery", "26.08.3-1", "9085f91097a33be04dc9ef2ebbda4439360e275a9a19008b359ec90708fd7d25",
-    needs = ["glibc", "kirigami", "kitemmodels", "libstdc++", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "qt6-svg"],
+artix("kirigami-gallery", "26.12.0-1", "3f13ca4f2390cdf32a5e44e9a6df35229bbb3e75ea85c8af9fb96234b3e0d68c",
+    needs = ["glibc", "kcoreaddons", "ki18n", "kirigami", "kitemmodels", "libstdc++", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "qt6-svg"],
     description = "Gallery application built using Kirigami")
-artix("kiriki", "26.08.3-1", "7f5ccf679dd843387f9d6b5e202b4c5793eaddcf4f6cd2af140ff637e5860f9f",
+artix("kiriki", "26.12.0-1", "a2e969d6547c5eab055e9f1077377524aa861552733f4633daf8404ebd2a30c6",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base"],
     description = "An addictive and fun dice game")
 artix("kismet", "2026_10_R1-1", "8901e18ddfd111fdd31849cdad492ab5555b2d5268332b54f733dca9b00e8f9d",
@@ -5090,10 +5087,10 @@ artix("kitemviews", "6.33.0-1", "99b308604f184da93359e1112a8a462a8fccb72d1b4d811
 artix("kitemviews5", "5.116.0-2", "269ffd4a5dd73629648dd0fe37c67f6ce7afa85814a9ddd472cd522dc25f79e0",
     needs = ["qt5-base"],
     description = "Widget addons for Qt Model/View")
-artix("kiten", "26.08.3-1", "ef7b0c8a40b7cf2b69ec09ad1d51f393bf488a12a083305ad2d7d0f7e052b8cd",
+artix("kiten", "26.12.0-1", "cd113d166fdc6fb30f1e205cb4c8857ad3e044abd59e17a4ee6d7389ba0e5904",
     needs = ["glibc", "karchive", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kio", "kwidgetsaddons", "kxmlgui", "libstdc++", "qt6-base"],
     description = "Japanese Reference/Study Tool")
-artix("kitinerary", "26.08.3-3", "5d23926c7cdb053d862c0a6920be64e769efdad876b2f47156a82ba1fd5069f7",
+artix("kitinerary", "26.12.0-2", "5ffbbc6bebc2eb992b4adb7dd73a2e9737c2b837b497b9719c007650ff0fbceb",
     needs = ["glibc", "karchive", "kcalendarcore", "kcodecs", "kcontacts", "ki18n", "kmime", "kpkpass", "libgcc", "libphonenumber", "libstdc++", "libxml2", "openssl", "poppler", "qt6-base", "qt6-declarative", "zlib", "zxing-cpp"],
     description = "Data model and extraction system for travel reservation information")
 artix("kjobwidgets", "6.33.0-1", "f62069fe468e7ababb517c57552ca5a8327ddccae4b61f690cfeda1f847679d0",
@@ -5102,40 +5099,40 @@ artix("kjobwidgets", "6.33.0-1", "f62069fe468e7ababb517c57552ca5a8327ddccae4b61f
 artix("kjobwidgets5", "5.116.0-2", "ec2931df1df1c5b1b4618bd1c7b8123c73b9f280a514188208e1ff40ca0dc947",
     needs = ["kcoreaddons5", "kwidgetsaddons5", "qt5-x11extras"],
     description = "Widgets for tracking KJob instances")
-artix("kjumpingcube", "26.08.3-1", "5fb7658544b21913b3f3728189f19badd6f5b1ae3e1b8fa882b8df294f08e8d5",
+artix("kjumpingcube", "26.12.0-1", "ca41bc0918ded6e4d84a823bc55f5aa8fd1c11e6d0143440f0e283cbc468b715",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kio", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base", "qt6-svg"],
     description = "A simple tactical game")
-artix("kldap", "26.08.3-1", "1b46f3b3b2ad833494bb09a7bd1da568c1a77514cb2d2e544a78084fdc5e51e9",
+artix("kldap", "26.12.0-1", "d06f08a047688c9126668592e6ec60e7139ddaeeab8d34f53e5fe02a1860230d",
     needs = ["glibc", "kconfig", "kcoreaddons", "ki18n", "kio", "kwidgetsaddons", "libldap", "libsasl", "libstdc++", "qt6-base", "qtkeychain-qt6"],
     description = "LDAP access API for KDE")
-artix("kleopatra", "26.08.3-1", "6b6a2100188950d02a62ac53fa348086825d566264beec6766e9cec27e987c9f",
+artix("kleopatra", "26.12.0-1", "0c72816e01801a876b6c70308d073dc3e6646098d35cefc24f25b08d1ff8d810",
     needs = ["akonadi-mime", "glibc", "gpgmepp", "kcodecs", "kcolorscheme", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdsingleapplication", "ki18n", "kiconthemes", "kidentitymanagement", "kio", "kitemmodels", "kmailtransport", "kmime", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libassuan", "libgcc", "libgpg-error", "libkleo", "libstdc++", "mimetreeparser", "qgpgme", "qt6-base"],
     description = "Certificate Manager and Unified Crypto GUI")
-artix("klettres", "26.08.3-1", "9eb251827d378af7dc6c801dc889b109b5a60a99c3be852f0a365a777abdb85a",
+artix("klettres", "26.12.0-1", "c6d826f138a4c12945ccbebe17b2020f66dc6dce47a1783a6b89272743804149",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "knewstuff", "kwidgetsaddons", "kxmlgui", "libstdc++", "qt6-base", "qt6-multimedia", "qt6-svg"],
     description = "Learn The Alphabet")
-artix("klickety", "26.08.3-1", "9e38804e64b5378f249189286bee1e8f8cedee0e40f14a7cacb9d6e8ea85cb02",
+artix("klickety", "26.12.0-1", "914e2150e2593505996d605ea2ea9e315e87c8eb0be1fd68f3c8ad99b08ee566",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kio", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "perl", "qt6-base"],
     description = "An adaptation of the Clickomania game")
-artix("klines", "26.08.3-1", "8f4ae2f05305e3ea1878089654e452f22149ba15ba465bb6bcd960c1aa893e00",
+artix("klines", "26.12.0-1", "5537ea6b01150ce2c1765ff0e7b8c8a2d6d4d570f0d4984b282aa956aec706a4",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base"],
     description = "A simple but highly addictive one player game")
-artix("kmag", "26.08.3-1", "874b49e4891bd755982671690b99c4488b93335986a16ab9089220c13e56a33a",
+artix("kmag", "26.12.0-1", "7a75ac649cb16292b5e438ee2c7903846f27fbd1d80b9b3e9f71b5e634cc0dae",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kio", "kwidgetsaddons", "kxmlgui", "libqaccessibilityclient-qt6", "libstdc++", "qt6-base"],
     description = "Screen Magnifier")
-artix("kmahjongg", "26.08.3-1", "68548ddf5a6f0787add58c568751c4fdaaafad00cfa3c07819d3d2cbe73375b4",
+artix("kmahjongg", "26.12.0-1", "eee21148c23b2a615afc0e0ff56a5c61621b3ab102a6492d805092a81b6e3aa7",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kwidgetsaddons", "kxmlgui", "libkdegames", "libkmahjongg", "libstdc++", "qt6-base"],
     description = "A tile matching game for one or two players")
-artix("kmail", "26.08.3-1", "9fab7e5ae6f531b010e819ae2b1b0dd11daaf8b75e495b33174c6e1563c0db9a",
-    needs = ["akonadi", "akonadi-contacts", "akonadi-import-wizard", "akonadi-mime", "akonadi-search", "glibc", "gpgmepp", "kbookmarks", "kcalendarcore", "kcalutils", "kcmutils", "kcodecs", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcontacts", "kcoreaddons", "kcrash", "kdbusaddons", "kdepim-runtime", "kguiaddons", "ki18n", "kiconthemes", "kidentitymanagement", "kio", "kitemmodels", "kitemviews", "kjobwidgets", "kldap", "kmail-account-wizard", "kmailtransport", "kmime", "knotifications", "knotifyconfig", "kontactinterface", "kparts", "kpimtextedit", "kservice", "kstatusnotifieritem", "ktextaddons", "ktnef", "kuserfeedback", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libgcc", "libgpg-error", "libgravatar", "libkdepim", "libkleo", "libksieve", "libstdc++", "mailcommon", "mbox-importer", "messagelib", "pim-data-exporter", "pim-sieve-editor", "pimcommon", "qgpgme", "qt6-base", "qt6-webengine", "qtkeychain-qt6", "sonnet"],
+artix("kmail", "26.12.0-1", "f07efd678cf8d57f21b9e198709c9b2cf63ba3a438db1357b649d9c28dfca301",
+    needs = ["akonadi", "akonadi-contacts", "akonadi-import-wizard", "akonadi-mime", "akonadi-search", "glibc", "gpgmepp", "kbookmarks", "kcalendarcore", "kcmutils", "kcodecs", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcontacts", "kcoreaddons", "kcrash", "kdbusaddons", "kdepim-runtime", "kguiaddons", "ki18n", "kiconthemes", "kidentitymanagement", "kio", "kitemmodels", "kitemviews", "kjobwidgets", "kldap", "kmail-account-wizard", "kmailtransport", "kmime", "knotifications", "knotifyconfig", "kontactinterface", "kparts", "kpimtextedit", "kservice", "kstatusnotifieritem", "ktextaddons", "ktnef", "kuserfeedback", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libgcc", "libgpg-error", "libgravatar", "libkdepim", "libkleo", "libksieve", "libstdc++", "mailcommon", "mbox-importer", "messagelib", "pim-data-exporter", "pim-sieve-editor", "pimcommon", "qgpgme", "qt6-base", "qt6-webengine", "qtkeychain-qt6", "sonnet"],
     description = "KDE mail client")
-artix("kmail-account-wizard", "26.08.3-1", "b4b103098e6ca3390a596b3dc152d4384f7b7d40899b3075bb86f3f96366d647",
-    needs = ["akonadi", "glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kidentitymanagement", "kirigami", "kirigami-addons", "kmailtransport", "kmime", "libgcc", "libstdc++", "qt6-base", "qt6-declarative"],
+artix("kmail-account-wizard", "26.12.0-1", "df6a74f95a74e921422638a9033fc8b3a16a462d734cc20cde307ed311398bf8",
+    needs = ["akonadi", "glibc", "kcodecs", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kidentitymanagement", "kirigami", "kirigami-addons", "kmailtransport", "kmime", "libgcc", "libstdc++", "qt6-base", "qt6-declarative"],
     description = "KMail account wizard")
-artix("kmailtransport", "26.08.3-1", "7113218f23841720dc50b5c91eeff4c6174f1e1d15646b16727bf3dbd5a2214b",
+artix("kmailtransport", "26.12.0-1", "786e2167396f01135e94931f450955f3fea9a0e63c5e822b59761f97052d9765",
     needs = ["glibc", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "ki18n", "kio", "ksmtp", "kwidgetsaddons", "libkgapi", "libstdc++", "qt6-base", "qtkeychain-qt6"],
     description = "Mail Transport Service")
-artix("kmbox", "26.08.3-1", "53373810af62b32b5063b2b5f6f228b9a8f18ad776df88c5828f1aec1773be12",
+artix("kmbox", "26.12.0-1", "bf9581a9577e00628b41a6034f226b7cb909da2f0c1a80204e996ba57a059d96",
     needs = ["glibc", "kmime", "libstdc++", "qt6-base"],
     description = "Library for accessing mail storages in MBox format")
 artix("kmenuedit", "6.8.4-1", "4054396ebf2a2616e95845da343c7a2af7998f22c463ab08622c4528e30d5b98",
@@ -5144,28 +5141,28 @@ artix("kmenuedit", "6.8.4-1", "4054396ebf2a2616e95845da343c7a2af7998f22c463ab086
 artix("kmime", "1:6.33.0-1", "d475b76ba985289bda8156747c2998ebddace7d5407c2f5636b3c3142bdf4447",
     needs = ["glibc", "kcodecs", "libgcc", "libstdc++", "qt6-base"],
     description = "Library for handling mail messages and newsgroup articles")
-artix("kmines", "26.08.3-1", "ea452dc6a946a3dcabfd7ce4144202cb69f992398cf65267a513c1a0c45df931",
+artix("kmines", "26.12.0-1", "e116e172edbda5d9cbe3fbdff6382b391f3ee64901490d1adc545fd3b27e7ed5",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base"],
     description = "The classic Minesweeper game")
-artix("kmix", "26.08.3-1", "a1245c88a114fd2963f76e11657e19d2638f93b232b8c09a723b91869823354d",
+artix("kmix", "26.12.0-1", "b28c635a9c5d205dfda3e5a11a9fa6ea2ac8715df1df118892625e8b0d51c209",
     needs = ["alsa-lib", "glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "kglobalaccel", "ki18n", "knotifications", "kstatusnotifieritem", "kwidgetsaddons", "kwindowsystem", "libcanberra", "libpulse", "libstdc++", "qt6-base", "kxmlgui", "bash", "solid"],
     description = "KDE volume control program")
-artix("kmousetool", "26.08.3-1", "ca2fe7ad2e1c0f9791eab3d0a4378df83176a0c4633947e544a0eb4a6efb5f58",
+artix("kmousetool", "26.12.0-1", "183924c66ce8cd495e251e4aabe46bff7b65013e59b22a5d4ef1d4333d88da4e",
     needs = ["glibc", "kconfig", "kcoreaddons", "kdbusaddons", "ki18n", "kstatusnotifieritem", "kwidgetsaddons", "kxmlgui", "libstdc++", "libx11", "libxtst", "qt6-base", "qt6-multimedia"],
     description = "Clicks the mouse for you, reducing the effects of RSI")
-artix("kmouth", "26.08.3-1", "4fdf523a2d795235a08994715f2f7deb7eda79115da15106b5de5f47eec0222b",
+artix("kmouth", "26.12.0-1", "13800e3189887c48ce5bc187fb98787a4b67f5b5a827a89edcd0d7fa6681db09",
     needs = ["glibc", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "ki18n", "kio", "kwidgetsaddons", "kxmlgui", "libstdc++", "qt6-base", "qt6-speech"],
     description = "Speech Synthesizer Frontend")
-artix("kmplot", "26.08.3-1", "7049a6dccfe44ae912fe7d580478ee907578854c56b28efcac401b1610733c63",
+artix("kmplot", "26.12.0-1", "0bae29df577dfafe7991093946f7fa86cdecdbcafcd95a9a0a02ca1bce7ed7c8",
     needs = ["glibc", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kio", "kjobwidgets", "kparts", "kwidgetsaddons", "ktextwidgets", "kxmlgui", "libstdc++", "qt6-base", "qt6-svg"],
     description = "Mathematical Function Plotter")
-artix("kmymoney", "5.2.2-9", "e95dc3bb14cb45264916fdb851ee42122a774f8eb956416408b1daf63fe084eb",
+artix("kmymoney", "5.2.2-10", "c671168235a5764c7812a6e3ccf5c04a53f4e86756fa92e34d565b376f60b4b5",
     needs = ["akonadi", "aqbanking", "glibc", "gmp", "gpgmepp", "gwenhywfar", "gwenhywfar-qt", "hicolor-icon-theme", "karchive", "kcmutils", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcontacts", "kcoreaddons", "kcrash", "kdiagram", "kholidays", "ki18n", "kidentitymanagement", "kio", "kitemmodels", "kitemviews", "kjobwidgets", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libalkimia", "libgcc", "libical", "libofx", "libstdc++", "python", "qt6-base", "qt6-declarative", "qtkeychain-qt6", "sonnet", "sqlcipher"],
     description = "Personal finance manager for KDE which operates similarly to MS-Money or Quicken")
-artix("knavalbattle", "26.08.3-1", "179414d808072093666ddaaa4c8ceff35a1271a43845613ecfe1e5fde6bbdb29",
+artix("knavalbattle", "26.12.0-1", "6f6739ae76bfb5d2f6b09fddcd1352ebbe0541ba98f40e4f4bc762602fb007eb",
     needs = ["glibc", "kcompletion", "kconfig", "kcoreaddons", "kcrash", "kdbusaddons", "kdnssd", "ki18n", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base"],
     description = "A ship sinking game")
-artix("knetwalk", "26.08.3-1", "64ed2179595675c90c931db84b704cf992ed8e9e3c62d33e6f0617cd7c461144",
+artix("knetwalk", "26.12.0-1", "97fc9c177c59d3356218025de176ca2c5978e07fb8420e80edbe3cc223aae495",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base", "qt6-declarative"],
     description = "Connect all the terminals to the server, in as few turns as possible")
 artix("knewstuff", "6.33.0-1", "f48018f0f083e3679826235e080c64a97e5b76d532fd993f3ae7e288c3e5eb73",
@@ -5174,7 +5171,7 @@ artix("knewstuff", "6.33.0-1", "f48018f0f083e3679826235e080c64a97e5b76d532fd993f
 artix("knewstuff5", "5.116.0-5", "d049b628ba4aed1f330df57a8f4896a35874aa58cbca0574ad22e322cc0a9e1f",
     needs = ["kio5", "kpackage5", "attica5", "syndication5"],
     description = "Support for downloading application assets from the network")
-artix("knights", "26.08.3-1", "2202d76d4d21d5758065e52459468869874e41dd400c2c65ceee79e7de1f6190",
+artix("knights", "26.12.0-1", "442ba916b078aa77aa1a43f3957e8e420ea0c549b3c14b132f41c15604509aa4",
     needs = ["glibc", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kplotting", "ksvg", "ktextwidgets", "kwallet", "kwidgetsaddons", "kxmlgui", "libkdegames", "libplasma", "libstdc++", "qt6-base", "qt6-speech"],
     description = "Chess board by KDE with XBoard protocol support")
 artix("knighttime", "6.8.4-1", "ce28e010d8632a992a98264e339165c78d1fcc5cbe346b6529f0568a4d9611e4",
@@ -5195,58 +5192,58 @@ artix("knotifyconfig", "6.33.0-1", "c105512734f534d359c1cf35076412336eb10cae8f3b
 artix("knotifyconfig5", "5.116.0-2", "2ded315ca8d0858b303964533bacf402c6b28f869717b3d29ac322575dd3e977",
     needs = ["kio5"],
     description = "Configuration system for KNotify")
-artix("koko", "26.08.3-1", "51ce6f1d50e4802117a6a3ff1abf70da080542a4cc30268a87636b5f991e4c15",
-    needs = ["exiv2", "glibc", "kconfig", "kcoreaddons", "kcrash", "kdbusaddons", "kdeclarative", "kfilemetadata", "ki18n", "kio", "kirigami", "kirigami-addons", "kirigami-app-components", "knotifications", "kquickimageeditor", "kwindowsystem", "libgcc", "libstdc++", "libxcb", "purpose", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "qt6-multimedia", "qt6-positioning", "qt6-svg"],
+artix("koko", "26.12.0-1", "fbb0362e163e7f9bfb44c4b950358e4c550182f44d8d228bea476544955a8bcd",
+    needs = ["exiv2", "glibc", "kcolorscheme", "kconfig", "kcoreaddons", "kcrash", "kdbusaddons", "kdeclarative", "kfilemetadata", "kguiaddons", "ki18n", "kio", "kirigami", "kirigami-addons", "kirigami-app-components", "knotifications", "kquickimageeditor", "kwindowsystem", "libgcc", "libstdc++", "libxcb", "purpose", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "qt6-multimedia", "qt6-positioning", "qt6-svg"],
     description = "Image gallery application")
-artix("kolf", "26.08.3-1", "dbf18891e376cda5bbcef190e831a1d2b48a8f24aff07aab20230d3afae21012",
+artix("kolf", "26.12.0-1", "b428fda0af564ae6e417d76cbb3aa17cb101ee1994bccb05ad027d4a381d56d5",
     needs = ["glibc", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kio", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base"],
     description = "A miniature golf game with 2d top-down view")
-artix("kollision", "26.08.3-1", "e280f7f3f87036c4904b6bf4a0625880a6b030a46a9aa64913d5d20f453f5499",
+artix("kollision", "26.12.0-1", "c4a5546fc7f4fc0a817141d89630186d2b9fbe41362ae7bd8efd2b4718703d81",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base"],
     description = "A simple ball dodging game")
-artix("kolourpaint", "26.08.3-1", "973a72d3c3dabc6a21fe1a80cd7deee1f85d88d9b7a4469a048aae5f0cf1c6c8",
+artix("kolourpaint", "26.12.0-1", "a93fd9001d1233ae5dc1fcbe17c81b24085f6461fa603d5a61560b08aa822bde",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kguiaddons", "ki18n", "kio", "kwidgetsaddons", "kxmlgui", "libksane", "libstdc++", "qt6-base"],
     description = "Paint Program")
 artix("kommit", "1.8.1-3", "3953d557b84a51b784d3ff4e1453eb4f485c621776214e260677c99ac11a9b0d",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kio", "kparts", "kwidgetsaddons", "kxmlgui", "libgit2", "libstdc++", "openssl", "qt6-base", "qt6-charts", "bash", "syntax-highlighting"],
     description = "Git gui client")
-artix("kompare", "26.08.3-1", "5fb764df64fc2b519652deffbd98d7c17968763988f4848969d8554df403a0c4",
+artix("kompare", "26.12.0-1", "8ce241074e3426a485120622e6a4ec67285022618c98b8e960b88724dac28d4c",
     needs = ["glibc", "kcodecs", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "ki18n", "kio", "kparts", "ktexteditor", "kwidgetsaddons", "kxmlgui", "libkomparediff2", "libstdc++", "qt6-base"],
     description = "Graphical file differences tool")
-artix("kongress", "26.08.3-1", "49295f3ac03959ce76d0f41fd59f643b49c39cad7138cceb30991b9ea0fe064c",
+artix("kongress", "26.12.0-1", "530601f5ba25bbf26299c0128196af4363a0d9c6db71554ab584e5923ea8986b",
     needs = ["glibc", "kcalendarcore", "kconfig", "kcontacts", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kirigami", "kirigami-addons", "knotifications", "kosmindoormap", "libstdc++", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "qt6-location", "qt6-positioning"],
     description = "Companion application for conferences")
-artix("konqueror", "26.08.3-1", "92329af9c4d5f8157cc6d23ee89db6992bd95f747ebf3490d809365d7b0e7192",
+artix("konqueror", "26.12.0-1", "777fff53dded0958eddc9827b8002b4ab7b9ce191922adbb4b968387d49a944d",
     needs = ["glibc", "karchive", "kbookmarks", "kcmutils", "kcodecs", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "kguiaddons", "ki18n", "kiconthemes", "kio", "kitemviews", "kjobwidgets", "kparts", "kservice", "ktextwidgets", "kwallet", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libstdc++", "plasma-activities", "qt6-base", "qt6-webengine", "solid", "sonnet", "zlib"],
     description = "KDE File Manager & Web Browser")
-artix("konquest", "26.08.3-1", "76622a8308a9b4c51c1acbe3069220044fc1e0abba7fbabc3e90632db78cc85c",
+artix("konquest", "26.12.0-1", "bc53d2d712baeef97707986ab198a8b99e8d921c661e67ecf59d1d6a41eef766",
     needs = ["glibc", "kcolorscheme", "kconfig", "kcoreaddons", "kcrash", "kdbusaddons", "kguiaddons", "ki18n", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base", "qt6-scxml", "qt6-svg"],
     description = "The KDE version of Gnu-Lactic")
-artix("konsole", "26.08.3-1", "539512001961699eb2f3a5efc3ecf3ba3be591567793d8a958dcf943ea765f56",
+artix("konsole", "26.12.0-1", "bcbaaf3ee75c987e7e15fb853cd7e06cab50721466bc2767236af2f35a57a696",
     needs = ["glibc", "icu", "kbookmarks", "kcolorscheme", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "kglobalaccel", "kguiaddons", "ki18n", "kiconthemes", "kio", "knewstuff", "knotifications", "knotifyconfig", "kparts", "kpty", "kservice", "ktextwidgets", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libssh", "libstdc++", "libxkbcommon", "qt6-base", "qt6-multimedia", "bash"],
     description = "KDE terminal emulator")
 artix("konsolepart5", "23.08.5-5", "b751969d5faea8602b5291ce7788802327c69b27a83c5a88732545530840010f",
     needs = ["glibc", "icu", "kbookmarks5", "kconfig5", "kconfigwidgets5", "kcoreaddons5", "kcrash5", "kglobalaccel5", "kguiaddons5", "ki18n5", "kiconthemes5", "kio5", "kjobwidgets5", "knewstuff5", "knotifications5", "knotifyconfig5", "kparts5", "kpty5", "kservice5", "ktextwidgets5", "kwidgetsaddons5", "kwindowsystem5", "kxmlgui5", "libstdc++", "qt5-base", "qt5-multimedia"],
     description = "KDE terminal emulator")
-artix("kontact", "26.08.3-1", "c8d637232fd874c8530649b4d9c1d17db28465acd61ee9767ff44e845cb32be8",
+artix("kontact", "26.12.0-1", "63b3c60424a75121f7217909d519c0455d5bbf4abfb83117a4cd7943f5183b1a",
     needs = ["glibc", "grantleetheme", "kcmutils", "kcolorscheme", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kiconthemes", "kio", "kjobwidgets", "kontactinterface", "kmail-account-wizard", "kparts", "kservice", "ktextaddons", "kwidgetsaddons", "kxmlgui", "libkdepim", "libstdc++", "pimcommon", "qt6-base", "qt6-webengine"],
     description = "KDE Personal Information Manager")
-artix("kontactinterface", "26.08.3-1", "b7a496ddd281a36f45966f584f2dfea1ac8f0df292b71216738e1a066b164b32",
+artix("kontactinterface", "26.12.0-1", "1dddb42506a3e83adfa641a29225cbe7856cbbccf4a16d43cd7730173ab612a6",
     needs = ["glibc", "kcoreaddons", "kio", "kparts", "kwindowsystem", "kxmlgui", "libstdc++", "qt6-base"],
     description = "Kontact Plugin Interface Library")
-artix("kontrast", "26.08.3-1", "ae52a232e16c0d0284eb0b04c41463dc33c79889868eec0e7cee86113f5788ef",
+artix("kontrast", "26.12.0-1", "b64f44eaad6377c058735732af7a9231802b90861e63d33a83ded4add9d7dde4",
     needs = ["futuresql", "glibc", "kconfig", "kcoreaddons", "kcrash", "ki18n", "kirigami", "kirigami-addons", "libgcc", "libstdc++", "qt6-base", "qt6-declarative"],
     description = "Tool to check contrast for colors that allows verifying that your colors are correctly accessible")
-artix("konversation", "26.08.3-1", "96e4bfe5b8fe1a0df6fb29df39cffb3efc65b7e64f718acdc99c984d3acb1a1b",
+artix("konversation", "26.12.0-1", "6b3f7e2ae48d93cecee7ec6b3aea2e5f124f3ce15fb8fcd326cc01d7ccf7cded",
     needs = ["glibc", "karchive", "kbookmarks", "kcodecs", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "kglobalaccel", "ki18n", "kidletime", "kio", "kitemviews", "knewstuff", "knotifications", "knotifyconfig", "kparts", "kstatusnotifieritem", "ktextwidgets", "kwallet", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libstdc++", "perl", "qca-qt6", "qt6-5compat", "qt6-base", "qt6-multimedia", "qt6-tools", "bash"],
     description = "A user-friendly and fully-featured IRC client")
-artix("kopeninghours", "26.08.3-1", "6416d17c36c9e4b2a5057870e23caa8d24ed00e5cb51a6e845718588fe48b73b",
+artix("kopeninghours", "26.12.0-1", "ba3fe188539d280a31a8d074060104580f5305ffff54a021226b59a57d78741a",
     needs = ["glibc", "kholidays", "ki18n", "libgcc", "libstdc++", "qt6-base"],
     description = "Library for parsing and evaluating OSM opening hours expressions")
-artix("korganizer", "26.08.3-1", "3fe70e26e5ca42b93b1dfae9544af24e9494162934e685db320bc5d9b9fa860e",
-    needs = ["akonadi", "akonadi-calendar", "akonadi-contacts", "calendarsupport", "eventviews", "glibc", "incidenceeditor", "kcalendarcore", "kcalutils", "kcmutils", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcontacts", "kcoreaddons", "kcrash", "kdepim-runtime", "kholidays", "ki18n", "kiconthemes", "kio", "kitemmodels", "kitemviews", "kjobwidgets", "kmailtransport", "kmime", "kontactinterface", "kparts", "ktextaddons", "kuserfeedback", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libgcc", "libkdepim", "libstdc++", "pimcommon", "qt6-base"],
+artix("korganizer", "26.12.0-1", "a4d64c91b91157f1a36563fc5da622480cc2fd7a2622f062513208a0b18ee677",
+    needs = ["akonadi", "akonadi-calendar", "akonadi-contacts", "calendarsupport", "eventviews", "glibc", "incidenceeditor", "kcalendarcore", "kcmutils", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcontacts", "kcoreaddons", "kcrash", "kdepim-runtime", "kholidays", "ki18n", "kiconthemes", "kio", "kitemmodels", "kitemviews", "kjobwidgets", "kmailtransport", "kmime", "kontactinterface", "kparts", "ktextaddons", "kuserfeedback", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libgcc", "libkdepim", "libstdc++", "pimcommon", "qt6-base"],
     description = "Calendar and scheduling Program")
-artix("kosmindoormap", "26.08.3-2", "f3d9809c97c3170b794cc88d7e347daa4ad8d909f1f21849893bf40a16de103c",
+artix("kosmindoormap", "26.12.0-2.1", "12668bf8ca5e1b6a9dad62cc93c9c75ba044f24aa1d9ae6e0ec5e181421db49e",
     needs = ["abseil-cpp", "glibc", "kcoreaddons", "ki18n", "kirigami", "kirigami-addons", "kopeninghours", "kpublictransport", "kservice", "libstdc++", "protobuf", "qt6-base", "recastnavigation", "zlib"],
     description = "OSM multi-floor indoor map renderer")
 artix("kotlin", "2.4.21-1", "e62412616c7b1b8d90f4b47b6763c96a05e416a74f0de547bfb6935f4cde92a3", arch = "any",
@@ -5264,25 +5261,25 @@ artix("kparts", "6.33.0-1", "daf6c1cea268d8cd356e1c3d0789c103b1f28b62fbfb1aec5d8
 artix("kparts5", "5.116.0-2", "9091807a67211ee8dbf78072e674b2a4fb08d7b6d4c10b4ce4724ce31e269313",
     needs = ["kio5"],
     description = "Document centric plugin system")
-artix("kpat", "26.08.3-1", "a833bfcc6c4c669d71f21e8586ed656cac904b47fca7789913506fe541826ad4",
+artix("kpat", "26.12.0-1", "db24446eb6523b87b1e89c8105f733c46f4925d209ccf0cb889145a2b6eba6d8",
     needs = ["black-hole-solver", "freecell-solver", "glibc", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "kguiaddons", "ki18n", "kio", "knewstuff", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base", "qt6-svg"],
     description = "Offers a selection of solitaire card games")
 artix("kpeople", "6.33.0-1", "b17fa01aed3695e55b86a0e09f0a72f387e9ca4f2b102bc1a793973302558c8c",
     needs = ["libstdc++", "glibc", "kcontacts", "kcoreaddons", "ki18n", "kitemviews", "kwidgetsaddons", "qt6-base"],
     description = "A library that provides access to all contacts and the people who hold them")
-artix("kpimtextedit", "26.08.3-1", "c65c5edd18ba28d632e7a9ae19c2abb9709b3d6b6ef88211a88ec1e729827e4b",
+artix("kpimtextedit", "26.12.0-1", "2967697059da463663593d6d7b770b1ee008a894200f0836732ea2e46abefb72",
     needs = ["glibc", "kcodecs", "kconfig", "kcoreaddons", "ki18n", "kio", "ktextaddons", "kwidgetsaddons", "kxmlgui", "libstdc++", "qt6-base", "sonnet", "syntax-highlighting"],
     description = "A textedit with PIM-specific features")
 artix("kpipewire", "6.8.4-1", "197ac8d7ba1349c2a14dff517727f2960d29f6c382c2c6ff4099372adbb10146",
     needs = ["ffmpeg", "glibc", "kcoreaddons", "ki18n", "libdrm", "libepoxy", "libpipewire", "libstdc++", "libva", "mesa", "qt6-base", "qt6-declarative"],
     description = "Components relating to pipewire use in Plasma")
-artix("kpkpass", "26.08.3-1", "e11b5015a2c7885017a69330129b83f156f908498c528438cd750123d815b874",
+artix("kpkpass", "26.12.0-1", "20b653ebd3e4e6ca851a8941451cbf1da0c065100ec8184a1d9cee595cd093fc",
     needs = ["glibc", "karchive", "libstdc++", "qt6-base"],
     description = "Apple Wallet Pass reader")
 artix("kplotting", "6.33.0-1", "aee87a2f50fcd3d23d4b34f7b332f59ff35c9ac69606d2f96a09f464832bc3fc",
     needs = ["libstdc++", "glibc", "qt6-base"],
     description = "Lightweight plotting framework")
-artix("kpmcore", "26.08.3-1", "9ffcbd69c85ee18fca350eb88ee2054186b7540e7fc91c03a6b3f24020cfec46",
+artix("kpmcore", "26.12.0-1", "d7600072c026c18dc28074709c03a55616bce170b86974c242f42d679e9ee322",
     needs = ["glibc", "kcoreaddons", "ki18n", "kwidgetsaddons", "libgcc", "libstdc++", "polkit-qt6", "qt6-base", "smartmontools", "util-linux-libs"],
     description = "Library for managing partitions")
 artix("kpty", "6.33.0-1", "717e80640463cc4b940092f973ae15463260a9c7a363e80476049de11e2fa439",
@@ -5291,10 +5288,10 @@ artix("kpty", "6.33.0-1", "717e80640463cc4b940092f973ae15463260a9c7a363e80476049
 artix("kpty5", "5.116.0-2", "6d56b7df640b9774e08abfa39f4051ee5a5b558cc519f9c3178086e2e6814d9b",
     needs = ["kcoreaddons5", "ki18n5", "libutempter"],
     description = "Pty abstraction")
-artix("kpublictransport", "26.08.3-1", "dce36434c08e587d75ee0fcaf84d9025eaa5f255c1942d3a945f1ee93ff279fb",
+artix("kpublictransport", "26.12.0-1", "c0d6ca089d7d638402eac89cf5c6a3a58ada84beea27bafe644f89eae9811dcc",
     needs = ["glibc", "ki18n", "libstdc++", "networkmanager-qt", "qt6-base", "qt6-declarative", "qt6-location", "zlib"],
     description = "Library to assist with accessing public transport timetables and other data")
-artix("kqtquickcharts", "26.08.3-1", "d8cf4ead2d69c11655e4fd0f52ffe5e1d292642676dd5f22a113d19a15c4dffa",
+artix("kqtquickcharts", "26.12.0-1", "472223f7aba57759c1a2fe7595c8e07ebd0eb4b76a1e60994b85251130913f72",
     needs = ["glibc", "libstdc++", "qt6-base", "qt6-declarative"],
     description = "A QtQuick plugin to render beautiful and interactive charts")
 artix("kquickcharts", "6.33.0-1", "b46aa7894fdb388537c3a8064ec140e27e76ca4100614dbdc87f5641f5f17461",
@@ -5306,28 +5303,28 @@ artix("kquickimageeditor", "0.7.0.1-1", "930767871eefd089b6044c205a187388ec9ca4a
 artix("kquickimageeditor5", "0.3.0-2", "90f8010362130b52910d4d894362cff08f1906891554157393481893bb65a142",
     needs = ["gcc-libs", "glibc", "qt5-base", "qt5-declarative"],
     description = "QML image editing components")
-artix("krdc", "26.08.3-1", "9213ea13678b789e7e2381333d2328851edd4507a668f1b219d37ee651126105",
-    needs = ["glibc", "kbookmarks", "kcmutils", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdnssd", "kguiaddons", "ki18n", "kio", "knotifyconfig", "kstatusnotifieritem", "kwidgetsaddons", "kxmlgui", "libssh", "libstdc++", "qt6-base", "qtkeychain-qt6", "wayland"],
+artix("krdc", "26.12.0-1", "fa7b19b2d8166599d58d59b84b11968aae550c54cd9f7bc20268614cdf63fa9c",
+    needs = ["glibc", "kbookmarks", "kcmutils", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdnssd", "kguiaddons", "ki18n", "knotifyconfig", "kstatusnotifieritem", "kwidgetsaddons", "kxmlgui", "libssh", "libstdc++", "qt6-base", "qtkeychain-qt6", "wayland"],
     description = "Remote Desktop Client")
 artix("krdp", "6.8.4-1", "f742408ddeed0b80e5fdb957bd3b9dae14640b0951a0dba946d0b13d4e457dca",
     needs = ["freerdp", "glibc", "kcmutils", "kconfig", "kcoreaddons", "kcrash", "kguiaddons", "ki18n", "kirigami", "kirigami-addons", "kpipewire", "kstatusnotifieritem", "libei", "libstdc++", "libxkbcommon", "pam", "qt6-base", "qt6-declarative", "qtkeychain-qt6", "libelogind", "wayland"],
     description = "Library and examples for creating an RDP server")
-artix("krecorder", "26.08.3-1", "fe3472be2946eb275442344ace5ef285f29035c5318ddc53043cab62aa916fb9",
+artix("krecorder", "26.12.0-1", "e2c8c55360ed12fc50067db95f86e88a94d3e80b367c8d8369ed7069372ecb1a",
     needs = ["glibc", "kconfig", "kcoreaddons", "ki18n", "kio", "kirigami", "kirigami-addons", "libstdc++", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "qt6-multimedia", "qt6-svg"],
     description = "Audio recorder for Plasma Mobile and other platforms")
 artix("krename", "5.0.2-15", "f6a98913fcc5c2ae6ccb6b404f0b5c39dc54beeca482b5e4d1da60d75294b666",
     needs = ["exiv2", "freetype2", "glibc", "kcompletion5", "kconfig5", "kcoreaddons5", "kcrash5", "ki18n5", "kiconthemes5", "kitemviews5", "kio5", "kjobwidgets5", "kwidgetsaddons5", "kxmlgui5", "libgcc", "libstdc++", "podofo", "qt5-base", "qt5-declarative", "taglib"],
     description = "A very powerful batch file renamer")
-artix("kreversi", "26.08.3-1", "e8fffecbb9945cd60bd3e909f13a032b9db72716e8f7d3d3c89d124bd2300af1",
+artix("kreversi", "26.12.0-1", "14318e3a6c097e2aaf5144bc4a169b2cdf8eaf7ee136b96a952eb466af224679",
     needs = ["glibc", "kcolorscheme", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kio", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base", "qt6-declarative", "qt6-svg"],
     description = "A simple one player strategy game played against the computer")
-artix("krfb", "26.08.3-1", "fc3b4799ebd63aca8b2fc1564f0f9246c62fc014d62deda56f26a52fbd2585ab",
+artix("krfb", "26.12.0-1", "00d98e722bc5d6205ce7a9510e2250c65b59106c2c32d5d2780edf3c0f4f7b86",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "kdnssd", "ki18n", "knotifications", "kpipewire", "kstatusnotifieritem", "kwallet", "kwayland", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libstdc++", "libvncserver", "libx11", "libxcb", "libxtst", "qt6-base", "wayland", "xcb-util-image", "xdg-desktop-portal"],
     description = "Desktop Sharing")
 artix("krita", "6.0.5-1", "9eafd22a8eb177d4bf8fe0e7dc441e4219ccccb71420dbf1b5f1fad1135b73d3",
     needs = ["exiv2", "ffmpeg", "fftw", "fontconfig", "freetype2", "fribidi", "giflib", "glibc", "gsl", "harfbuzz", "imath", "kcolorscheme", "kcompletion", "kconfig", "kcoreaddons", "kcrash", "kguiaddons", "ki18n", "kitemviews", "kwidgetsaddons", "lcms2", "libgcc", "libjpeg-turbo", "libkdcraw", "libpng", "libstdc++", "libtiff", "libunibreak", "libwebp", "libx11", "libxkbcommon", "mlt", "opencolorio", "openexr", "openjpeg2", "qt6-5compat", "qt6-base", "qt6-declarative", "qt6-svg", "quazip-qt6", "wayland", "zlib"],
     description = "Edit and paint images")
-artix("kruler", "26.08.3-1", "266d1da56d88f61db19d66a8998f151f4e7556287dac18defe7e6d0d269ecc75",
+artix("kruler", "26.12.0-1", "ece80a2384408fdba9822ec0428a686bbcebf63d0501a94c023534955a28b138",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "knotifications", "kstatusnotifieritem", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libstdc++", "qt6-base"],
     description = "Screen Ruler")
 artix("krun", "1.31-1", "efe1a41688ed1999e6e613998a03d714b230e6b3118687c3acf34b3b9dd8f28f",
@@ -5339,7 +5336,7 @@ artix("krunner", "6.33.0-1", "3fce2d4fe5ca5a97f45f12516a730c056ebed7e9928659e0c6
 artix("krusader", "2.9.0-2", "0d006ffe4ecd0a12b366b309c99865cf8737823da44980733e5d7628276f809b",
     needs = ["acl", "glibc", "karchive", "kbookmarks", "kcodecs", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kglobalaccel", "kguiaddons", "ki18n", "kiconthemes", "kio", "kitemviews", "kjobwidgets", "kparts", "kservice", "kstatusnotifieritem", "ktextwidgets", "kwallet", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libstdc++", "qt6-5compat", "qt6-base", "solid", "zlib"],
     description = "Advanced twin panel (commander style) file manager")
-artix("ksanecore", "26.08.3-1", "764de99bd93d96e69fa9ba91a4d7f423514c01d84ac9961d1290cc02fba54137",
+artix("ksanecore", "26.12.0-1", "f0089ca3203013fa72f26beabd333c7d4b815611d5802a93aca1391ba591d387",
     needs = ["glibc", "ki18n", "libstdc++", "qt6-base", "sane"],
     description = "Library providing logic to interface scanners")
 artix("ksanecore5", "24.08.3-1", "4c696e977dd6719aca5ac6bda409cb045ab14fa6084d9c636f089faede3496e8",
@@ -5362,25 +5359,25 @@ artix("kservice5", "5.116.0-3", "737f0da8d35b5743ce02a1d010673b4619bed9e5da88476
     description = "Advanced plugin and service introspection")
 artix("ksh", "2020.0.0-3", "6753906f66ab74363b5fc2d01a9a6b898a548707cd1ae429c2e06b09b667efcd",
     description = "The Original AT&T Korn Shell")
-artix("kshisen", "26.08.3-1", "9ce13e86d9bcc8d2e87568d8732e1f85aee5546b679ccad3bb49f0229b5d7f4d",
+artix("kshisen", "26.12.0-1", "bbc36dffd543d5178d2992880771abe085b79c5d6ef4abda1116bc9f6faa7e74",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kwidgetsaddons", "kxmlgui", "libkdegames", "libkmahjongg", "libstdc++", "qt6-base"],
     description = "A solitaire-like game played using the standard set of Mahjong tiles")
-artix("ksirk", "26.08.3-1", "3a66e987bd01342c1d6de8878a785d157bbde4272543d55dcebd3f8056ef1505",
+artix("ksirk", "26.12.0-1", "2ebc59c57c9fd557e52cc071d1de61b38db622b87cb04edc4625906863eca2fe",
     needs = ["glibc", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "knewstuff", "kwidgetsaddons", "kxmlgui", "libgcc", "libkdegames", "libstdc++", "qt6-5compat", "qt6-base", "qt6-multimedia", "qt6-svg"],
     description = "A computerized version of a well known strategy game")
-artix("ksmtp", "26.08.3-1", "725437e25c6ed9cb3c915be22e4bc9e1da718c32c6067d33b977b3fac143bf19",
+artix("ksmtp", "26.12.0-1", "8831efe3df3b98f3b5e94593c8b660e256190c9f23f8a533d86027308038a105",
     needs = ["glibc", "kcoreaddons", "ki18n", "kio", "libsasl", "libstdc++", "qt6-base"],
     description = "Job-based library to send email through an SMTP server")
-artix("ksnakeduel", "26.08.3-1", "06516079c7854bb6123074b58aab15c4ae298ed9d91bf7bd577f47a2b14b0aab",
+artix("ksnakeduel", "26.12.0-1", "08ca777bc6358c899a8fc9579cc0af1afd88998fdf4e45959ad2f0821c18ae36",
     needs = ["glibc", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "kguiaddons", "ki18n", "kiconthemes", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base"],
     description = "A simple snake duel game")
 artix("ksnip", "1.10.1-6", "2c720a648f39429a65b93dfc8ea1047dd1e4a93e3427915d611a4fd8e8f523e8",
     needs = ["glibc", "hicolor-icon-theme", "kimageannotator", "libgcc", "libstdc++", "libx11", "libxcb", "qt6-base"],
     description = "Qt-based screenshot tool that provides many annotation features")
-artix("kspaceduel", "26.08.3-1", "93c4c846b5634b856f1e16efc2a711e97422e05ba5386a6f35c1b485f96c51c6",
+artix("kspaceduel", "26.12.0-1", "b350b2b7a81987b2f0d25cb9302f3a17096b107c1cabb7827371847c8f4234dc",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kxmlgui", "libkdegames", "libstdc++", "qt6-base", "qt6-svg"],
     description = "Each of two possible players controls a satellite spaceship orbiting the sun")
-artix("ksquares", "26.08.3-1", "8e74b54e32241c671e7f26f628434ce4e0d60aeddcbf681fb9221e477a7db7bb",
+artix("ksquares", "26.12.0-1", "fe075de9dfdb0f924a7cc7b5cc04770f48b8fda52a7b094a290aadc0764a7353",
     needs = ["glibc", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base"],
     description = "A game modeled after the well known pen and paper based game of Dots and Boxes")
 artix("ksshaskpass", "6.8.4-1", "b82c3a3dd3b3ac94b0247f4fee712acac3d27a9317341ec41f51dff7e2d2a7a9",
@@ -5392,19 +5389,19 @@ artix("kstars", "1:3.8.5-2", "e2d0457d14815f0b5c25970b6253d29d275f8f2fea44efb08e
 artix("kstatusnotifieritem", "6.33.0-1", "474e9ccab13a35418c6ff2b8fb6c8063f7f88a1777d57fdb275b96f8c33f5656",
     needs = ["glibc", "kwindowsystem", "libstdc++", "qt6-base"],
     description = "Implementation of Status Notifier Items")
-artix("ksudoku", "26.08.3-1", "a1e01eb3d3a4f8d2ee83db47b6ae44a7d7e440b005d0692b9d8ce5ddd07fd29c",
+artix("ksudoku", "26.12.0-1", "bf5dd9ed509b9b03368302878ea6be89e51706f7319da5844ae73ff5b3f45b07",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "kguiaddons", "ki18n", "kio", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base", "qt6-svg"],
     description = "A logic-based symbol placement puzzle")
 artix("ksvg", "6.33.0-1", "5a46984c5d428d0cc2d19fc13c33a17ace941d6c4aeeacbd6e1f6f63c737df76",
     needs = ["glibc", "karchive", "kcolorscheme", "kconfig", "kcoreaddons", "kguiaddons", "libstdc++", "qt6-base", "qt6-svg"],
     description = "Components for handling SVGs")
-artix("ksystemlog", "26.08.3-1", "03d93fc3cc2ace6358a73e6882f97902fd5a0daab26bcf838cb81dad418de767",
+artix("ksystemlog", "26.12.0-1", "8937e638b5d37892cf0a828605c099349d1db4c6a19cfc69553d058d95e7322e",
     needs = ["audit", "glibc", "karchive", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kio", "kitemviews", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libstdc++", "qt6-base", "libelogind"],
     description = "System log viewer tool")
 artix("ksystemstats", "6.8.4-1", "2eb4af534492d23988e1aaaa07e1b67d5d363bb2a020e6dfe3a025ee420ae2c3",
     needs = ["glibc", "kcoreaddons", "kcrash", "ki18n", "kio", "libksysguard", "libstdc++", "lm_sensors", "qt6-base", "solid"],
     description = "A plugin based system monitoring daemon")
-artix("kteatime", "26.08.3-1", "5469b932d91e2173f480d1bd402563611cef25f278e2018619a83108490b22c0",
+artix("kteatime", "26.12.0-1", "f18fef961e47af28765e623198cb1f9323add154dd1ae68d57752b6c8b97eee2",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "knotifications", "knotifyconfig", "kstatusnotifieritem", "ktextwidgets", "kxmlgui", "libstdc++", "qt6-base"],
     description = "A handy timer for steeping tea")
 artix("ktextaddons", "2.3.0-1", "44392648659b8deae67a81f5e97e99532014c5559d163c173504e2ecb42eae34",
@@ -5428,31 +5425,31 @@ artix("ktextwidgets", "6.33.0-1", "d9e29894c5783096567d2455378b87a01dca9dac73f62
 artix("ktextwidgets5", "5.116.0-2", "6d833e80106132912314d489697cec8e0042734ef3f7682570c01130afe6ae3e",
     needs = ["kcompletion5", "kconfigwidgets5", "sonnet5", "qt5-speech"],
     description = "Advanced text editing widgets")
-artix("ktimer", "26.08.3-1", "65aa8d6bde3bc3752762647ee7c0e2c39ab2bc857b156400e07f4be533818709",
+artix("ktimer", "26.12.0-1", "78f563c326439e6fd2767aa2d6280f4ad9cdca3654f2c188829b45d1e80c3407",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kio", "kstatusnotifieritem", "kwidgetsaddons", "libstdc++", "qt6-base"],
     description = "Countdown Launcher")
-artix("ktnef", "26.08.3-1", "a101352e187785b7847db7b354407dfeab9c07fcfb7e2294ec3db1968f07e55e",
-    needs = ["glibc", "kcalendarcore", "kcalutils", "kcontacts", "ki18n", "libstdc++", "qt6-base"],
+artix("ktnef", "26.12.0-1", "c93f6ffb2a8f694152dc36a30aa5434a5a02133938c95e21d98604ca7d06efca",
+    needs = ["glibc", "kcalendarcore", "kcontacts", "ki18n", "libstdc++", "qt6-base"],
     description = "API for handling TNEF data")
-artix("ktorrent", "26.08.3-1", "c32c502f59ae1bf7a008a5839f060e39066c98ffcb134b77bf9e251cc77371a1",
-    needs = ["glibc", "karchive", "kcmutils", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "kglobalaccel", "kguiaddons", "ki18n", "kiconthemes", "kio", "knotifications", "knotifyconfig", "kparts", "kstatusnotifieritem", "ktextwidgets", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libgcc", "libmaxminddb", "libktorrent", "libstdc++", "qt6-5compat", "qt6-base", "qt6-multimedia", "qt6-webengine"],
+artix("ktorrent", "26.12.0-1", "010b9c3ab147685c52dc49d685b1751289ae4d9e93d5efe245d71d86760ca797",
+    needs = ["glibc", "karchive", "kcmutils", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "kglobalaccel", "kguiaddons", "ki18n", "kiconthemes", "kio", "knotifications", "knotifyconfig", "kparts", "kstatusnotifieritem", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libgcc", "libmaxminddb", "libktorrent", "libstdc++", "qt6-5compat", "qt6-base", "qt6-multimedia", "qt6-webengine"],
     description = "A powerful BitTorrent client for KDE")
-artix("ktouch", "26.08.3-1", "873c63742d385b33e0914056cf8e8d37e9ad8e4fb50df94f26120eaaeea719a3",
+artix("ktouch", "26.12.0-1", "2395947051515f7efe8712460e5e8fac519049fb1904678fdbdafb471709ebc2",
     needs = ["glibc", "kcmutils", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "ki18n", "kirigami", "kitemviews", "kqtquickcharts", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libstdc++", "libx11", "libxcb", "libxml2", "qt6-5compat", "qt6-base", "qt6-declarative"],
     description = "Touch Typing Tutor")
-artix("ktrip", "26.08.3-1", "4d1769e6f206623f45f91dfac139337b5f3ef8579826ad6c3042b06d66cee530",
+artix("ktrip", "26.12.0-1", "fdc0c8488de25ef04246b529347534c74c536bdd3f630b79a8cd33c75f581372",
     needs = ["glibc", "kconfig", "kcoreaddons", "kcrash", "ki18n", "kirigami", "kirigami-addons", "kpublictransport", "libstdc++", "qqc2-desktop-style", "qt6-base", "qt6-declarative"],
     description = "Public Transport Assistance for Mobile Devices")
-artix("ktuberling", "26.08.3-1", "61bbb1d9c14793d99c53e194a15e1d6d82a61808e423eea970c04c015d94fbde",
+artix("ktuberling", "26.12.0-1", "7d0326af3f7e49adb4847fda9a5cd868c1cd66bd8710187f3ef6c78424708230",
     needs = ["glibc", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kio", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base", "qt6-multimedia", "qt6-svg"],
     description = "A simple constructor game suitable for children and adults alike")
-artix("kturtle", "26.08.3-1", "c2f150c1ca373fb1a78ddd0831bdb9cd589c55c02e109ebd6ba116f88544c8a5",
-    needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kio", "knewstuff", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libstdc++", "qt6-base", "qt6-svg"],
+artix("kturtle", "26.12.0-1", "d69cdb1db0fed70ef6895fe1bbd686f18b8fdb4a8e73f630c929ce9ed13cda0d",
+    needs = ["glibc", "kcolorscheme", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kio", "knewstuff", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libstdc++", "qt6-base", "qt6-svg"],
     description = "Educational Programming Environment")
-artix("kubrick", "26.08.3-1", "1c7c55b497ada78469d216737492b4f81a66692ed40a4f643f6b562339622686",
+artix("kubrick", "26.12.0-1", "94e40f180d5489a640756e0b51864cff4e12eca03a342e56b964b2a6824b624b",
     needs = ["glibc", "glu", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kwidgetsaddons", "kxmlgui", "libglvnd", "libkdegames", "libstdc++", "qt6-base", "qt6-svg"],
     description = "Based on the famous Rubik's Cube")
-artix("kunifiedpush", "26.08.3-2", "9ac42213f1154b2d15993e2575669d3e65a9e9f16e4c1557770fa42df0723619",
+artix("kunifiedpush", "26.12.0-1", "e351d07fd83f92c80d73567aaacfd046c6fbbed5c259285bf4c96093d4812345",
     needs = ["glibc", "kcmutils", "kcrash", "ki18n", "kcoreaddons", "kservice", "libstdc++", "openssl", "qt6-base", "qt6-declarative", "qt6-websockets", "solid"],
     description = "UnifiedPush client components")
 artix("kunitconversion", "6.33.0-1", "e3b347e098699fd50251c0f7a7212f5cf2c69c91a1ea1e165c5f05df38cf1dcc",
@@ -5485,11 +5482,11 @@ artix("kwallet-pam", "6.8.4-1", "afb41d449a0854875eb9431b114801b28de3601e0992456
 artix("kwallet5", "5.116.0-6", "a531a7f749f9a01ad5fb1f910c953af14edf79baecc98dc9658ab2d2396d53ce",
     needs = ["libstdc++", "glibc", "kconfig5", "kwindowsystem5", "qt5-base"],
     description = "Secure and unified container for user passwords")
-artix("kwalletmanager", "26.08.3-1", "34be1566fb8b0bf8b4f1649c33d738893ac16f8c999778372d0e6dd681e5f72e",
+artix("kwalletmanager", "26.12.0-1", "812020a1fe149f5cc1e6d784c6447f2056997ca6717e91751ec8ee232a7a54d7",
     needs = ["glibc", "karchive", "kauth", "kcmutils", "kcodecs", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kio", "kitemviews", "kservice", "kstatusnotifieritem", "kwallet", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libstdc++", "qt6-base"],
     description = "Wallet management tool")
-artix("kwave", "26.08.3-1", "8c0035639001f3f2e8005d2178eb4ae428f2a72b9b248a15ef19efafb407453e",
-    needs = ["alsa-lib", "audiofile", "flac", "fftw", "glibc", "id3lib", "karchive", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kio", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libgcc", "libmad", "libogg", "libpulse", "libsamplerate", "libstdc++", "libvorbis", "qt6-base", "qt6-multimedia"],
+artix("kwave", "26.12.0-1", "e1e0fa3059f6934d56cb0c936d8dd091ef9a49eae982283dd95fd9e248446119",
+    needs = ["alsa-lib", "audiofile", "flac", "fftw", "glibc", "karchive", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kio", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libgcc", "libmad", "libogg", "libpulse", "libsamplerate", "libstdc++", "libvorbis", "qt6-base", "qt6-multimedia", "taglib"],
     description = "A sound editor")
 artix("kwayland", "6.8.4-1", "62d7b14743add4d5d194671587ee5c7d815096750e009990763c90bf8e68e1fe",
     needs = ["glibc", "libstdc++", "qt6-base", "wayland"],
@@ -5500,10 +5497,10 @@ artix("kwayland-integration", "6.8.4-1", "1b425fb24d93973e1454aab304535f8aebaec7
 artix("kwayland5", "5.116.0-2", "29fb6aeaa5bc3a293110db6f85e902926df7c8117a054f7030da1666b3f4e68f",
     needs = ["qt5-wayland"],
     description = "Qt-style Client and Server library wrapper for the Wayland libraries")
-artix("kweather", "26.08.3-1", "e3490aa66b4ae4d4801d63644c91a72513f504e52387affdcbe81db7294ce5a7",
-    needs = ["glibc", "kconfig", "kcoreaddons", "kcrash", "ki18n", "kirigami", "kirigami-addons", "kweathercore", "libplasma", "libstdc++", "qqc2-desktop-style", "qt6-base", "qt6-charts", "qt6-declarative"],
+artix("kweather", "26.12.0-1", "d3c057b07d1b0a69c22c00caada8e15d3d6578e3081e850b6350cc6921405bf8",
+    needs = ["glibc", "kconfig", "kcoreaddons", "ki18n", "kirigami", "kirigami-addons", "kweathercore", "libplasma", "libstdc++", "qqc2-desktop-style", "qt6-base", "qt6-charts", "qt6-declarative"],
     description = "Weather application for Plasma Mobile")
-artix("kweathercore", "26.08.3-1", "10327df17c291c459617408dc2223eb378a3480ce39e55bbc52db4c9883a6c6c",
+artix("kweathercore", "26.12.0-1", "f12f42e8ce72970bd3b13f584e01256e6609986464c2bdea7e5e2fd75c606bc9",
     needs = ["glibc", "kholidays", "ki18n", "libstdc++", "qt6-base", "qt6-positioning"],
     description = "Library to facilitate retrieval of weather information including forecasts and alerts")
 artix("kwidgetsaddons", "6.33.0-1", "c659c109038faf06da1db2d928daea65edf021c419e2e10db5916afad58740e3",
@@ -5521,8 +5518,8 @@ artix("kwindowsystem", "6.33.0-1", "64a6389bfd318e0ac7c8c02ccac13cf5d8e75b07d5c4
 artix("kwindowsystem5", "5.116.0-2", "4f69d96044dfe72be9b71c431fe90214bf8ca01bc9a5d7fbc2dcebdc41e0087c",
     needs = ["qt5-x11extras"],
     description = "Access to the windowing system")
-artix("kwordquiz", "26.08.3-1", "ed550eb0a63b0551e1934035936a3ce54b7f54e2b7e8572ab04a38edf2eef9a9",
-    needs = ["glibc", "kconfig", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kirigami", "kirigami-addons", "knewstuff", "libkeduvocdocument", "libstdc++", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "qt6-multimedia"],
+artix("kwordquiz", "26.12.0-1", "a2e42930faf00b5e4aea38f9b7be53e94a15a872d6b53e0026abdc7702674c5a",
+    needs = ["glibc", "kconfig", "kcoreaddons", "kdbusaddons", "ki18n", "kirigami", "kirigami-addons", "knewstuff", "libkeduvocdocument", "libstdc++", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "qt6-multimedia"],
     description = "Flash Card Trainer")
 artix("kwrited", "6.8.4-1", "70f0c93387ede7cbccd87348ad48f3f7498366cc63da3b351eeb47bfdb8fd62a",
     needs = ["glibc", "kcoreaddons", "kdbusaddons", "knotifications", "kpty", "libstdc++", "qt6-base"],
@@ -5579,7 +5576,7 @@ artix("lbzip2", "2.5-6", "a4730512f669a40c797b799822c705d1572835d59cffc0b3343093
 artix("lcms2", "2.20-1", "3d56d809e1006c8620f4555c50d398da664a23f8ce27a9dde6c830aacb55ccd7",
     needs = ["glibc", "libjpeg-turbo", "libtiff"],
     description = "Small-footprint color management engine, version 2")
-artix("ldb", "2:4.25.1-1", "8859ab384d2aef9390cb7317abd4652a1dbd79e8b9592642134d471456ea390f",
+artix("ldb", "2:4.25.3-1", "ecb20d8a34eb5833477958c79251f5c23799268aed4e29815cebc464e7c2afc3",
     needs = ["tevent", "lmdb", "popt", "talloc", "tdb"],
     description = "Schema-less, ldap like, API and database")
 artix("ldc", "3:1.43.0-2", "9369fb49a05f157701b37dd3e7584ffc6d6e10fe3aa82bee4f0b179551cb3157",
@@ -5611,7 +5608,7 @@ artix("lhasa", "0.6.0-1", "b86f877fadb3be90ecea171d39594ec507e3d2803d3517bb79cfa
 artix("lib2geom", "1.4-3", "b993c064ce6401a952644604202379d4eacaa2d79bc155b376928bc7450fdc41",
     needs = ["glib2", "gsl", "double-conversion", "cairo"],
     description = "Easy to use 2D geometry library in C++")
-artix("lib32-rust-libs", "1:1.100.1-1", "113fa944453645df3bdd56c26da1f08db10e66dd49aa0fbd37f7b7ff3291b8c9",
+artix("lib32-rust-libs", "1:1.100.1-2", "d35af8b237c493befa306a2d85dc2407fba1a1b7280ce8134bf9b8cd494e1920",
     needs = ["lib32-gcc-libs", "lib32-glibc", "rust"],
     description = "32-bit target and libraries for Rust")
 artix("lib3mf", "2.5.0-1", "28217a3a49d5e25165048486119b5f49c9177d74d80143a1764a3f78b0f1f451",
@@ -5756,10 +5753,10 @@ artix("libburn", "1.5.8-1", "31cff160105c03830dae84763e611c214ee750ca9486b9d1fd4
 artix("libbytesize", "2.12-3", "7c51304b8c076388b986edd7295cb5b8a6af99dc03783484856d57521329a9d4",
     needs = ["glibc", "gmp", "mpfr", "pcre2"],
     description = "A tiny library providing a C \"class\" for working with arbitrary big sizes in bytes")
-artix("libc++", "23.1.7-1", "2c04c274b0a0b804a36ce293618f2656be81f3cb8112b3fc46b5eacef64d295f",
+artix("libc++", "23.1.7-3", "cf23075fc82ade89296404e291678645aed46cc0e7bc8211e4c188825f8c8666",
     needs = ["libc++abi", "libgcc", "glibc"],
     description = "LLVM C++ standard library")
-artix("libc++abi", "23.1.7-1", "83ef36856fb54ff7fc5d48513d45569529148927c0af36d690be31f994d05da0",
+artix("libc++abi", "23.1.7-3", "2117d038f57d83df3e31fb16c3a15ab991c6da07c6b332d4696182875f147618",
     needs = ["libgcc", "glibc"],
     description = "Low level support for the LLVM C++ standard library")
 artix("libcaca", "0.99.beta20-7", "fd117ef9dca50cea7d26a01ab71cd8336e3348228a4990935ddec6a063043f95",
@@ -5797,7 +5794,7 @@ artix("libcdio-paranoia", "10.2+2.0.2-3", "4e72ada44cc00a919999726609e1dd68768da
 artix("libcdr", "0.1.11-1", "edcd86dc3ac844a83825afd06571f7494226a55df1f0bc1438322a8dbd253916",
     needs = ["lcms2", "icu", "librevenge", "zlib", "glibc", "libstdc++", "libgcc"],
     description = "CorelDraw file format importer library for LibreOffice")
-artix("libcerf", "1:3.9-1", "055dc3e169602263f01533f53207de936f8b1e747bbc54d04d272dd6faa6149a",
+artix("libcerf", "1:3.10-1", "582d68d58701b61d9d42278e41d2aa0c201c9b14f5ee5fb82386bfaba6de82a8",
     needs = ["glibc", "libgcc"],
     description = "Self-contained numeric library that provides an efficient and accurate implementation of complex error functions")
 artix("libcgif", "0.5.4-1", "66ce5a4a860ad37986db388c0a912ac7c576b93053c486ba3d6219d8f49f45f7",
@@ -5806,7 +5803,7 @@ artix("libcgif", "0.5.4-1", "66ce5a4a860ad37986db388c0a912ac7c576b93053c486ba3d6
 artix("libchewing", "0.13.1-1", "7d404715c8b47f38fbb99c392c9b2033c93d6145e02ebeb2165c89a83ddcbba3",
     needs = ["sqlite"],
     description = "Intelligent Chinese phonetic input method")
-artix("libclc", "23.1.7-1", "ae440308e0b1eb0d7149710bdc7bb761d2d9217e2a5c403d0d7b26fb852b9bc1",
+artix("libclc", "23.1.7-3", "ce697379386eec85a1e1c3d1435f9d6f5db8cd72a5f0bed6e8c3c35ef7daeae5",
     description = "Library requirements of the OpenCL C programming language")
 artix("libcloudproviders", "0.4.2-1", "3580673128f35ef069999b56a4b88297abcaea28b9d5daa54652cb57ab787680",
     needs = ["libgcc", "glib2", "glibc"],
@@ -6118,7 +6115,7 @@ artix("libgphoto2-docs", "2.5.34-1", "5af671231f461a551459348d0e810625745dd1ed13
 artix("libgpod", "0.8.3-20", "e152b1696e358a5ce2af568be550a7d4f06112bc64bcfcda2b200f8efa53c9c6",
     needs = ["gdk-pixbuf2", "libimobiledevice", "libplist", "sg3_utils", "sqlite", "usbmuxd", "libusb", "glibc", "zlib", "glib2", "libxml2"],
     description = "A shared library to access the contents of an iPod")
-artix("libgravatar", "26.08.3-1", "5898890a87f3eb517b6d99b33d7f8d4696db29390ca48bb5bd06cad5a48304d0",
+artix("libgravatar", "26.12.0-1", "3997dc7d06337768e8925efac00f4207b2f570dd73bd00fe7e129b0ae6fe06da",
     needs = ["glibc", "kconfig", "kconfigwidgets", "ki18n", "kwidgetsaddons", "libstdc++", "qt6-base"],
     description = "KDE PIM library providing Gravatar support")
 artix("libgsf", "1.14.61-1", "e32d88bc24377be0020e52e8aea27eb02cd88564ddd16197b9069c62d385e74d",
@@ -6263,28 +6260,28 @@ artix("libkate", "0.4.3-4", "5311a9c9395cc208381c01b10541f47715e6d2aa3bafa09b48d
     description = "A karaoke and text codec for embedding in ogg")
 artix("libkate-docs", "0.4.1-11", "60087d9ba1db883b7ec5706d1a0f13e5d2b7ba6df11ed8e09d4bfff36e3cccd8",
     description = "A karaoke and text codec for embedding in ogg - developer documentation")
-artix("libkcddb", "26.08.3-1", "6afbbe2bfac6b8ef21dcc01b465aba9ae5680a0722592668f45423258f7fcbbf",
+artix("libkcddb", "26.12.0-1", "0867cfa5d3e75d7b44e6eb1873c85a40f89f7effc8a56b7fe07b6c60c4e34090",
     needs = ["glibc", "kcmutils", "kconfig", "kcoreaddons", "ki18n", "kio", "kwidgetsaddons", "libgcc", "libmusicbrainz5", "libstdc++", "qt6-base", "solid"],
     description = "KDE CDDB library")
 artix("libkcddb5", "24.08.0-1", "7cffeccc256996105ab14a7822b751d8d97b200621541f8d343a97e6eccedd2c",
     needs = ["gcc-libs", "glibc", "kconfig5", "kconfigwidgets5", "kcoreaddons5", "ki18n5", "kio5", "kwidgetsaddons5", "libmusicbrainz5", "qt5-base", "libkcddb"],
     description = "KDE CDDB library")
-artix("libkdcraw", "26.08.3-1", "2010f7ca64bc973b7da1d18d7faf3f2485985c1eae9054d807a3a2cbfe1c13cc",
+artix("libkdcraw", "26.12.0-1", "0c63d006784b16e43ff46ddd34fd6d1c34765f26642e8a93dd942ed41569c563",
     needs = ["glibc", "libgcc", "libraw", "libstdc++", "qt6-base"],
     description = "A C++ interface used to decode RAW picture")
 artix("libkdcraw5", "25.12.3-2", "9051ed738b89b16c67e1075e9bed54d131bb46867958fdc540384bf023cb1dc2",
     needs = ["gcc-libs", "glibc", "libraw", "qt5-base"],
     description = "A C++ interface used to decode RAW picture")
-artix("libkdegames", "26.08.3-1", "0cd1c8bfd074d58836c077f9d7a154ef022a577ce58a766009de86c3811e9a68",
+artix("libkdegames", "26.12.0-1", "cdad3e125771bfc1512798501b9a865b8b344beefdc031ccff2cf3339e22fe2d",
     needs = ["glibc", "karchive", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kdnssd", "kguiaddons", "ki18n", "knewstuff", "kwidgetsaddons", "kxmlgui", "libsndfile", "libstdc++", "openal", "qt6-base", "qt6-declarative", "qt6-svg"],
     description = "Common code and data for many KDE games")
-artix("libkdepim", "26.08.3-1", "1c3a63fb7a8d6fbe207732cfc7434d4eda21efa0a703ce30b7dc02c2554fabd8",
+artix("libkdepim", "26.12.0-1", "1867b83d1de4662af5c30987cb7b9fee74e7e47242907870dcab4bb925b4b097",
     needs = ["glibc", "ki18n", "kwidgetsaddons", "libstdc++", "qt6-base"],
     description = "Libraries for KDE PIM applications")
-artix("libkeduvocdocument", "26.08.3-1", "d9d9fc4ec33d136ca17a09dc4121632a11537bc26f8eed6024146d5f862c4489",
+artix("libkeduvocdocument", "26.12.0-1", "b6f8394b6378866fc0dc247431ee08c3cfe31183a4e467bb7ed2cea91375048d",
     needs = ["glibc", "kdeedu-data", "karchive", "kcoreaddons", "ki18n", "kio", "libstdc++", "qt6-base"],
     description = "Common libraries for KDE Edu applications")
-artix("libkexiv2", "26.08.3-1", "cb4c931ada042871fb0c06808068725da392968692a664c15666f30f90d35662",
+artix("libkexiv2", "26.12.0-1", "de9b8577412a7863d1bfc224967091948063b6413cf60fe2ba3f496d80ea2c44",
     needs = ["glibc", "exiv2", "libgcc", "libstdc++", "qt6-base"],
     description = "A library to manipulate pictures metadata")
 artix("libkexiv2-qt5", "25.08.3-1", "9d8e312c33e80d9e697c72f3c4f97004d027d29d62023339f8ced5e8889d957b",
@@ -6296,16 +6293,16 @@ artix("libkeybinder3", "0.3.2-5", "10642eb928a1d29a7df3c18fa4f8a445be27d40a241aa
 artix("libkeyfinder", "2.2.8-2", "27d34b0b5312feebe719890ed4ee040c6e5c8088137484ed25125be7d521c684",
     needs = ["fftw", "glibc", "libgcc"],
     description = "Musical key detection for digital audio")
-artix("libkgapi", "26.08.3-1", "8ad2ee9345d83cc7332c4819fa168172eaac774bbc56235402e41715d6fb8364",
+artix("libkgapi", "26.12.0-1", "8b26befb2a91888811a4d94c48155ef284318e59ae8e34b95af0c26fecf3a0eb",
     needs = ["glibc", "kcalendarcore", "kcontacts", "kwallet", "libstdc++", "qt6-base"],
     description = "A KDE-based library for accessing various Google services via their public API")
-artix("libkleo", "26.08.3-1", "b09f8ed2db570d412d8d5ad800c5829197c45be1136362b354e2a993b6cb229b",
-    needs = ["glibc", "gpgmepp", "kcolorscheme", "kcodecs", "kcompletion", "kconfig", "kcoreaddons", "ki18n", "kitemmodels", "kwidgetsaddons", "libgcc", "libstdc++", "qgpgme", "qt6-base"],
+artix("libkleo", "26.12.0-1", "0824d35f4adbac59e63e5d45a8e0e669e8f4ebf816918b1726c4ed0979adc445",
+    needs = ["glibc", "gpgmepp", "kcolorscheme", "kcodecs", "kconfig", "kcoreaddons", "ki18n", "kitemmodels", "kwidgetsaddons", "libgcc", "libstdc++", "qgpgme", "qt6-base"],
     description = "KDE PIM cryptographic library")
-artix("libkmahjongg", "26.08.3-1", "d6f65c72390bc0af97ecd87fa214f52f5789702ecab11b36ea9df84dc85ef2b3",
+artix("libkmahjongg", "26.12.0-1", "fbda601c8c5a75dc43d868aa3af2dd040196669b3472864c4eab603e4ca8e192",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "ki18n", "kwidgetsaddons", "libstdc++", "qt6-base", "qt6-svg"],
     description = "Common code, backgrounds and tile sets for games using Mahjongg tiles")
-artix("libkomparediff2", "26.08.3-1", "d32a3348cd4733f1dd175714d36f23ca4cd041f6589855fa020370314bbd74be",
+artix("libkomparediff2", "26.12.0-1", "9c143b139a85788e3dfa0015e17d3fa92a0efea9db4661cbdc108aa69c8f10d0",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "ki18n", "kio", "kxmlgui", "libstdc++", "qt6-base"],
     description = "Library to compare files and strings")
 artix("libkrun", "1.19.8-3.1", "f2b8a651bead0ad1e84ac174cc29d7cb25cb1592aa2e0d60501ab55aec9313d6",
@@ -6317,7 +6314,7 @@ artix("libkrunfw", "6.0.0-2", "0e774618c85455673e8429b80be34e334eed8a6b3dbd37e6c
 artix("libkrunfw5", "5.6.4-2", "1719b5063ce42a5f9c182a57d0ca6574fdf8ad59d2bd76367595564c54fe4a71",
     needs = ["glibc"],
     description = "A dynamic library bundling the guest payload consumed by libkrun (v5)")
-artix("libksane", "26.08.3-1", "027ad3d961a52f6c701a883b1fe9e99184f6e4240dcae285102cd3e4e1c57724",
+artix("libksane", "26.12.0-1", "1cedef578021d1343219a071a2605dabf60ed4f5ac8dfd9340080e60ccf70809",
     needs = ["glibc", "ki18n", "ksanecore", "ktextwidgets", "kwallet", "kwidgetsaddons", "libstdc++", "qt6-base"],
     description = "An image scanning library")
 artix("libksane5", "24.08.3-1", "0214722f03b2bd1e1c17f844c6d1fdca0b451fb3a9c30d9a2fbfdaca5bf07e84",
@@ -6326,13 +6323,13 @@ artix("libksane5", "24.08.3-1", "0214722f03b2bd1e1c17f844c6d1fdca0b451fb3a9c30d9
 artix("libkscreen", "6.8.4-1", "51f4a815a06800ef6343a6cc60e884b0d67b7bd204d28726ec8502c994f5898f",
     needs = ["glibc", "libgcc", "libstdc++", "libxcb", "qt6-base", "wayland"],
     description = "KDE screen management software")
-artix("libksieve", "26.08.3-1", "3b7ab46a7479600c0f119897655977c974629908905b497d086f3ba6a914ef5e",
+artix("libksieve", "26.12.0-1", "44335d2f43434c3daf0712e22a2b78988493e23a8f4629bf7901b4e6c1b293e6",
     needs = ["glibc", "kcolorscheme", "kcompletion", "kconfig", "kcoreaddons", "ki18n", "kiconthemes", "kidentitymanagement", "kio", "kmime", "ktextaddons", "kwidgetsaddons", "libkdepim", "libsasl", "libstdc++", "pimcommon", "qt6-base", "qt6-webengine", "sonnet", "syntax-highlighting"],
     description = "KDE PIM library for managing sieves")
 artix("libksysguard", "6.8.4-1", "f5c5dc82f842c695e02aa5585af5ba94ff66ef6a9d5614f1d079234374d0a04b",
     needs = ["glibc", "kauth", "kconfig", "kcoreaddons", "kdeclarative", "ki18n", "kirigami", "kitemmodels", "knewstuff", "kpackage", "kquickcharts", "kservice", "libdrm", "libgcc", "libnl", "libpcap", "libstdc++", "lm_sensors", "qt6-5compat", "qt6-base", "qt6-declarative", "solid"],
     description = "Library to retrieve information on the current status of computer hardware")
-artix("libktorrent", "26.08.3-2", "d626999b8f3aefc855f4fb74112c229e2ba2abd6cbeb5f5297e6c29793fdffb8",
+artix("libktorrent", "26.12.0-1", "945ccaa5af184bbace5f2f45346ecaa5e07d3776832c49e611931c00b43a7278",
     needs = ["glibc", "gmp", "karchive", "kconfig", "kcoreaddons", "ki18n", "kio", "libgcc", "libstdc++", "openssl", "qt6-base"],
     description = "A BitTorrent protocol implementation")
 artix("liblangtag", "0.6.8-1", "b31102932868bc41178a24f427d1a2fa9dfdf9ce5faf949cec609c1fa087f46b",
@@ -6665,7 +6662,7 @@ artix("libpgm", "5.3.128-4", "633982d124bfd462e329bf74ca8f7df2fbdfa004492dd3b96f
     description = "Library implementing the Pragmatic General Multicast (PGM, RFC3208) reliable transport protocol (OpenPGM)")
 artix("libphobos", "1:2.114.0-2", "22ecd994cc2391c32c36f0c2e97cf5e4294bcf45b0da56231f2ac5c0b7f8adf1",
     description = "The Phobos standard library for D programming language")
-artix("libphonenumber", "1:9.0.45-2", "ee18b3a8f830825c4826310d6b6c73e111f40420560a2c7fa07461aa46b08a12",
+artix("libphonenumber", "1:9.0.46-1", "10a713b2baa48850de33c44e79de35eb69e3801aba392f05f60e1d5fd7e04b40",
     needs = ["abseil-cpp", "glibc", "icu", "libgcc", "libstdc++", "protobuf"],
     description = "Google's common library for parsing, formatting, and validating international phone numbers")
 artix("libpinyin", "2.10.3-2", "113b956d858628d48a6aae5f37fa6a7cdbe6a510a801c885f7a746aef44e1874",
@@ -7062,7 +7059,7 @@ artix("libvirt-storage-iscsi-direct", "1:12.10.0-2", "69477a5ea6ee2a8eb027114e98
 artix("libvisio", "0.1.12-1", "2620352cf550847ef594824691f33f7f625009e42c4799fe6c485bfd5eed2460",
     needs = ["libxml2", "icu", "librevenge", "glibc", "libstdc++", "libgcc"],
     description = "Library providing ability to interpret and import visio diagrams")
-artix("libvlc", "3.0.24-5", "870e87ddb0d7ad74d659d26ee1800e69c0fe272b0d9f58bb652a9c95d386687a",
+artix("libvlc", "3.0.24-7", "f007ae76d088060952f684001d37f3bd4b192f88be3b282618104a0a5a7c077c",
     needs = ["dbus", "glibc", "libgcc"],
     description = "Free and open source cross-platform multimedia player and framework - library")
 artix("libvncserver", "0.9.15-1", "615a0353beb4efd04f1dfa71bfb8c15c6b7c0623e919c3fb81aeacaf1d05c0c3",
@@ -7090,7 +7087,7 @@ artix("libwacom", "2.20.1-1", "b2562083843dfff616b4a5ac68e261beb04b154ff8e9e0134
     description = "Library to identify Wacom tablets and their features")
 artix("libwapcaplet", "0.4.3-4", "b85b933a48f7c3f3ba8e5e0129516b9603e9a7d98a4bef64a8ed383924462d05",
     description = "String internment library with rapid string comparison")
-artix("libwbclient", "2:4.25.1-1", "cbdf3e2921824b8755b7b17556fd1e8e973ae93124b71567b0f82eb56d761f55",
+artix("libwbclient", "2:4.25.3-1", "58628e91613751830cda01018726829218f11696ae6cd3970e5531fdf9ad4689",
     needs = ["libbsd"],
     description = "winbind client library")
 artix("libwebp", "1.6.0-2", "3830b02d1743cabd5f646b604483478dd0de5bf1d4392615bf6c7095a6b9af0a",
@@ -7282,7 +7279,7 @@ artix("libyuv", "r2921+644251f25-1", "cc4661ff36685b35f27c27df27d5573278eb5226f6
 artix("libzen", "0.4.41-3", "a7a79f454de7552211c1c972fcbcce9b69a81db8800011365a7eea47f2a89f62",
     needs = ["glibc", "libgcc", "libstdc++"],
     description = "A C++ utility library")
-artix("libzip", "1.11.4-2", "28f6fb5f8ed147607bdc021586271548120880426a0358f972b909fef3418154",
+artix("libzip", "1.12.1-1", "52f883cf806333d1c5e814a2379cee47b1082662ef084eedd378613eb1ef5244",
     needs = ["bzip2", "glibc", "gnutls", "openssl", "xz", "zlib", "zstd"],
     description = "C library for reading, creating, and modifying zip archives")
 artix("libzmf", "0.0.3-1", "5a7661d10ff4f325710ee901fc8701e61bab84ccbc67addd23200221e89d70ca",
@@ -7344,7 +7341,7 @@ artix("linux-atm", "2.5.2-9", "618df2d5b27b699064a03afb8d5b98a582580942594b374ba
     needs = ["glibc"],
     description = "Drivers and tools to support ATM networking under Linux.",
     extra = "for k in usr/lib/modules/*/vmlinuz; do\n    [ -e \"$k\" ] || continue\n    v=${k#usr/lib/modules/}\n    install -Dm644 \"$k\" \"boot/vmlinuz-${v%/vmlinuz}\"\ndone")
-artix("linux-tools-meta", "7.3.8-1", "aa94a21bada58e3af201824be6e814f7c79f2a13451b6a8fd01c1553f3259f82",
+artix("linux-tools-meta", "7.3.9-1", "1c28fe5a7adef3f4afaf03bd09248058a8f0ee13bdb0abdc1812862eef867613",
     needs = ["bootconfig", "bpf", "cpupower", "hyperv", "perf", "tmon", "usbip", "intel-speed-select", "kcpuid", "turbostat", "x86_energy_perf_policy"],
     description = "Linux kernel tools meta package")
 artix("liquidctl", "1.16.0-1", "36b374a06c01ed3ff6d3c2f07442e8e002204857b2e8644a5314aac3a2cd7794", arch = "any",
@@ -7374,7 +7371,7 @@ artix("live-media", "2026.10.24-1", "5800e919ee3d1b6d58511add325fb2addbf2b5975f5
 artix("lksctp-tools", "1.0.21-1", "8d33fd69d89dfd3fd341dd807a079cb1f7910355e86db5f7a94d80da7e4d84a5",
     needs = ["glibc", "bash"],
     description = "An implementation of the SCTP protocol")
-artix("lld", "23.1.7-1", "c3a08795ccea1933d065ee2d1beb0cc509884c4315814c9339af415f525e5416",
+artix("lld", "23.1.7-3", "53f1b33a8336a99fdb18d6409c46a9122b2172c73ec911203fa4827e6762a30e",
     needs = ["llvm-libs", "libstdc++", "glibc", "zlib", "zstd"],
     description = "Linker from the LLVM project")
 artix("lld18", "18.1.6-2", "d14a1f1f4b0ea5012eba06116d20e80ec51a60c39a64866fb3c28363ce6cd722",
@@ -7389,16 +7386,16 @@ artix("lld21", "21.1.8-1", "4cfb996f0d3784eb742de71349a8bab5797b1b8a1b50aed47bb4
 artix("lld22", "22.1.8-1", "a917153a3335bbb13259513c463707ac4eec2aae8c1deba8992de7f35f5a1b0c",
     needs = ["llvm22-libs", "libstdc++", "zlib", "zstd"],
     description = "Linker from the LLVM project (Version 22)")
-artix("lldb", "23.1.7-1", "415c83dca817fb5098bb20ec98c371842b8bae9dc5fba2e16b865887c2195924",
+artix("lldb", "23.1.7-3", "8870b7cf51d6538e930790293ec6af40826ab3c9928b57a677c288e550940148",
     needs = ["llvm-libs", "clang-libs", "zlib", "xz", "libedit", "ncurses", "libxml2", "libgcc", "libstdc++", "python"],
     description = "Next generation, high-performance debugger")
 artix("llhttp", "9.3.1-1", "fced4d2146f73cf01602cc3b0c1836710db9c0caab17fb06c8be2dd1768db072",
     needs = ["glibc"],
     description = "Port of http_parser to llparse")
-artix("llvm", "23.1.7-1", "3ed705465087e966a036f77004174ef1eb7265f152b5306ba686ebaccc88b31a",
+artix("llvm", "23.1.7-3", "44836ba0105b77a3ea48f128d6cd400f00986250200e5d5fabd7f076bbc32e5f",
     needs = ["llvm-libs", "llvm-lit", "curl", "perl", "libstdc++", "glibc", "libgcc"],
     description = "Compiler infrastructure")
-artix("llvm-bolt", "23.1.7-1", "65e1cf9d880c1606a748c0e80aed9bd28aa37751cd21f6296b5014c7721da7f8",
+artix("llvm-bolt", "23.1.7-3", "277caa900d0a0ac125d5ff55b17b3d4858c8ae26b4f7379d076d8e6d87a1f3c0",
     needs = ["glibc", "libgcc", "libstdc++", "zlib", "zstd"],
     description = "Post-link optimizer developed to speed up large applications")
 artix("llvm-julia", "20.1.8.4-1", "cc36f28cc1db615915f6874c69b4813e74339d5eb4ef1d5f1d296331d1e28655",
@@ -7407,12 +7404,14 @@ artix("llvm-julia", "20.1.8.4-1", "cc36f28cc1db615915f6874c69b4813e74339d5eb4ef1
 artix("llvm-julia-libs", "20.1.8.4-1", "d955ee9245d2b9f769e360271c049e90f79cb72d1040c925e96858c4bcdf09e0",
     needs = ["glibc", "libgcc", "libstdc++", "zlib", "zstd", "libedit", "libffi", "libxml2"],
     description = "LLVM runtime libraries - Julia fork")
-artix("llvm-libs", "23.1.7-1", "77a2b113951c6322d2e5596affb9b59d602058e9e860800b88efc8f59f5bea74",
+artix("llvm-libs", "23.1.7-3", "9ab744c76469f0a1e0016e5a37e2b69ba39670b773e80d2815bea212fd6cc662",
     needs = ["libgcc", "glibc", "libstdc++", "zlib", "zstd", "libffi", "libedit", "libxml2"],
     description = "LLVM runtime libraries")
-artix("llvm-lit", "23.1.7-1", "675d4953c07ea40dc236bc57e9f618a568295717ebd99891358464b1f0477b34",
+artix("llvm-lit", "23.1.7-3", "411df26ed55de654e333fed3b682cc4ad3278832c1b056282ddb6dcb675e492f",
     needs = ["python"],
     description = "An LLVM testing tool")
+artix("llvm-pgo-data", "23-1", "24023740299ecb997fe363cd52f95d764e9a7a2b4510cd19fd6c30d33c7bac87",
+    description = "PGO profile used to build LLVM")
 artix("llvm18", "18.1.8-2", "86a2704035e81d57ec1ee2485dcaeb4ca10ef4a6f797c0c5686adfd3078e5a75",
     needs = ["llvm18-libs", "curl", "perl"],
     description = "Compiler infrastructure (LLVM 18)")
@@ -7467,7 +7466,7 @@ artix("localsearch-testutils", "3.12.0-1", "eeed1dfef2cc175d33997ba5c7866a245760
 artix("log4cplus", "2.2.1-1", "5847978f3b2343a3dce9d2dede06228f585bf926c6b788c52b77b06a3e5549ff",
     needs = ["libatomic", "libgcc", "libstdc++", "glibc"],
     description = "A C++ logger very close to Java's log4j")
-artix("lokalize", "26.08.3-1", "98a2c436f460915056fbe30faca04c11ba251f5c40a90c4d5ea039071275834e",
+artix("lokalize", "26.12.0-1", "1552d3b82810f15c2175ea7ab1d6fe1f52a934fd0dd99bdc7cf74e36e2f61b05",
     needs = ["glibc", "hunspell", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kio", "kitemviews", "knotifications", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libstdc++", "qt6-base", "sonnet"],
     description = "Computer-Aided Translation System")
 artix("lolcat", "100.0.1-5", "e0079128deebb4cacb11d2363adca4230b8d325a29c73813bb2356a9d8053ea1", arch = "any",
@@ -7491,7 +7490,7 @@ artix("lsb-release", "2.0.r55.a25a4fc-1", "0e3ffb3a50bc359e5bb689a0da6b39397302c
 artix("lshw", "B.02.20-3", "c3d7a492a7eed44814d768ce40a903eb0373d0806a1e18f786f2b99b8968e4f0",
     needs = ["hwdata"],
     description = "A small tool to provide detailed information on the hardware configuration of the machine.")
-artix("lskat", "26.08.3-1", "f28eb9ac75ac5a4448f4a542440456e0963d12d8e0c57f21b45c87c08ea6f95e",
+artix("lskat", "26.12.0-1", "c7ec19038e8dc10a0872a7a6706865b114a98ccfff979f97b6771fe5bbaa162d",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "kguiaddons", "ki18n", "kiconthemes", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base", "qt6-svg"],
     description = "Lieutenant Skat is a fun and engaging card game for two players")
 artix("lsof", "4.99.7-1", "6410bf6cc7413ab570a29f597422008c5aaccf38795ad3a55bff7fe1a937c1c8",
@@ -7734,10 +7733,10 @@ artix("magic-wormhole", "0.25.0-1", "c5c5ae95df74305b6a398ef0dffd1b92491c445e8d6
     description = "Securely transfer data between computers")
 artix("mailcap", "2.1.54-3", "97ee6a86984408b4b032aad61830fbbbcbcec5fc5c3673270ff9499969f569c7", arch = "any",
     description = "Helper application and MIME type associations for file types")
-artix("mailcommon", "26.08.3-1", "f90533169302a6836e1d8503aa3233252ae4f109012fd85b6d77f2385e72b030",
+artix("mailcommon", "26.12.0-1", "13c2ffd222ba7ff8591f67221bace92ccdf5e9509bac0fa7168017f9afb1cd27",
     needs = ["akonadi", "akonadi-contacts", "akonadi-mime", "glibc", "gpgmepp", "karchive", "kcodecs", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcontacts", "kcoreaddons", "ki18n", "kiconthemes", "kidentitymanagement", "kio", "kitemviews", "kmailtransport", "kmime", "ktextaddons", "kwidgetsaddons", "kxmlgui", "libgcc", "libkdepim", "libkleo", "libstdc++", "mailimporter", "messagelib", "pimcommon", "qgpgme", "qt6-base", "qt6-multimedia", "syntax-highlighting"],
     description = "KDE PIM library providing support for mail applications")
-artix("mailimporter", "26.08.3-1", "39f2e1c0309ab364116a9ab62546b279c29e190b9914cbd71f71e3846d644cad",
+artix("mailimporter", "26.12.0-1", "d3a3327832e05c69147dd85c22c3595ea02f6f98b7056125ed75e6a62312f659",
     needs = ["akonadi", "akonadi-mime", "glibc", "karchive", "kconfig", "kcoreaddons", "ki18n", "kmime", "libgcc", "libstdc++", "pimcommon", "qt6-base"],
     description = "Mail importer library")
 artix("mailman-openrc", "20261208-1", "13d91b9d98722b8007020d129b5ef2c32ad0b6809830825f369e52b9f0b99bed", arch = "any",
@@ -7850,22 +7849,22 @@ artix("mandown", "1.1.1-1", "56c6216e9222e9e7167930e237ee92452fa6d26784dfb8bb312
 artix("mangohud", "0.8.4-1", "82cfa43a5f5e61587b82602a62e2675bb290657f8738ad4763f5c0cb699787ad",
     needs = ["dbus", "fmt", "glfw", "hicolor-icon-theme", "libglvnd", "libx11", "libxkbcommon", "python", "python-matplotlib", "python-numpy", "vulkan-icd-loader", "wayland"],
     description = "A Vulkan overlay layer for monitoring FPS, temperatures, CPU/GPU load and more.")
-artix("manifold", "3.4.1-1", "7cbc2ed1bd39bfcfce6e34b839c15f8b89d078324d48f79d7de7124bb3265ff2",
+artix("manifold", "3.5.5-1", "bcbbe46e2eab37c1d0146566ea7493ddeb4ad52a12a4a1fdd6ac26735e372616",
     needs = ["glibc", "libgcc", "libstdc++", "nanobind", "pybind11", "onetbb"],
     description = "Geometry library for topological robustness")
-artix("marble", "26.08.3-3", "b017f9861a82f73e7827ff6536a8dddc9be46327fe276b6f6b0d0a95761f0ab9",
+artix("marble", "26.12.0-2.1", "574f0a6eaefecb53d19c42a10ec9fde5c51f828c478e45993da565502b6671bc",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kparts", "kwidgetsaddons", "kxmlgui", "libstdc++", "marble-common", "qt6-base"],
     description = "Desktop Globe")
-artix("marble-behaim", "26.08.3-3", "9cc464c94ba39cde79c91da54fc5c98866371268ffd06d91d72029cebea7d8a3",
+artix("marble-behaim", "26.12.0-2.1", "3e780859b11241633fdb83317bd5ef6e8bd6f3cb4d9819f886334ec546ef311e",
     needs = ["glibc", "kcoreaddons", "kcrash", "ki18n", "kirigami-addons", "libstdc++", "marble-common", "qt6-base", "qt6-declarative", "qt6-webengine"],
     description = "Behaim Globe")
-artix("marble-common", "26.08.3-3", "d48c1654e474ac530cf2d4dcf0209535f7dcfa6721f052e91c24cb420909aa06",
+artix("marble-common", "26.12.0-2.1", "4d96a703d2686518e2eb865d0713666026915782c1de1b56d16793d74c50d65c",
     needs = ["abseil-cpp", "glibc", "libstdc++", "phonon-qt6", "protobuf", "qt6-5compat", "qt6-base", "qt6-declarative", "qt6-positioning", "qt6-svg", "qt6-webchannel", "qt6-webengine", "zlib"],
     description = "Common libraries and plugins for Marble")
-artix("marble-maps", "26.08.3-3", "2dc8ebb47e8fdd5a8d875b6f22a6688c46c956b2c93825b130e07cb888259090",
+artix("marble-maps", "26.12.0-2.1", "be9ee8f6664ba8942a5a8da5ec6f3c0cc94aa2dc14cd0423b4c30a26b13666f8",
     needs = ["glibc", "kconfig", "kcoreaddons", "kcrash", "ki18n", "kirigami", "kirigami-addons", "libstdc++", "marble-common", "qt6-base", "qt6-declarative", "qt6-webengine"],
     description = "OpenStreetMap Navigation")
-artix("marble-qt", "26.08.3-3", "0043d03a6d64e3b9286c6e18bb389d78d4a49b7aef731f416298d005cf154372",
+artix("marble-qt", "26.12.0-2.1", "4286972d70f3cdb58adc140c3924be038a82502b42037942be60067a8a07f5c3",
     needs = ["glibc", "libstdc++", "marble-common", "qt6-base"],
     description = "Desktop Globe (Qt version)")
 artix("mariadb", "13.1.2-1", "8fb005448c8f047145a8a00388b002f00ba1d0696243ea9df34cd94fd39dcddb",
@@ -7901,10 +7900,10 @@ artix("marisa", "0.3.1-2", "70f4301dd906b564f0c7d53946a08c11b22f1e7f1321123006f7
 artix("markdownlint", "0.18.1-1", "4844a6ce44fe1190e950bcd86f326e5c77661e3981013305c6dd2e5d783b72b1", arch = "any",
     needs = ["ruby", "ruby-kramdown", "ruby-kramdown-parser-gfm", "ruby-mixlib-cli", "ruby-mixlib-config", "ruby-mixlib-shellout"],
     description = "A lint tool to check markdown files and flag style issues")
-artix("markdownpart", "26.08.3-1", "8ed2d28eed79f3df2f31469e728706e4eeb19648d8b838468e5f1c0cb0041038",
+artix("markdownpart", "26.12.0-1", "b373aeacd84e9e25a689adff7902161be4b3eb2e42b089a567d65b84af5fb22b",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "ki18n", "kio", "kparts", "kxmlgui", "libstdc++", "qt6-base"],
     description = "KPart for rendering Markdown content")
-artix("marked", "18.2.1-1", "7d059125cdca83778136d6a47fef16fbcec1aaae140d62440074245244071de6", arch = "any",
+artix("marked", "18.4.2-1", "5e85812d8110cd2c094fd6b2a2eeb59103cbec3180ce0e7ca0397c2ff832c52d", arch = "any",
     needs = ["nodejs"],
     description = "A markdown parser built for speed")
 artix("marked-man", "2.1.1-1", "b6324ae5728798928eb7007e2b8df7b26d2e97effd969c5b83e3a9485040dff2", arch = "any",
@@ -7913,7 +7912,7 @@ artix("marked-man", "2.1.1-1", "b6324ae5728798928eb7007e2b8df7b26d2e97effd969c5b
 artix("marknote", "1.7.0-2", "a176531bb9a5499b1bda6cd8ca306ba6616ee9976abc31f7b6c2b716311adee6",
     needs = ["breeze-icons", "glibc", "kcolorscheme", "kconfig", "kcoreaddons", "kguiaddons", "ki18n", "kirigami", "kirigami-addons", "kmime", "knotifications", "kwindowsystem", "libstdc++", "md4c", "md4qt", "qt6-base", "qt6-declarative", "qt6-svg", "syntax-highlighting"],
     description = "A simple markdown note management app")
-artix("massif-visualizer", "26.08.3-1", "f7db811709b00bf949d3e0463237050addded9f0f9d26a29a8e29a8694ec5219",
+artix("massif-visualizer", "26.12.0-1", "26c73dc2579665311bb4aa053a241e2555cc9c84b2b6e143173a424b61b9a6e7",
     needs = ["glibc", "karchive", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kdiagram", "ki18n", "kio", "kparts", "kwidgetsaddons", "kxmlgui", "libstdc++", "qt6-5compat", "qt6-base", "qt6-svg"],
     description = "Visualizer for Valgrind Massif data files")
 artix("mat2", "0.15.0-1", "e199099b4e97cdc3783caf4470296cbb69a86c60974a5066338f2e930590f463", arch = "any",
@@ -7937,7 +7936,7 @@ artix("mbedtls", "4.2.0-1", "1c064a5fe80553955667aa603df20e0b661a543fb005bd15503
 artix("mbedtls3", "3.6.8-1", "cb6139af1bd87c148526de2b629caa9e4f06f6bc01cf01d68dd099ccab765354",
     needs = ["glibc", "bash"],
     description = "An open source, portable, easy to use, readable and flexible TLS library")
-artix("mbox-importer", "26.08.3-1", "c43329d4918f57da1cebc04a3a238c4a6d3bff11b9bea7958754452e4bacf954",
+artix("mbox-importer", "26.12.0-1", "529e9bf35cd152048218ed3939d2ef0f2610a914786a16b7430d36e1d92b837a",
     needs = ["akonadi", "glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kiconthemes", "kidentitymanagement", "kwidgetsaddons", "libgcc", "libstdc++", "mailcommon", "mailimporter", "qt6-base"],
     description = "Import mbox files to KMail")
 artix("mc", "4.8.33-1", "625fad469251cbae504dfc077be6faa888817b0ab7603b4b1b4be2f427ffdf1b",
@@ -7993,8 +7992,8 @@ artix("menumaker", "0.99.14-4", "c970f06b4f69c8cce77cc3cd88c26bcd391915e2e334adf
 artix("mercurial", "7.2.6-1", "513b0fc1b4b7c50c448a02f7e5ffc0422fa9bd0a6f19cf96ca585d90d0bc0da9",
     needs = ["python"],
     description = "A scalable distributed SCM tool")
-artix("merkuro", "26.08.3-1", "56ebae80ddb0dc93f56c4200748e168698b6f7bb5c945a7267a0f6880b4e80be",
-    needs = ["akonadi", "akonadi-calendar", "akonadi-contacts", "akonadi-mime", "akonadi-search", "glibc", "gpgmepp", "kcalendarcore", "kcodecs", "kconfig", "kconfigwidgets", "kcontacts", "kcoreaddons", "kcrash", "kdbusaddons", "kdeclarative", "kdepim-runtime", "kholidays", "ki18n", "kiconthemes", "kidentitymanagement", "kio", "kirigami", "kirigami-addons", "kitemmodels", "kmailtransport", "kmbox", "kmime", "knotifications", "ksvg", "kwidgetsaddons", "kwindowsystem", "libgcc", "libkdepim", "libkleo", "libplasma", "libstdc++", "mailcommon", "messagelib", "mimetreeparser", "pimcommon", "prison", "qqc2-desktop-style", "qt6-5compat", "qt6-base", "qt6-declarative", "qt6-location", "qt6-positioning"],
+artix("merkuro", "26.12.0-1", "f33bec3af1dda7eab4adcaa6829ed456ace4750376ef94b8c987a1b3fa21cb97",
+    needs = ["akonadi", "akonadi-calendar", "akonadi-contacts", "akonadi-mime", "akonadi-search", "glibc", "gpgmepp", "kcalendarcore", "kcodecs", "kconfig", "kconfigwidgets", "kcontacts", "kcoreaddons", "kdbusaddons", "kdeclarative", "kdepim-runtime", "kholidays", "ki18n", "kidentitymanagement", "kio", "kirigami", "kirigami-addons", "kitemmodels", "kmailtransport", "kmbox", "kmime", "knotifications", "ksvg", "kwidgetsaddons", "kwindowsystem", "libgcc", "libkdepim", "libkleo", "libplasma", "libstdc++", "mailcommon", "messagelib", "mimetreeparser", "pimcommon", "prison", "purpose", "qqc2-desktop-style", "qt6-5compat", "qt6-base", "qt6-declarative", "qt6-location", "qt6-positioning"],
     description = "Application suite designed to handle emails, calendars, contacts and tasks")
 artix("mesa", "1:26.3.2-1", "63e311e9eea98a6b9ef4bab757e32580a0dee72cd990ddeab903129e940ff5ae",
     needs = ["expat", "glibc", "libdrm", "libelf", "libgcc", "libglvnd", "libstdc++", "libx11", "libxcb", "libxext", "libxshmfence", "libxxf86vm", "llvm-libs", "lm_sensors", "spirv-tools", "wayland", "zlib", "zstd"],
@@ -8013,7 +8012,7 @@ artix("meson", "1.12.1-2", "337de098709dac757c3c74e60b3454e0545a2f313107d568e8fa
 artix("meson-python", "0.22.1-1", "6d3734afa960013ce8e215712204f68dea49c31bae4a50dba9cbbeb0ae7b016c", arch = "any",
     needs = ["meson", "patchelf", "python", "python-packaging", "python-pyproject-metadata"],
     description = "Meson PEP 517 Python build backend")
-artix("messagelib", "26.08.3-2", "665806af5a5e9b6dda8cd19cc5e4d5852bc3325df5ca83867551a351749f15fc",
+artix("messagelib", "26.12.0-1", "041654d97a52f856355edd89ae30bfb5a2ac7fa67b458c1ac3cdf3dc9f139500",
     needs = ["akonadi", "akonadi-contacts", "akonadi-mime", "akonadi-search", "glibc", "gpgmepp", "grantleetheme", "karchive", "kcalendarcore", "kcodecs", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcontacts", "kcoreaddons", "kguiaddons", "ki18n", "kiconthemes", "kitemviews", "kmailtransport", "kmime", "kidentitymanagement", "kio", "kitemmodels", "kjobwidgets", "kmbox", "kpimtextedit", "kservice", "ktextaddons", "ktexttemplate", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libgcc", "libgravatar", "libkdepim", "libkleo", "libstdc++", "openssl", "pimcommon", "qgpgme", "qt6-base", "qt6-webengine", "sonnet", "syntax-highlighting"],
     description = "KDE PIM messaging library")
 artix("metalog", "20260221-1", "15425bbe6a3283c8cdebe43e18bfba420ae2b7b9c5895e01f5dc4bc6b63e93a5",
@@ -8031,7 +8030,7 @@ artix("metalog-runit", "20180226-5", "143b49a17ca370929768218340cf40752444705dad
 artix("metalog-s6", "20261202-1", "ccf3fd38d97f149b3ea7569fe362747dd0c82db34c540861282c54bfcc44e9fd", arch = "any",
     needs = ["metalog", "s6-base"],
     description = "s6-rc service scripts for metalog")
-artix("mgard", "1.6.0-13", "2256f8d277998048fbb4a23dc5d9a33ae56fa6890fda3c510edcc964d21bb7e7",
+artix("mgard", "1.6.0-14", "d30bacfd71d6d88d3da295a49b3a77457023ce958c25c08e6f7fae58b68e79cb",
     needs = ["abseil-cpp", "glibc", "libgcc", "libgomp", "libstdc++", "protobuf", "zlib", "zstd"],
     description = "MultiGrid Adaptive Reduction of Data")
 artix("micro", "2.0.15-3", "1ab73a50d3102ca6de2c5afef21dcda91e968828b4adf3eeb03cab3f5903328b",
@@ -8045,8 +8044,8 @@ artix("milou", "6.8.4-1", "cebd74ffcbbb5a029f616a738ed5c49e2b3f514b7492da242270a
 artix("mimalloc", "3.7.2-1", "6b3579132d8eb9474f9f21e2a43b1d921df37b8724e99a20a4ee6966928f55ef",
     needs = ["glibc"],
     description = "General-purpose allocator with excellent performance characteristics")
-artix("mimetreeparser", "26.08.3-1", "b8da4f6d5968a3a06326e2ad08236cc5af2afa6e40748eb5865b8ecfa99fca70",
-    needs = ["glibc", "gpgmepp", "kcalendarcore", "kcolorscheme", "ki18n", "kio", "kirigami", "kmbox", "kmime", "kservice", "kwidgetsaddons", "libkleo", "libstdc++", "qgpgme", "qt6-base", "qt6-declarative", "qt6-webengine"],
+artix("mimetreeparser", "26.12.0-1", "13248b637af9ecd927d30560df3e4098c8ff2282c7716b490ce7a23cc486d7f5",
+    needs = ["glibc", "gpgmepp", "kcalendarcore", "kcolorscheme", "kcoreaddons", "ki18n", "kio", "kirigami", "kmbox", "kmime", "kservice", "kwidgetsaddons", "libkleo", "libstdc++", "qgpgme", "qt6-base", "qt6-declarative", "qt6-webengine"],
     description = "Parser for MIME trees")
 artix("mingw-w64-binutils", "2.47-1", "0aefa0cfb31e6e43641c6ac29d0a9c77e35606ee5658c5c21315ef43cc2a1a49",
     needs = ["glibc", "zlib", "zstd"],
@@ -8090,7 +8089,7 @@ artix("miniupnpc", "2.3.3-3", "a19bc8a15af6fa3c2611b045a7fdf9c837ef73d2f191deb38
 artix("minizip-ng", "4.2.2-2", "bf241797bcd5afbb81b0ef453e9a6c0578a8a66dcf4ec012c046feb9df144bec",
     needs = ["bzip2", "glibc", "openssl", "xz", "zlib-ng", "zstd"],
     description = "Fork of the popular zip manipulation library found in the zlib distribution")
-artix("minuet", "26.08.3-1", "80de316845381da9ba8682e7267804577c806e0ebc7ef202e34aceb8e66f8f29",
+artix("minuet", "26.12.0-1", "73a527662d16bd879199205ca9f6e5cc5ed33e80c2fb3a77f2998a9502bb7238",
     needs = ["aubio", "fluidsynth", "glibc", "kcoreaddons", "kcrash", "ki18n", "kirigami", "kirigami-addons", "libgcc", "libstdc++", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "qt6-multimedia", "qt6-svg"],
     description = "A KDE Software for Music Education")
 artix("mitmproxy", "12.3.1-3", "988ec4d927720efc96e77efc1869b87b193f78629c722cd79c86dec8decbff1d", arch = "any",
@@ -8169,7 +8168,7 @@ artix("mono", "6.12.0.206-1", "5a3455dfe677aff8687eddb9a5b711d51bd3586c274bf5118
 artix("moreutils", "0.70-1", "49ac2d455447612168a1ab8307d7f2252c14240072c06b89c8f862c1fcbecddc",
     needs = ["perl", "perl-ipc-run", "perl-timedate", "perl-time-duration"],
     description = "A growing collection of the unix tools that nobody thought to write thirty years ago")
-artix("mosh", "1.4.0-37", "65c64eadfca9e338d1d6b9872805e8d8c609d9f77100bac3980f615f30ccd491",
+artix("mosh", "1.4.0-38", "522773c329c768c1a17c8ba45c45fbc86296ebe46a784cc0f953fcca407bf542",
     needs = ["libutempter", "openssh", "openssl", "perl-io-tty", "protobuf", "python-absl"],
     description = "Mobile shell, surviving disconnects with local echo and line editing")
 artix("mosquitto", "2.1.2-3", "9eebb48d6735187acd41ffc35a718df802841057629c6122f2ed69c3b3900f32",
@@ -8231,10 +8230,10 @@ artix("mujs", "1.3.11-1", "1cdd521a2eeafcea8bbe8b7a97ebcd56bc6fc001439ba802e5975
 artix("multipath-tools", "0.15.1-1", "f2617b1310be1f0d014a2824c3018c20468e9b1157137d8de82f246ebdb01fea",
     needs = ["glibc", "device-mapper", "json-c", "libaio", "libgcc", "liburcu", "libudev", "util-linux-libs"],
     description = "Multipath tools for Linux (including kpartx)")
-artix("mumble", "1.5.939-3", "79fc0b9f438cc5edefcbe39801ec32434fe3293a8aab5bccf49ba24f43086794",
+artix("mumble", "1.5.939-4", "e3e64ee7ff74302be4f1e85a479af289113b0ce6a35de2e06d6adad4a195df37",
     needs = ["abseil-cpp", "libgcc", "libstdc++", "glibc", "qt5-base", "alsa-lib", "avahi", "hicolor-icon-theme", "jack2", "protobuf", "libpulse", "libsndfile", "libspeechd", "libx11", "libxi", "openssl", "opus", "poco", "qt5-svg", "rnnoise", "speexdsp", "xdg-utils"],
     description = "An Open Source, low-latency, high quality voice chat software (client)")
-artix("mumble-server", "1.5.939-3", "cb310bbfd4c4e3af115112869266b8ec3958b225d2c38a774a12ab58f59c19dc",
+artix("mumble-server", "1.5.939-4", "b878380e5b1c9af6590a8418f376b3ac29d8715ea4a844b7dc05dd480ba570f9",
     needs = ["abseil-cpp", "libgcc", "libstdc++", "glibc", "qt5-base", "avahi", "bash", "libcap", "openssl", "protobuf", "zeroc-ice"],
     description = "An Open Source, low-latency, high quality voice chat software (server)")
 artix("muparser", "2.3.5-2", "580b4663ee38408b48175a5c98e409d23c1028031f9989e56b45bba718643dbe",
@@ -8341,8 +8340,8 @@ artix("ndisc6", "1.0.9-1.1", "cf3190790e87ccbcbf1d75bacd9f249cb1e14e9dd136218092
 artix("neatvnc", "1.0.3-1", "5c28f3044d6a757b281d72a25d911e688c30abf091b09a542f813f93eea7b9f9",
     needs = ["glibc", "gmp", "gnutls", "aml", "ffmpeg", "libdrm", "pixman", "libjpeg-turbo", "mesa", "nettle", "zlib"],
     description = "Fast and neat VNC server library")
-artix("neochat", "26.08.3-1", "1ca01197208f396d2774a37d44818fc1e30b286e753d6df2069422425a1680a7",
-    needs = ["cmark", "glibc", "icu", "kcolorscheme", "kconfig", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kio", "kirigami", "kirigami-addons", "kitemmodels", "knotifications", "kquickcharts", "kquickimageeditor", "kservice", "kunifiedpush", "kwindowsystem", "libquotient", "libstdc++", "prison", "purpose", "qcoro", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "qt6-location", "qt6-multimedia", "qt6-positioning", "qt6-speech", "qt6-webview", "qtkeychain-qt6", "sonnet", "syntax-highlighting"],
+artix("neochat", "26.12.0-1", "b90c3e9cf4642f7d77d8ff6025f0716855f011dc664f82de51f2daa32d277794",
+    needs = ["cmark", "glibc", "icu", "kcolorscheme", "kconfig", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kio", "kirigami", "kirigami-addons", "kirigami-app-components", "kitemmodels", "knotifications", "kquickcharts", "kquickimageeditor", "kservice", "kunifiedpush", "kwindowsystem", "libquotient", "libstdc++", "prison", "purpose", "qcoro", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "qt6-location", "qt6-multimedia", "qt6-positioning", "qt6-speech", "qt6-webview", "qtkeychain-qt6", "sonnet", "syntax-highlighting"],
     description = "A client for matrix, the decentralized communication protocol")
 artix("neomutt", "1:20260616-1", "0924781daff8e6809e3be45b83ed256bf1db262a7a84d02593cb661429485696",
     needs = ["gdbm", "glibc", "gnutls", "gpgme", "krb5", "kyotocabinet", "libidn2", "libsasl", "lmdb", "lua", "lz4", "ncurses", "notmuch-runtime", "sqlite", "zlib", "zstd"],
@@ -8498,10 +8497,10 @@ artix("nnn", "5.3-1", "d7fc9a8f6a53a0fc2948bae805cde61113546bf39b96c4cb527c3c1db
 artix("node-gyp", "13.2.0-1.1", "f99e669a4208f193d7841a38fccc9f6bc33894d4346d1db5d5d3927e2d4419b4", arch = "any",
     needs = ["nodejs", "nodejs-nopt", "semver"],
     description = "Node.js native addon build tool")
-artix("nodejs", "26.15.0-1", "372cbf2b2dac52e07784812178af8ef01bdd2c3dfd019022deebe53ddb2ceb9f",
+artix("nodejs", "26.15.1-1", "fa1229c65e057862ad376eedac89ddc6a65393fbffc470eeab932aaff4ef9aa9",
     needs = ["abseil-cpp", "ada", "brotli", "c-ares", "icu", "libffi", "libnghttp2", "libnghttp3", "libngtcp2", "libuv", "openssl", "simdjson", "zlib", "zstd"],
     description = "Evented I/O for V8 javascript (\"Current\" release)")
-artix("nodejs-lts-jod", "22.23.5-1", "a16bad3cf11a3455163f88c7f8247702c46fab9089d981199a2bca7e358abc90",
+artix("nodejs-lts-jod", "22.24.0-1", "bf9e0d7894c753ccc62bfafb59116f38c8cf6a8668e1dc808079c98bab2a684b",
     needs = ["openssl-3", "zlib", "icu", "libuv", "c-ares", "brotli", "libnghttp2", "zstd"],
     description = "Evented I/O for V8 javascript (LTS release: Jod)")
 artix("nodejs-lts-krypton", "24.22.3-3", "7518e1c2b9afb6733386cff87bc4797b6f6ea94274675f8f1d508852918caa17",
@@ -8609,7 +8608,7 @@ artix("nuspell", "5.1.9-1", "b4e0f3659ccc6c44f5ca4054c435e86820f7283eac5ccf9016d
 artix("nvchecker", "2.22-1", "e61868c904b8809d0b5f4b0170a36973bd7e4f3140f7be4649f734ada8a6d2d6", arch = "any",
     needs = ["python", "python-structlog", "python-platformdirs", "python-tornado", "python-pycurl"],
     description = "New version checker for software releases")
-artix("nvidia-open", "620.85.02-3", "c568eb1dd79f185666060f16337b37bcfaf50dc48814fb64c03b27117cf9e6e4",
+artix("nvidia-open", "620.85.02-4", "5f5718c56e42100661044e5dc9ed031ec51fedecc1d5a8b52229f39524128180",
     needs = ["linux", "nvidia-utils", "libglvnd"],
     description = "NVIDIA open kernel modules")
 artix("nvidia-open-dkms", "620.85.02-1", "83593bfbb827e7779b7fc5eed4093bf709ac3148d419a9897d2fe60030cdd9cd",
@@ -8694,14 +8693,14 @@ artix("ocl-icd", "2.3.5-1", "3231100550ba27c8c4630224a8adfacd6afd02478afeb44a752
 artix("odt2txt", "0.5-6", "436edbed55663d9f2f99dab562e0241d466bb9ec67d12311dd1ea59df4d50fa9",
     needs = ["zlib", "libzip"],
     description = "extracts the text out of OpenDocument Texts")
-artix("offload", "23.1.7-1", "b47042e71e01761c2bafb1f92120c7702e9cd726df7be062d460a9ec02760343",
+artix("offload", "23.1.7-3", "d4bcdfaeaa84e96ab7bd6a65eb1e647c8a8968b57cb5b38803c1a98d92a6ab8d",
     needs = ["llvm-libs", "libelf", "libffi", "glibc", "libstdc++", "libgcc", "openmp"],
     description = "LLVM OpenMP Target Offloading Runtime Library")
 artix("okteta", "1:0.26.28-1", "7e66ee5223a045c816e4583066c9914573cd840143bf16c45bdec3d33e934386",
     needs = ["bash", "glibc", "hicolor-icon-theme", "kcmutils5", "kcodecs5", "kcompletion5", "kconfig5", "kconfigwidgets5", "kcoreaddons5", "kcrash5", "kdbusaddons5", "ki18n5", "kiconthemes5", "kio5", "kjobwidgets5", "knewstuff5", "kparts5", "kservice5", "libstdc++", "kwidgetsaddons5", "kxmlgui5", "qca-qt5", "qt5-base", "qt5-declarative", "qt5-script"],
     description = "KDE hex editor for viewing and editing the raw data of files")
-artix("okular", "26.08.3-1", "868e1c8104b281663dadacc69820f46fac1c372e905d799d9fbea334d9c82995",
-    needs = ["discount", "djvulibre", "freetype2", "glibc", "karchive", "kbookmarks", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kiconthemes", "kio", "kparts", "ktextwidgets", "kwallet", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libkexiv2", "libspectre", "libstdc++", "libtiff", "phonon-qt6", "poppler-qt6", "purpose", "qt6-base", "qt6-declarative", "qt6-speech", "qt6-svg", "threadweaver", "zlib"],
+artix("okular", "26.12.0-1", "98f85e6c753d61c0a44b2edabbc1b64177144c1cf1d5a39687e10a83f5f87c46",
+    needs = ["discount", "djvulibre", "freetype2", "glibc", "karchive", "kbookmarks", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kiconthemes", "kio", "kparts", "ktextwidgets", "kwallet", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libkexiv2", "libspectre", "libstdc++", "libtiff", "poppler-qt6", "purpose", "qt6-base", "qt6-declarative", "qt6-multimedia", "qt6-speech", "qt6-svg", "threadweaver", "zlib"],
     description = "Document Viewer")
 artix("okularpart5", "23.08.5-4", "244e25f7ef60bcfad95ae3161a13f68b603b92d38016cf9c14c7974433afc467",
     needs = ["discount", "djvulibre", "freetype2", "glibc", "karchive5", "kbookmarks5", "kcodecs5", "kcompletion5", "kconfig5", "kconfigwidgets5", "kcoreaddons5", "ki18n5", "kio5", "kitemviews5", "kjobwidgets5", "kparts5", "kpty5", "ktextwidgets5", "kwallet5", "kwidgetsaddons5", "kxmlgui5", "libjpeg-turbo", "libspectre", "libstdc++", "libtiff", "poppler-qt5", "qt5-base", "qt5-declarative", "qt5-speech", "qt5-svg", "threadweaver5", "zlib"],
@@ -8717,7 +8716,7 @@ artix("onetbb", "2023.2.0-1", "83de594e48f14765ed906187022a94259851b27b414351d80
     description = "oneAPI Threading Building Blocks - a high level abstract threading library")
 artix("oniguruma", "6.9.10-3", "ce3a3c7e9009a895fe7b3b3e050c49ad92b7d788cd8396a309a7c78745b4452c",
     description = "A regular expressions library")
-artix("onnx", "1:1.23.2-2", "de28dfb100d86a960656f5b059e5aef4b996926d27e37aff49377e443e95167f",
+artix("onnx", "1:1.23.2-3", "30ddd810357d97e2ff451639ae6645f665579fb4b9b1c1a4a68dbcb6736d515c",
     needs = ["libgcc", "libstdc++", "glibc", "abseil-cpp", "protobuf"],
     description = "Open standard for machine learning interoperability")
 artix("opam", "2.6.1-1", "999e64a6bfd6afd85cb0dbe142dff2e317c037293acb31f4925a4a3678703717",
@@ -8781,13 +8780,13 @@ artix("openconnect", "1:9.21-2", "b6a243c885d367419256b3da8863a922648a4d2129ace8
 artix("opencore-amr", "0.1.6-2", "7fe2108b959a92d22ed8fd33be5b14385238e063b8df59d11ef4d170a7a240f6",
     needs = ["glibc"],
     description = "Open source implementation of the Adaptive Multi Rate (AMR) speech codec")
-artix("opencv", "5.1.0-5", "ce8e5b12d0abb1ed067547a045cd378b50c3b31c9ec72408a69f7dc70a2f013d",
+artix("opencv", "5.1.0-6", "ce6953cbb52b7e2aa65dba0865e299f6e038a83850fabe7c2a0df400fba7cdda",
     needs = ["cblas", "ffmpeg", "freetype2", "glib2", "glibc", "gst-plugins-base", "gst-plugins-base-libs", "gstreamer", "harfbuzz", "lapack", "libdc1394", "libgcc", "libglvnd", "libjpeg-turbo", "libjxl", "libpng", "libstdc++", "libtiff", "libwebp", "openexr", "openjpeg2", "protobuf", "onetbb", "zlib"],
     description = "Open Source Computer Vision Library")
-artix("opencv-cuda", "5.1.0-5", "024ccf755dd43728b6a260bdf9306dd8d3d0e5157fe85c48edd09d0f7599529d",
+artix("opencv-cuda", "5.1.0-6", "9acaa0726840b88148e8c6a37fc5dfb6fc825e73fb337d067d54bf5da8525244",
     needs = ["cblas", "ffmpeg", "freetype2", "glib2", "glibc", "gst-plugins-base", "gst-plugins-base-libs", "gstreamer", "harfbuzz", "lapack", "libdc1394", "libgcc", "libglvnd", "libjpeg-turbo", "libjxl", "libpng", "libstdc++", "libtiff", "libwebp", "openexr", "openjpeg2", "protobuf", "onetbb", "zlib", "cudnn"],
     description = "Open Source Computer Vision Library (with CUDA support)")
-artix("opencv-samples", "5.1.0-5", "e9bfad6692ae3c8285d3a99f2b8885e404bb1e6cd47d41531f52dd3adbe6139e",
+artix("opencv-samples", "5.1.0-6", "97fd509122929d949e35621d07ee4c4441a536897586b71105a73136088f8ad0",
     needs = ["opencv"],
     description = "Open Source Computer Vision Library (samples)")
 artix("opendbx", "1.4.6-13", "0f06f159f8cba9a7c8ba3d17e90c34c72366a286cbbd8a4c90d6d5e601071fdd",
@@ -8814,7 +8813,7 @@ artix("openimagedenoise", "2.5.1-2", "320307c236f43df221cba626f1ffc18e41f7878c3c
 artix("openimageio", "3.2.1.3-1", "29c5dbafd94e52fc3ea1eb40c5e54cb2e8f0bfaa6795b2f377039b8bcb8f2b3d",
     needs = ["openexr", "openjph", "giflib", "openjpeg2", "libtiff", "libjpeg-turbo", "opencolorio", "libpng", "libraw", "libwebp", "pugixml", "libjxl", "libheif", "freetype2", "libstdc++", "glibc", "zlib", "libgcc"],
     description = "A library for reading and writing images, including classes, utilities, and applications")
-artix("openipmi", "2.0.38-1", "1b7cf9ce88f892896251632b3255b7312a0a075bc34275c1017fccfe34548724",
+artix("openipmi", "2.0.39-1", "6f9cd4643d110c4c7d903c2ec8dce8c0b8b9d822e2680053e8438579f33637f4",
     needs = ["popt", "ncurses", "net-snmp", "glib2", "gdbm", "libedit"],
     description = "Full-function IPMI (Intelligent Platform Management Interface) system")
 artix("openjade", "1.3.2-10", "a82e83517a1fdc140022ef58be7d58377b6e96eddf6226e2dec258fdaf8e109f",
@@ -8865,7 +8864,7 @@ artix("openjph-doc", "0.33.0-1", "509a0d47b0faed7b26afe215d7c4965d89be514974f85d
 artix("openlibm", "0.8.8-1", "7daf59d6892686d39293a6e9b16f972cce7806da9cabf40f058a169806b27b23",
     needs = ["glibc"],
     description = "Standalone implementation of C mathematical functions")
-artix("openmp", "23.1.7-1", "dc50316bff7f46e42694e91a77566374e35e7a70fdcdb231a8ffa039847a2bc5",
+artix("openmp", "23.1.7-3", "a5c094a941f5767dd5199dc16041bf4f02e9cc581ef969af21c4ad8d3a6ab12f",
     needs = ["llvm-libs", "libelf", "libffi", "glibc", "libstdc++", "libgcc"],
     description = "LLVM OpenMP Runtime Library")
 artix("openmpi", "5.0.11-2", "0ab12143a1ef4aa15a2f2e0e2e3763ea2f1b62a0b6c4ce332ef76a584875dbc5",
@@ -9051,7 +9050,7 @@ artix("pacutils", "0.15.0-2", "c9daca0f2f1f736ba09ba4da166c9c9532a4d34492d768d6a
 artix("pahole", "1:1.32-1.1", "e1273f34b47e449442008effee94f170756ec4d3d85a418e94f0c2c577849e1d",
     needs = ["bash", "glibc", "libelf", "zlib"],
     description = "Type info tools")
-artix("palapeli", "26.08.3-1", "e1876084b0fec7accb0a5b1d94c3e378ee9e1217adeac52e79c2d6342a99778b",
+artix("palapeli", "26.12.0-1", "3c9364fa7d5b1bf6f81eacd5864410d217dac4184afa2b7ca582af5f4b4a12eb",
     needs = ["glibc", "karchive", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kio", "kitemviews", "knotifications", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qhull", "qt6-base", "qt6-svg"],
     description = "A single-player jigsaw puzzle game")
 artix("pam_rundir", "1.2.0-1", "8f665b987fd4be2e9ed1e18debe5a7999a9f462723e3dc079798ddd1b2540ec7",
@@ -9101,13 +9100,13 @@ artix("parallel-docs", "20261122-1", "3428f882798dd6c21657dba3474d96b0eb1fc4b73c
 artix("paraview-catalyst", "2.1.0-2", "928957688268f257ff6b47bf6d92938379420f55d8fdba7824aa5ef501119a92",
     needs = ["conduit-llnl", "glibc", "libgcc", "libgfortran", "libstdc++", "openmpi", "python"],
     description = "API specification developed for simulations (and other scientific data producers) to analyze and visualize data in situ")
-artix("parley", "26.08.3-1", "320e31a04a3bc44cb851254d9351965dfeb91f271cc8154d9f5fda09853fd316",
+artix("parley", "26.12.0-1", "943b08b384a06c3d8b2443379b70075a7738516e79fb3721b2368ef73fbfacbf",
     needs = ["glibc", "kcolorscheme", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kio", "knewstuff", "knotifications", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libkeduvocdocument", "libstdc++", "qt6-base", "qt6-multimedia", "qt6-svg", "qt6-webengine", "sonnet"],
     description = "Vocabulary Trainer")
 artix("parted", "3.8-1", "bd59afc8bf1f2a9c9f456546ce24179c8334b9b6ab0024c51d38ecf4705575f7",
     needs = ["glibc", "device-mapper", "util-linux-libs", "readline", "ncurses"],
     description = "A program for creating, destroying, resizing, checking and copying partitions")
-artix("partitionmanager", "26.08.3-1", "264a8af30026ad5726035eccc1232999a2def1c1d9be2bdcbe598047f51c136f",
+artix("partitionmanager", "26.12.0-1", "c2e9debb4fb6caeb5eb5beaa24497bf30f6afe8ec659b81ebdf2f15a4fddc487",
     needs = ["glibc", "kcolorscheme", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kio", "kpmcore", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libstdc++", "polkit-qt6", "qt6-base"],
     description = "A KDE utility that allows you to manage disks, partitions, and file systems")
 artix("pass", "1.7.4-7", "e1c703ee9208e5bc938170e724269317b9059797083287ebdc23f6e816a45e6c", arch = "any",
@@ -9186,13 +9185,13 @@ artix("pegtl3", "3.2.9-1", "a4b7649c8ff7c382042b9979be03684662af22e409c71563033c
 artix("pelican", "4.12.0-1", "dfdc7f90bd7da9df169e78003c8354430827a1c2fbeafdef4f437cb01f1540f9", arch = "any",
     needs = ["python", "python-blinker", "python-dateutil", "python-docutils", "python-feedgenerator", "python-jinja", "python-ordered-set", "python-pygments", "python-rich", "python-unidecode", "python-watchfiles"],
     description = "A tool to generate a static blog, with restructured text (or markdown) input files.")
-artix("percona-server", "9.7.4_4-1", "8657f831819038618c59b0e4efac610d176e90b22f33622fd40f3674f126fb23",
+artix("percona-server", "9.7.4_4-3", "2f8565e9fb9e4fcd16d0a759dce9262233eddd2ec67a055fd967f6259d01e009",
     needs = ["glibc", "libgcc", "libstdc++", "libaio", "pam", "jemalloc", "numactl", "lz4", "zstd", "openssl", "libtirpc", "curl", "libevent", "icu", "protobuf", "zlib", "libldap"],
     description = "Drop-in replacement for MySQL that provides improved performance, diagnostics, instrumentation and MyRocks storage engine")
-artix("percona-server-clients", "9.7.4_4-1", "95397e29308b3115c606d33e1c90ad32201d37b84639c75f07a81f23d551b08c",
+artix("percona-server-clients", "9.7.4_4-3", "71523e54f1e55efea5321642da43ebe018a4b372f3dbda5dc3805c0f61ed80bb",
     needs = ["glibc", "libgcc", "libstdc++", "zlib", "zstd", "openssl", "jemalloc", "libfido2", "libedit"],
     description = "Percona Server client tools")
-artix("perf", "7.3.8-1", "88a9ea2f5c635334697d0ce81cf4c6b60d39058c6cf1f843772b9c6cb10ddae3",
+artix("perf", "7.3.9-1", "3211258b4cef673d4caf805c5bdb143dd372a2d68b07dbae45e583dbbeeaa92b",
     needs = ["glibc", "perl", "python", "slang", "elfutils", "libunwind", "binutils", "numactl", "audit", "coreutils", "glib2", "xz", "zlib", "libelf", "bash", "zstd", "libcap", "libtraceevent", "openssl", "llvm-libs", "libpfm"],
     description = "Linux kernel performance auditing tool")
 artix("perl-acme-alien-dontpanic", "2.7200-9", "ab6116d40356ad4d11d3623a13aafe5bf3b757812eea511d2bb99920570022b4", arch = "any",
@@ -9228,7 +9227,7 @@ artix("perl-archive-cpio", "0.10-12", "9998baede36e289e163583bc59fc704b765f16ca8
 artix("perl-archive-extract", "0.90-1", "ff01d15ef290d2b935a5889017a2c7a16311285fafc270be5e6342b9e52771f0", arch = "any",
     needs = ["perl"],
     description = "Generic archive extracting mechanism")
-artix("perl-archive-zip", "1.68-12", "4eb580450ac647df4a44b37d1f5a1b3bfe66786ee0bd56564db0ab11f29b77d5", arch = "any",
+artix("perl-archive-zip", "1.69-1", "7195d9dbb07dc8076b3f9547905589a544dc0a631787708d85df7d95efcc1d5e", arch = "any",
     needs = ["perl"],
     description = "Provide a perl interface to ZIP archive files")
 artix("perl-authen-sasl", "2.2100-1", "b017f8c0157ae6320ab709191825553d222513280a286475cb6b617cbd6cadd4", arch = "any",
@@ -9287,7 +9286,7 @@ artix("perl-class-tiny", "1.008-8", "d30dfd311b902a82b94fbd6f93ab7b6daa8c027a4b1
 artix("perl-class-xsaccessor", "1.19-2", "02e1d4e8e2bdb2b07bb354f05b8571378f3227d1a8405c41a2193657a77ee796",
     needs = ["glibc", "perl"],
     description = "Fast access generation module for Perl")
-artix("perl-clone", "0.52-1", "9657b669d006857e5ce59ff996121b8c415418ef5da53bf551bad778461c6049",
+artix("perl-clone", "0.53-1", "df911c497d5ad8674d0c67895d42468afd805dbc88984e3670ff80e58ad72f17",
     needs = ["perl"],
     description = "Recursive copy of nested objects.")
 artix("perl-clone-choose", "0.010-4", "eecca56a6ed76122bcc82a7048964d1a05a3f738ddbaef58ddf7947db92acb69", arch = "any",
@@ -9620,7 +9619,7 @@ artix("perl-json-xs", "4.06-1", "cf80afb47841bd23a8f1086be7e4340a5766dc1a802ac43
 artix("perl-libguestfs", "1.60.1-2", "32c899ca7250c0593c43e8a134db57ce5425403543429215280d3ba89d55802f",
     needs = ["glibc", "libguestfs", "perl"],
     description = "Access and modify virtual machine disk images - Perl support")
-artix("perl-libintl-perl", "1.37-2", "f5383fb41c346d79be090bee2fa95480da761dbbce14a7906a6e7d1c8788897d",
+artix("perl-libintl-perl", "1.38-1", "6562a919df04a6bc41e97cc5ac35d1d054f3367c78bd3941fedb168948a08015",
     needs = ["coreutils", "gettext", "perl"],
     description = "Perl Module: Localization support")
 artix("perl-libwww", "6.83-1", "282ae6a95ba6ad4424d7d3e2a57e17eebc260695d88843435276b4b6a5aa3652", arch = "any",
@@ -9971,7 +9970,7 @@ artix("perl-super", "1.20190531-10", "d64959408c9a37c5494ccada7f4fed15332bac0e3e
 artix("perl-task-weaken", "1.06-10", "b04186526bbb398a38e4fc91f30ee0582bbbb47802bb416bd98caf6bfcf6f445", arch = "any",
     needs = ["perl"],
     description = "Ensure that a platform has weaken support")
-artix("perl-template-toolkit", "3.106-2", "5a92a3ea15b1eb1fb1640576908e6360d39a32e29f9ef7fe452119044b9e331e",
+artix("perl-template-toolkit", "3.107-1", "809c56c377cdba35fdf11d9ff140fe7eccb3fc8ea8f13816483f3b94e124acc6",
     needs = ["perl-appconfig", "perl"],
     description = "Perl template processing system")
 artix("perl-term-readkey", "2.38-12", "0b3c7fb42e3b5fef5eff148ccde01fae1df78ed7ba6b4b527f769b4075608610",
@@ -10181,28 +10180,28 @@ artix("phonon-qt6", "4.12.0-6", "0b26e2e4cca2497ae954ca4f4efdeb087d6d8576be88938
 artix("phonon-qt6-vlc", "0.12.0-6", "b5ad7b4f041f8d26079193824a37609c40c9409b891dd0daf61509da5199e242",
     needs = ["libstdc++", "glibc", "libvlc", "phonon-qt6", "qt6-base", "vlc-plugins-base"],
     description = "Phonon VLC backend")
-artix("php", "8.5.13-1", "770b0254b881ed3dd868df40b4d0a88bffb20e31edb29f524d4954f268d85db9",
+artix("php", "8.5.14-1", "d1b1f8b78cce43f11584dc19fabd9ca5f5682d18185a5e469130b22deefab5c8",
     needs = ["libxml2", "curl", "libzip", "pcre2", "argon2", "oniguruma"],
     description = "A general-purpose scripting language that is especially suited to web development")
-artix("php-apache", "8.5.13-1", "cf1e1817b07ef621f8c2fe133eadf0229195055753c941b6d2a1513be4694779",
+artix("php-apache", "8.5.14-1", "beb96ecf768da89bd6f35b554a82b420a5f6a6db0b0ce4f0ce7ef63d7c1ed2b7",
     needs = ["php", "apache"],
     description = "Apache SAPI for PHP")
 artix("php-apcu", "5.1.28-1", "65529bd8954afeba449514d1824e7cab97716d1365417b36376ea6678e26895c",
     needs = ["php"],
     description = "A userland caching module for PHP")
-artix("php-cgi", "8.5.13-1", "ea19fdb1f3ffbc1c060cd9c0abafb990130941544f5cd00b58ac7ee0b92e52d3",
+artix("php-cgi", "8.5.14-1", "209d6ad074fa8e2b09cf2fe4bf47beb99a6c35fd4ba2d22f09099355990acc22",
     needs = ["php"],
     description = "CGI and FCGI SAPI for PHP")
-artix("php-dblib", "8.5.13-1", "ff877c06939310b3b166de58ef0956d72441470817945e5913c44320edd49d8d",
+artix("php-dblib", "8.5.14-1", "bd601b65f8b86b3cd4b32c94a456084fbf7273450d55a23be3f4f770703da629",
     needs = ["php", "freetds"],
     description = "dblib module for PHP")
-artix("php-embed", "8.5.13-1", "00712f608875c63ef97e10ac350873efa737c4d322849fd2309dd908b44860d4",
+artix("php-embed", "8.5.14-1", "e3519e12bf38bd9bda9a84a210f19dc90fd0a07251d8093ca72cdd648cf7ffda",
     needs = ["php"],
     description = "Embedded PHP SAPI library")
-artix("php-enchant", "8.5.13-1", "3e30e3ac1bbe532755a36cc22274e6cf8c499f660c13a899b21ca9a1d349a3c5",
+artix("php-enchant", "8.5.14-1", "f8f4dcab453c5abadd5595f7ec9a66d1c6b9b9201458cf98062b0982d8eaae1e",
     needs = ["php", "enchant"],
     description = "enchant module for PHP")
-artix("php-fpm", "8.5.13-1", "21d8bc830c78e9539cebb545996a9a06154aaa8db203abbf0d3228001bbfb671",
+artix("php-fpm", "8.5.14-1", "aae7c984dd8f58e92ff5aaa2fc6eed30a80b5b5c39fc596db80e2ef7851200ee",
     needs = ["php"],
     description = "FastCGI Process Manager for PHP")
 artix("php-fpm-dinit", "20211025-4", "7b7420b548067a6f5a7746f579d959e4f43e77d2001a58eb5c67a6e99c4c85d5", arch = "any",
@@ -10217,10 +10216,10 @@ artix("php-fpm-runit", "20190628-4", "58bb4936cdb0e2a02e5336f7cbd8f658c1008b5f8e
 artix("php-fpm-s6", "20261202-1", "adb0a3268bb39b4fce73a1c24df0f1a3b62fa7fae87d22a198106a491599d4c7", arch = "any",
     needs = ["php-fpm", "s6-base"],
     description = "s6-rc service scripts for php-fpm")
-artix("php-gd", "8.5.13-1", "77aaa30bc8f89ae177efc2a43eab06cbfb2b6316f21124c16b93e38a0ebd6609",
+artix("php-gd", "8.5.14-1", "0480231ceba7cbdc43bc123803fa7e0ba688f1efb2fa449207366614bc9bbd64",
     needs = ["php", "gd"],
     description = "gd module for PHP")
-artix("php-grpc", "1.85.4-2", "92f1454428fd2b65682ed339f7af2405a3518174e94c15e3980a0c36f1da3f99",
+artix("php-grpc", "1.85.4-3", "cb07f7f7ebea581f038844a032e92b7eddd4714154230055723a34166a14a74f",
     needs = ["glibc", "libstdc++", "grpc", "php"],
     description = "gRPC module for PHP")
 artix("php-igbinary", "3.2.17RC1-1", "7dc894276e464bb498e6145cfb6c3d3d625af333f6574e2194871ab7f15f8fe0",
@@ -10229,34 +10228,34 @@ artix("php-igbinary", "3.2.17RC1-1", "7dc894276e464bb498e6145cfb6c3d3d625af333f6
 artix("php-imagick", "3.8.1-3", "3f49e65defca1448796002ca76c6f13fda71c07be82f4e97459a771ec418e406",
     needs = ["libgomp", "glibc", "imagemagick", "gnu-free-fonts", "php"],
     description = "PHP extension to create and modify images using the ImageMagick library")
-artix("php-legacy", "8.3.37-1", "b7b890235a66171d3bb5d72ea61f0bbc588b5cfdb6b5c77784d2eb1abd0f6f0a",
+artix("php-legacy", "8.3.38-1", "2e672c177392cbc84922e389859b5ea51f552ccc412cf5a9e796d8018c0820cc",
     needs = ["libxml2", "curl", "libzip", "pcre2", "argon2", "oniguruma"],
     description = "A general-purpose scripting language that is especially suited to web development")
-artix("php-legacy-apache", "8.3.37-1", "053e805e9660e684e35139cb14d91133d195c25cf98690cc40dba4a77a72215c",
+artix("php-legacy-apache", "8.3.38-1", "0f09f03d63c0fe73d66d0fd73913616325d6a901de895033ddc79318311b50f2",
     needs = ["php-legacy", "apache"],
     description = "Apache SAPI for PHP")
 artix("php-legacy-apcu", "5.1.28-1", "536ead655b8d9d56b0bd838ce994cee9975ba861cfa8ac4eaf3b320ffb403948",
     needs = ["php-legacy"],
     description = "A userland caching module for PHP")
-artix("php-legacy-cgi", "8.3.37-1", "0d1800c8a850ce05fcc6a5deca6a3945752773586e100484f7ef5e358563159a",
+artix("php-legacy-cgi", "8.3.38-1", "491a23eb6284229384d80804c004568bae4722c029c891bef24fe0344f7bad8c",
     needs = ["php-legacy"],
     description = "CGI and FCGI SAPI for PHP")
-artix("php-legacy-dblib", "8.3.37-1", "68d55bde87ae0d01000137a29809a97b629100490179a4850a84f370c25a674a",
+artix("php-legacy-dblib", "8.3.38-1", "50acc895f310ab1efc7b4ae2e402bc2e18210a76e4a97bfa31d944c49474adfa",
     needs = ["php-legacy", "freetds"],
     description = "dblib module for PHP")
-artix("php-legacy-embed", "8.3.37-1", "e766d4d440cfae65c391fc4939b08a1834ef9a60af33c1b024cffe8836ed65bb",
+artix("php-legacy-embed", "8.3.38-1", "afef3e07872efc19af03f282a5dbb692a0f1d61dae69738e07dced17a4073552",
     needs = ["php-legacy"],
     description = "Embedded PHP SAPI library")
-artix("php-legacy-enchant", "8.3.37-1", "3d7958f71f5efbaf4a37f8d2d197a88510e2234339c669e4951e1aba8663c762",
+artix("php-legacy-enchant", "8.3.38-1", "2da1f8b4ca0a3b0bf55459ed8685ae30755183f381b4e5937b69f8de4406c329",
     needs = ["php-legacy", "enchant"],
     description = "enchant module for PHP")
-artix("php-legacy-fpm", "8.3.37-1", "9f21309ba3ad8f321935d64d1599f5de2169f90a380fd31b559c9116070d9dfc",
+artix("php-legacy-fpm", "8.3.38-1", "2a6a6baa2016a0209c6dc79ca7d7378c9e074a30c1ff52f9af5bbdac48140ad1",
     needs = ["php-legacy"],
     description = "FastCGI Process Manager for PHP")
-artix("php-legacy-gd", "8.3.37-1", "f813ac2a1e6283f4743f3f65eac43a7400a722cac5046d188917551de08db975",
+artix("php-legacy-gd", "8.3.38-1", "53c8c8d22c4ef0df3e0ce7068444e0f18bc98348f99791c29e3ff99587d78edb",
     needs = ["php-legacy", "gd"],
     description = "gd module for PHP")
-artix("php-legacy-grpc", "1.85.4-2", "1849e5e9460b2757e1a99d0dc05016838d329b11e31c5b68b4223548ddca203a",
+artix("php-legacy-grpc", "1.85.4-3", "0b91705ae37bf97e04b8893e281c5db3cc2be41838f808b186c79ca94c61c038",
     needs = ["glibc", "libstdc++", "grpc", "php-legacy"],
     description = "gRPC module for PHP Legacy")
 artix("php-legacy-igbinary", "3.2.17RC1-1", "62b2e8aa1f09658c2cb83fffd0c7b50b23ab5583716824da9a79f3013854db1b",
@@ -10268,37 +10267,37 @@ artix("php-legacy-imagick", "3.8.1-3", "c3988c0955e6fb006cf52fc72d1cdea90479ebfd
 artix("php-legacy-memcached", "3.4.0-1", "db3fb88e9ac67e84b3af03a80ef97787ed9ca324bf9846ebfc7093692263fee5",
     needs = ["libmemcached-awesome", "zstd", "php-legacy", "php-legacy-igbinary"],
     description = "PHP Legacy extension for interfacing with memcached via libmemcached library")
-artix("php-legacy-mongodb", "2.5.10-1", "ba53cd3e1e77a17dc37beeac3b31a8668e51938711a459b5e03d36c5ad9f9d69",
+artix("php-legacy-mongodb", "2.5.11-1", "21369a76185148b18f68501d7205765ae74878460b2243cdc7664d91f02642cb",
     needs = ["php-legacy"],
     description = "MongoDB driver for PHP Legacy")
-artix("php-legacy-odbc", "8.3.37-1", "bd21149fd5a97ff384b8b608a59bcc1051d2cfffa625f4442d51df191364c218",
+artix("php-legacy-odbc", "8.3.38-1", "e3d9efbb8c54be667c35139c66736bbad59e8c8d69de9b1fe1c8d1e907580907",
     needs = ["php-legacy", "unixodbc"],
     description = "ODBC modules for PHP")
-artix("php-legacy-pgsql", "8.3.37-1", "9ce3d09ef1ba7e7bf41634ec95ca017ad5c943616082804349750e124ac822b6",
+artix("php-legacy-pgsql", "8.3.38-1", "2d4baef5ce48061d115a81e19b3f1d0049059230d4c06a942383f1a5bcc0be13",
     needs = ["php-legacy", "postgresql-libs"],
     description = "PostgreSQL modules for PHP")
-artix("php-legacy-phpdbg", "8.3.37-1", "075e6c39b340b418757555f85e3c396da8bbf313b73029a8d1a5b664241305f3",
+artix("php-legacy-phpdbg", "8.3.38-1", "9c7c1ab980ecb6279d329b85a2c5b7107f3bf9bd39f1020e1121389bdad7c14d",
     needs = ["php-legacy"],
     description = "Interactive PHP debugger")
-artix("php-legacy-pspell", "8.3.37-1", "ac96660a0cc29de7ba75877382ca6cff1c2ad5f209cdef69bfc61e40b8482aaf",
+artix("php-legacy-pspell", "8.3.38-1", "9b9b3df23f10a431daed360fb8bafb6ae4a78faedeec1530aa58797901fac39b",
     needs = ["php-legacy", "aspell"],
     description = "pspell module for PHP")
 artix("php-legacy-redis", "6.3.0-2", "d017ba333218755734c0fe5242891b39a2a8fd0cabe66fdb5a21a927a01a44ef",
     needs = ["glibc", "liblzf", "zstd", "php-legacy-igbinary"],
     description = "An API for communicating with the Redis key-value store")
-artix("php-legacy-snmp", "8.3.37-1", "a7bc72a61271dd0b6ba44c0598fcedf1cefde36e0cb39b7deab46fb9606e837b",
+artix("php-legacy-snmp", "8.3.38-1", "b2d86ab719990b0b7882533d571316d993626ba8d99c57009421b5c46a110df0",
     needs = ["php-legacy", "net-snmp"],
     description = "snmp module for PHP")
-artix("php-legacy-sodium", "8.3.37-1", "88a77baaa13423f9dd4c7c9008acfb09cba794c54e2273f48e1c6830c1ce9c54",
+artix("php-legacy-sodium", "8.3.38-1", "9c4ca96b005a5527427e2d362088641f45f88d9d41a1731c265f9950634dbb77",
     needs = ["php-legacy", "libsodium"],
     description = "sodium module for PHP")
-artix("php-legacy-sqlite", "8.3.37-1", "16504b986ee4260088d8ca319679e1b79105b166eca63a0998a6c1e8bea03d01",
+artix("php-legacy-sqlite", "8.3.38-1", "5583aa6eba7595dece35e281bb809a539e5c41e22e9572fc98f4ae24906cb153",
     needs = ["php-legacy", "sqlite"],
     description = "sqlite module for PHP")
-artix("php-legacy-tidy", "8.3.37-1", "6f3ee42d7525f8a5ddd7d00f3e778875916c0eeb11d89e4bb43efd6d5c3b1dfc",
+artix("php-legacy-tidy", "8.3.38-1", "2edf5fcc0e160bc435ff29f8049fe14834425775f66ef54130290b1042f0f4d9",
     needs = ["php-legacy", "tidy"],
     description = "tidy module for PHP")
-artix("php-legacy-xsl", "8.3.37-1", "d3b00cfe79de5774c4c8fc4a5dd2a020aed960284591d6f91ea482ddc6eb0f08",
+artix("php-legacy-xsl", "8.3.38-1", "42460097433859ba85effd6743236835a941e86b0c26983faf57e008ec5a6ec9",
     needs = ["php-legacy", "libxslt"],
     description = "xsl module for PHP")
 artix("php-libguestfs", "1.60.1-2", "1bd3634ca3dccce8f7e6dd1e8ece81d273bf269ade96e70e6171cb9094242ce5",
@@ -10307,16 +10306,16 @@ artix("php-libguestfs", "1.60.1-2", "1bd3634ca3dccce8f7e6dd1e8ece81d273bf269ade9
 artix("php-memcached", "3.4.0-1", "88dd23885ac87eba59d1301a810048eea7f45d9d8d850439ea8dca9b32dba195",
     needs = ["libmemcached-awesome", "zstd", "php", "php-igbinary"],
     description = "PHP extension for interfacing with memcached via libmemcached library")
-artix("php-mongodb", "2.5.10-1", "98137f7eb82413b5580573eb57980f1658f7d2f6499aaef38886efae298e1a08",
+artix("php-mongodb", "2.5.11-1", "b99f7bdd8355229a172b995ac1f6637a3fe1d939bdf82e5881a861196a75be70",
     needs = ["php"],
     description = "MongoDB driver for PHP")
-artix("php-odbc", "8.5.13-1", "74516166590b74da04cb5d9331999ebe2505786fac1618e557e9d141be4cfce0",
+artix("php-odbc", "8.5.14-1", "ec8e02aa50cb6b2faedca4236ee2c268edaffee401e9a4c022f440552f61565e",
     needs = ["php", "unixodbc"],
     description = "ODBC modules for PHP")
-artix("php-pgsql", "8.5.13-1", "dcfcc316ff513b8e13faa7c9acc9e28aa92f054afa65704583b0eddc58054d3d",
+artix("php-pgsql", "8.5.14-1", "d317e22be24452a6dbe94f89e025d847081429b264ed10ee47f70286d9a97aaf",
     needs = ["php", "postgresql-libs"],
     description = "PostgreSQL modules for PHP")
-artix("php-phpdbg", "8.5.13-1", "311f8ee96f5593c80c9b33905c2285b5b2e4d23593646184af84e8cc4c372a01",
+artix("php-phpdbg", "8.5.14-1", "0fec6c49ffc17187e2b5adb36b614d6ca3c811b14190b8f68060cd76eefd2d31",
     needs = ["php"],
     description = "Interactive PHP debugger")
 artix("php-pspell", "8.3.15-1", "48244c200ebab60b45eaac9bec3e18f8ccf1225fac26b7744dd278b6fea40d43",
@@ -10325,28 +10324,28 @@ artix("php-pspell", "8.3.15-1", "48244c200ebab60b45eaac9bec3e18f8ccf1225fac26b77
 artix("php-redis", "6.3.0-2", "2d449bdd6d13d24927566051ebb36952e87b355d1effe03ace5ef9c402816a6f",
     needs = ["glibc", "liblzf", "zstd", "php-igbinary"],
     description = "An API for communicating with the Redis key-value store")
-artix("php-snmp", "8.5.13-1", "044f2569d9759cfa7fef6a55675dc6b38f202f30a8b262cbce3d264ddfc7aad0",
+artix("php-snmp", "8.5.14-1", "279b905af3f61fd493462e440b8efb63b88d860b76218be55e70f33cfa4864f6",
     needs = ["php", "net-snmp"],
     description = "snmp module for PHP")
 artix("php-snuffleupagus", "0.15.0-1", "4fa1d1c795e22346aeb1dbd1a84f020ae273132316273f0942b22b220ed6eb16",
     needs = ["glibc", "pcre2", "php"],
     description = "Security module for PHP")
-artix("php-sodium", "8.5.13-1", "5e2bdb258f03a9405980e5bd99ee96ec55f435cb110ca59113d5a402aff0c043",
+artix("php-sodium", "8.5.14-1", "9b0406bb9ff42308a08b62c3036d41a3976314e77dbda105fe9f141bfcc51196",
     needs = ["php", "libsodium"],
     description = "sodium module for PHP")
-artix("php-sqlite", "8.5.13-1", "70d59ec9d160e759d8c369b52cecef9ed04e5c4c09f9d3f6a9aea1ef8e90a2cf",
+artix("php-sqlite", "8.5.14-1", "4ff477bf471e43ef6f43a89a35de231efd3ea1dd43c1bfe2aca3ab37bd82e4a3",
     needs = ["php", "sqlite"],
     description = "sqlite module for PHP")
-artix("php-tidy", "8.5.13-1", "316209fbdf3b72ffde461a1da7c38ba437f3abd8beb182281bccfa6807828a8e",
+artix("php-tidy", "8.5.14-1", "8b323bd756babba244036579720d9bda3ec8853a674a251a511e4db0def29334",
     needs = ["php", "tidy"],
     description = "tidy module for PHP")
-artix("php-xsl", "8.5.13-1", "fa9a8a6091b6f119ac71d960be7acb94efa840f2a6be4c84080b981d2130c7ad",
+artix("php-xsl", "8.5.14-1", "a468581b9ea680c7ec8b3e42e33c3c2f6a61337189371be9a233643729cba974",
     needs = ["php", "libxslt"],
     description = "xsl module for PHP")
 artix("picard", "3.0.6-1", "7522bbe053be2d4bd8675ed1257d6298097e0fbba77896874a2f1baab71c53c8",
     needs = ["glibc", "hicolor-icon-theme", "python", "python-discid", "python-markdown", "python-mutagen", "python-pyjwt", "python-pyqt6", "python-pygit2", "python-yaml"],
     description = "Official MusicBrainz tagger")
-artix("picmi", "26.08.3-1", "a3c6fef707ff2a125ed3b96e2d928417819890c7d7badb4305f15ec34bdd1ce2",
+artix("picmi", "26.12.0-1", "2c8af1e264bfad51aa74570f8124f56db71f16e7dac79c9a68f1dc4c59bb66b2",
     needs = ["glibc", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kwidgetsaddons", "kxmlgui", "libgcc", "libkdegames", "libstdc++", "qt6-base", "qt6-svg"],
     description = "A nonogram logic game for KDE")
 artix("picom", "13-2", "5a8ba8554d9d82cf4978fb9d7607ed2ed13d6b07c1cc51825b1556d6d8d37348",
@@ -10358,13 +10357,13 @@ artix("pifpaf", "3.4.0-2", "0ef54e68249284900397a33e9d4a4bb41ad00f3997f71c5fa00a
 artix("pigz", "2.8-2", "bd90c6d7f0005be1fe71b4458b89d2623aee644e62c849629ac5b0f5432764ad",
     needs = ["zlib"],
     description = "Parallel implementation of the gzip file compressor")
-artix("pim-data-exporter", "26.08.3-1", "ab7762fd089c96eacada6da646aa7c9986ab4359e1d9a99c2a9409cbdf2dbae8",
+artix("pim-data-exporter", "26.12.0-1", "b85e34ef5fd40c8de5720f8fc8a7c7a34d619d489490229fb56c236a73d02570",
     needs = ["akonadi", "akonadi-mime", "glibc", "karchive", "kcalendarcore", "kconfig", "kconfigwidgets", "kcontacts", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kidentitymanagement", "kio", "kitemviews", "kmailtransport", "kmime", "kstatusnotifieritem", "ktextaddons", "kuserfeedback", "kwidgetsaddons", "kxmlgui", "libgcc", "libstdc++", "mailcommon", "pimcommon", "qt6-base"],
     description = "Import and export KDE PIM settings")
-artix("pim-sieve-editor", "26.08.3-1", "dddd96d9c990250dc3c82bbf0d4d731e0fed04f3660c72223688eb9dbf0a577a",
+artix("pim-sieve-editor", "26.12.0-1", "10842a2e285fa052269bc22f3e761859b5fc6d2f730d20298563e661f1154bc2",
     needs = ["glibc", "kbookmarks", "kcolorscheme", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kiconthemes", "kmailtransport", "ktextaddons", "kuserfeedback", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libksieve", "libstdc++", "pimcommon", "qt6-base", "qtkeychain-qt6"],
     description = "Mail sieve editor")
-artix("pimcommon", "26.08.3-1", "07afb7ad10885932baa8d10aca9460c98e35b8bec6ef91778f5dd248ad6e47a9",
+artix("pimcommon", "26.12.0-1", "547ea13cfba5582ae086793176b2e5634d9ee05f64b0e6225755052ac7bb3ad4",
     needs = ["akonadi", "akonadi-contacts", "akonadi-search", "glibc", "kcmutils", "kcodecs", "kcolorscheme", "kcompletion", "kconfig", "kcontacts", "kcoreaddons", "ki18n", "kimap", "kio", "kitemmodels", "kldap", "knewstuff", "ktextaddons", "kwidgetsaddons", "kxmlgui", "libgcc", "libkdepim", "libstdc++", "plasma-activities", "purpose", "qt6-base"],
     description = "Common libraries for KDE PIM")
 artix("pipewire", "1:1.6.12-1", "fec0883957e969234ad672bf66537e53dd1e460c249c4549a4aade583bec9001",
@@ -10514,7 +10513,7 @@ artix("plasma5-integration", "6.8.4-1", "69962f4b71c74a5276c97b02943751ca307a668
 artix("plasma5support", "6.8.4-1", "865e3eec38ff66f559e5ef556936ee4a96935606ae4207b92bf6d92255af610b",
     needs = ["glibc", "kconfig", "kcoreaddons", "kguiaddons", "kholidays", "ki18n", "kidletime", "kio", "kjobwidgets", "knotifications", "kservice", "kunitconversion", "libksysguard", "libstdc++", "qt6-base", "qt6-declarative", "solid"],
     description = "Support components for porting from KF5/Qt5 to KF6/Qt6")
-artix("plasmatube", "26.08.3-1", "23f5b886cf7d38ea6a417112b86f83094dacaa592266f4dad5d2eb36ee9570b3",
+artix("plasmatube", "26.12.0-1", "adf584f8cc8671812ea250e253968cd6088003160c812301f30bddb1350711c5",
     needs = ["glibc", "kconfig", "kcoreaddons", "kdbusaddons", "kdeclarative", "ki18n", "kirigami", "kirigami-addons", "kitemmodels", "knotifications", "kwindowsystem", "libstdc++", "mpvqt", "purpose", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "qtkeychain-qt6"],
     description = "Kirigami YouTube video player based on QtMultimedia and youtube-dl")
 artix("playerctl", "2.4.1-5", "564e6b41387dd487677d3048baf5c60f9f1a65914e37e06d963e51240761af2a",
@@ -10535,7 +10534,7 @@ artix("plymouth-kcm", "6.8.4-1", "51788e5786f5d0a95b3c9e62841793bb161c4582e41e00
 artix("png++", "0.2.10-3", "0ae3391ea118ee7aa8883b21a8ef538f489ff6ce0095ea39984685c6448f8768", arch = "any",
     needs = ["libpng"],
     description = "A C++ wrapper for libpng")
-artix("pnpm", "12.28.0-1", "e306d9d0c3ff5c7224ebd3e8ddd8fbeafb816f019e8a0b940c3c4b500f9e6859",
+artix("pnpm", "12.29.0-1", "f251fc65b89fb77c2ef5e456a659c58ca1e68d29039aec0c1d15decd30ab6d46",
     needs = ["bash", "glibc", "libgcc", "sqlite", "zstd"],
     description = "Fast, disk space efficient package manager")
 artix("po4a", "0.74-1.2", "f0da448bdc4d187e0e664989eceb56a47a37d6658cd65356f14cb27c372e3d2e", arch = "any",
@@ -10577,7 +10576,7 @@ artix("polkit-qt5", "0.201.1-1", "3e4cbdbe4fc7a1f0f7d61820ad8e875f63de9c360394d5
 artix("polkit-qt6", "0.201.1-1", "9be5ba1558c57de12f5192675127d27c491df1f6c5e7c1f10a41ac75c06b9b08",
     needs = ["libgcc", "libstdc++", "glib2", "glibc", "polkit", "qt6-base"],
     description = "A library that allows developers to access PolicyKit API with a nice Qt-style API")
-artix("polly", "23.1.7-1", "21500de0cf3a889d77ef8e6bc10e81897d55e105fb7038a98b358c17bbc76d37",
+artix("polly", "23.1.7-3", "f199e762baf556f2b36be978c7466017f4b738da94a336926ba8ecf0b76894ef",
     needs = ["llvm-libs", "libstdc++", "glibc"],
     description = "High-level loop and data-locality optimizer and optimization infrastructure for LLVM")
 artix("polybar", "3.7.2-3", "0a10fb2ab56d1bf6d1ea23848cc50dde50b2d75d72223fc514b85b393a3d1b62",
@@ -10698,7 +10697,7 @@ artix("power-profiles-daemon-s6", "20261203-1", "fae36d804d29b27a2ccb8c95ee5ff5a
 artix("powerdevil", "6.8.4-1", "6861ad51b3cc7609c932da7f940c0d55c6cf580a7f6cd446e22f8eaa17f9349c",
     needs = ["ddcutil", "glibc", "plasma-activities", "kauth", "kcmutils", "kconfig", "kcoreaddons", "kcrash", "kdbusaddons", "kglobalaccel", "ki18n", "kidletime", "kirigami", "kitemmodels", "knotifications", "kpackage", "kservice", "kxmlgui", "libkscreen", "libplasma", "libstdc++", "plasma-workspace", "qcoro", "qt6-base", "qt6-declarative", "solid", "libelogind", "wayland"],
     description = "Manages the power consumption settings of a Plasma Shell")
-artix("powerdns", "5.1.7-1", "b921783c34599c8db8ad86cb68fade19ab690208808247e7f396fc1f8b3582fa",
+artix("powerdns", "5.1.8-1", "bf471d831f5f863a4e5c39eeea3303d29a73e7323669d2422c0a8a102118f83c",
     needs = ["boost-libs", "gnutls", "curl", "libsodium", "lmdb", "luajit", "openssl", "sqlite", "esysusers"],
     description = "Authoritative DNS server")
 artix("powerline", "2.8.4-4.1", "c5b4297c1a8e280bc3aedf0047783293cd2a17bb84151ae74a34cc1490bc83bf",
@@ -10714,7 +10713,7 @@ artix("powerline-vim", "2.8.4-1", "bccda27c9ba1b13f744f5c2c0641f1efbb21e0cae41b5
 artix("powertop", "2.16.1-1", "e81cd34676f36c8ee34459da1a323876aa4706771b9fa5bb6521bea0b5251e4e",
     needs = ["libgcc", "libstdc++", "libnl", "ncurses", "libtracefs", "libtraceevent", "pciutils"],
     description = "A tool to diagnose issues with power consumption and power management")
-artix("poxml", "26.08.3-1", "1ad7cd17f64d77d8b444129fe170e42c90dd67228626a1952a3d9250d9194a0a",
+artix("poxml", "26.12.0-1", "ddc521de4e551a158c3ef39f2f3bb2809d98c800c95683be0abd858ddaa71626",
     needs = ["gettext", "glibc", "libstdc++", "qt6-base"],
     description = "Translates DocBook XML files using gettext po files")
 artix("pps-tools", "1.0.3-2", "718acb659fafbf7e7eace5a1d78cf153da7abcda74f8dd7169afa07aba000947",
@@ -10750,7 +10749,7 @@ artix("projectm-pulseaudio", "3.1.12-5", "11653769ff764b1313f72fb63f1847d066d06b
 artix("projectm-sdl", "3.1.12-5", "f7a34447857fad77b4359d453e3570354bc2a83e764111c006cca39b3805d3bf",
     needs = ["projectm", "sdl2-compat"],
     description = "Music visualizer which uses 3D accelerated iterative image based rendering (sdl)")
-artix("prometheus", "3.16.0-1", "a41b4edec55f623abf4e5623421f6da4ef5ff37f2b95100e7bb9adf4a460772a",
+artix("prometheus", "3.17.0-1", "4a116807e5e5bfc12ea60a69775f5462be4e2cbfcb9fc4db06fc836bdabc28cf",
     needs = ["glibc"],
     description = "An open-source systems monitoring and alerting toolkit")
 artix("prometheus-dinit", "20211030-4", "4d52d6468cbf495e08b600a7bf7c59c270659a1e05500ff2b40dd32c83cad9f0", arch = "any",
@@ -10765,10 +10764,10 @@ artix("prometheus-runit", "20190114-3", "18fdea30f4f5a54ac93346e6ed04755a827aae1
 artix("prometheus-s6", "20261202-1", "70270141e3788b02462e72bf341a6a33e8217395a7f2941c39ca7d21bce2aeab", arch = "any",
     needs = ["prometheus", "s6-base"],
     description = "s6-rc service scripts for prometheus")
-artix("protobuf", "36.2-1", "19cb923e727c2f43b8f0265d57c74e770e1e529d460b22cd9cf217961878c9a6",
+artix("protobuf", "37.0-1", "e0682e5cee337417344a13b8966c2cd4242ba85c09389ac5c18549742d7c9e45",
     needs = ["abseil-cpp", "glibc", "libgcc", "libstdc++", "zlib"],
     description = "Protocol Buffers - Google's data interchange format")
-artix("protobuf-c", "1.5.2-16", "777835a838c68e5fb6e3081f65fea136c0863d6871151f695a879787c691998d",
+artix("protobuf-c", "1.5.2-17", "6d1700a8e1066416303484dcd38365005ff790fce601126ae7dcce8e550352bc",
     needs = ["protobuf"],
     description = "Protocol Buffers implementation in C")
 artix("proxychains-ng", "4.18-1", "587e8f59eded3a37857be927828107dc34f64521d0087ab17caf275f9e5cf7a5",
@@ -11120,7 +11119,7 @@ artix("python-augeas", "1.2.0-1", "10609348ca76c18642462086d756f53577796c86ea27d
 artix("python-authheaders", "0.16.3-4", "3046a6021e40caaa42b08c99bd705320a1437a693eb6a729768cbf6b50911c43", arch = "any",
     needs = ["publicsuffix-list", "python", "python-authres", "python-dkim", "python-dnspython", "python-publicsuffix2"],
     description = "Library for the generation of email authentication headers")
-artix("python-authlib", "1.9.11-1", "313e558511e61aa63ad67042d84c05300c451d2352cd6d51797bb63e06b9912a", arch = "any",
+artix("python-authlib", "1.9.12-1", "0ab66784a6cb087ddf5e727e369b313f15bb5d2ecbd307a9cf75dca7e4acc203", arch = "any",
     needs = ["python", "python-cryptography", "python-joserfc"],
     description = "The ultimate Python library in building OAuth and OpenID Connect servers & clients")
 artix("python-authres", "1.2.0-12", "d2f03c30151e86918214a3c6af123a8dd995f74dca64d861d82f1950b9879a1c", arch = "any",
@@ -11162,7 +11161,7 @@ artix("python-backrefs", "8.0-1", "9dfc9d95a97454ae71396cbd2d2750bfb35469f99d30a
 artix("python-baize", "0.24.0-1", "e2625ab668cf96fe8760fa6aaa71c53ab28b16624de6a402f9157b3f6817d507", arch = "any",
     needs = ["python"],
     description = "Powerful and exquisite WSGI/ASGI framework/toolkit")
-artix("python-base58", "2.1.1-3", "b60c468c5767a93cd2566ea879b9dbb2f6286dcd05c29bf7774378c5462493c1", arch = "any",
+artix("python-base58", "2.2.0-1", "f0d4cf966efdc2d656879b92a851f0a0d7d12e5e57fe03743c6a82d8241be429", arch = "any",
     needs = ["python"],
     description = "Base58 and Base58Check implementation compatible with what is used by the bitcoin network")
 artix("python-bcc", "0.37.0-2", "d9fab357376ee1a97bd19cc4203919b00c67758fece38b30dd92f3ce8a3f06df",
@@ -11246,7 +11245,7 @@ artix("python-bottleneck", "1.6.0-2", "d60dba31d001abf1977dc28e61c285808bc247d48
 artix("python-bowler", "0.9.0-10", "85ff3a472c529d1b81a31b5b2c002c3ae1c7f7ccf53ebcc5c387c44ba80ce4fb", arch = "any",
     needs = ["ipython", "python", "python-attrs", "python-click", "python-fissix", "python-moreorless", "python-volatile"],
     description = "Safe code refactoring for modern Python.")
-artix("python-bracex", "3.2.4-1", "a1b72d5b527067fc05d72f8ee82697f30acd6fd99f51391beb9e90b221d60fc4", arch = "any",
+artix("python-bracex", "3.3-1", "c4b2c15cb60b7732b2006d44274f54f985541cf22e63dfbc4a45235c0438533c", arch = "any",
     description = "Bash style brace expansion for Python")
 artix("python-breathe", "5.1.0-1", "99eb7dd6fb2e21e6b784a6a425ce2bd07a54910308cfde6dfdaf642c82ca558e", arch = "any",
     needs = ["python", "python-docutils", "python-pygments", "python-sphinx"],
@@ -11572,7 +11571,7 @@ artix("python-dbus-docs", "1.5.1-1", "8f128210fcdf99787b3be3e52d967cc1f2c15112eb
 artix("python-dbus-next", "0.2.3-8", "5381e5446730fe0f59b10e8c1d57811706073917ccc75ce6d74fd740b4bda3ca", arch = "any",
     needs = ["dbus", "python"],
     description = "The next great DBus library for Python with asyncio support")
-artix("python-dbusmock", "0.38.2-1", "5bcf5e51a177d7164875bfe74a01257296952b9e1b35f4d07ef4e63e3692b801", arch = "any",
+artix("python-dbusmock", "0.39.0-1", "563efb4fd291fbce0cea4e1c4563c975c981717fa9580743e255f714b2d1441e", arch = "any",
     needs = ["glib2", "python", "python-dbus", "python-gobject"],
     description = "Mock D-Bus objects for tests")
 artix("python-ddt", "1.7.2-6", "38992bfa6c36ca179e3eb0ceac33a9078d11c47167b13aaffe113d5f52b409ae", arch = "any",
@@ -11707,7 +11706,7 @@ artix("python-docopt", "0.6.2-16", "a6a4baa47b95b00b0822f35197292f8513f1bc4ae427
 artix("python-docstring-to-markdown", "0.17-2", "54777840a0280884d2a50d4f5dd2933d80f197230ff177dead72cc19eaad133b", arch = "any",
     needs = ["python", "python-importlib-metadata", "python-typing_extensions"],
     description = "On the fly conversion of Python docstrings to markdown")
-artix("python-docutils", "1:0.23.1-1", "501f682562ec8c02391d0f6d0eaf5923197271769f518cee25a35897ca7c20d6", arch = "any",
+artix("python-docutils", "1:0.23.2-1", "a5820b1054870a348f841d1dfa4cfc5e98e80688aefcc0bdf095a74ba7874a8d", arch = "any",
     needs = ["python"],
     description = "Set of tools for processing plaintext docs into formats such as HTML, XML, or LaTeX")
 artix("python-dogpile.cache", "1.5.0-1", "821105609bc4d55d4676c5774d4857ea76e025d4354249ab63c9f8f4d38b2690", arch = "any",
@@ -11809,7 +11808,7 @@ artix("python-extras", "1.0.0-15", "41309f6e62f0e4571693bb876ad6ec574d395f011796
 artix("python-factory-boy", "3.3.3-2", "ede606233e8ae2f3787af7fd3d55c12b59f00151146b9b3690a2c33a12744443", arch = "any",
     needs = ["python-faker"],
     description = "A versatile test fixtures replacement based on thoughtbot's factory_bot for Ruby")
-artix("python-faker", "40.64.0-1", "025d40d961e632edfdb90970108e76ccfc21b02024a2f6e6660d49d31662ce9c", arch = "any",
+artix("python-faker", "40.69.0-1", "08c419348d4b2bb1e796509a684fc513ed621540c3fe82d844a6ac9e54674a0b", arch = "any",
     needs = ["python"],
     description = "Faker generates fake data for you.")
 artix("python-fakeredis", "2.41.0-1", "55f3ebb9c6417eebbba60941f0117259c966679ab698b70724c5dce3645d8f52", arch = "any",
@@ -11857,7 +11856,7 @@ artix("python-feedparser", "6.0.14-1", "f3e208015a1fee26a03a4a7fd1dac7d02394ede2
 artix("python-feedparser-sgmllib", "2.1.0-1", "152c41a6b32a4210eed96963c52c49827f38106c114fba1986d7f7a4811a5d7d", arch = "any",
     needs = ["python"],
     description = "Provides sgmllib from Python 2")
-artix("python-fido2", "2.2.1-1", "53e4eee33a7ceb2167a7a3c3617ba84b0a79e929e73c2b831e37dd74639538b2", arch = "any",
+artix("python-fido2", "2.3.0-1", "f3d86860e5e6cbefbfa32246748d46520fc33cb360b477817fa642ea4b136f1f", arch = "any",
     needs = ["python"],
     description = "Library for FIDO 2.0, including communication with a device over USBA")
 artix("python-fields", "5.0.0-20", "a025267bc8e143bbd9555de4f1ff557aa9d0cd573ac72d29bfda7fc67f47877b", arch = "any",
@@ -11866,7 +11865,7 @@ artix("python-fields", "5.0.0-20", "a025267bc8e143bbd9555de4f1ff557aa9d0cd573ac7
 artix("python-filebytes", "0.10.2-10", "58c7f2c7ba38e05c041145e3d4c31f2ae72146b5e6331731646a7199f22153df", arch = "any",
     needs = ["python"],
     description = "Library to read and edit executable binary files")
-artix("python-filelock", "4.2.5-1", "dc5cb480b8b878530441554aa6f60efb10a67f4c4e9156ac46c4ab8e8d7d3e46", arch = "any",
+artix("python-filelock", "4.2.9-1", "201716aa1f52908c27380dc2e2d9a524915b2abb871a6da3446d3e95e932322f", arch = "any",
     needs = ["python"],
     description = "A platform-independent file lock")
 artix("python-filetype", "1.2.0-7", "e0c69b680031473a66380007284538c985771b262b498a4c9575f626b9293bc8", arch = "any",
@@ -11881,7 +11880,7 @@ artix("python-fiona", "1.10.1-8", "1336f77ff5062e9036f75e573505c42b84bf734f9f401
 artix("python-fire", "0.7.1-2", "e51c8634ec995a1e88823a26968d00ae45cdeb37459022d45b88df35e33b7e41", arch = "any",
     needs = ["python", "python-termcolor"],
     description = "A library for automatically generating command line interfaces")
-artix("python-firewall", "2.5.2-1", "3d4f667db040c1e3e1da9aafc0de97c41e0f2b7f48cbac1855b91b29e01c1204", arch = "any",
+artix("python-firewall", "2.5.2-2", "019974a37be3d77d754c745fe784888ebc25087a7afca875d548142ad2ddf895", arch = "any",
     needs = ["python", "python-dbus", "python-gobject", "nftables"],
     description = "Python bindings for firewallD")
 artix("python-fissix", "26.10.29-1", "e95de9864b7d3027dd2b4fadc27e5f92e6cfa5b176fcce0984ca1fd75430e556", arch = "any",
@@ -12066,19 +12065,19 @@ artix("python-gobject", "3.58.2-1", "057f7dee4d79401c53adb6c0c1ea8ea9d37d305ff4d
     description = "Python bindings for GLib/GObject/GIO/GTK")
 artix("python-gobject-docs", "3.58.2-1", "2a47b51fb0670420b8c8ca3e3b39374d775fb971b31e83f3841b8a27824f20ea",
     description = "Developer documentation for PyGObject")
-artix("python-google-api-core", "2.46.0-1", "37f0e1fbeb4c96aa7835f3b0539b82c1f35cc0e49f795706da6324b4de04d745", arch = "any",
+artix("python-google-api-core", "2.46.2-1", "34a9027aa1e49ac9e64a11d93f0c649d36d4cf9c62cc1eaf5827217c15a64d56", arch = "any",
     needs = ["python-pytz", "python-requests", "python-googleapis-common-protos", "python-google-auth"],
     description = "Google API client core library")
-artix("python-google-api-python-client", "2.204.0-1", "0061b2e71488fcd00705d4e753cdcbc0c355891d2a88e71afde226d1abcbee9a", arch = "any",
+artix("python-google-api-python-client", "2.204.1-1", "279bb930af43067c7a145a998aee5feb90f2c5d4e83b587d24da6725fe485446", arch = "any",
     needs = ["python-google-api-core", "python-google-auth-httplib2", "python-httplib2", "python-uritemplate"],
     description = "Google API Client Library for Python")
-artix("python-google-auth", "2.63.3-1", "855884ce9c3140a57edcbee09d10e1628f8e19fb34898078a5733cf19cd3cf05", arch = "any",
+artix("python-google-auth", "2.63.7-1", "f0ba1eacd5c236b6d7b99675102e6f341366a47d58c28cf8ce3643d0b2e7e44d", arch = "any",
     needs = ["python", "python-cryptography", "python-pyasn1-modules"],
     description = "Google Authentication Library")
 artix("python-google-auth-httplib2", "0.4.4-1", "287fda74a36033da4585211bd1a54084bb10f33973c4a500824cd469546b221a", arch = "any",
     needs = ["python-google-auth", "python-httplib2"],
     description = "Google Authentication Library: httplib2 transport")
-artix("python-google-auth-oauthlib", "1.5.0-1", "b5e7440ef822ce773f462cfa2a9bd2926578ba4e5443dad4351a0f5d8867df11", arch = "any",
+artix("python-google-auth-oauthlib", "1.6.0-1", "1b485e6fb2073d12a5eb92f9f12b357d15348d8e9d805f8f391d88f6ad2ed3d8", arch = "any",
     needs = ["python", "python-google-auth", "python-requests-oauthlib"],
     description = "oauthlib integration for Google auth.")
 artix("python-googleapis-common-protos", "1.76.0-1", "34419bd26be06d6beffff8a4f39b7d296b00ca883872af702adb431c896e3167", arch = "any",
@@ -12114,10 +12113,10 @@ artix("python-griffecli", "2.4.1-1", "ed0112a01b6762576fdc01561f54620a697d70bb7d
 artix("python-griffelib", "2.4.1-1", "6bdf7778e6e7a4430278f05aec7d54aa2fd545151ecd5efd030a11a6d445bdcc", arch = "any",
     needs = ["python", "python-griffecli", "python-typing_extensions", "python-platformdirs", "python-pip", "python-wheel"],
     description = "Signatures for entire Python programs (library package)")
-artix("python-grpcio", "1.85.4-2", "3d3d1c77228cb45212b698709e12cd6d4c70e279f41cc14bb7bd53256bee8d99",
+artix("python-grpcio", "1.85.4-3", "8c9596674d6c7f135f67f50db402fd2c595c88c5f1e8f753f91fde3a890b6410",
     needs = ["glibc", "libgcc", "libstdc++", "zlib", "openssl", "c-ares", "python", "re2", "abseil-cpp", "python-grpcio-tools", "python-typing_extensions"],
     description = "Python language bindings for grpc, remote procedure call (RPC) framework")
-artix("python-grpcio-tools", "1.85.4-2", "442253508843b2cf4091b159cb625ab185d79d3af145182ff43e9c4c58d50ec8",
+artix("python-grpcio-tools", "1.85.4-3", "056b25bc7615950011772fb4bdc17efd4ce06abab8a692a3738ee92ee42d0982",
     needs = ["glibc", "libgcc", "libstdc++", "protobuf", "python", "python-setuptools", "python-protobuf", "python-typing_extensions"],
     description = "Python protobuf generator for GRPC")
 artix("python-gssapi", "1.12.0-1", "78aa167a3f693a4817d9a185f49acf50a22f6c5f18ba730e6be7bd1e5e9fd16a",
@@ -12255,7 +12254,7 @@ artix("python-hypothesmith", "0.3.3-3", "46ab8cc0aec2fbc5390506e7599d6813a8665f4
 artix("python-i3ipc", "2.2.1-9", "3ecb5013377e0ddc4bb5fab4a550034f9b90bf950560508cc79489f05187da79", arch = "any",
     needs = ["python", "python-xlib"],
     description = "An improved Python library to control i3wm")
-artix("python-icecream", "2.3.0-1", "67a380e5e823c45068c7b3b3733d1acdacb0cca80a52705737d1723b27547dab", arch = "any",
+artix("python-icecream", "2.3.1-1", "a6498f2f82ff9e3721fd47c326da5c5e360b1fb418a9b5cd7faac0525b5e62ec", arch = "any",
     needs = ["python", "python-colorama", "python-pygments", "python-executing", "python-asttokens"],
     description = "Sweet and creamy print debugging")
 artix("python-id", "1.6.1-1", "85dda3b42108199849f990cf75bd7938397bd21b1163ba1c2674bda59ff87af5", arch = "any",
@@ -12288,7 +12287,7 @@ artix("python-importlib_resources", "6.5.2-2", "b5c989d04291881021b3f827f4ce8209
 artix("python-incremental", "24.11.0-1", "0c38ee67c2564cec175dfa4693aeb9da2f126d7c0e709ebe335334f750aa004c", arch = "any",
     needs = ["python-packaging"],
     description = "A small library that versions your Python projects")
-artix("python-infinity", "1.5-9", "e2d06d3e415c239bad7bfd6fb7ef945a4cd4b1d90abc13d9c6a5c7a0304362f2", arch = "any",
+artix("python-infinity", "1.5-10", "d1a3ae14cdf50a58b5ee411f1a31642d5d71e77c206bac7332914d327f196815", arch = "any",
     needs = ["python"],
     description = "All-in-one infinity value for Python. Can be compared to any object.")
 artix("python-inflate64", "1.0.4-2", "548b23b9afffc5e72b829c8f8c994c64d9f8ce7ade2438928d3d7dbeb68db9c0",
@@ -12441,7 +12440,7 @@ artix("python-jsonlines", "4.0.0-6", "b6e5889edc207a024031366ee45b5bab599b28002b
 artix("python-jsonmerge", "1.9.2-4", "0410a79f667a4e04bca8ec8b7ef00eae1fba47cdcccce0c6b546e84f8c3e8fc1", arch = "any",
     needs = ["python-jsonschema"],
     description = "Merge a series of JSON documents")
-artix("python-jsonpatch", "1.48-1", "b592f91cc649478a8fa934090a031db6cb8afb9497552976291a30e4dc7a0c11", arch = "any",
+artix("python-jsonpatch", "1.49-1", "6792c7c8c694a8944b62f6d9e1fa12ee9be03e270119b03b272e674ca5522e4d", arch = "any",
     needs = ["python-jsonpointer"],
     description = "An implementation of the JSON Patch format")
 artix("python-jsonpath-ng", "1.8.0-1", "5dcf35bda02134a2ec9f8d214c560f820ff8a18f69208a64fd61ca2e2b563091", arch = "any",
@@ -12489,7 +12488,7 @@ artix("python-jupyter-ydoc", "4.2.1-1", "60e5a5fa2074fbb425169a1202b7b3887db35f7
 artix("python-jupyterlab-server", "2.29.0-1", "bddc5b922a885eb586b2df42d118cd358b0443dc6286be8cf45246d6187d01df", arch = "any",
     needs = ["jupyter-server", "python", "python-babel", "python-json5", "python-jsonschema", "python-jupyter-core", "python-packaging", "python-requests", "python-ruamel-yaml", "python-tornado", "python-traitlets"],
     description = "Launch an application built using JupyterLab")
-artix("python-jwcrypto", "1.6.3-1", "64d4b5849b9d5d47e89a0de2b5f2d1c22359a6cbd244b293f3d70cc6ba9fccfa", arch = "any",
+artix("python-jwcrypto", "1.6.4-1", "5e4126f63f885886960353a0e046b28563740fa14aa174f614f99b203dd7844d", arch = "any",
     needs = ["python", "python-cryptography", "python-typing_extensions"],
     description = "Python implementation of JWK, JWS, JWE specifications")
 artix("python-k5test", "0.10.4-5", "af929326edb8c91a67f5569486ae3aae6f0228c881651bcc67e7b5065f822b2d", arch = "any",
@@ -12504,6 +12503,9 @@ artix("python-kajiki", "1.0.3-1", "2caf000936be732b57401b8d1b7b82a276dcbc754b9b2
 artix("python-kazoo", "2.11.0-1", "e83d2c1132eea83fe70875ec3344dc0fc961909658a29715baab45c385e07c17", arch = "any",
     needs = ["python"],
     description = "A high-level Python library that makes it easier to use Apache Zookeeper")
+artix("python-kdl-py", "1.5.2-1", "da996dd2b088ea171447287c9b3c224567e0a198da56b5078aec7b915403dcb6", arch = "any",
+    needs = ["python"],
+    description = "A parser for the KDL language")
 artix("python-keyring", "25.7.0-3", "990f5b0b17f0c54c36b52785b6543acfa8711ee90ba91a29763e8161a3a85418", arch = "any",
     needs = ["python", "python-jaraco.classes", "python-jaraco.context", "python-jaraco.functools", "python-secretstorage"],
     description = "Store and access your passwords safely")
@@ -12642,15 +12644,15 @@ artix("python-lsp-server", "1.15.0-1", "e1825904af42a0f7c961c52044de45a5b19db0b0
 artix("python-lsprotocol", "2025.0.0-2", "e71236ac4f51e964f77a61d4d0f12c5f3dd0d1822a7b4ad74bb06f2962a6c15b", arch = "any",
     needs = ["python-attrs", "python-cattrs"],
     description = "Python types for Language Server Protocol")
-artix("python-lupa", "2.8-1", "26c0b4d8dab6f6f4294b65472619b2d4270da0f3974f7cb77c30bf8065189771",
-    needs = ["gcc-libs", "glibc", "python"],
+artix("python-lupa", "2.9-1", "a018e2618421bbfecb6f2a1e383c69ac8a695ff7230cc09b562ecf80004d2da3",
+    needs = ["libgcc", "glibc", "python"],
     description = "Python wrapper around Lua and LuaJIT")
 artix("python-lxml", "6.2.1-1", "20c66bdfe3ac34caf2d56e154bce4dc5978d20f8dd29045bb20f26d42e5f6c9f",
     needs = ["glibc", "python", "libxslt", "libxml2"],
     description = "Python binding for the libxml2 and libxslt libraries")
 artix("python-lxml-docs", "6.2.1-1", "3e84e907f20fd58b46100cda12f6f80126136ea7510a2086998d17045fe28807",
     description = "Python binding for the libxml2 and libxslt libraries (docs)")
-artix("python-lxml-html-clean", "0.4.7-1", "cc7ca26aed24b8e1d3f7323fffa95ae4534e6a48b2788eddfb562c4c1e065c8b", arch = "any",
+artix("python-lxml-html-clean", "0.4.8-1", "c548e682cd3b3037f9390c9e825adcf13c72f9861535f9993c9a8976ea413be4", arch = "any",
     needs = ["python", "python-lxml"],
     description = "HTML cleaner from lxml project")
 artix("python-lz4", "4.4.5-2", "71214a5617ffa7735000901cc3293cb15104906f803b556c19d30524c410bc73",
@@ -12674,7 +12676,7 @@ artix("python-mailmanclient", "3.3.5-10", "b70f07588894cb679b8db45f8db7dfb8da41c
 artix("python-mako", "1.4.3-1", "57c8af10cabc181268759de7c8b9c99344644c85ca17a05d4f82587c1d3cda71", arch = "any",
     needs = ["python", "python-markupsafe"],
     description = "A template library written in Python")
-artix("python-manifold3d", "3.4.1-1", "31016d3833c31f227b5f21a85128fac3faed7b85ea405aef4013a76041f7dbe9",
+artix("python-manifold3d", "3.5.5-1", "1297ecfb2c3175dd71814e17f4db9559acac27b54b0f464175f161c6d5b90010",
     needs = ["glibc", "libgcc", "libstdc++", "manifold"],
     description = "Geometry library for topological robustness")
 artix("python-manuel", "1.13.0-1", "f249e49786095d2e7b94fcd48f14689b162d6a33038c23601988d6545bb06ab9", arch = "any",
@@ -12722,7 +12724,7 @@ artix("python-mdurl", "0.1.2-9", "6ee77a2598e6973853b84e65061a07a8ad822a4a4afac5
 artix("python-mechanize", "1:0.4.11-1", "b98dc8d9ad85716a7b3ec0d7496436bd2267ed33aa129bfb53793f57b5c6f184", arch = "any",
     needs = ["python-html5lib"],
     description = "Stateful programmatic web browsing in Python")
-artix("python-mediafile", "0.17.0-1", "0349df05043c4ae8a2bd259cef7263a3355ed4489d1f219e128f847a1ff0ad2c", arch = "any",
+artix("python-mediafile", "0.18.0-1", "39b543666386915e172a5255149fbfa3a37e432f0b5ef80227691d96c79dd5bb", arch = "any",
     needs = ["python", "python-mutagen", "python-filetype"],
     description = "Elegant audio file tagging")
 artix("python-memcached", "1.62-4", "8b88fc1652485477e25f2af488d2103e22e6786e4e936475c1141a97621159bf", arch = "any",
@@ -12833,10 +12835,10 @@ artix("python-mysql-connector", "26.10.0-1", "33e847eb27af5ada31f073c09c47b7b08b
 artix("python-mysqlclient", "2.3.2-1", "49129ed0c41c950eb1a8d0f6a1fedfb78e9b2c200d68258942813cef8d0a2fbd",
     needs = ["python", "mariadb-libs"],
     description = "Fork of MySQL-python with support for Python 3")
-artix("python-myst-parser", "5.1.0-1", "44f69a9be80d7732f749a20a67593cf912ad5f7a18026d1874e51b69a4c459d4", arch = "any",
+artix("python-myst-parser", "5.2.1-1", "5776f2c8e18fe58f306459e87ce419505b8dfea3945e461eef2f8c759c81c417", arch = "any",
     needs = ["python", "python-docutils", "python-jinja", "python-markdown-it-py", "python-mdit_py_plugins", "python-pygments", "python-sphinx", "python-yaml"],
     description = "An extended commonmark compliant parser, with bridges to docutils/sphinx")
-artix("python-narwhals", "2.30.0-1", "19c9c7684de574010ce022627ee2a23eb4bcf7974ea177b87b4d68592a236a84", arch = "any",
+artix("python-narwhals", "2.31.0-1", "b67369325b88f76e7fdf68e45c1ec9c257388811609a5e6f514ae8894c08a134", arch = "any",
     needs = ["python"],
     description = "Extremely lightweight and extensible compatibility layer between dataframe libraries")
 artix("python-natsort", "8.4.0-4", "a06191a1ad6ab538241ade240730ac59a0932af3c467663c85018d10f0e3b46c", arch = "any",
@@ -12941,10 +12943,10 @@ artix("python-omemo-dr", "1.2.0-3", "8e2db3a292229205b75f6eb35a6cc0031c2ce9e3525
 artix("python-onigurumacffi", "1.5.0-1", "bc8ef249b5508d247548bacc08ac5289f19ed50039dd92b2ae504ccd0e0e3a33",
     needs = ["glibc", "oniguruma", "python", "python-cffi"],
     description = "Python cffi bindings for the oniguruma regex engine")
-artix("python-onnx", "1:1.23.2-2", "9a183e22e67b26c9f3540f3171d6cfa258ce6f18a846af94cf6c90f2ab6a141d",
+artix("python-onnx", "1:1.23.2-3", "29c6bedede0082683bd0bb60016be61b86136f6731622550b0c7c1f0496106bb",
     needs = ["python", "glibc", "libgcc", "libstdc++", "protobuf", "python-protobuf", "python-ml-dtypes", "python-numpy", "python-typing_extensions"],
     description = "Open standard for machine learning interoperability")
-artix("python-openai", "3.17.0-1", "92d80504f07536c52ae6bf8d6ba4d5dc3451073fc6eb7c76256543bf22cf6c00", arch = "any",
+artix("python-openai", "3.19.2-1", "3317a7cb3859f237b765e8f122be44d4bcd02914bad7309c0df0523eae40166e", arch = "any",
     needs = ["python", "python-anyio", "python-h2", "python-httpx2", "python-jiter", "python-pydantic", "python-pydantic-core", "python-sniffio", "python-typing_extensions"],
     description = "Python client library for the OpenAI API")
 artix("python-openapi-core", "0.23.1-1", "168dd2bc6e59ed4a0a337e82559efa1413d761e4596d07f9819f579444d566bc", arch = "any",
@@ -12959,10 +12961,10 @@ artix("python-openapi-spec-validator", "0.9.0-1", "edff1354cc8a1a4c1648e025a7cbf
 artix("python-openbabel", "3.2.1-2", "654ecec3f621b480a1ba4075ea8429ad1f2831c4d398c4a69dfe0b62eee40401",
     needs = ["libgcc", "libstdc++", "glibc", "openbabel", "python"],
     description = "A library designed to interconvert between many file formats used in molecular modeling and computational chemistry")
-artix("python-opencv", "5.1.0-5", "de32c7031fd6d2c54a221efb82f41c64be0571a8e4ff7afe7b1b56966241d90f",
+artix("python-opencv", "5.1.0-6", "11db8b2a29b8d9151c73ba087dd93867b12d9306728dc5bed47035a71c3cbe73",
     needs = ["fmt", "glew", "glibc", "hdf5", "jsoncpp", "libgcc", "libstdc++", "opencv", "openmpi", "pugixml", "python-numpy", "qt6-base", "vtk"],
     description = "Python bindings for OpenCV")
-artix("python-opencv-cuda", "5.1.0-5", "132f51214bc326f53023aa9c40ed896a77cb95759163832f8a37cec5e3085d58",
+artix("python-opencv-cuda", "5.1.0-6", "a5b4586ae0556b2669565324de44053ebaa53da762d0faae512e1654ab8b3691",
     needs = ["fmt", "glew", "hdf5", "jsoncpp", "opencv-cuda", "openmpi", "pugixml", "python-numpy", "qt6-base", "vtk"],
     description = "Python bindings for OpenCV (with CUDA support)")
 artix("python-opengl", "3.1.10-3", "26edba5a82c33cc651a129cee35b8d4f24eacc908a8f4aa8e6bc5d8c8c6ab600", arch = "any",
@@ -12974,40 +12976,40 @@ artix("python-openid", "3.2.0-10", "d16fa3abddfd73ba69bfb77ba85ad45eac9c4e325de5
 artix("python-openpyxl", "3.1.5-3", "eaab039413efb3099452fa76db5d694cb75f06e8c641f18826823aad0ae80459", arch = "any",
     needs = ["python", "python-et-xmlfile"],
     description = "A Python library to read/write Excel 2010 xlsx/xlsm/xltx/xltm files")
-artix("python-openstacksdk", "4.26.0-1", "fb97ec1ae0955feac0c57be80afc2d647bc54ddfeefda2b0f9a7a558959283e6", arch = "any",
+artix("python-openstacksdk", "4.27.0-1", "d5b5d9b476d95350796b0dace572c0d383cd19f7e6965d1ddfcc6bd35040608e", arch = "any",
     needs = ["python-cryptography", "python-decorator", "python-dogpile.cache", "python-iso8601", "python-jmespath", "python-jsonpatch", "python-keystoneauth1", "python-os-service-types", "python-pbr", "python-platformdirs", "python-psutil", "python-typing_extensions", "python-yaml"],
     description = "An SDK for building applications to work with OpenStack")
-artix("python-opentelemetry-api", "1.46.1-1", "f61e10d38f644b83758809554d5208d74c2ff7972975140f5353b82cc32eb46b", arch = "any",
+artix("python-opentelemetry-api", "1.46.2-1", "948cd8f60f4e19249cb55409cfc0e2da6677da74b5222e308535ea710558e85a", arch = "any",
     needs = ["python", "python-typing_extensions"],
     description = "OpenTelemetry Python API")
-artix("python-opentelemetry-exporter-http-transport", "1.46.1-1", "9c2df242ea19f50abf653a51ce3d065bb94fde8259eb76619c06c8ffc2381f3e", arch = "any",
+artix("python-opentelemetry-exporter-http-transport", "1.46.2-1", "164a506b301f536f10fa49c6d42344b84eb4c7eff2a58d2f7716258bbcc7e994", arch = "any",
     needs = ["python", "python-opentelemetry-api"],
     description = "OpenTelemetry Exporters HTTP transport")
-artix("python-opentelemetry-exporter-otlp", "1.46.1-1", "921ba5e28c859ee2dff5a3ae3cfbaaf7f37f3720249e8cf9ce0c3e72af4875e2", arch = "any",
+artix("python-opentelemetry-exporter-otlp", "1.46.2-1", "a95029eff1a97908640346629e32b155cb727f87dd7c11b765f88bef0f74184c", arch = "any",
     needs = ["python", "python-opentelemetry-exporter-otlp-proto-grpc", "python-opentelemetry-exporter-otlp-proto-http"],
     description = "OpenTelemetry Collector Exporters")
-artix("python-opentelemetry-exporter-otlp-common", "1.46.1-1", "f3fb64d7d63d6c8748f270496c1effa6ce5769fa43edf436118cfa74c40f3001", arch = "any",
+artix("python-opentelemetry-exporter-otlp-common", "1.46.2-1", "f20bfc1ed7fa46cb150f6b9c446bf28e6ec53c7a3546e75e082406dad198506f", arch = "any",
     needs = ["python", "python-opentelemetry-sdk"],
     description = "OpenTelemetry OTLP HTTP export utilities")
-artix("python-opentelemetry-exporter-otlp-proto-common", "1.46.1-1", "a5e20fbed799db995effa5ae393cced0e8fb4e0bf5203511805fd416a1305c24", arch = "any",
+artix("python-opentelemetry-exporter-otlp-proto-common", "1.46.2-1", "ae54cf9a8a9ca79eb2732d49d5d01bb88c2d344f7b82c7259ffe1413e62fb8b8", arch = "any",
     needs = ["python", "python-opentelemetry-proto"],
     description = "OpenTelemetry Protobuf encoding")
-artix("python-opentelemetry-exporter-otlp-proto-grpc", "1.46.1-1", "27c5f240f9bb16480cf3dac465008b2ed87d1e564281c5168fe82ac4cd6a6972", arch = "any",
+artix("python-opentelemetry-exporter-otlp-proto-grpc", "1.46.2-1", "1e2244c00253029f3e4c67a7739fe24f4234e498da97e59ccc5147cc92744080", arch = "any",
     needs = ["python", "python-googleapis-common-protos", "python-grpcio", "python-opentelemetry-api", "python-opentelemetry-exporter-otlp-common", "python-opentelemetry-exporter-otlp-proto-common", "python-opentelemetry-proto", "python-opentelemetry-sdk", "python-typing_extensions"],
     description = "OpenTelemetry Collector Protobuf over gRPC Exporter")
-artix("python-opentelemetry-exporter-otlp-proto-http", "1.46.1-1", "367d5ad441c4113582f64fbb76ed3d653683b6dfa6719e712b5ebc8243347359", arch = "any",
+artix("python-opentelemetry-exporter-otlp-proto-http", "1.46.2-1", "8a04291bb49e120adb211c93682d58c641300075cd7f7c60b8117f72e4eab724", arch = "any",
     needs = ["python", "python-googleapis-common-protos", "python-opentelemetry-api", "python-opentelemetry-exporter-http-transport", "python-opentelemetry-exporter-otlp-common", "python-opentelemetry-exporter-otlp-proto-common", "python-opentelemetry-proto", "python-opentelemetry-sdk", "python-requests", "python-typing_extensions"],
     description = "OpenTelemetry Collector Protobuf over HTTP Exporter")
-artix("python-opentelemetry-proto", "1.46.1-1", "d62aab9632a902b89240ef74d26d500cc65452312dc31c72884bd97afec9f779", arch = "any",
+artix("python-opentelemetry-proto", "1.46.2-1", "3ed1ae1f3e0f75576db715c03e4ff9736248c39fe6ac9622fdb2555963f54cf5", arch = "any",
     needs = ["python", "python-protobuf"],
     description = "OpenTelemetry Python Proto")
-artix("python-opentelemetry-sdk", "1.46.1-1", "134225caf60b16f7d70b9237a6489989c528538cc23f73ee94c988e7c3e7e23a", arch = "any",
+artix("python-opentelemetry-sdk", "1.46.2-1", "ba292fab47dce7756101f26a20530d3579036bb4b87e15a2c9b7f34ba92f5d75", arch = "any",
     needs = ["python", "python-opentelemetry-api", "python-opentelemetry-semantic-conventions", "python-typing_extensions"],
     description = "OpenTelemetry Python SDK")
-artix("python-opentelemetry-semantic-conventions", "1.46.1-1", "ebe6f4274368a8e3fd30e881e52511a3f9ea62f5ef920da9126a6afd1b860d24", arch = "any",
+artix("python-opentelemetry-semantic-conventions", "1.46.2-1", "7080078a89dbe291260e7d08675e44e6a5534d6dba525a936baa87a8f35845f4", arch = "any",
     needs = ["python", "python-opentelemetry-api", "python-typing_extensions"],
     description = "OpenTelemetry Semantic Conventions")
-artix("python-opentelemetry-test-utils", "1.46.1-1", "9d5f156ea8a44cc963843dc84345374feac129062a32ed22d56dca5006e7a01f", arch = "any",
+artix("python-opentelemetry-test-utils", "1.46.2-1", "3835958a5680f76d28e03d6e76454c582c7133c219d8267860a26f6a4deb87a4", arch = "any",
     needs = ["python", "python-asgiref", "python-opentelemetry-api", "python-opentelemetry-sdk", "python-requests"],
     description = "Test utilities for OpenTelemetry unit tests")
 artix("python-opt_einsum", "3.4.0-2", "71a527836429945d98201d61fa09204ad10ab3d6fcff95739f4c0578dee6cbd7", arch = "any",
@@ -13088,7 +13090,7 @@ artix("python-packaging", "26.4-1", "1e15fed2743c87d414dc723a2dc54874433f87eb7ae
 artix("python-pallets-sphinx-themes", "2.5.0-1", "4611fb9980c059d21e2a012ea8f6003ea5ae90011d7a20ad2907411b7584d409", arch = "any",
     needs = ["python", "python-sphinx", "python-sphinx-notfound-page"],
     description = "Sphinx themes for Pallets and related projects")
-artix("python-pam", "2.1.1-1", "922f6f2f4b177c6f5030747620ab44f66e42d04d20e6dcf5b1f619e13bca3e53", arch = "any",
+artix("python-pam", "2.1.2-1", "89f4282a47568ba1ff98d962471f0def4901292895a9765f0b6c2ca073049e50", arch = "any",
     needs = ["python", "pam"],
     description = "Pure Python interface to the Pluggable Authentication Modules system")
 artix("python-pandas", "2.3.3-7", "c42ee5e7c443ea8c24a530721703c5a8b9a12f2b1b4aef388e520ee087c37e00",
@@ -13217,7 +13219,7 @@ artix("python-pillow", "13.0.0-1", "e7f81f4a4b0ee219f3a2df91f7679be6468e1fc618ac
 artix("python-pint", "0.26.2-2", "f49028a45a979f3c1d94e9faa635acab3565d17a8ec931ed2e884a00f12529e4", arch = "any",
     needs = ["python", "python-flexcache", "python-flexparser", "python-platformdirs", "python-typing_extensions"],
     description = "A unit library for Python")
-artix("python-pip", "26.3-1", "08c35ea7b73f38fe7380a0b2756e41b84abf6fb894f13e4c630e1ae548a63605", arch = "any",
+artix("python-pip", "26.3.1-1", "2842bff48c58a23e2e824799c2c5cd887ef0f5c8a6bdb5f78c04a4b2ed54f72f", arch = "any",
     needs = ["python", "python-attrs", "python-cryptography", "python-filelock", "python-wheel"],
     description = "The PyPA recommended tool for installing Python packages")
 artix("python-pipcl", "13-2", "96c911e1ce87fa768a2193ff048018f53303049a741e734ee8be301ce03c1b8a", arch = "any",
@@ -13229,7 +13231,7 @@ artix("python-pipenv", "2026.12.6-1", "c4ae4c8ae65983e8bd2212593443797b54a109c36
 artix("python-pipenv-to-requirements", "0.9.0-12", "a9168da926afbebe0ec5b094a5393972d557b91cf55941000d168a51b939851e", arch = "any",
     needs = ["python-pbr", "python-pipenv"],
     description = "Generate requirements[-dev].txt from Pipfile using pipenv")
-artix("python-pipx", "1.18.4-2", "90b23d116854bff68a18953e083851c0b012b083906a44b627393a6c37ae13c3", arch = "any",
+artix("python-pipx", "1.21.8-1", "d4baf118d2753d751c7c3cb998314f53fe875862bb1d06e67bdd38d611f37677", arch = "any",
     needs = ["python", "python-userpath", "python-argcomplete", "python-packaging", "python-platformdirs", "python-filelock"],
     description = "Install and Run Python Applications in Isolated Environments")
 artix("python-pixelmatch", "0.4.0-1", "5800c28127a136c2ae2af1aa597c89db9cab03e9946a31b4c4b06e8bf35590d7", arch = "any",
@@ -13241,7 +13243,7 @@ artix("python-pkgconfig", "1.6.0-1", "02abc0d8fa61c4b4379d012f7bf78af6d537cf78bb
 artix("python-pkginfo", "2.0-1", "f8d3ccff6213712ee2114d96d63919022f9dd114f4cefe1879e4f62e7c0c7ee7", arch = "any",
     needs = ["python"],
     description = "Query metadata from sdists / bdists / installed packages")
-artix("python-platformdirs", "4.14.10-1", "1ba71d4070b0fcc8c116913400d065865eeaa38fd04cdf2f032cc5e7d828192d", arch = "any",
+artix("python-platformdirs", "4.15.1-1", "e1f01cf1d20b094ab3eb0ebbe109c518811a435782e11483f4e8595ae0377472", arch = "any",
     needs = ["python"],
     description = "A library to determine platform-specific system directories")
 artix("python-playwright", "1.66.0-1", "eae6d6e3d8a6a11eee1c2f6b843896df854993c165f739cb455a71e694383e89", arch = "any",
@@ -13304,7 +13306,7 @@ artix("python-praw", "8.0.3-1", "1c31f29c9973599aac4a0ebc0d9b2f9eda8a7b696f60a24
 artix("python-prawcore", "4.0.0-1", "03f137f19cc8d9d4b596485d9e42be4fa1a940ecf54a9180901439449c3f248e", arch = "any",
     needs = ["python", "python-requests"],
     description = "Low-level communication layer for PRAW 4+.")
-artix("python-precis_i18n", "1.1.2-2", "b2cc802cd98f06d97d8d64b5b3e3c9643826e9af8662f94edbcfc68be997921b", arch = "any",
+artix("python-precis_i18n", "1.1.3-1", "72ce38a2a449357c731d29ec68c88c5b04bd70e1a0e7d47ab56556519e57772d", arch = "any",
     needs = ["python"],
     description = "PRECIS framework (RFC 8264, RFC 8265, RFC 8266)")
 artix("python-pretend", "1.0.9-14", "55cd73a91235c0ef968c685a39034fb7d1f89224fe69d24f7fdaf59af0834fd7", arch = "any",
@@ -13334,7 +13336,7 @@ artix("python-prompt_toolkit", "3.0.53-1", "32eb841b32302e7d3bdaf4881ad16fd25164
 artix("python-propcache", "0.5.4-1", "4dd3b92cd964729fd2e1e14796ed45ae27da386e5596d844239be2fe1fa1e8a2",
     needs = ["glibc", "python"],
     description = "Fast property caching")
-artix("python-protobuf", "36.2-1", "57bbf6e3884c0f8f19a656234bfcd98e14e625ac92b424cf2471368fc90e9472",
+artix("python-protobuf", "37.0-1", "c6c83531865518f1b1c36764b396058dbd858b1acc50c8443c20926a4fb35035",
     needs = ["protobuf", "python"],
     description = "Python 3 bindings for Google Protocol Buffers")
 artix("python-proxmoxer", "2.3.0-1", "9cfd8f713354c7541a798ee354f3d45810c5e5c4ddd0ee861f34bca8e1494c4c", arch = "any",
@@ -13463,7 +13465,7 @@ artix("python-pycrdt-store", "0.1.5-1", "ba3ca13a4a4f2369b37a3cde075ab8cca076f55
 artix("python-pycrdt-websocket", "0.16.9-1", "5690d9acd1019f1d78f34b8616ac31f0fa9f1134359a918e53c3eec5daabf45a", arch = "any",
     needs = ["python", "python-anyio", "python-pycrdt", "python-pycrdt-store"],
     description = "CRDTs based on Yrs")
-artix("python-pycryptodome", "4.7.0-1", "2b8d8238e9c17fea71b1e9facffac7e2f041c95db3eb96de956e0f9a199e30c3",
+artix("python-pycryptodome", "4.8.0-1", "34ab6e9243ce93c1b5114f77ed5994f05d271510f87d7a3d257f2d4ed1d70cb8",
     needs = ["python", "glibc"],
     description = "Collection of cryptographic algorithms and protocols, implemented for use from Python 3.")
 artix("python-pycryptodomex", "3.23.0-3", "20a98fb4bc24d93d70aa8018945077dd82020f44dc40f38a2796683d1ffdb387",
@@ -13475,7 +13477,7 @@ artix("python-pycuda", "2026.1-4", "d646c7d5af8b0c9dbd9904f1a0f94e064b7eb56a662e
 artix("python-pycups", "2.0.4-5", "ed2e3b9e6eaf2e9fa6f025eebde23fcf047aaead764f88a26be8c7e373a26c2f",
     needs = ["libcups", "python", "glibc"],
     description = "Python bindings for libcups")
-artix("python-pycurl", "7.49.0-2", "3279a429f78ce297e39018407d51cf10ede55f7eb393513095ce5372560336fd",
+artix("python-pycurl", "7.49.1-1", "7a8b100ade2aeadd7c3e9ed71d270bbb42ef1c51ac95539654f725e185a6ac39",
     needs = ["curl", "glibc", "openssl", "python"],
     description = "A Python 3.x interface to libcurl")
 artix("python-pydantic", "2.14.4-1", "31af540c33a4554a31bdb7b07c8b61ddb5df1a278132d0c152b7700478ba00fd", arch = "any",
@@ -13615,7 +13617,7 @@ artix("python-pynacl", "1.6.2-1", "b6da0ce226eb9f39e66552ee76401acda3424ca869d08
 artix("python-pynetbox", "7.9.0-1", "148dcbb211364b052b9255e763968c1360fe8561fe1022dff709756363f48f03", arch = "any",
     needs = ["python", "python-packaging", "python-requests"],
     description = "NetBox API client library")
-artix("python-pynitrokey", "0.14.1-1", "bdc2f1b0428d928d9b318596696154aa28646a67dc6c20123510a1b7050faed2", arch = "any",
+artix("python-pynitrokey", "0.15.1-1", "bfe3f8cd43ccec172fd569d18f6e55904743d8f9c66c38e6bc9f1fb4813c8748", arch = "any",
     needs = ["nitrokey-udev-rules", "python", "python-cffi", "python-click", "python-cryptography", "python-fido2", "python-intelhex", "python-libusb1", "python-nethsm-sdk-py", "python-nitrokey", "python-nkdfu", "python-pyserial", "python-pyusb", "python-requests", "python-semver", "python-tlv8", "python-tqdm"],
     description = "A command line interface for the Nitrokey FIDO2, Nitrokey Start, Nitrokey 3 and NetHSM")
 artix("python-pynvim", "0.6.0-2", "e69c46f06d1725814435fdabec5e0514e8c3548b0e44e257ebdb5e97e671a33f", arch = "any",
@@ -13636,13 +13638,13 @@ artix("python-pyotp", "2.12.5-1", "15ca9b8ba8e88e32ce560d9a5bc51fcb978ad52388832
 artix("python-pypandoc", "1.17-1", "9760a3f4332044c65514749ec75a281ab72b7eedd3846509ff42ba2e73c4d167", arch = "any",
     needs = ["pandoc-bin"],
     description = "Thin wrapper for pandoc")
-artix("python-pyparsing", "3.3.3-1", "d26774ec1e250bc84d5fbc4d394f8a3d0a88ff162b116204fd056483eb439dad", arch = "any",
+artix("python-pyparsing", "3.3.4-1", "61c1d50a866180019daa7a9b1d9942efd85104e453d43b9ddf852485433906b5", arch = "any",
     needs = ["python"],
     description = "General parsing module for Python")
 artix("python-pypcode", "4.1.0-1", "99040eaef46bf1f8f02904a0f3bb8caaa6e09b65b260ef8296877b53a446023e",
     needs = ["libgcc", "libstdc++", "glibc", "python"],
     description = "Python bindings to Ghidra's SLEIGH library for disassembly and lifting to p-code IR")
-artix("python-pypdf", "7.3.1-1", "3eddea692c575f77906d6372215a13e0124866b95551f6022fe3333723f9ea85", arch = "any",
+artix("python-pypdf", "7.4.1-1", "50a7368c520f0f91e8f32f1c9548cda315c09d2f3a9e50f71b80824edae76492", arch = "any",
     needs = ["python"],
     description = "Python library for manipulating pages of PDF files")
 artix("python-pyperclip", "1.11.0-2", "09263c6ce6fca9ef3c38f648d262e0475956fbe60fefcb7708c3343d1a0de426", arch = "any",
@@ -13792,7 +13794,7 @@ artix("python-pytest-django", "4.14.0-1", "ffe5ce38a1a97fc589acf71322d226412ffde
 artix("python-pytest-enabler", "3.4.0-2", "a4211e36d188de9b6b51944ac4c77d209f25e4eb07182b5bf8d3ae51af054b38", arch = "any",
     needs = ["python", "python-jaraco.context", "python-jaraco.functools", "python-pytest", "python-toml"],
     description = "Enable installed pytest plugins")
-artix("python-pytest-env", "1.10.2-1", "3fd1527aa47505ce8c8578267c8096eac106355c9833391b3a23d738c1ee9089", arch = "any",
+artix("python-pytest-env", "1.11.1-1", "7b8639f19554a077d0cfd91de16193d007efbe2f04cca5d7f641b113e5e3ca62", arch = "any",
     needs = ["python", "python-pytest", "python-dotenv"],
     description = "pytest plugin to set environment variables in pytest.ini or pyproject.toml file")
 artix("python-pytest-examples", "0.0.18-2", "7a7b1fa405fe71e27d0ae05a07094ea25047658ff72f80df1771ff8553f29caa", arch = "any",
@@ -13801,9 +13803,9 @@ artix("python-pytest-examples", "0.0.18-2", "7a7b1fa405fe71e27d0ae05a07094ea2504
 artix("python-pytest-expect", "1.1.0-14", "f6aa611da221609dff07948a6b802ee3d89c10a39c575921453dca8daac24227", arch = "any",
     needs = ["python", "python-pytest", "python-u-msgpack"],
     description = "pytest plugin that stores test expectations by saving the set of failing tests")
-artix("python-pytest-fixture-classes", "1.1.0-1", "b56250f6bbf9ff23c3bf0620fafc5c9f6910e62ab08259df51a652d62e0147c7", arch = "any",
-    needs = ["python", "python-pytest", "python-typing_extensions"],
-    description = "Fixtures as classes that work well with dependency injection and type checkers")
+artix("python-pytest-fixture-classes", "2.0.0-1", "fc7dc4f62d8248ef7b7ff6fd34c89fa2e40fe1aa9487cc870f002a6dd671d2da", arch = "any",
+    needs = ["python", "python-pytest"],
+    description = "Typed factory fixtures for pytest with dependency injection and editor support")
 artix("python-pytest-forked", "1.7.5-1", "7229356ab4e9758659dfc4c838760032d5ab0e19c3f919666537a42570542add", arch = "any",
     needs = ["python-pytest"],
     description = "run tests in isolated forked subprocesses")
@@ -13954,7 +13956,7 @@ artix("python-pytest-xdist", "3.9.0-1", "6a8a4954e78b6cf3af1a51e87702ce392b12850
 artix("python-pytest-xprocess", "1.0.2-1", "fc35e6ba5051bf814ec8c774a9459833bd646de38e03e05b059083ca1757959c", arch = "any",
     needs = ["python", "python-psutil", "python-pytest"],
     description = "Pytest plugin to manage external processes across test runs.")
-artix("python-python-discovery", "1.9.12-1", "7fba6c6af508d2b243017dd2826ab62de6bc30276459fb0acf9ef896b083819c", arch = "any",
+artix("python-python-discovery", "1.9.14-1", "f903742499006090abe278a78c2e61d1411eb8014d74920c4e7e90ca92279166", arch = "any",
     needs = ["python", "python-filelock"],
     description = "Python interpreter discovery")
 artix("python-python-multipart", "0.0.34-1", "cb790591233661c64c510347e023fd584f0ef8b5155e1bd6b888ca457c15f6a9", arch = "any",
@@ -13963,9 +13965,12 @@ artix("python-python-multipart", "0.0.34-1", "cb790591233661c64c510347e023fd584f
 artix("python-python-pkcs11", "0.10.1-1", "d4647664b6abb0e10b5713ca4eb9dc10d0b1c1f3e709291943c618e0ec855927",
     needs = ["glibc", "python", "python-asn1crypto"],
     description = "PKCS#11/Cryptoki support for Python")
-artix("python-python-sbom", "0.5.0-1", "d14e59ee30c7f2159fcdbf62f8cbe23addf4aa16e024a3040379ce8493fa201e", arch = "any",
+artix("python-python-sbom", "0.7.0-1", "b931cca8449cdd20cccd965690865fd313c60b165fa638cf33cc6560211aa950", arch = "any",
     needs = ["python", "python-installer", "python-packaging", "python-packageurl-python", "python-zipremove"],
     description = "SBOMs for Python distributions: write PEP 770 CycloneDX SBOMs into wheels")
+artix("python-python-sbom-backend", "0.1.1-1", "334f8d7fe0a35ce79f1a828c8c4239b2e8965c7bcbaad2bcb3b2e913b6b7d410", arch = "any",
+    needs = ["python"],
+    description = "Add a PEP 770 software bill of materials (SBOM) to each wheel.")
 artix("python-python-socks", "3.1.1-1", "e22967c661157f78908d7b36e1bb61df7de6633f77c3c8e2b6000d6ebb934b4c", arch = "any",
     needs = ["python"],
     description = "Core proxy client (SOCKS4, SOCKS5, HTTP) functionality for Python")
@@ -14029,7 +14034,7 @@ artix("python-pyzstd", "0.20.1-1", "5243f27768540ed8abea2da319b296d5d28e7bced017
 artix("python-qdarkstyle", "3.2.3-6", "1db69e0b2f2a7e6be7cf1579f43671fc6cd0f15d5e42407b02ef5b27ee982998", arch = "any",
     needs = ["python-helpdev", "python-qtpy"],
     description = "Dark style sheet for QtWidgets application")
-artix("python-qrcode", "8.2-2", "add2ed00cb400a2c9bec40c6cba3f14c77e3106860ca155826ff5cb5cd77576f", arch = "any",
+artix("python-qrcode", "8.3.1-1", "af68d6e9ffc0fe4b2e276e199850971d989670a9444e2709b4638b6378f52ca0", arch = "any",
     needs = ["python"],
     description = "Python library to generate QR codes")
 artix("python-qscintilla-qt6", "2.14.1-6", "a7303e177732b8f6dcb5eaf06138d04b7187b156968d399c757b18414d040e4e",
@@ -14047,8 +14052,8 @@ artix("python-quart", "0.23.1-1", "47aa4f67fda271d13223d4e3d05441f35bdf63b0557d2
 artix("python-quart-trio", "0.13.0-1", "faed53d78986ba4e93390ceceef442da7bd4fa7c9e44996a3b5d79408682da45", arch = "any",
     needs = ["hypercorn", "python", "python-quart", "python-trio", "python-werkzeug"],
     description = "Extension for Quart to support the Trio event loop")
-artix("python-railroad-diagrams", "3.0.1-6", "e753845b3295c7cd1f1591e8fdfe87ec1a3eb7a236d6682cce900513bf997406", arch = "any",
-    needs = ["python"],
+artix("python-railroad-diagrams", "4.0.0-1", "a2cb37addd03df7840f2a5846abd95d912be2de7f432705a3db24b9dc9b4747b", arch = "any",
+    needs = ["python", "python-kdl-py"],
     description = "Generate SVG railroad syntax diagrams, like on JSON.org.")
 artix("python-rapidfuzz", "3.14.7.p1-1", "7410199ec1237aa377a4e55dded6980d6540f4f8adcae44e2374c665772351ca",
     needs = ["glibc", "libgcc", "libstdc++", "python"],
@@ -14071,7 +14076,7 @@ artix("python-reactivex", "6.1.0-1", "2b9798fa02f3ef6cef46fae96968e8d468c535a821
 artix("python-readme-renderer", "46.0-1", "2c448bcad56a360056f3177692393007041f74e61ac927dc01d6376d70580b37", arch = "any",
     needs = ["python", "python-docutils", "python-pygments", "python-nh3"],
     description = "A library that will safely render arbitrary README files into HTML")
-artix("python-redis", "8.2.0-1", "f6b5f6a0a1fd289ebed258dc563236526dc4b1b4c1aba5c98e566ce333201a49", arch = "any",
+artix("python-redis", "8.2.1-1", "c94c5750234facbf7b8e9dcbad4dbf5aec90a54963622ac2ec3746840879dbd0", arch = "any",
     needs = ["python"],
     description = "The Python interface to the Redis key-value store")
 artix("python-referencing", "0.37.0-4", "888bac1f5f1ede6c342c125a28fa79c921f94ee6703b119ee7b2bcf703c5a9b0", arch = "any",
@@ -14206,7 +14211,7 @@ artix("python-ruamel-yaml", "0.19.1-1", "8b9f089c93220cbcdcf1006639374025ab155c5
 artix("python-ruamel.yaml.clib", "0.2.15-2", "561c896b957b9ca9e6c300f7c0f033933c51f60a8b67da6a77637ccf47830486",
     needs = ["python"],
     description = "C version of reader, parser and emitter for ruamel.yaml derived from libyaml")
-artix("python-ruff", "0.17.7-1", "b6a1683d96f50d640fab9647973646967d7e9d9646267541e5137d93d881af4e",
+artix("python-ruff", "0.17.8-1", "ffc09c09ce71d0b37a0370a9f0d3afaf4441d8d01c5d51956b8d5381dad3f493",
     needs = ["python", "ruff"],
     description = "An extremely fast Python linter, written in Rust")
 artix("python-ruff-api", "0.2.1-1", "e527654b6690ddbb6ca14185e1c811752ddcc70bdd4a874e85266228328485eb",
@@ -14247,8 +14252,8 @@ artix("python-scripttest", "3.0-1", "146df28f45cbcb73786f63db662667107121cf408be
 artix("python-scrypt", "0.9.4-3", "a7db57f345f792c9eacd5313a4b101d1bac7d658c045a05f97624d3396e344dc",
     needs = ["python", "glibc", "openssl"],
     description = "Bindings for the scrypt key derivation function library")
-artix("python-scs", "3.3.2-1", "aa1e36f920f67e442f64a9fe70cee33d6c17ec0d6edf4cddf0892a6933549e47",
-    needs = ["blas", "glibc", "lapack", "python", "python-scipy"],
+artix("python-scs", "3.4.0-1", "eb6ee93b6a14b32e5acbb7a83abf06dc939b9843fef282d417aed5919bf592cf",
+    needs = ["blas", "glibc", "lapack", "python", "python-numpy", "python-scipy"],
     description = "Splitting Conic Solver")
 artix("python-seaborn", "0.13.2-3", "6e6c246510eb0406866fc2357bc31cc8d66b5d31d5e2c887a71e88a78339e6ed", arch = "any",
     needs = ["python-pandas", "python-matplotlib"],
@@ -14262,7 +14267,7 @@ artix("python-seedir", "0.5.1-2", "aa6aeaa59beadbadd64d67df01097a54fd71a46e7e8b2
 artix("python-semantic-version", "2.10.0-9", "73bdc5c2215a1ef62490f644b2ecf233a4988afab7cc7c01e711020daea94294", arch = "any",
     needs = ["python"],
     description = "A library implementing the 'SemVer' scheme")
-artix("python-semver", "3.2.1-1", "dd3c4fb96f7ff9090a47aa1a8d83cfc049f0917d963d11da522100b07b16dd19", arch = "any",
+artix("python-semver", "3.2.2-1", "37db30450d243d490589c760d53285a14d6f8f8ab64e56ca738abe7fd9fb1f49", arch = "any",
     needs = ["python"],
     description = "Python helper for Semantic Versioning")
 artix("python-send2trash", "2.2.0-1", "7772136e0e9947f4b87fdf60d7c32b4bec0589aa578f5494189d33a8f723858e", arch = "any",
@@ -14397,7 +14402,7 @@ artix("python-sphinx-autoapi", "3.8.1-1", "bae551c4823dd947b63b6c530121837895dda
 artix("python-sphinx-autobuild", "2024.10.03-5", "a010cd9b2420438a3e4c797d584efdae8cade0e013e978b23d470d1759f86fb7", arch = "any",
     needs = ["python", "python-sphinx", "python-colorama", "python-watchfiles", "uvicorn", "python-starlette"],
     description = "Rebuild Sphinx documentation on changes, with live-reload in the browser")
-artix("python-sphinx-autodoc-typehints", "3.17.10-1", "208a435d1d6efab739555c9f649c1c43edb231118aa15d9edc01c19b5d3a8f26", arch = "any",
+artix("python-sphinx-autodoc-typehints", "3.17.12-1", "e55d2f19230fc1953717cc9995ed376f75900622bcd093050baddd8c5be1b7fe", arch = "any",
     needs = ["python", "python-sphinx"],
     description = "Type hints support for the Sphinx autodoc extension")
 artix("python-sphinx-basic-ng", "1.0.0b2-4", "cce8446644f6daacf5c072ff738969a78dfeb33bec108c0013f778c2bf781c0a", arch = "any",
@@ -14442,7 +14447,7 @@ artix("python-sphinx-reredirects", "1.1.0-1", "8383d3d7bbb60be975cfb14b04255e178
 artix("python-sphinx-theme-builder", "0.2.0b2-9", "9f749a5da5c2e01f90f83980dc13a1b26eb0d4db496c64bdf5da01eb0413b6b8", arch = "any",
     needs = ["python", "python-nodeenv", "python-packaging", "python-pyproject-metadata", "python-rich", "python-setuptools"],
     description = "Python build backend for Sphinx themes")
-artix("python-sphinx_rtd_theme", "3.1.0-1", "1b96bbbca311b6f7bd1c0e3f024e9a739fdcdeb51a49e7e720e3c0bbb5704624", arch = "any",
+artix("python-sphinx_rtd_theme", "3.1.1-1", "4fd10e6190d60b7f323c66ad1e5012eb32a28b38a85f43fc2fd2e0e71edec93e", arch = "any",
     needs = ["python", "python-sphinx", "python-sphinxcontrib-jquery"],
     description = "Read the Docs theme for Sphinx")
 artix("python-sphinxcontrib-apidoc", "0.6.0-2", "a52eb17b5a5a51f1becf218dace5bfff483b5993e080dbfee5b0ff26e4776e48", arch = "any",
@@ -14741,7 +14746,7 @@ artix("python-tox-current-env", "0.0.16-2", "8af53f2e7c98b3aa2daa03ffa7257c8406a
 artix("python-tpm2-pytss", "3.0.0-1", "a2c36072521479e677b32fefeb56e0785ddfa3da71b68f8a1c043be70f4789af",
     needs = ["glibc", "python", "python-asn1crypto", "python-cffi", "python-cryptography", "python-packaging", "python-yaml", "tpm2-tss"],
     description = "Python bindings for tpm2-tss")
-artix("python-tqdm", "4.70.1-1", "325f1ad525964baa94b758980424e5d869da2b60e292b51ff00d5c20f340d28d", arch = "any",
+artix("python-tqdm", "4.70.2-1", "2703e7bd23d79f1bab066b6076e5fbfa2dccc504b607d1af2c11339c2fa9902a", arch = "any",
     needs = ["python"],
     description = "Fast, Extensible Progress Meter")
 artix("python-tracerite", "2.6.5-1", "93f2e9ee7a3b5fb789d0dd6dba6af0c08b07e4fad1a2dd0e1493f6849ad1ce40", arch = "any",
@@ -14771,6 +14776,9 @@ artix("python-trustme", "1.3.0-1", "8bde5334a23403f97b98c30b8448d23267d3238cbb64
 artix("python-truststore", "0.10.5-1", "0f52370ccde280a81004ee91b5f708eff2b4531f4ad79870d8fd382bd8aa88fb", arch = "any",
     needs = ["python"],
     description = "Verify certificates using OS trust stores")
+artix("python-turbohtml", "1.17.4-1", "fe8c3257b39d3cf5628e94b2321123b8a450a3dbcdcfaba76429764bd890ab90",
+    needs = ["glibc", "python"],
+    description = "A fast, fully typed HTML toolkit for Python")
 artix("python-twisted", "26.10.0-1", "beb6de91d7adea223228cbe20f4f49c2116c632b424b38c88221984659798e13", arch = "any",
     needs = ["python", "python-attrs", "python-automat", "python-constantly", "python-hyperlink", "python-incremental", "python-typing_extensions", "python-zope-interface"],
     description = "Asynchronous networking framework written in Python")
@@ -14786,7 +14794,7 @@ artix("python-txtorcon", "24.8.0-2", "cfd93afb17b947cd1f1ccbe32df7b0b65a3a493711
 artix("python-typeguard", "4.7.0-1", "c381e9850a3de0664ef3b929de80aa35add931c18dcc3c6057e923024bb35fd4", arch = "any",
     needs = ["python-typing_extensions"],
     description = "Run-time type checker for Python")
-artix("python-typer", "0.29.3-1", "27afcbfb9797c8acd94b0896603e57044572aa971edde00a0ff8615efccb0208", arch = "any",
+artix("python-typer", "0.29.4-1", "128a55b8eae7d8a4123423137ea6f0821d4947bce2809d99fe172fa7b5742c96", arch = "any",
     needs = ["python-pydantic", "python-rich", "python-shellingham", "python-annotated-doc"],
     description = "Build great CLIs. Easy to code. Based on Python type hints")
 artix("python-types-python-dateutil", "2.9.0.20261122-1", "818ec4c01679fcf141c8c8dc930bb276c99ce73c8a339645429f726ed4603c9d", arch = "any",
@@ -14884,10 +14892,10 @@ artix("python-userpath", "1.9.2-4", "01341c1385a33364f078b6055168cd9bd9bf9f0cbba
 artix("python-uuid6", "2025.0.1-1", "359fd66bb0477ced36b6152d3efc17e67db2f4869687f8241cfbfdf2bd913d76", arch = "any",
     needs = ["python"],
     description = "New time-based UUID formats which are suited for use as a database key")
-artix("python-uv", "0.13.16-1", "b09518563627d8ade8c6925c0035fd39438f0342e612fe9eec2e72eedd49cc5d",
+artix("python-uv", "0.13.17-1", "297c26070fdeb9f9007841fc73546faedc22269533722496ad70f7c2a74597d3",
     needs = ["python", "uv"],
     description = "An extremely fast Python package installer and resolver written in Rust - Python wrapper")
-artix("python-uv-build", "0.13.16-1", "ca67ee7be060f8ca29a900a40a40727df0c3431d4ff9adc2ca13acbdc86c3326",
+artix("python-uv-build", "0.13.17-1", "2de4caf4ce474cf252ba0869d971a84c02b5dca7a9bfd1e437b880e4b64ccad8",
     needs = ["bzip2", "libgcc", "glibc", "python", "xz"],
     description = "An extremely fast Python package installer and resolver written in Rust - Python build backend")
 artix("python-uv-dynamic-versioning", "0.14.1-1", "a7558991b9249c5eeb04040f8c4e9a7babe05a882faec290231f3f5a641cc026", arch = "any",
@@ -14956,7 +14964,7 @@ artix("python-vosk", "0.3.50-7", "e2c46fca5766e96b6119224d632c4a681eede71caae600
 artix("python-waitress", "3.0.2-2", "a00ac02107d4c7eabd174fbf621b6291e70f7d3882ed088214858944d881cb3e", arch = "any",
     needs = ["python"],
     description = "Waitress WSGI server")
-artix("python-wand", "0.7.3-1", "9ea1dfdead5071d684ab20967f721360f123e5aa7be1e47dd2df4856dd420dab", arch = "any",
+artix("python-wand", "0.7.4-1", "4515c4bee6c32c46b09ca0c9ec6b8d345de1a61b9fa58762fc1d84a188211213", arch = "any",
     needs = ["imagemagick", "python"],
     description = "Ctypes-based simple MagickWand API binding for Python")
 artix("python-warlock", "2.1.0-2", "ab8b1811f58c1cf88f557e1b18a90bb0b34002265407d509dcd6587e75c2b7b4", arch = "any",
@@ -14971,7 +14979,7 @@ artix("python-watchfiles", "1.3.0-1", "6f6ba921ec3089225589f78f3652a6187fe5d7e48
 artix("python-wcag-contrast-ratio", "0.9-8", "587083d4c0b36f4fda42a0048aeb291326efdc6776fba05dc79f7256212b6b36", arch = "any",
     needs = ["python"],
     description = "Library for computing contrast ratios, as required by WCAG 2.0")
-artix("python-wcmatch", "13.0-1", "4cb369d65097aaad44c9e048ef4c88d8e806b221a25e543bf0a9c70db85cba0e", arch = "any",
+artix("python-wcmatch", "13.0.1-1", "2246d65fb7fd46be264fea448ad256a805086562ed9511d4064e39904520d66d", arch = "any",
     needs = ["python-bracex"],
     description = "Wilcard File Name matching library")
 artix("python-wcwidth", "0.9.6-1", "300d94b38f023107bb5fc243f32ef07a196fb93d3c4140fe1437f02b20b182ae",
@@ -15055,7 +15063,7 @@ artix("python-xlib", "0.33-7", "e5ae6042eb0d8b4b4fba9b81cbc6afd7391422cd2d82deed
 artix("python-xlrd", "2.0.2-2", "905a1ce8d5591e46184297e859663fb58631353b290431cc373660cf961f1250", arch = "any",
     needs = ["python"],
     description = "Library for developers to extract data from Excel spreadsheet files")
-artix("python-xlsxwriter", "3.3.5-1", "e5212025df8d84c5e9e844632ff65d26a9acbf26fbf3591af057ac4cf1fcf836", arch = "any",
+artix("python-xlsxwriter", "3.3.6-1", "f95416ac6fb24afc6c1750cc0a325f794aea47acf729a8eeb51cab7fa4f65e78", arch = "any",
     needs = ["python"],
     description = "A Python module for creating Excel XLSX files")
 artix("python-xlwt", "1.3.0-12", "b2661dcc4b88627c12f3e7c104ffbaa995604713958b099166e8f66b0d6cedb9", arch = "any",
@@ -15073,7 +15081,7 @@ artix("python-xmltodict", "1.1.1-1", "67bad492e7c504bc1ea47bdb37469a3ce243091fc4
 artix("python-xxhash", "4.1.0-1", "7835ae4dd520838fc04e00b9c433927cdad2178cb877a20034abe2e52002ae92",
     needs = ["glibc", "python", "xxhash"],
     description = "Python binding for xxHash")
-artix("python-yaml", "6.0.4-1", "598e6e69d5a5c4c22d4f1576372929465215510476f8af50bda6a00d99bad6f5",
+artix("python-yaml", "6.0.5-1", "79c1b72c9e9c653c521822adc4a34ae3f0c4a20dba4a808b27e06c69f7a48f2f",
     needs = ["glibc", "libyaml", "python"],
     description = "Python bindings for YAML, using fast libYAML library")
 artix("python-yara", "4.5.8-1", "631674fdcbdf11197b4e47f43dc511082e3b1a41f905e98642417cf04481daeb",
@@ -15184,7 +15192,7 @@ artix("qastools", "1.5.0-1", "897c8351432a7daba7ea4561cc48d44df511ea7ec7669b7eb9
 artix("qbe", "1.3-1", "6cb2128df65a6086809a5eecf618e4e927e34a447953f943c592acf693eef3e8",
     needs = ["glibc"],
     description = "Small embeddable C compiler backend")
-artix("qbs", "3.4.0-1", "0ad2765328acf30abda9251aaa36463c9ff121f77ef77656f2d1f2777c1ef741",
+artix("qbs", "3.4.1-1", "315ada70e3c779f2925c2c135b4967ffd2d69e7cad4a3b816df03c5bf56824df",
     needs = ["glibc", "libgcc", "libstdc++", "qt6-base", "qt6-5compat"],
     description = "Cross platform build tool")
 artix("qca-qt5", "2.3.12-3", "665267e9157a734dc38810e7c6efcb5fbd675490891f90cb620e4cfb6f66d0d1",
@@ -15193,7 +15201,7 @@ artix("qca-qt5", "2.3.12-3", "665267e9157a734dc38810e7c6efcb5fbd675490891f90cb62
 artix("qca-qt6", "2.3.12-3", "ea9b5af2e333e55ca350ede28dbcb51d313ce5ce462c3a8acf82b40a6b106030",
     needs = ["ca-certificates", "glibc", "libgcc", "libstdc++", "nss", "qt6-5compat", "qt6-base"],
     description = "Qt Cryptographic Architecture")
-artix("qcachegrind", "26.08.3-1", "51f1834882e78054c4b30ccf048ce7b2c841bf5af6376c2d861ab12832a4461a",
+artix("qcachegrind", "26.12.0-1", "72a695e1d8143c4bab20d4e8c59b56845be948f10ab1d0f4b69694f7e698f8e1",
     needs = ["glibc", "kcachegrind-common", "libstdc++", "qt6-base"],
     description = "Visualization of Performance Profiling Data (pure Qt version)")
 artix("qcoro", "0.13.0-2", "50548a1e557ed0b70cd83018ff43515c572db6d54877658761cf2c219affc9ca",
@@ -15488,8 +15496,8 @@ artix("qqc2-desktop-style", "6.33.0-1", "180845dc3ddfb95e042298dc3f3ecae0aa89fe5
 artix("qqwing", "1.3.4-8", "187e0456ae13be8374a686c215f99890482b1b05d77d1d6bf91acd73269b2b34",
     needs = ["glibc", "libgcc", "libstdc++"],
     description = "Sudoku generating and solving software")
-artix("qrca", "26.08.3-1", "31ce9b5506504cb52fad5088c8e30d6c4d48b344a1c49558d01759364165c747",
-    needs = ["glibc", "kconfig", "kcontacts", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kio", "kirigami", "kirigami-addons", "knotifications", "kservice", "libgcc", "libstdc++", "networkmanager-qt", "prison", "qt6-base", "qt6-declarative", "qt6-multimedia", "xdg-utils"],
+artix("qrca", "26.12.0-1", "b11ef740c1cab7836e258bd9b32fc6ae65badd791e7f1087ffbfa895ede124bd",
+    needs = ["glibc", "kconfig", "kcontacts", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kio", "kirigami", "kirigami-addons", "knotifications", "kservice", "libgcc", "libstdc++", "networkmanager-qt", "prison", "purpose", "qt6-base", "qt6-declarative", "qt6-multimedia", "xdg-utils"],
     description = "QR code scanner")
 artix("qrcodegen-cmake", "1.8.0-5", "ced857e5e88863e352ef61059abd4a79fb9df5d776738b029dc052d025d52251",
     needs = ["glibc"],
@@ -15518,9 +15526,9 @@ artix("qt5-declarative", "5.15.19+kde+r23-1", "63086451c15fe1d02ea43f55ddd05119d
 artix("qt5-graphicaleffects", "5.15.19-1", "3b047462b5f65eb3ecf8ec1bbf8cfa5431209ecde91f87553b155ab22ad7bf53",
     needs = ["qt5-declarative"],
     description = "Graphical effects for use with Qt Quick 2")
-artix("qt5-imageformats", "5.15.19+kde+r2-1", "aa0fb68cf5bd90ce08d469b5ceebdea56ab3a49d8bd326c194e4e8a14b9ff55d",
-    needs = ["qt5-base", "jasper", "libmng", "libwebp"],
-    description = "Plugins for additional image formats: TIFF, MNG, TGA, WBMP")
+artix("qt5-imageformats", "5.15.19+kde+r2-2", "f21a1f98efea8a595a5f853f17314bc86bedcd2986579b3c572387085262356b",
+    needs = ["qt5-base", "libwebp"],
+    description = "Plugins for additional image formats: TIFF, MNG, WBMP, WEBP")
 artix("qt5-multimedia", "5.15.19+kde+r2-1", "c702aa8ac5e48ee899056d4f7c46138dbf24bc6413c6f4051db5e32b4825bbd3",
     needs = ["qt5-base", "gst-plugins-base", "libpulse", "openal"],
     description = "Classes for audio, video, radio and camera functionality")
@@ -15568,7 +15576,7 @@ artix("qt6-3d", "6.12.1-1", "49bc0ca23c04b349b8e349fb94f850f408dae62866cbb7630c7
 artix("qt6-5compat", "6.12.1-1", "18da15434e4386e073ad2a74638dfb4772cfdd4d4c32f096df68015a92046aa2",
     needs = ["glibc", "icu", "libstdc++", "qt6-base", "qt6-shadertools"],
     description = "Module that contains unsupported Qt 5 APIs")
-artix("qt6-base", "6.12.1-1", "638576c964f78c4a2b86f9483f81fe2d83354393baae4caeb33929be50b2ccc2",
+artix("qt6-base", "6.12.1-2", "1620064fa6789c82d12cc8c4f9cff143560b455530e13ca32f73ba256e0f9b27",
     needs = ["brotli", "dbus", "double-conversion", "fontconfig", "freetype2", "glib2", "glibc", "harfbuzz", "icu", "krb5", "libb2", "libcups", "libdrm", "libgcc", "libglvnd", "libice", "libinput", "libjpeg-turbo", "libpng", "libproxy", "libsm", "libstdc++", "liburing", "libx11", "libxcb", "libxkbcommon", "libxkbcommon-x11", "md4c", "mesa", "mtdev", "openssl", "pcre2", "shared-mime-info", "sqlite", "libelogind", "tslib", "wayland", "xcb-util-cursor", "xcb-util-image", "xcb-util-keysyms", "xcb-util-renderutil", "xcb-util-wm", "xdg-utils", "zlib", "zstd", "qt6-translations"],
     description = "A cross-platform application and UI framework")
 artix("qt6-canvaspainter", "6.12.1-1", "48279d5ec34da1dc028909d70551b2b0483f5f896ced1e91cb1aa004e5ebde7d",
@@ -15594,15 +15602,15 @@ artix("qt6-examples", "6.12.1-1", "f8ec3661ad2194cbbcf05941d7edc85c931054a1abbdd
 artix("qt6-graphs", "6.12.1-1", "3faf393b39dc8444e6cfef3cbcfda8b21acc70786a2b7a871e031bff91d0c7e1",
     needs = ["glibc", "libstdc++", "qt6-base", "qt6-declarative", "qt6-quick3d"],
     description = "Qt Graphs for data visualization")
-artix("qt6-grpc", "6.12.1-2", "01460e54262fb374d02c062c3d15526bb81ba1060db81945fdfdc1afae463067",
+artix("qt6-grpc", "6.12.1-3", "b44d60a4cc45175f922fbb09c715c11bedb3ebdaaefab1c197928eb35c4c6d04",
     needs = ["abseil-cpp", "glibc", "libgcc", "libstdc++", "protobuf", "qt6-base"],
     description = "Provides the modules QtGrpc and QtProtobuf")
 artix("qt6-httpserver", "6.12.1-1", "aa5db790d7048ec5b0882e54a8f4de2c1c17cdabc8c67fc0b16872808a37c3dd",
     needs = ["glibc", "libstdc++", "qt6-base", "qt6-websockets"],
     description = "Qt HTTP Server")
-artix("qt6-imageformats", "6.12.1-1", "0be552dea35fdd64215c265172dede8354015778d76edc58c41d79685973342e",
-    needs = ["glibc", "jasper", "libmng", "libstdc++", "libtiff", "libwebp", "qt6-base"],
-    description = "Plugins for additional image formats: TIFF, MNG, TGA, WBMP")
+artix("qt6-imageformats", "6.12.1-2", "fb0d2d3bbcf11497413b19714fc7548377c55e6c12b0b825a1ec47ec30f1c394",
+    needs = ["glibc", "libstdc++", "libtiff", "libwebp", "qt6-base"],
+    description = "Plugins for additional image formats: TIFF, TGA, WBMP, WEBP")
 artix("qt6-languageserver", "6.12.1-1", "291edcb68b2a64477c37cdb4c9b192a66bd9c710014c9a2c63019fee6eee4692",
     needs = ["qt6-base"],
     description = "An implementation of the Language Server Protocol")
@@ -15677,7 +15685,7 @@ artix("qt6-wayland", "6.12.1-1", "6a15242f0e4c78aed4db37781018d49869cc825e53cc77
 artix("qt6-webchannel", "6.12.1-1", "715d2f9c3b43a86b1032f7abf4c24bdfeec66c4a308b2624fc0ab5b411dc5edd",
     needs = ["glibc", "libstdc++", "qt6-base", "qt6-declarative"],
     description = "Provides access to QObject or QML objects from HTML clients for seamless integration of Qt applications with HTML/JavaScript clients")
-artix("qt6-webengine", "6.140.0-3", "403c1cfdc274101efe1458fcf30f9e7cea60045b90821cf58848c0eb88506645",
+artix("qt6-webengine", "6.140.1-1", "9431ed5519ff57e52e8738bcfa16221c41cab7796307eafb76d6f9dacf70f361",
     needs = ["alsa-lib", "dbus", "expat", "ffmpeg", "fontconfig", "freetype2", "glib2", "glibc", "harfbuzz", "icu", "lcms2", "libgcc", "libglvnd", "libjpeg-turbo", "libpng", "libstdc++", "libtiff", "libwebp", "libx11", "libxcb", "libxcomposite", "libxfixes", "libxkbcommon", "libxkbfile", "libxdamage", "libxext", "libxml2", "libxrandr", "libxslt", "libxtst", "mesa", "minizip", "nspr", "nss", "openh264", "openjpeg2", "opus", "qt6-base", "qt6-declarative", "qt6-positioning", "qt6-webchannel", "re2", "snappy", "libudev", "gnu-free-fonts", "zlib"],
     description = "Provides support for web applications using the Chromium browser project")
 artix("qt6-websockets", "6.12.1-1", "c4cb5f98d66fa474a2f3557d20846a5f764c50e5589c923e14e7a7f6441ca2ba",
@@ -15686,7 +15694,7 @@ artix("qt6-websockets", "6.12.1-1", "c4cb5f98d66fa474a2f3557d20846a5f764c50e5589
 artix("qt6-webview", "6.12.1-1", "32c093525e00541ec4db7dcf02641af803f67ef3775abcdd07913ff6f239ee3b",
     needs = ["glibc", "libstdc++", "qt6-base", "qt6-declarative", "qt6-webengine"],
     description = "Provides a way to display web content in a QML application")
-artix("qt6-xcb-private-headers", "6.12.1-1", "0733bb9fdef49f02ca4cf867f6a78fc990f42973087cb7ba648a0a6c1e9b537c",
+artix("qt6-xcb-private-headers", "6.12.1-2", "e1cca209b8964bb9fe5672bb0e713e74f5ff1fb4d44fa07563016baf68ab93cc",
     needs = ["qt6-base"],
     description = "Private headers for Qt6 Xcb")
 artix("qt6ct", "0.11-10", "d6033bf049ae8d372b4d87f51675ada15bf6ee1fa3f08714c9eeb6b6f108cecd",
@@ -15968,7 +15976,7 @@ artix("rocprim", "10.2-1", "25be6336e608525299ae97c7c8738eb30f148599c540a5008307
 artix("rocprofiler-register", "10.2-1", "f41f23b55ad9c3fd067e26bf91189664655f2933405aac7bd84f7e7c34b6a13a",
     needs = ["rocm-core", "glibc", "libgcc", "fmt", "google-glog"],
     description = "Helper library for the ROCprofiler (v2) library")
-artix("rocs", "26.08.3-1", "675877a972dae291ee22a628e374e8b607c4577c72cc5ec78f5324e557d02990",
+artix("rocs", "26.12.0-1", "607ebf1f1eb9250e8cedce7c54162b7d937b195cb58148cd8aa9ebaf5cf4c192",
     needs = ["glibc", "karchive", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kitemviews", "ktexteditor", "ktexttemplate", "ktextwidgets", "kparts", "kwidgetsaddons", "kxmlgui", "libgcc", "libstdc++", "qt6-base", "qt6-declarative"],
     description = "Graph Theory IDE")
 artix("rocsolver", "10.1-1", "2943fdd1d9a0dae05e39cecab766e9692854e93a0a013773617af841545996b6",
@@ -16233,10 +16241,10 @@ artix("ruby-cucumber-core", "20.1.0-1", "17d50c5d680a2efc25cedac4076ded6fffbbeed
 artix("ruby-cucumber-cucumber-expressions", "20.2.0-1", "29602b19dfdbf4ed26d9a2531806249db0980b8fd9f3838e8e9b8a394a0542dc", arch = "any",
     needs = ["ruby", "ruby-bigdecimal"],
     description = "Cucumber Expressions - a simpler alternative to Regular Expressions")
-artix("ruby-cucumber-gherkin", "43.1.0-1", "b386bd25df2cfbc4ff3611dafe8992635da9a04eceb6cb2446b8b6164f971e35", arch = "any",
+artix("ruby-cucumber-gherkin", "43.1.1-1", "966ea7e8d40558a6a5a2a180a7cdc446d8c3ee82a157cf66f5f9e13c6805a838", arch = "any",
     needs = ["ruby", "ruby-cucumber-messages"],
     description = "Gherkin for Ruby")
-artix("ruby-cucumber-html-formatter", "25.0.0-1", "e0e1342247831e3c2ed0623bc89e9a23ae01eaa883620fa25cdddbcedefac785", arch = "any",
+artix("ruby-cucumber-html-formatter", "25.0.1-1", "3bb5506464702f48a9a2261013292a508cbcaf23c0cef25294fecd35a702a1b6", arch = "any",
     needs = ["ruby", "ruby-cucumber-messages"],
     description = "HTML formatter for Cucumber")
 artix("ruby-cucumber-messages", "35.0.0-1", "6eda19222bb72b105080ccdd183a5b806420615af91248ec49c8433e09133d25", arch = "any",
@@ -16295,7 +16303,7 @@ artix("ruby-eventmachine", "1.2.7-11", "9187e420e41f35097609cc7ad52516b84d170c8c
 artix("ruby-extconf_compile_commands_json", "0.0.7-1", "8fc676d60c3f334ba9190532764e879571bfad3ed54034ce218aa009d9ade6f0", arch = "any",
     needs = ["ruby"],
     description = "Generate clangd compile_commands.json files for gems")
-artix("ruby-facets", "4.2.0-1", "fcd9295252b9985e23bf34580156fdeca69ecb8fa09baf3446e9d9d6f13e2173", arch = "any",
+artix("ruby-facets", "4.3.0-1", "da6311d935e7c890656e499573390a891cb64c5d3825fb76c6ecb225740930e6", arch = "any",
     needs = ["ruby"],
     description = "Premiere collection of general purpose method extensions and standard additions for the Ruby programming language")
 artix("ruby-falcon", "0.57.0-1", "bdd1b4a7e9dde569f3a1d0f0001ce782a8281eb8178921b8faea9915bb111174", arch = "any",
@@ -16352,7 +16360,7 @@ artix("ruby-get_process_mem", "1.0.0-1", "f0866dd4f56f0bb45fcb6f84a37084ca3463f3
 artix("ruby-getoptlong", "0.2.1-1", "549765b4f815f14878f54040f13f7857bbe1d58bb038f6783c69c6deb112d2b8", arch = "any",
     needs = ["ruby"],
     description = "GetoptLong for Ruby")
-artix("ruby-google-protobuf", "36.2-1", "835ebde97ea3f8061f4b4a00e5d0a9935160d4bf1eec8718367c672e021be81f",
+artix("ruby-google-protobuf", "37.0-1", "28dd1da4c01d1dce49564200c6f66cb51d69ff25d676c64e91046ea9551201ab",
     needs = ["libgcc", "ruby", "ruby-bigdecimal", "ruby-rake"],
     description = "Ruby bindings for Google Protocol Buffers")
 artix("ruby-haml", "7.5.2-1", "669948a573b59a0bc8dd001877a1d17576646f3a3f19f91c93799106bf97cad5",
@@ -16499,7 +16507,7 @@ artix("ruby-metrics", "0.15.0-1", "e3e4e43fdb546a473563e06b432278bb479c96fd88341
 artix("ruby-mime-types", "3.7.1-1", "e099870208442f5d6dc4fff79b6eaa81b501bd3820f263d0664e607ad831d4d3", arch = "any",
     needs = ["ruby", "ruby-mime-types-data"],
     description = "MIME Content-Type database")
-artix("ruby-mime-types-data", "3.2026.1202-1", "502aa6531217fe6d10c0b0cb478402c2067e1c9f57171de3baf162ef7d1859eb", arch = "any",
+artix("ruby-mime-types-data", "3.2026.1209-1", "3493f019966d77ce1fe67bba2a6077819a5ac200c56bae2856d6ae208290a330", arch = "any",
     needs = ["ruby"],
     description = "provides a registry for information about MIME media type definitions")
 artix("ruby-mini_mime", "1.1.5-3", "91b55147d6bb117c24f89df1d101ce3020da392f9c23c7d1f3dfd21c53a009cc", arch = "any",
@@ -16652,7 +16660,7 @@ artix("ruby-parser", "3.3.14.0-1", "379e4d6f975a6266f0e0f59e100020d29baee5df5c6c
 artix("ruby-path_expander", "2.0.1-1", "419403a5e1ce684d9bde4a564fa41659b88d529b7205dc542729f20618006b29", arch = "any",
     needs = ["ruby"],
     description = "Helps pre-process command-line arguments expanding directories into their constituent file")
-artix("ruby-patron", "1.1.0-1", "c8a7fce3428e8b92deb7d978d5dd4359decabece055191064b3f5ce0a2646e61",
+artix("ruby-patron", "1.2.0-1", "5e9eda1475bdf3c0b295c1a21d34807204d0df02380879e955ab0b66df1edee7",
     needs = ["curl", "ruby"],
     description = "Ruby HTTP client library based on libcurl")
 artix("ruby-pcaprub", "0.13.3-5", "7d415357a28672798f0e318f7958aae8fb03f79e5e6f81ff1c46020533d2fec0",
@@ -16685,7 +16693,7 @@ artix("ruby-protocol-http1", "0.41.1-1", "0f1c2d8319c028edcacf57e51f80ee85e0d30e
 artix("ruby-protocol-http2", "0.29.2-1", "d5d854c1d12face1f41f7aee4925e995df9748fc391ec44734ad9d64faf046fb", arch = "any",
     needs = ["ruby", "ruby-protocol-hpack", "ruby-protocol-http"],
     description = "A low level implementation of the HTTP/2 protocol")
-artix("ruby-protocol-rack", "0.23.0-1", "6dfa6cd555b4d2fa884f84f5fd7e7bf64f728b39a83c1e1238f2ff0eed4e2b5b", arch = "any",
+artix("ruby-protocol-rack", "0.23.1-1", "5e9c19992bb36fabbd835ef04a3e5a4e4373b56aaf4ada2dba7fde788cecf9e0", arch = "any",
     needs = ["ruby", "ruby-console", "ruby-io-stream", "ruby-protocol-http", "ruby-rack"],
     description = "An implementation of the Rack protocol/specification")
 artix("ruby-protocol-url", "0.19.0-1", "922394bd4892e970804792d10318bd2b1eed332eb1b94e7dac55afd763f18bc3", arch = "any",
@@ -17114,7 +17122,7 @@ artix("ruby-zeitwerk", "2.8.3-1", "da92349149cf74d48d4e0a63704dda41e86f609e65b20
 artix("rubygems", "3.6.9-1", "9b7888ee15e7087efb7857c459a0b73d7cb35e4836b96c20cfe807d94c559ca0", arch = "any",
     needs = ["ruby"],
     description = "Package management framework for Ruby")
-artix("ruff", "0.17.7-1", "0d3c532c33594d5ce2cd42cef54a63f8639a4760a899a17da2713657b3d03df1",
+artix("ruff", "0.17.8-1", "87157723187d937987cb09ac7a3b3b1073628f7d0d1bc3cac19f0e61d91c85fb",
     needs = ["glibc", "jemalloc", "libgcc"],
     description = "An extremely fast Python linter, written in Rust")
 artix("run-parts", "5.24-1", "0f27797f10b59bb3fbf55238e106b95fac8fe264137e0b6d63144abe86808080",
@@ -17126,40 +17134,42 @@ artix("runc", "1.6.0-1", "6f8441473a9349f155d1fa0f60a42d837db6936c7e289471f5a332
 artix("runit-bash-completions", "1-1", "64b7e4796b8d33b706c0f9c002b2264fd643413bbb68674d9aecded69c0a63cf", arch = "any",
     needs = ["bash-completion"],
     description = "Runit completions for Bash")
-artix("rust", "1:1.100.1-1", "b41a708bad74b6bb365c3678c35969f027c022acff48f29ce440082f4427662e",
+artix("rust", "1:1.100.1-2", "8831cbd467b3ef75847f585fe9443679e4924448b1a307e13f8765f3d3baa67b",
     needs = ["bash", "compiler-rt", "curl", "gcc", "glibc", "libgcc", "libgit2", "libssh2", "libstdc++", "lld", "llvm", "llvm-libs", "openssl", "sqlite", "zlib"],
     description = "Systems programming language focused on safety, speed and concurrency")
-artix("rust-aarch64-gnu", "1:1.100.1-1", "cd940b74658e5e65bc2ba4d190ebc0dbfbd827cceb0faf4d800b02dd5bd222ab",
+artix("rust-aarch64-gnu", "1:1.100.1-2", "f823b8949e0ea249561957496292cf45858cf9392e7256af4f97b97837e90912",
     needs = ["aarch64-linux-gnu-gcc", "aarch64-linux-gnu-glibc", "rust"],
     description = "AArch64 GNU target for Rust")
-artix("rust-aarch64-musl", "1:1.100.1-1", "3a9d8d2f909346c325b2dc3d961df2ed335c13d0f2a53d9845c8a2348da838c3",
+artix("rust-aarch64-musl", "1:1.100.1-2", "e6bf14d07a53dfae5e4a1eedf048ea32f842f9395378865b2f79bb7c93d457c7",
     needs = ["aarch64-linux-gnu-gcc", "rust"],
     description = "AArch64 Musl target for Rust")
 artix("rust-bindgen", "0.73.2-1", "dd97be23ab4f09339e4ab3b89d7953cabf04d90dd2dc05265b48f774ae0ed72d",
     needs = ["libgcc", "glibc", "clang"],
     description = "Automatically generates Rust FFI bindings to C (and some C++) libraries")
-artix("rust-musl", "1:1.100.1-1", "e7237c28b6bbd5c8513741334484884ad6ba58bac0cca499c6e13ecd7bf9d586",
+artix("rust-musl", "1:1.100.1-2", "1fad889eec9c5e524d381ca6cfecab7cc8d7246f35059307c9a6b3f9f45e3032",
     needs = ["rust"],
     description = "Musl target for Rust")
-artix("rust-src", "1:1.100.1-1", "4e2cd8c981ab059df489d1c98fd20ba034f2a1e6795e8ff21dae4ea4915cf721",
+artix("rust-pgo-data", "1:1.100.1-2", "bd2100c12af003ecb8dfdc2a02b4ba650bd8b7bf7698367c68ff4fad56daad1a",
+    description = "PGO profile used to build Rust")
+artix("rust-src", "1:1.100.1-2", "d6a60f61f1b133bab2fd6c0bde424668be06e7897d43a833fe47835db501c294",
     needs = ["rust"],
     description = "Source code for the Rust standard library")
-artix("rust-wasm", "1:1.100.1-1", "6d5db1d5723391a7d04f0978ced2c7dccb4ec162ec58da89f7dccb381931a8b7",
+artix("rust-wasm", "1:1.100.1-2", "5fd85436d8fe7523c1dd37d6af898be5c9a70534ac009bd753ce2b7d5ce227e1",
     needs = ["rust", "wasm-component-ld"],
     description = "WebAssembly targets for Rust")
-artix("rustc-dev", "1:1.100.1-1", "001914d56ed640fc48882d926b66cb476dcc6d95af148c4558feb47b998ec9ff",
+artix("rustc-dev", "1:1.100.1-2", "2e45cb4f63646a7e64b9cc536ea6d0649d041dffa3788e8905ff5a1ed1182512",
     needs = ["glibc", "libgcc", "rust"],
     description = "Compiler libraries for Rust")
-artix("rustup", "1.29.3-1", "e97f995a6eea986e79f4f3822dbb3f3e3dcc845f5befa05748079c1758b03d30",
+artix("rustup", "1.29.4-1", "d17e354398c8e6af89c2e0b51caabd2d3ecc139cdfc82f4864c471d6ad95b1b1",
     needs = ["glibc", "libgcc", "xz", "zstd"],
     description = "The Rust toolchain installer")
 artix("rutabaga-ffi", "0.1.85-1", "8492fc174ae1652770bc9f5df629da7a97a478ad094365cdb147dd4ffb049028",
     needs = ["glibc", "libgcc", "virglrenderer", "gfxstream"],
     description = "Cross-platform, open-source, Rust-based GPU paravirtualization")
-artix("rxvt-unicode", "9.31-11", "ad96e4f354888e07d66ba018e9c27ef268f5b1eef381b6940d47730891828f03",
+artix("rxvt-unicode", "9.32-1", "5d812d790d0949cffcddf15a29e55a3a546964203e4c9a18e1a5adcdf2993880",
     needs = ["rxvt-unicode-terminfo", "libxft", "perl", "startup-notification", "libnsl", "libptytty", "libxext", "libxmu"],
     description = "Unicode enabled rxvt-clone terminal emulator (urxvt)")
-artix("rxvt-unicode-terminfo", "9.31-11", "bdf4cf1e1f9f5aa30a1a2b740359f71da8a026b34e60265977e2959f3b8a2af9",
+artix("rxvt-unicode-terminfo", "9.32-1", "ad323fe3b1bb887dc72ed4535d74edbb3d12ecaa65c93d738c74486eea295d90",
     description = "Terminfo files for urxvt")
 artix("rygel", "1:46.1-2", "0a2f3f15701f420a4615614fe4b6fdcd273eda6949ce078dd966dd40e682c9c3",
     needs = ["gdk-pixbuf2", "glib2", "glibc", "gssdp", "gst-editing-services", "gst-plugins-base-libs", "gstreamer", "gtk4", "gupnp", "gupnp-av", "gupnp-dlna", "hicolor-icon-theme", "libgee", "libmediaart", "libsoup3", "libunistring", "libx11", "libxml2", "sqlite", "tinysparql"],
@@ -17185,7 +17195,7 @@ artix("s6-networking", "2.8.0.1-2", "c1a70f561c2226d97838b919f4891bf961afb5f471e
 artix("s6-portable-utils", "2.3.1.2-2", "99ac0d49d6d7f9ef3f23458c95d2c32feced3302f25e60043b0ad0b6596a4158",
     needs = ["skalibs"],
     description = "Tiny portable generic utilities.")
-artix("samba", "2:4.25.1-1", "079c1339dcbfb3373c370b06f8e09c7b33588514c066e3080a880d3913e68705",
+artix("samba", "2:4.25.3-1", "306ea63f6718d8d78fc1cc1b750ab669f9e23668a880cd67a4760b34d164a1e9",
     needs = ["gnutls", "gpgme", "ldb", "libbsd", "libcups", "libcap", "tdb", "tevent", "liburing", "libwbclient", "popt", "python", "smbclient", "talloc"],
     description = "SMB Fileserver and AD Domain server")
 artix("samba-dinit", "20260314-1", "d3645c992cabd0aff4d88186e35ab97cdce2d27210cdc71dd72abad68cfc0945", arch = "any",
@@ -17403,7 +17413,7 @@ artix("shunit2", "2.1.8-2", "cbd5ce39aea148616b780b0b04192572dfaa997d9dc9667963c
 artix("signify", "33-1", "e3f2360506d544276e67403d206ee8540f667b054dcd61652c1a8894545407ce",
     needs = ["glibc", "libbsd"],
     description = "OpenBSD tool to cryptographically sign and verify files")
-artix("signon-kwallet-extension", "26.08.3-1", "1e0611d0594b73c4bf5e4b6b28b2cdce7f971a8fee19b96a0fc00dedb940be20",
+artix("signon-kwallet-extension", "26.12.0-1", "74ab27b75cde1a7d8ff726a9a3ea4da987b23de5cd4a8b4f68c2fdcf7eded91e",
     needs = ["glibc", "kwallet", "libgcc", "libstdc++", "qt6-base", "signond"],
     description = "KWallet integration for signon framework")
 artix("signon-plugin-oauth2", "0.25-4", "ea5f79de18f8616824ef226bdbc6d814b9fbced8870db32672cfd92acd76f297",
@@ -17429,13 +17439,13 @@ artix("simple-scan", "50.0-1", "8b89055da65fa8232c0f1aca3c063bb2702efc8222d474cd
 artix("sip", "6.17.3-1", "3b22a650c808692b9f0175c029b3361f7fd6ab52817a594df741cea4b79b2afc", arch = "any",
     needs = ["python", "python-packaging", "python-setuptools"],
     description = "A tool that makes it easy to create Python bindings for C and C++ libraries")
-artix("skanlite", "26.08.3-1", "9797f2375a4cbd4a7e27146774b157c7dc43084ce293cc258d415fa4ec329c03",
+artix("skanlite", "26.12.0-1", "a942252c38b60ff6f868d5ed03611824eb83761e7248b000cec97d48833c2c1b",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kio", "kxmlgui", "kwidgetsaddons", "libksane", "libstdc++", "qt6-base"],
     description = "Image Scanning Application")
-artix("skanpage", "26.08.3-1", "a6a143725a8cf119999f43bfa6d00e754f1c13caed91a9d253264444be180104",
+artix("skanpage", "26.12.0-1", "9e8a6220ae70106273bdfc0eb565df6abb0399cf7fe13755653b048941fa3d85",
     needs = ["glibc", "kconfig", "kcoreaddons", "kcrash", "ki18n", "kio", "kirigami", "kquickimageeditor", "ksanecore", "kwidgetsaddons", "kxmlgui", "leptonica", "libstdc++", "purpose", "qt6-base", "qt6-declarative", "qt6-webengine", "tesseract"],
     description = "Utility to scan images and multi-page documents")
-artix("skladnik", "26.08.3-1", "19059031c0664ae8bec887cec567db1c35a1217b80e921fd4f0e2046dd3b7abc",
+artix("skladnik", "26.12.0-1", "ba68fa126588273cb2540d0a60f1f71ea4da207e0b98b73015eba06152b6e569",
     needs = ["glibc", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "ki18n", "kio", "kwidgetsaddons", "kxmlgui", "libkdegames", "libstdc++", "qt6-base"],
     description = "An implementation of the Japanese warehouse keeper game Sokoban")
 artix("skopeo", "1.25.2-1", "fd36deed29f38e4b510d37e16fd9b2ef6d4093244edf4ddf287e0b741d772c1a",
@@ -17464,10 +17474,10 @@ artix("slurp", "1.5.0-2", "1db95a9795f0e4ecfdce88aa173a50112621eb664475397216a83
 artix("smartmontools", "7.5-2", "a5310f794675baba68119d157393ff25353b7f729761c76770be2f05480ca391",
     needs = ["bash", "glibc", "libgcc", "libcap-ng", "libstdc++", "libudev"],
     description = "Control and monitor S.M.A.R.T. enabled ATA and SCSI Hard Drives")
-artix("smb4k", "4.0.8-1", "f0281c3ff97c159860cf49c186e6e6b0bdfb2113c65f041e23f0d5b25f59cb78",
+artix("smb4k", "4.0.9-1", "2fbd893c3ec1b3e389c22223f81fc9e6d191642a6832f6f444b4b7c13a81c47f",
     needs = ["glibc", "kauth", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "kdnssd", "kdsoap", "kdsoap-ws-discovery-client", "ki18n", "kiconthemes", "kio", "kjobwidgets", "knotifications", "kstatusnotifieritem", "kwallet", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libstdc++", "qt6-base", "qt6-declarative", "qtkeychain-qt6", "smbclient", "solid"],
     description = "A KDE program that browses samba shares")
-artix("smbclient", "2:4.25.1-1", "02f2862af1a02162cbd8c0ddac3597c4c71f079b1d9a79369c06bfde6497f69a",
+artix("smbclient", "2:4.25.3-1", "dc0db206fa3e8f4ede6f5261a1e586c11940afa0a04aab2d87500e3961c1e439",
     needs = ["cifs-utils", "gnutls", "icu", "jansson", "ldb", "libarchive", "libbsd", "libcups", "libldap", "libnsl", "readline", "tdb", "tevent", "libwbclient", "popt", "python", "talloc"],
     description = "Tools to access a server's filespace and printers via SMB")
 artix("smpeg", "2.0.0-4", "c66ffefe21da3b413641e7f2cfef712d8c2a42a5c9201d1350af164fbd008ab0",
@@ -17566,10 +17576,10 @@ artix("spamassassin-runit", "20210417-2", "f2db22e59f96643d9b737531721c721ef8309
 artix("spamassassin-s6", "20261202-1", "eac0c554ead924444c946036f45094a6552e452f5b54a00eb31ac380fdde6a2a", arch = "any",
     needs = ["spamassassin", "s6-base"],
     description = "s6-rc service scripts for spamassassin")
-artix("spandsp", "3.1.1-1", "b483b7788b6957ab0d17dd169a974db3a86a5864c1fce1eac613601428688cfb",
+artix("spandsp", "3.1.2-1", "f82a8d65edb4b326e644374a856abac2e54e8494634a85b562ba9888e700ebb4",
     needs = ["glibc", "libjpeg-turbo", "libtiff"],
     description = "Low-level signal processing library that modulates and demodulates signals commonly used in telephony")
-artix("spandsp-docs", "3.1.1-1", "09923f1c3b68c0d460e3c4577762a1e185bd0d5558075589d7b968f29c72ec30",
+artix("spandsp-docs", "3.1.2-1", "53841a3b0ae3c5cf16de2bb51645a1e5b2877056604c8d2c979b51dc52c73d80",
     description = "Developer documentation for spandsp")
 artix("sparsehash", "2.0.4-3.1", "45287bf63a29d79dd7574f98ff8a74afe2ae24dde8ec02d054e27636d09787e3", arch = "any",
     description = "Library that contains several hash-map implementations, including implementations that optimize for space or speed.")
@@ -17654,7 +17664,7 @@ artix("sshpass", "1.10-2", "22e32628a0a38e4ec4e391920c6416b7621c436b29e725444972
 artix("sshuttle", "2.1.0-1", "675acedf00ebd0c15f505028895c008d6e94f9fc7334cc92b08c0332c2060692", arch = "any",
     needs = ["iptables", "openssh", "net-tools", "python"],
     description = "Transparent proxy server that forwards all TCP packets over ssh")
-artix("sssd", "2.13.1-2", "c1f0477d2f68bbda59a816b9b56c65ae05c8f13fa7f569eb2388bb6d8d51a61c",
+artix("sssd", "2.13.2-1", "130de4280601b430be1b0b376bc04a75cd315bf8ddd3c6a60309f7c895f17064",
     needs = ["bind", "c-ares", "cyrus-sasl-gssapi", "ding-libs", "libnl", "libunistring", "smbclient", "nfsidmap", "jansson", "jose", "tevent", "ldb", "curl", "pcre2", "libfido2"],
     description = "System Security Services Daemon")
 artix("startup-notification", "0.12-9", "eaf4c4f1dd4522682a39cf5532afef37baa2f5235183afe7f5ae29a5e8104e05",
@@ -17665,7 +17675,7 @@ artix("stb", "r2216.f1c79c0-1", "8cf5811e55394508386b89e477e1b30514ac75300dcc157
 artix("stellarsolver", "2.8-1", "1049b0011956237a4ba9dbed0825330fda36c243ec5fe042e8707516b9d75b68",
     needs = ["cfitsio", "glibc", "gsl", "libgcc", "libstdc++", "qt6-base", "wcslib"],
     description = "The cross platform Sextractor and Astrometry.net-Based internal astrometric solver")
-artix("step", "26.08.3-1", "cf22f85d42c63fc0da8a6f84a226a9c45156d6d7db97305a04028fc83b82c007",
+artix("step", "26.12.0-1", "b23553181c51987fb9f607e25b4f159b92bb32ab47283856a61685b1a1d33139",
     needs = ["glibc", "gsl", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kiconthemes", "kio", "knewstuff", "kplotting", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libgcc", "libqalculate", "libstdc++", "qt6-base"],
     description = "Interactive Physical Simulator")
 artix("stfl", "0.24-6", "d8a9fda2852bae4e0bcd3bb22e4865b3bb6bfe0e3c7287a1a9e0ad0696a9d9dd",
@@ -17743,7 +17753,7 @@ artix("sushi", "51.2-1", "e870663a1aa24bc5121c3e5f36a26c1cdee955ed159dee1756ddaa
     description = "A quick previewer for Nautilus")
 artix("svgcleaner", "0.9.5-5", "23f4beb73543c6d4f6532d4cdfcd4d8212b29567a43632f7c55d09d5827914d9",
     description = "An application that cleans svg images from unnecessary data in batch mode.")
-artix("svgpart", "26.08.3-1", "4207432dbc22567a95e1818d13d5a141068c36b13ff5f04afb9ea35d68ee4f28",
+artix("svgpart", "26.12.0-1", "6dee94355cd0b62837b5466dc580ce75a7a9f98b4c48445d049fbc45b64426c7",
     needs = ["glibc", "kconfig", "kcoreaddons", "kparts", "kxmlgui", "libstdc++", "qt6-base", "qt6-svg"],
     description = "A KPart for viewing SVGs")
 artix("svt-av1", "4.3.0-1", "df7e40bb2768aaf9368dc69bb4df2f48cf2adcae82bba7bb5edd91453707034a",
@@ -17764,7 +17774,7 @@ artix("swayidle", "1.9.1-1", "f7aa270deb63bee57914474c030041192bac1d301c5f9ce013
 artix("swaylock", "1.8.6-1", "d1b8ae852e2840136fffe5c237bc731ea1646957c22d9e64b713659451be15b0",
     needs = ["cairo", "libxkbcommon", "pam", "wayland", "gdk-pixbuf2"],
     description = "Screen locker for Wayland")
-artix("sweeper", "26.08.3-1", "19576f6a6c0e164e040aad4b3860cf7b7fac218ae1f616e62245739307a41984",
+artix("sweeper", "26.12.0-1", "89e473e788f05d217f2c0cfc5525d042163f1b1e1baf67ea4a30d33b69ba35ba",
     needs = ["glibc", "kbookmarks", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "ktextwidgets", "kwidgetsaddons", "kxmlgui", "libstdc++", "plasma-activities-stats", "qt6-base"],
     description = "System Cleaner")
 artix("swell-foop", "50.0-1", "df9a002cfc3bc020ee58009634081a071ddd6df10f979c8289c7ee44b179392e",
@@ -17814,31 +17824,31 @@ artix("syntax-highlighting5", "5.116.0-2", "4860a77324ad01b10119d4a40ca9f17e9169
 artix("sysfsutils", "2.1.1-2", "58cc1656f86bfa75f7806cac1a4706e02ac3eae7b5f4c404fc3b5e918bd231d6",
     needs = ["glibc"],
     description = "System Utilities Based on Sysfs")
-artix("syslog-ng", "4.13.0-2", "31efadacb0fb3762e3e839d931b96e56bb76cec21fad1e4e539c0277aff5db48",
+artix("syslog-ng", "4.13.0-3", "25bb481f5c656a7bbe2c8433c818a431c9b1938eb11f538ca9ae1ca026e46cb4",
     needs = ["abseil-cpp", "bash", "curl", "gawk", "glib2", "glibc", "grpc", "json-c", "libcap", "libgcc", "libnet", "libstdc++", "openssl", "pcre2", "protobuf", "zlib"],
     description = "Next-generation syslogd with advanced networking and filtering capabilities")
-artix("syslog-ng-amqp", "4.13.0-2", "fce736c2e7fc9e152a4eea2375ddcf020b40dcbf809547c409857e80ccf4cb4a",
+artix("syslog-ng-amqp", "4.13.0-3", "d30bf2c79a41cca8fd6eb4a3d543e33b12068361f762e62e3dea118e838b17f9",
     needs = ["glib2", "glibc", "librabbitmq-c", "syslog-ng"],
     description = "Next-generation syslogd with advanced networking and filtering capabilities (AMQP module)")
 artix("syslog-ng-dinit", "20211027-3", "7af2e67ac51852b991a594538c9d479430f162ecaea8e41b19fc840ad7afe2ac", arch = "any",
     needs = ["syslog-ng"],
     description = "dinit service scripts for syslog-ng")
-artix("syslog-ng-geoip2", "4.13.0-2", "195ba3502ef66e536395290ff13f08f4aeb1fbc9109704c6baf9cc271749535d",
+artix("syslog-ng-geoip2", "4.13.0-3", "fd9de1cc698b1d32c1401a444f5521de6658edb2040cbe5c92b69fa1711d360d",
     needs = ["glib2", "glibc", "libmaxminddb", "syslog-ng"],
     description = "Next-generation syslogd with advanced networking and filtering capabilities (GeoIP2 module)")
-artix("syslog-ng-kafka", "4.13.0-2", "574017fdb870f12cfae796afea3fa560fb506a249a301bc7c734d41d75dbe088",
+artix("syslog-ng-kafka", "4.13.0-3", "c7794db6fbfc1ac9ac85f486eeee4b5085a36c690a2726055c5925a97a810fec",
     needs = ["glib2", "glibc", "librdkafka", "syslog-ng"],
     description = "Next-generation syslogd with advanced networking and filtering capabilities (Kafka module)")
-artix("syslog-ng-mongodb", "4.13.0-2", "618ed380dfdc5ffd5826abcf21ab3606d066c9528be3c9a823630aed294a3a70",
+artix("syslog-ng-mongodb", "4.13.0-3", "546d023329c519f77304d98516f90c3cb9a418feecd06c9b3d397b811e88b82c",
     needs = ["glib2", "glibc", "mongo-c-driver", "syslog-ng"],
     description = "Next-generation syslogd with advanced networking and filtering capabilities (MongoDB module)")
 artix("syslog-ng-openrc", "20261208-1", "b3c973b5772d2af06e0d3068b3e76d92bf73ac90cb41d272b15e4d50c5a8ec2c", arch = "any",
     needs = ["syslog-ng"],
     description = "OpenRC syslog-ng init script")
-artix("syslog-ng-python", "4.13.0-2", "17e0ed5ad7aec170d6167c0297773e672fff6bbbfbc2da3d444120452d3d6d73",
+artix("syslog-ng-python", "4.13.0-3", "02b973bc3fc0a5bbcd89206d3ed61da76da2bc0ee04c639805f22aaf7f71c64c",
     needs = ["glib2", "glibc", "python", "syslog-ng"],
     description = "Next-generation syslogd with advanced networking and filtering capabilities (Python modules)")
-artix("syslog-ng-redis", "4.13.0-2", "0cb3dae83bf9c6f273dc040f2afb05256ff180963895c60276f6f7298d53fe4f",
+artix("syslog-ng-redis", "4.13.0-3", "ca6fecb7e240cd057bf99ab0658110d8aa9bb1bb8925a2e161f02c080d433e7e",
     needs = ["glib2", "glibc", "hiredis", "syslog-ng"],
     description = "Next-generation syslogd with advanced networking and filtering capabilities (Redis module)")
 artix("syslog-ng-runit", "20180226-4", "55f16f457bb273ad279d405181d2d09c0dfb6ebc2cae64bc85a5b873f35eaab4", arch = "any",
@@ -17847,13 +17857,13 @@ artix("syslog-ng-runit", "20180226-4", "55f16f457bb273ad279d405181d2d09c0dfb6ebc
 artix("syslog-ng-s6", "20261202-1", "ef80255aa8b5ddf8022758e0d88bb448260aa910a444d256129b7b898620b4d2", arch = "any",
     needs = ["syslog-ng", "s6-base"],
     description = "s6-rc service scripts for syslog-ng")
-artix("syslog-ng-smtp", "4.13.0-2", "9b3d14a5aaacef46b062b579bdbb8cbc511d8f7f75da41e72e21b371e65276d9",
+artix("syslog-ng-smtp", "4.13.0-3", "e08b90d17d26b322009e650523c6086485dece1961e460f5a2ada24b21a13965",
     needs = ["glib2", "glibc", "libesmtp", "syslog-ng"],
     description = "Next-generation syslogd with advanced networking and filtering capabilities (SMTP module)")
-artix("syslog-ng-snmp", "4.13.0-2", "0358ea381bf86d5c8b6fbd76630b9e87e760e374f99b8d59e0cca8d61e0d8dfb",
+artix("syslog-ng-snmp", "4.13.0-3", "92421e15a95a766904c50d2b1cd2dcf9fcf96af1ca09051256e51d52b961812d",
     needs = ["glib2", "glibc", "net-snmp", "syslog-ng"],
     description = "Next-generation syslogd with advanced networking and filtering capabilities (SNMP module)")
-artix("syslog-ng-sql", "4.13.0-2", "9755ce22a3a47e5b85199405bdd1d1efae357a1623b60d8d4b9ebabfc4bb36c0",
+artix("syslog-ng-sql", "4.13.0-3", "077a2d5d59528ffe49a796f7fb8d168599e1c304a1c917610cffa4cd4a4b3f53",
     needs = ["glib2", "glibc", "libdbi", "openssl", "syslog-ng"],
     description = "Next-generation syslogd with advanced networking and filtering capabilities (SQL module)")
 artix("syslogd-s6", "20261202-1", "938efe9df6671697a486482548ae4e1f97b8127bfa609d4b3ca4e432446dcac9", arch = "any",
@@ -17950,7 +17960,7 @@ artix("telepathy-salut", "0.8.1-14", "2daa0a620317b96cfe2bf2cb3de5ee77b6bb8144fd
 artix("tellico", "4.3.1-2", "a0b65695aee4e172addd967422277960a8f35e592ca266f8fffea7264dc35c35",
     needs = ["exempi", "hicolor-icon-theme", "kio", "libksane", "libkcddb", "libcdio", "kfilemetadata", "knewstuff", "kxmlgui", "kitemmodels", "btparse", "python", "solid", "yaz", "taglib", "poppler-qt6", "qt6-base", "qt6-charts", "qt6-webengine"],
     description = "A collection manager for KDE")
-artix("telly-skout", "26.08.3-1", "af5dbb8a3df7dec2bd7c9fa48af385ca2eaac811ce44da630dbd3470849b700b",
+artix("telly-skout", "26.12.0-1", "f76151909532b5fa3ceb3c571382c6f62491071946cc20dfdee513b12006b0ca",
     needs = ["glibc", "kconfig", "kcoreaddons", "kcrash", "ki18n", "kirigami-addons", "kirigami", "libstdc++", "qqc2-desktop-style", "qt6-base", "qt6-declarative"],
     description = "Convergent TV guide based on Kirigami")
 artix("template-glib", "3.40.0-2", "93a7974b619afd4f8aa98cc68ba42828d200ac48dd646b34789e94e7a6b9345b",
@@ -18589,7 +18599,7 @@ artix("tlp-runit", "20180314-5", "935353bf42d536eee64d51e78f10537d090efc1e37c7e1
 artix("tlp-s6", "20261202-1", "9fc81e54611aafc03fbba7d6133ec048ca334ca861b13f923f158de34976f719", arch = "any",
     needs = ["tlp", "s6-base"],
     description = "s6-rc service scripts for tlp")
-artix("tmon", "7.3.8-1", "a3812daac1003acf50ab7b3a16c5a04d751c0e755a136826b52b0b7990e420a3",
+artix("tmon", "7.3.9-1", "b0b8bf417a7b697a5fcfce4a92ddc16a3ae337b46378c825ae17a0a2bb3db0e7",
     needs = ["glibc", "ncurses"],
     description = "Monitoring and Testing Tool for Linux kernel thermal subsystem")
 artix("tmux", "3.8_a-1", "b8d68ecf76bcd80dfe07c394e05778a222d478d6fd8df237294f05e803482b92",
@@ -18601,7 +18611,7 @@ artix("tmuxp", "1.84.0-1", "e1dc8fa4e8f877c7904a30cce851b38d270060e966c2a8b68729
 artix("tnftp", "20260211-2", "771321ff89292be07ad0a74cfe0a06bb1e88e5b0ff3aae0fae610f4a290c0f32",
     needs = ["glibc", "ncurses", "openssl"],
     description = "NetBSD FTP client with several advanced features")
-artix("tokodon", "26.08.3-1", "9eb8f5455ced54b597336b7bd494b637a6801332d82edc9c850828ececaad127",
+artix("tokodon", "26.12.0-1", "4733cf974865c105f423b6a1885507c7583b7334fa81a61901f27dc89c4e7941",
     needs = ["glibc", "kcolorscheme", "kconfig", "kcoreaddons", "kdbusaddons", "kdeclarative", "ki18n", "kio", "kirigami", "kirigami-addons", "kitemmodels", "knotifications", "kservice", "kunifiedpush", "kwindowsystem", "libstdc++", "prison", "purpose", "qqc2-desktop-style", "qt6-base", "qt6-declarative", "qt6-multimedia", "qt6-websockets", "qt6-webview", "qtkeychain-qt6"],
     description = "A Mastodon client for Plasma")
 artix("tomlplusplus", "3.5.1-1", "cf4fd971eabb4bf741a2d7f452bec75123a26c3bbb3e7ce0643eb48fba57b659",
@@ -18746,7 +18756,7 @@ artix("ttf-roboto-mono", "3.001-1", "d6fdb510c518011992ca2b73a75fa2e0ceb99c6cfb8
     description = "A monospaced addition to the Roboto type family.")
 artix("ttf-ubuntu-font-family", "1:0.83-2", "6e399521583afb6423f624f2d6625a3b9073f07f4a15cc32cf2c31d9750d0558", arch = "any",
     description = "Ubuntu font family")
-artix("turbostat", "7.3.8-1", "779c5ce7821b5b6b2df691769b3576e8c8bc33cd38ba24e436d54d6277af8db5",
+artix("turbostat", "7.3.9-1", "363d29b0bb6e23840cdd97d9c8490f3af8c6542d8dd15129be975d2db158cdff",
     needs = ["glibc", "libcap"],
     description = "Report processor frequency and idle statistics")
 artix("twine", "7.0.0-1", "77b3504cc61105a2ef9152fd4fa251e50168c92f5778a24795297f13c5cdbf54", arch = "any",
@@ -18811,7 +18821,7 @@ artix("uglify-js", "3.19.3-1", "94eaa13afbeaf24b2a3cd006dc4e1124ccd548f4e733d2ae
 artix("uhttpmock", "0.11.0-2", "b41202ffac0687ca873bdffadeb5e45d31cc14e99e22cd2655ff771f6bd39855",
     needs = ["glib2", "glibc", "libgcc", "libsoup3"],
     description = "HTTP web service mocking project for projects which use libsoup")
-artix("umbrello", "26.08.3-1", "5a0c33dc472b82f308193476d74cc935de1e0d23a4feb530d06ae0ce556673b6",
+artix("umbrello", "26.12.0-1", "d643d533b995de75733a5ae41e2cbf782281b5860d3d68ca4256375596db6c04",
     needs = ["glibc", "karchive", "kcompletion", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "ki18n", "kiconthemes", "kio", "ktexteditor", "kwidgetsaddons", "kxmlgui", "libstdc++", "libxml2", "libxslt", "qt6-base", "qt6-svg"],
     description = "UML modeller")
 artix("umockdev", "0.19.9-1", "77990e737cdf39b2e7ac70c67a1f775408225fecc2d20ac38baa69351b55cd0b",
@@ -18826,7 +18836,7 @@ artix("unace", "2.5-12", "69efc61ad9fae0d17518fb76175656aeb5add9774a64298ebfeccd
 artix("unarchiver", "1.10.8-6", "0c68857a3fbb58ffd8a29ab96c573baa2d0210c1e3ec6499bb164bb7330e9cba",
     needs = ["gnustep-base", "openssl", "bzip2", "icu", "gcc-libs", "zlib", "wavpack"],
     description = "unar and lsar: Objective-C tools for uncompressing archive files")
-artix("unbound", "1.26.2-2", "9b2696f3300b9b3cc892122e42bd3ecaaee14fadc6527425aa94e78175706c1a",
+artix("unbound", "1.26.3-1", "d786a9e445628c2e9b606e7a820c7cb800b434809d2784ecb56ffab53bf75eb3",
     needs = ["bash", "dnssec-anchors", "expat", "fstrm", "glibc", "hiredis", "ldns", "libnghttp2", "libngtcp2", "libsodium", "python", "libevent", "openssl", "protobuf-c"],
     description = "Validating, recursive, and caching DNS resolver")
 artix("unbound-dinit", "20211103-4", "4e612698b97eb2eb27b812e4f7c5ecdf71f3d27fa24d8cc97e3cff041d1f8437", arch = "any",
@@ -18894,7 +18904,7 @@ artix("uriparser", "1.0.3-1", "0180d389067a5e030d70e2eefc3c8a613e4cf36af394df4c2
 artix("usb_modeswitch", "2.6.3.20261111-1", "93d5f11fa53816801889baabd03529a56be7920dc1d977c43f6572aa6535a262",
     needs = ["libusb", "tcl"],
     description = "Activating switchable USB devices on Linux.")
-artix("usbguard", "1.1.4-12", "0a2a8890f85dd9ace76e006079cbbf7e041463af21015fb895907cc75549fc3d",
+artix("usbguard", "1.1.4-13", "8d3b472a7d6a514d2f3612355d00d5cab4bbf0a8fca6b8f10e9b45d49a09f08e",
     needs = ["abseil-cpp", "audit", "glibc", "libcap-ng", "libgcc", "glib2", "libqb", "libseccomp", "libsodium", "libstdc++", "polkit", "protobuf", "dbus-glib"],
     description = "Software framework for implementing USB device authorization policies")
 artix("usbguard-dinit", "20211030-4", "04502417f1ace51724a16f2e5efcbf0c4be29b03d2a90db1192945d34cf372f8", arch = "any",
@@ -18909,7 +18919,7 @@ artix("usbguard-runit", "20210103-4", "3c6893d8140d84aa0ae3a833cc7be181fdc50b3ed
 artix("usbguard-s6", "20261202-1", "bde892d1eb9d257bc550e44d82514952fb903716cd51669312ba047fba4c7b4e", arch = "any",
     needs = ["usbguard", "s6-base"],
     description = "s6-rc service scripts for usbguard")
-artix("usbip", "7.3.8-1", "b70b1076df8c535d5005c217b3ee65d0b79dc1609f1545773e8a00c2a959279b",
+artix("usbip", "7.3.9-1", "b5e09508ef13220d576bb690bbd5600b54c60ffe099126f7604c16aefea81e37",
     needs = ["glibc", "glib2", "sysfsutils", "libudev"],
     description = "An USB device sharing system over IP network")
 artix("usbmuxd", "1.1.1-4", "375048018e8dd28b465395aaa6f85d1e208e1aa9f4c6f9cf376fe2e62647488e",
@@ -18928,7 +18938,7 @@ artix("utf8cpp", "4.2.1-1", "ac123b0e9913e194767f977209621a7cc041cc4792fef585f5c
     description = "UTF-8 with C++ in a Portable Way")
 artix("uthash", "2.3.0-3", "15e049b46afd3eb7a3f1734d7131a406ef4882e8fd28559cc418407a16c37323", arch = "any",
     description = "C preprocessor implementations of a hash table and a linked list")
-artix("uv", "0.13.16-1", "3f0ae3981d4800a4ccfb1d6d776ae06f4fc3a4d079a9e3c6bcb812259fb9c4f4",
+artix("uv", "0.13.17-1", "2e5de75a41537333a5a92fb0fdffeb498117d0cfb46cbd324db926dce16217dc",
     needs = ["bzip2", "libgcc", "glibc", "jemalloc", "zstd"],
     description = "An extremely fast Python package installer and resolver written in Rust")
 artix("uvicorn", "0.54.0-1", "b8f4be4cc63915e5044676d38ed2a505abd22841b17a68416fe65f56966fb13a", arch = "any",
@@ -19074,28 +19084,28 @@ artix("virt-what", "1.27-1", "4a7afe2c1bd0f4341c146aa74f3bc7726f3a8413e34055a89f
 artix("virtiofsd", "1.15.0-1", "79a02e35e420c483908b0683faba573b733735c9c295ba2d8c11c23a23143116",
     needs = ["libgcc", "glibc", "libcap-ng", "libseccomp"],
     description = "Vhost-user virtio-fs device backend written in Rust")
-artix("virtualbox", "7.2.22-2", "f5ee2537359a60b98b07ac8695adf2e15546d783e37b2b7857b409dc762ca303",
-    needs = ["curl", "glibc", "libgcc", "libglvnd", "liblzf", "libogg", "libpng", "libstdc++", "libtpms", "libvorbis", "libvpx", "libx11", "libxcb", "libxml2", "libxt", "openssl", "procps-ng", "python", "qt6-base", "qt6-scxml", "qt6-tools", "sdl12-compat", "shared-mime-info", "xz", "zlib", "virtualbox-host-dkms"],
+artix("virtualbox", "7.2.24-1", "b5c9791781cc9eebdb58f6ebc338dc7a0fd8b3f39c19c99544a62b3cf4ef36f0",
+    needs = ["curl", "device-mapper", "glibc", "libgcc", "libglvnd", "liblzf", "libogg", "libpng", "libstdc++", "libtpms", "libvorbis", "libvpx", "libx11", "libxcb", "libxml2", "libxt", "openssl", "procps-ng", "python", "qt6-base", "qt6-scxml", "qt6-tools", "sdl12-compat", "shared-mime-info", "xz", "zlib", "virtualbox-host-dkms"],
     description = "Powerful x86 virtualization for enterprise as well as home use")
-artix("virtualbox-ext-vnc", "7.2.22-2", "6f647124cbaae6fa62a21f60e09afac693d41c4eff30404c32256e424cc62b82",
+artix("virtualbox-ext-vnc", "7.2.24-1", "adfdbd7ad6c3b644be5a615b649f9c8e56bc87c7712e9c5323d8aaa2adbe3528",
     needs = ["virtualbox", "libvncserver"],
     description = "VirtualBox VNC extension pack")
-artix("virtualbox-guest-iso", "7.2.22-1", "9571becc28b1640c9fab240aa3c61095b09c572f10f875c317fb875f3483fdef", arch = "any",
+artix("virtualbox-guest-iso", "7.2.24-1", "54bcf2bcfa0d60837cfaf027e6894dcf9c0ae8a61d88209ee0353e89ae461bdf", arch = "any",
     needs = ["bash"],
     description = "The official VirtualBox Guest Additions ISO image")
-artix("virtualbox-guest-utils", "7.2.22-2", "0e98d9c8715cc4676d051cddf68bfec79a6e2d8413921f810794563129333a60",
+artix("virtualbox-guest-utils", "7.2.24-1", "3d83ef9fdbddc06abb4b2486f668513213824d6127074a7cbdd7bb4aadab1909",
     needs = ["glibc", "pam", "zlib", "dbus", "gtk3", "libx11", "libxfixes", "libxmu", "libxt", "wayland", "xorg-xrandr", "linux"],
     description = "VirtualBox Guest userspace utilities")
-artix("virtualbox-guest-utils-nox", "7.2.22-2", "e8f7c5a953fa76ec6ffa584e3d1b4f6b1b23a2c9c4909f73e454b0a6896adc59",
+artix("virtualbox-guest-utils-nox", "7.2.24-1", "67e3393c6bfd8b49e66daddf90c76fb1f77c9210870be6df9ef4b23c6b523b84",
     needs = ["glibc", "pam", "zlib", "linux"],
     description = "VirtualBox Guest userspace utilities without X support")
-artix("virtualbox-host-dkms", "7.2.22-2", "7a803312d9a4bd74b27024345c3c1f2118ee6d3f23829cc775d206109f6d370b",
+artix("virtualbox-host-dkms", "7.2.24-1", "0dcecdbd607c589c9e2c83a2cd584755c02b23a6aee53729d2d51be1f202fbe1",
     needs = ["dkms", "gcc", "make"],
     description = "VirtualBox Host kernel modules sources")
 artix("virtualbox-host-modules-artix", "7.2.12-10", "94df1de1981795e7a2fa45179b2ce87a9ee2829277918e6ac1cbd7962c7079dd",
     needs = ["linux"],
     description = "Virtualbox host kernel modules for Artix Kernel")
-artix("virtualbox-sdk", "7.2.22-2", "f2aeda9c95b11a604b1ab7edd963f95b6119d595d253fe29d7211393d1f555c3",
+artix("virtualbox-sdk", "7.2.24-1", "c7051d89b6a8a932de8db46fcb3297ab78b9d52138b0be33470a715f94c67ccd",
     needs = ["python"],
     description = "VirtualBox Software Developer Kit (SDK)")
 artix("virtualgl", "3.1.5-1", "b5f144bd3fca268fba0d9a33a99d55286402fd4f74a2a4dcd305ef8bec92afba",
@@ -19112,253 +19122,253 @@ artix("vkd3d-docs", "2.1-1", "19d43114eaaa6eeb3736943ea5030b258e46bebbafd2a6bf7a
 artix("vl-convert", "1.9.0-2", "9f3b75781c6f8db4c52235e2b2fe010a5a39a86c15ad4b088554a773b84b8f32",
     needs = ["glibc", "libgcc", "zlib"],
     description = "Convert Vega-Lite chart specifications to SVG, PNG, or Vega")
-artix("vlc", "3.0.24-5", "b606c7d8c6055243529ad6974f3c87b2cc93d6795a7f03c206fd852be4127fce",
+artix("vlc", "3.0.24-7", "64706387ee5b6a659719e5ebfe99821aaa961531cf24dfdf812538ab6af32107",
     needs = ["bash", "hicolor-icon-theme", "vlc-gui-qt"],
     description = "Free and open source cross-platform multimedia player and framework")
-artix("vlc-cli", "3.0.24-5", "27c803cdc68af44175f29770f983b015f6d9803df4c1a9128ce5fad39843f77e",
+artix("vlc-cli", "3.0.24-7", "d83c11d44f87f58f42a3004ece100386cfe635f8706616f9825017868149deab",
     needs = ["bash", "glibc", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - command line interface")
-artix("vlc-gui-ncurses", "3.0.24-5", "0b3fcade6b07d55d58cc67be8585ec5fee718ae30bfedce0a80d3543ddca433e",
+artix("vlc-gui-ncurses", "3.0.24-7", "ea11b94a258d48a7270038d628390c76ae6f11fc7480a463be08c0bc8e81f887",
     needs = ["bash", "glibc", "libvlc", "ncurses", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - Ncurses TUI")
-artix("vlc-gui-qt", "3.0.24-5", "9dca9e34af3d165d5a095f165c5ab04f2675ece43008cbc3beb54a01ba5def5c",
+artix("vlc-gui-qt", "3.0.24-7", "92ad17b04d35f1c0235f3e7d28d8aedaca9f21d262d0a1c09a5268b86f567628",
     needs = ["bash", "glibc", "libgcc", "libstdc++", "libvlc", "libx11", "qt6-base", "qt6-svg", "vlc-cli", "vlc-plugin-lua", "vlc-plugin-pulse", "vlc-plugins-base", "vlc-plugins-video-output", "wayland"],
     description = "Free and open source cross-platform multimedia player and framework - Qt GUI")
-artix("vlc-gui-skins2", "3.0.24-5", "23ff39ae5ada95df7b3841fcf5e0490175361224f67d12d6cf091767ed7ee896",
+artix("vlc-gui-skins2", "3.0.24-7", "d13e58f3a0943d34d074c640e0f36473f6e6d6b625961bb2085edd3ad4504482",
     needs = ["bash", "freetype2", "fribidi", "glibc", "libgcc", "libstdc++", "libvlc", "libx11", "libxext", "libxinerama", "libxpm", "vlc-cli", "vlc-gui-qt"],
     description = "Free and open source cross-platform multimedia player and framework - Skins2 GUI")
-artix("vlc-plugin-a52dec", "3.0.24-5", "5a7f30bc59102ba111f710d516d8338de1ee99e0e2d82565604afa90eb171d5c",
+artix("vlc-plugin-a52dec", "3.0.24-7", "94b40e131a9b0aaa818c9dd29540d0d83160040ba2d926601671b051f5bf6377",
     needs = ["a52dec", "glibc", "libvlc"],
     description = "Free and open source cross-platform multimedia player and framework - ATSC A/52 (AC-3) plugin")
-artix("vlc-plugin-aalib", "3.0.24-5", "531b6c29e2ce4e4df4b9bc91cacd6195fb02dc973384ebb181fbc3b10d74a8f4",
+artix("vlc-plugin-aalib", "3.0.24-7", "9e02186dbeb169acf1c64790c3110d46cf4c9ec9d4993775bb38ad887a46d526",
     needs = ["aalib", "glibc", "libvlc", "libx11", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - ASCII art video output plugin")
-artix("vlc-plugin-alsa", "3.0.24-5", "3ea13db3b0e05a1f92957515e0eca9d220fa4e4e812c57bdc70146ddf2383b23",
+artix("vlc-plugin-alsa", "3.0.24-7", "dc5167baf6a47b29f7bdb0976b8b1818018767570af3d88964319d68e8fe563e",
     needs = ["alsa-lib", "glibc", "libvlc"],
     description = "Free and open source cross-platform multimedia player and framework - ALSA plugins")
-artix("vlc-plugin-aom", "3.0.24-5", "1972bb0dae6500855a39dd184c9773b745c364eed6e9102225122e2b8786ac2a",
+artix("vlc-plugin-aom", "3.0.24-7", "03b89275483318fb21d5365d03d7ac1d834cb645304726712b5a5f0b9b95c633",
     needs = ["aom", "glibc", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - AOM AV1 plugin")
-artix("vlc-plugin-archive", "3.0.24-5", "5a77d210cf7e004a56a9ed4721bcffba11bb3dcda1de48128cde82bae0f8dfc2",
+artix("vlc-plugin-archive", "3.0.24-7", "a08cf9dede4555b83fa61ca6511afee514e8afcbdeec09f4a7451a8119efbdcd",
     needs = ["glibc", "libarchive", "libvlc"],
     description = "Free and open source cross-platform multimedia player and framework - stream extractor plugin")
-artix("vlc-plugin-aribb24", "3.0.24-5", "482eddd3eb5a468b8612451c8165d18a0a043731f887bc31212ad924ee78a93b",
+artix("vlc-plugin-aribb24", "3.0.24-7", "0b0d7c7959d56d9ac793c99effd2af90cbee1d1ef112f3613443337b92e036e4",
     needs = ["aribb24", "glibc", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - ARIB STD-B24 plugins")
-artix("vlc-plugin-aribb25", "3.0.24-5", "5f99b1c232bc3bc6b7c308f3cc441ffd101ce8df302bbf35ef976b1405bdd167",
+artix("vlc-plugin-aribb25", "3.0.24-7", "5f3aa54df54a102e6e858de8169206d889f930e62c84cad093d9c002f3eb3e42",
     needs = ["aribb25", "glibc", "libvlc", "pcsclite", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - ARIB STD-B25 plugin")
-artix("vlc-plugin-ass", "3.0.24-5", "34901abb5ae03143df7da3df7189551ae60407d246eb26d9b92cb772c297a966",
+artix("vlc-plugin-ass", "3.0.24-7", "9fc148cf17c77c295e7f10e074fdbe17d1a0e5b27446d2e2dbb343e43def9c06",
     needs = ["glibc", "libass", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - SSA/ASS subtitle plugin")
-artix("vlc-plugin-avahi", "3.0.24-5", "53d56932e84256891ae9b5ac4340dc75faae7b421b8a5860224992886be757da",
+artix("vlc-plugin-avahi", "3.0.24-7", "eeeffdb8d9a0918eb28c15c41a1769905fb8d3b9c574122d04d04722de8ef9d2",
     needs = ["avahi", "glibc", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - mDNS/DNS-SD plugin")
-artix("vlc-plugin-bluray", "3.0.24-5", "f4b11248a84a1859587a7f4a044b90e9ae9f8895e2eb5b1c2dce639c3e9a888b",
+artix("vlc-plugin-bluray", "3.0.24-7", "6f84041978e81e206600a3ac0bad2762efacd33df401450eadda6f17b804360e",
     needs = ["glibc", "libbluray", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - Blu-ray plugin")
-artix("vlc-plugin-caca", "3.0.24-5", "2edca455b2fd177c0ea8a9385589d7a96cef8f558df821b3d3b955440059d051",
+artix("vlc-plugin-caca", "3.0.24-7", "2b1a873f0c787a71636a31ad11b382495ce31895d73195635eec9cba0819cd8c",
     needs = ["glibc", "libcaca", "libvlc", "libx11", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - Color ASCII art video output plugin")
-artix("vlc-plugin-cddb", "3.0.24-5", "76019f32ba4437926daf68e2ee6ecd3dc927c079f89249a76738bb499ee78180",
+artix("vlc-plugin-cddb", "3.0.24-7", "f01ccd57a9cb60ce45f5d6ec88f680bdfc012c54fa50996128f7e5fc05502679",
     needs = ["glibc", "libcddb", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - CDDB plugin")
-artix("vlc-plugin-chromecast", "3.0.24-5", "d7aa599b33cd02fdb217d2691f3925fdeb39903a1b1eca3a2ff930eb24e1a63b",
+artix("vlc-plugin-chromecast", "3.0.24-7", "b29d7f88d010cbd1aa5b31f83b80e61f764bb45ebc9d1e9dea7fd32bdb6f7d53",
     needs = ["abseil-cpp", "glibc", "libgcc", "libstdc++", "libvlc", "protobuf", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - Chromecast plugin")
-artix("vlc-plugin-dav1d", "3.0.24-5", "507181e5ab6954e3ca1950efb14b0fe3d2282b790a15d06df8fcd381e24ffd57",
+artix("vlc-plugin-dav1d", "3.0.24-7", "7fb02299c9d33c10c7607f55675fbdc284efa407a28285e03301c31fda8ed6c0",
     needs = ["dav1d", "glibc", "libvlc"],
     description = "Free and open source cross-platform multimedia player and framework - dav1d AV1 plugin")
-artix("vlc-plugin-dbus", "3.0.24-5", "3643a75e0f5a86f37a77ccd5bb0d3bda007378becdc3e1c2dd21afd0dda6d62d",
+artix("vlc-plugin-dbus", "3.0.24-7", "284ea0daf9742d2586e5264764f4a39b02b2d9f4d268bf144ca71bbda23c90c3",
     needs = ["dbus", "glibc", "libvlc"],
     description = "Free and open source cross-platform multimedia player and framework - Dbus plugin")
-artix("vlc-plugin-dbus-screensaver", "3.0.24-5", "b23e283396543d1351135d85c5e083be098287ac5ffae229cdc91e5c1dadfac6",
+artix("vlc-plugin-dbus-screensaver", "3.0.24-7", "aa8842b7549e9c8c3f376a1ec91c5b978499538553f55946dd39b9c90a1843b9",
     needs = ["dbus", "glibc", "libvlc"],
     description = "Free and open source cross-platform multimedia player and framework - dbus screensaver plugin")
-artix("vlc-plugin-dca", "3.0.24-5", "c7625d229a9ad7a2d694665361672024dd77f849a01bdf39384c86c870c157f0",
+artix("vlc-plugin-dca", "3.0.24-7", "ecb97f37eab352a7fe2a6c42be3f0985ee34490033bc0a72c4520397b558c22f",
     needs = ["glibc", "libdca", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - DTS Coherent Acoustics plugin")
-artix("vlc-plugin-dvb", "3.0.24-5", "8ca8419c5d3e40daaeb619fb46577017d488c032c790159fdbc72daa6e2e09c7",
+artix("vlc-plugin-dvb", "3.0.24-7", "044b0f4074de4f34aad53658b97ae065c29b966ac840f2717a2ef0b02dbbb2c0",
     needs = ["aribb24", "glibc", "libdvbpsi", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - DVB plugins")
-artix("vlc-plugin-dvd", "3.0.24-5", "12270107f897a32a96965a195394e452231d418a87010e992d24597a6fc016ef",
+artix("vlc-plugin-dvd", "3.0.24-7", "ed653559333bbf2a53874138d317d2f5e7ebc240351220eff376c7b22e2459db",
     needs = ["glibc", "libdvdnav", "libdvdread", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - DVD plugins")
-artix("vlc-plugin-faad2", "3.0.24-5", "a2141765084382e62ca36eb6bd243119f297f7e43ee1afe5ef117779abb3c444",
+artix("vlc-plugin-faad2", "3.0.24-7", "a8cef88f8ed6645dda82a8220d051b77dc96db38ac1492b16d87d1d3f7b2d581",
     needs = ["faad2", "glibc", "libvlc"],
     description = "Free and open source cross-platform multimedia player and framework - FAAD2 AAC plugin")
-artix("vlc-plugin-ffmpeg", "3.0.24-5", "c05d3bae8f24453bb1bd543e24d6075ce4da95ad79c17967590aaf365127f538",
+artix("vlc-plugin-ffmpeg", "3.0.24-7", "4844f0998e4d167679fe7a00371769df1b111e17e6cb8b801362477f2cf2b20b",
     needs = ["ffmpeg", "glibc", "libva", "libvlc", "libx11", "vlc-plugins-base", "vlc-plugins-video-output"],
     description = "Free and open source cross-platform multimedia player and framework - FFMPEG plugins")
-artix("vlc-plugin-firewire", "3.0.24-5", "5ccc493657928531567aa6cd0c6da1bc43372dbc8871eacb98d0fe5b5be81ff1",
+artix("vlc-plugin-firewire", "3.0.24-7", "91da49e1f508fbfe3d6ea96ecd776c0ca7cf7269b45e56d82c69e40a886bc284",
     needs = ["glibc", "libavc1394", "libdc1394", "libgcc", "libraw1394", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - FireWire plugins")
-artix("vlc-plugin-flac", "3.0.24-5", "5b54b88f868821af69426feb7e947836cb09af4a911b4c423fb34b4ca5b856a4",
+artix("vlc-plugin-flac", "3.0.24-7", "73453bfc2074926179aca3f0b9440bb985e0313411698f9aee3d4048fa1939cc",
     needs = ["flac", "glibc", "libvlc"],
     description = "Free and open source cross-platform multimedia player and framework - FLAC plugin")
-artix("vlc-plugin-fluidsynth", "3.0.24-5", "0241fa5e486ffaefbafaf0c1ba3b683b3e153af3ff64aa5cd1dcd263568100f4",
+artix("vlc-plugin-fluidsynth", "3.0.24-7", "87c8f4c74810079f4e37aadea75da7f18014d60675641269c3a461d108731bd0",
     needs = ["fluidsynth", "glibc", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - FluidSynth plugin")
-artix("vlc-plugin-freetype", "3.0.24-5", "e1171ee28658cb8a6a8b8ff649387da8662fe05d7137b1a8c7065671cb8497bd",
+artix("vlc-plugin-freetype", "3.0.24-7", "c9f27f0a0ed9a5c0d525a45bbc0300e3200434d22412efaf915b009bc642fef2",
     needs = ["fontconfig", "freetype2", "fribidi", "glibc", "harfbuzz", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - subtitle and on screen display text rendering support")
-artix("vlc-plugin-gme", "3.0.24-5", "b4c105821350a9b859d902571bff5fe2076b3e63c342c7869dadad732ef9a2c2",
+artix("vlc-plugin-gme", "3.0.24-7", "44feec81442f83f6da93e509097e6c882ba3dc3e3c3e14672b88920ce34fdf84",
     needs = ["glibc", "libgme", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - Game music emulation plugin")
-artix("vlc-plugin-gnutls", "3.0.24-5", "fd0962409703c78d8d69774b7f027f43c7b6eae61113b7c5df0c10ca42a03efc",
+artix("vlc-plugin-gnutls", "3.0.24-7", "0162f3cec062cb5214d5cc8e4bd49c15426f8ef07157ad4b2805eea3d402dd74",
     needs = ["glibc", "gnutls", "libvlc"],
     description = "Free and open source cross-platform multimedia player and framework - GnuTLS plugin")
-artix("vlc-plugin-gstreamer", "3.0.24-5", "e7313eb07bea2c77b97692bebfff0463c79e817b09f61a3d222d881eef375f07",
+artix("vlc-plugin-gstreamer", "3.0.24-7", "e13a7fa53d0ed730fa14cb09bf7a4788179e8116a82d15465ab56a88313c487b",
     needs = ["glib2", "glibc", "gst-plugins-base-libs", "gstreamer", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - GStreamer plugin")
-artix("vlc-plugin-inflate", "3.0.24-5", "1cbbc567aa8d7cd2eaa63c3ecc341a02bf459eabda1a97a745b8031a1d13ff83",
+artix("vlc-plugin-inflate", "3.0.24-7", "95b95900fcdecc1713aab4975dd67e494645f1e8e1c5d826659f96ae3164eed4",
     needs = ["glibc", "libvlc", "zlib"],
     description = "Free and open source cross-platform multimedia player and framework - inflate plugin")
-artix("vlc-plugin-jack", "3.0.24-5", "50734687f432dc58f9e1bdec9db25b3b292144ead0a37887484d97edef099f84",
+artix("vlc-plugin-jack", "3.0.24-7", "ddda974cc62e72176b44d5547884198614262dbb96151acfc7ec49f0a9f97907",
     needs = ["glibc", "jack2", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - JACK plugin")
-artix("vlc-plugin-jpeg", "3.0.24-5", "64dbfdcee949ca7c5583a3302428f8df7f2fe475e4933b6de8cbe175ca719a84",
+artix("vlc-plugin-jpeg", "3.0.24-7", "4cc12d3df2ae2fa7b1c282820e4d66ce3192a09f9303b8359e759cf4b19117f2",
     needs = ["glibc", "libjpeg-turbo", "libvlc"],
     description = "Free and open source cross-platform multimedia player and framework - JPEG plugin")
-artix("vlc-plugin-kate", "3.0.24-5", "c6433d37d8cce9b7f2366e4ddd73d31ebb6b92bdce772bf229ba621e56bdb4b6",
+artix("vlc-plugin-kate", "3.0.24-7", "a9bc5a8bb14c785afda5636d0edab57a43a0efb092ebd8ff31cf0d8cbd3c8c6f",
     needs = ["glibc", "libkate", "libtiger", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - kate plugin")
 artix("vlc-plugin-kwallet", "3.0.22-4", "bf00d8e7bd16ffc9042257b2149cc63a1fe3584f647e0c1d9b710567cb48a18c",
     needs = ["dbus", "glibc", "kwallet", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - Kwallet keystore plugin")
-artix("vlc-plugin-libsecret", "3.0.24-5", "e26ccdcecc0026feb4f6114cc45db8083749935072dbbadfaf0251d86d06ca84",
+artix("vlc-plugin-libsecret", "3.0.24-7", "d1ab13c12b4783e43c18d31f1f76a0aa520e3cf8046c8e2a065be0a2b6b1e5b4",
     needs = ["glib2", "glibc", "libsecret", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - libsecret/gnome-keyring/kwallet plugin")
-artix("vlc-plugin-lirc", "3.0.24-5", "d9c02f30dc9d95e5eceba9dd69295369fe6ad7ad224c6445f2edb720097c3c79",
+artix("vlc-plugin-lirc", "3.0.24-7", "795dee52f2a36dabc06e560d635b7bd1e71012f47ddd83824ef4e9b76f9d4246",
     needs = ["glibc", "libvlc", "lirc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - Infrared remote control plugin")
-artix("vlc-plugin-live555", "3.0.24-5", "e4e2f55ef6129889d23ee1f02e4e1ee42a577722955374c8dfb2a67337571029",
+artix("vlc-plugin-live555", "3.0.24-7", "0b5d511e7f7bf33e8a58f30668739717a37b44e5fca114f99b346600ff551e4d",
     needs = ["glibc", "libgcc", "libstdc++", "libvlc", "live-media", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - live555 RTP/RSTP client plugin")
-artix("vlc-plugin-lua", "3.0.24-5", "9fd453d2c1b5bdfaff2d668782327393b17a5c4b8f7476d929294d62f1e6e520",
+artix("vlc-plugin-lua", "3.0.24-7", "ac706298ab716e8585806cfb0916551c6142db7ce32a1a49e683272f8519cf93",
     needs = ["glibc", "libgcc", "libvlc", "lua51", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - Lua scripting plugins")
-artix("vlc-plugin-mad", "3.0.24-5", "8aa3d5a4ce27111df51e7abf8cdded55427772587e61df19392ac5172c29aba2",
+artix("vlc-plugin-mad", "3.0.24-7", "b4c3a7e8bc47d6a2a019a1cc4186a5141d54f764aa4d9b17d4fb829ef9709b30",
     needs = ["glibc", "libmad", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - MPEG Audio Decoder plugin")
-artix("vlc-plugin-matroska", "3.0.24-5", "c75e22f171fbdf84620ba3c70794b554d3130d9838f43ebc446ff6eaea9cef11",
+artix("vlc-plugin-matroska", "3.0.24-7", "29425db6686cafa39d3ea2ac4654837be72860f39d28008060242b32a3b97744",
     needs = ["glibc", "libebml", "libgcc", "libmatroska", "libstdc++", "libvlc", "zlib", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - Matroska plugin")
-artix("vlc-plugin-mdns", "3.0.24-5", "2ec409da8f3f7603e7fe420df90967d700420a9b7c180a40be4acdacfc52faf0",
+artix("vlc-plugin-mdns", "3.0.24-7", "4c6854e62ea2debad82e47a813ca14e5e9d619a3a231667182fdb2345cce5f3d",
     needs = ["glibc", "libmicrodns", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - mDNS plugin")
-artix("vlc-plugin-modplug", "3.0.24-5", "cc766d3a358a85604a156581d9e744945f47c699ae2b19a049153d645cf9e117",
+artix("vlc-plugin-modplug", "3.0.24-7", "bffd499195c03623555a818693782ee301cd812f44024d7edff6b4b26b8b51f2",
     needs = ["glibc", "libmodplug", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - MOD plugin")
-artix("vlc-plugin-mpeg2", "3.0.24-5", "3fc16ff47c633f68e570a66d9b5020eef34d2c95a0eac18a7bbf2af541badce8",
+artix("vlc-plugin-mpeg2", "3.0.24-7", "66709a9b7bdf05bc196f646f5050aabdf6d2b929435ef89461984a03472ef28b",
     needs = ["glibc", "libmpeg2", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - MPEG2 plugin")
-artix("vlc-plugin-mpg123", "3.0.24-5", "50e64a97c624566bb246cfd29842a7b6053011fe400a1d314a9517a9d24b9f16",
+artix("vlc-plugin-mpg123", "3.0.24-7", "d7b9cfe5a2de6aa9b9e2313c195dbaea70c88dedb736db74761c044c923d38e5",
     needs = ["glibc", "mpg123", "libvlc"],
     description = "Free and open source cross-platform multimedia player and framework - MPG1/2/3 plugin")
-artix("vlc-plugin-mtp", "3.0.24-5", "5864ea69667cfb56b98357d422ff9c1cbeffcbaba27c7b529fe0b62292ac5e1b",
+artix("vlc-plugin-mtp", "3.0.24-7", "a595b72544132f570f2dbf13fc83c88f7e71ff0c7ccd4e7cc34c6b70da2c5f45",
     needs = ["glibc", "libmtp", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - MTP plugins")
-artix("vlc-plugin-musepack", "3.0.24-5", "50ada7db4ad9a2e6ce833284173f025abdbd4190e0f08342de91106d2d0c3db9",
+artix("vlc-plugin-musepack", "3.0.24-7", "60ca18657693b7967e76bfacd4b3d6018dc4ac33a1c92e4a2939ddf2704d0cab",
     needs = ["glibc", "libmpcdec", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - MusePack plugin")
-artix("vlc-plugin-nfs", "3.0.24-5", "006a8cbcf60cac245dc5421fab9aa8979cfaafd56bbd9e25a990a083e479b3b6",
+artix("vlc-plugin-nfs", "3.0.24-7", "cb17a37ea65e426df863e552459c461538bedc74a950c5b22a38e67a9703970c",
     needs = ["glibc", "libnfs", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - NFS plugin")
-artix("vlc-plugin-notify", "3.0.24-5", "a381e8a143f1fba815773f1e69f4a2f34ee7ccc60a408f65cfad932f46043183",
+artix("vlc-plugin-notify", "3.0.24-7", "22f421cbb94628481770f70d2cb8dc17677d57271723c79745d524a169fabbde",
     needs = ["gdk-pixbuf2", "glib2", "glibc", "gtk3", "libnotify", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - notification plugin")
-artix("vlc-plugin-ogg", "3.0.24-5", "6776f0ef710ee51e1851b41d7b78ba5e725b58e3ddaee1be65e9c127cc8bb354",
+artix("vlc-plugin-ogg", "3.0.24-7", "e987e7ac25c374b74cb847ae352871f38440cf8c639a59765c165d0ce17d046e",
     needs = ["glibc", "libogg", "libvlc", "libvorbis"],
     description = "Free and open source cross-platform multimedia player and framework - OGG plugins")
-artix("vlc-plugin-opus", "3.0.24-5", "ba09023834f9d68bbbe10a965fc584ba32461f831a4ce41dcab24eba892cec14",
+artix("vlc-plugin-opus", "3.0.24-7", "3a482cb651861e837ce1bfb67f7e6960474cf4a33315766f0e0f14b6c0c97747",
     needs = ["glibc", "opus", "libvlc"],
     description = "Free and open source cross-platform multimedia player and framework - Opus plugin")
-artix("vlc-plugin-png", "3.0.24-5", "f8c8c67ae38da3f2cfb791d804aa7f2299aca673ecce90b915adbc4a569376e6",
+artix("vlc-plugin-png", "3.0.24-7", "5bd6832ca3330f2acf70144ecb3c67aa11bfc03d4769fda9f681f91b0694f6fd",
     needs = ["glibc", "libpng", "libvlc"],
     description = "Free and open source cross-platform multimedia player and framework - PNG plugin")
-artix("vlc-plugin-pulse", "3.0.24-5", "4af8c24187595df41c32d1e82a0de640099442640b8c88918984d08c56c030e0",
+artix("vlc-plugin-pulse", "3.0.24-7", "20e3647cf260e590cf11f40d3ff6742ed01ce5773ce4020b6e74e8a882dc8b73",
     needs = ["glibc", "libpulse", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - PulseAudio plugins")
-artix("vlc-plugin-qsv", "3.0.24-5", "490ec1ff5bc4f91da1435ed7148a258595d3cde907ed78662ae9809650b02a64",
+artix("vlc-plugin-qsv", "3.0.24-7", "27c60e4841b7af861e91e24bff574658e964ecc3af94a385747844ee2a5377c0",
     needs = ["glibc", "libvlc", "libvpl"],
     description = "Free and open source cross-platform multimedia player and framework - Intel QuickSync Video plugin")
 artix("vlc-plugin-quicksync", "3.0.22-4", "bb8eafa03b4fbf4f0ea94a6caed65b172ceb84b82967a88c388b3df2c4b1b2ee",
     needs = ["glibc", "libmfx", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - Intel QuickSync plugin")
-artix("vlc-plugin-samplerate", "3.0.24-5", "9fd7c1c2ec58cb115c7f43e7f1ffc3d144f8f8a8c9577d1cb71ee24e0432cbcf",
+artix("vlc-plugin-samplerate", "3.0.24-7", "02729ba8da6ef16f02c9843a9d3d990a4ac4eff20c0d1c1953d84f4a1dd14414",
     needs = ["glibc", "libsamplerate", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - samplerate plugin")
-artix("vlc-plugin-sdl", "3.0.24-5", "0232dfebf1da9cbee1ad218d4f9580c4241b23d61030bae2729dc4c8061fab45",
+artix("vlc-plugin-sdl", "3.0.24-7", "ea168b095ab52e573c7fc62e677c29d9bde3da9f00483fd7de25a0d469dcd4a0",
     needs = ["glibc", "sdl12-compat", "sdl_image", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - SDL plugin")
-artix("vlc-plugin-sftp", "3.0.24-5", "7bbae42def55ab49043bea3561be7657d99a59fefbb5f1bc92728008649dc3e9",
+artix("vlc-plugin-sftp", "3.0.24-7", "872cd8715ca3215fa728a249d906fa64fe1d945858b3db5d4b7d18d4a37892ce",
     needs = ["glibc", "libssh2", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - SFTP plugin")
-artix("vlc-plugin-shout", "3.0.24-5", "765a5bf2c7cb9c207527495717839a6b5f68969d20782e47bfd2a9d1d3164e3d",
+artix("vlc-plugin-shout", "3.0.24-7", "73420258545bb7bae6f2780906de9328e46a49a3dc3d2551091a549510beb545",
     needs = ["glibc", "libshout", "libvlc"],
     description = "Free and open source cross-platform multimedia player and framework - shoutcast plugin")
-artix("vlc-plugin-smb", "3.0.24-5", "776b01e6a14e304824f33acb7566f0eec6a3b677c566f9ec5ae9aa2c85d94cfc",
+artix("vlc-plugin-smb", "3.0.24-7", "effedc5b2634fb8b50764c2f5221715a5272e09d98e0cb99385f837d51bc3b66",
     needs = ["glibc", "smbclient", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - SMB plugin")
-artix("vlc-plugin-soxr", "3.0.24-5", "fb0dbb4b42e21bda4d4da825d94145092b2505d68e5118a8df10e3170c509758",
+artix("vlc-plugin-soxr", "3.0.24-7", "d7880d90b721b997e247403c07a657f9042737c8657e64c2005c860e292aeba0",
     needs = ["glibc", "libsoxr", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - SoX Resampler plugin")
-artix("vlc-plugin-speex", "3.0.24-5", "ad410a70e896a366b29db825fb4b2489613e7e22cf1aa34591d32e88fa02558c",
+artix("vlc-plugin-speex", "3.0.24-7", "d2aa0867a18dfaab083bab38502338d8e6bdfbc25099ae2779eb45c4e0e408ff",
     needs = ["glibc", "libvlc", "speex", "speexdsp"],
     description = "Free and open source cross-platform multimedia player and framework - Speex plugins")
-artix("vlc-plugin-srt", "3.0.24-5", "78e47b2435bc19cc93e56ef7bae01aa4604a5791cae12a9832105c9b3275e192",
+artix("vlc-plugin-srt", "3.0.24-7", "d19fa54390fca08c5695da24e5b72ca804a437df2b84c90c90ebdb2b946b62aa",
     needs = ["glibc", "libvlc", "srt", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - SRT subtitle file support")
-artix("vlc-plugin-svg", "3.0.24-5", "28c21252c8cfa8b012d49f85e28b266439dad2229b2263985719565807ba2742",
+artix("vlc-plugin-svg", "3.0.24-7", "8768dccf32447084e64e780391fba1910251416e8744f4d529347a0e925dc59c",
     needs = ["cairo", "glib2", "glibc", "librsvg", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - SVG plugins")
-artix("vlc-plugin-tag", "3.0.24-5", "679615379e0dfbb09ef4605ee4859585a2ebc6fb1edc7087e67527dc577181fe",
+artix("vlc-plugin-tag", "3.0.24-7", "0d7def34743d19476492f7379ed12804ee4ffa72e2fe7fe98323f55cbd1e69f2",
     needs = ["glibc", "libgcc", "libstdc++", "libvlc", "taglib"],
     description = "Free and open source cross-platform multimedia player and framework - tag plugin")
-artix("vlc-plugin-theora", "3.0.24-5", "e256cd56815e91797f50f5e81f4631e588aeb6fc298a35022e617653edaa06ed",
+artix("vlc-plugin-theora", "3.0.24-7", "77014d893ec95f72fef4a9ba53ec980de09b8b81c67879bce0dada107923e29f",
     needs = ["glibc", "libtheora", "libvlc"],
     description = "Free and open source cross-platform multimedia player and framework - Theora plugins")
-artix("vlc-plugin-twolame", "3.0.24-5", "e9b3a488f13d793f57904362c7686d0167a7430d24313cfd45549ce1b79a419a",
+artix("vlc-plugin-twolame", "3.0.24-7", "0a3e2b2ee1ba9573ec4d2059c97a77cc44490acbdbee03367cb24cf3b240aa5e",
     needs = ["glibc", "libvlc", "twolame"],
     description = "Free and open source cross-platform multimedia player and framework - TwoLAME plugins")
-artix("vlc-plugin-udev", "3.0.24-5", "f6ffb799db0fdc1b61f5531c6ee348d66a9c2e195acb62157b34fbd6848e458e",
+artix("vlc-plugin-udev", "3.0.24-7", "f18aa403d4d5b5d5ef6e7968e95bf577b9bcb0bbb89c4ae54458728382e202fd",
     needs = ["alsa-lib", "glibc", "libvlc", "libudev", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - udev plugin")
-artix("vlc-plugin-upnp", "3.0.24-5", "c1c8894b6ed43f96a16a969274dcffeaec8f446c6bb9a8dd9e6cf65bb73a2d0b",
+artix("vlc-plugin-upnp", "3.0.24-7", "4ea3b683cc5bde628044fa1ac9649bd2eb8d480c56925780fe31d451bb37c52a",
     needs = ["glibc", "libgcc", "libstdc++", "libupnp", "libvlc", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - UPnP plugin")
-artix("vlc-plugin-vorbis", "3.0.24-5", "40c0596a144209be023f43974db074860bab06c4c77ba7510cdb2ed29b6b2787",
+artix("vlc-plugin-vorbis", "3.0.24-7", "c1c69dd1ef930f90127b1de91b90adfcc7db969cab54fbabce96c730ac8e791c",
     needs = ["glibc", "libvlc", "libvorbis"],
     description = "Free and open source cross-platform multimedia player and framework - Vorbis plugin")
-artix("vlc-plugin-vpx", "3.0.24-5", "3e9da690a251ad2cb8b410777403f0ec95e5b3ae3b25369501f5a299633e6349",
+artix("vlc-plugin-vpx", "3.0.24-7", "48f02b1fa529d93b5c964c82b0128eb534320582e4e766982c2130a38bfd7b0a",
     needs = ["glibc", "libvlc", "libvpx"],
     description = "Free and open source cross-platform multimedia player and framework - VP8 and VP9 plugin")
-artix("vlc-plugin-x264", "3.0.24-5", "8660fbc7838dd575d2159c9e4e238f99674b99623b911bbf9730105e4485a4fd",
+artix("vlc-plugin-x264", "3.0.24-7", "f86da989c5e72bb44cdbb85d5339e9d2d1ddfb5b4fcc3c02ee9a0c8e7c5a2a7b",
     needs = ["glibc", "libvlc", "vlc-plugins-base", "x264"],
     description = "Free and open source cross-platform multimedia player and framework - H264/AVC encoding")
-artix("vlc-plugin-x265", "3.0.24-5", "fd606bd3538ea52907d8ec4522ee045bc798021038f0a21e426f8233737569b7",
+artix("vlc-plugin-x265", "3.0.24-7", "8da27ba0775e54dbd27ace1abbfb3a1307e69c9a51f4580406b2f26d779a274e",
     needs = ["glibc", "libvlc", "vlc-plugins-base", "x265"],
     description = "Free and open source cross-platform multimedia player and framework - H265/HEVC encoding")
-artix("vlc-plugin-xml", "3.0.24-5", "88b0f342fc05edd2d10e3ec60e55d43b32d1acdd6f765add8571b87ac30ac669",
+artix("vlc-plugin-xml", "3.0.24-7", "f5adc086603c466015061a90922427700a6c4fc1fb369e314e0e9bf20b8964d6",
     needs = ["glibc", "libvlc", "libxml2"],
     description = "Free and open source cross-platform multimedia player and framework - XML plugin")
-artix("vlc-plugin-zvbi", "3.0.24-5", "e64190053591dc98b40d86c11e27ccc101478eba9158bbd6b4c01e2a3a7398fe",
+artix("vlc-plugin-zvbi", "3.0.24-7", "a1eea1bb23393c89375b0f567d221147c74c3ec4a3284f415b3609c47e195e7b",
     needs = ["glibc", "libvlc", "zvbi", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - VBI plugins")
-artix("vlc-plugins-all", "3.0.24-5", "b031542ccbf8c3f9794f09393d7d12a12234d12decaca091a250b9e84a8125cb",
+artix("vlc-plugins-all", "3.0.24-7", "d3136a8f8be13319e11af436267c8d5ae4b563061473873b5897ecb80eded3b9",
     needs = ["vlc-plugin-fluidsynth", "vlc-plugin-firewire", "vlc-plugin-gstreamer", "vlc-plugin-jack", "vlc-plugin-libsecret", "vlc-plugin-lua", "vlc-plugin-notify", "vlc-plugin-pulse", "vlc-plugin-smb", "vlc-plugin-svg", "vlc-plugin-x264", "vlc-plugin-x265", "vlc-plugins-base", "vlc-plugins-extra", "vlc-plugins-video-output", "vlc-plugins-visualization"],
     description = "Free and open source cross-platform multimedia player and framework - all plugins")
-artix("vlc-plugins-base", "3.0.24-5", "7c25de1518f4fdf181fbe3c6797b729b2737b7580204b87bb57b41c6188cf75c",
+artix("vlc-plugins-base", "3.0.24-7", "679a2464e4e23b4c29dbd70fad683d7c16cfd418c74a121c151aed9e6525e1a7",
     needs = ["glibc", "libgcc", "libstdc++", "librist", "libvlc", "vlc-plugin-alsa", "vlc-plugin-a52dec", "vlc-plugin-archive", "vlc-plugin-dav1d", "vlc-plugin-dbus", "vlc-plugin-dbus-screensaver", "vlc-plugin-faad2", "vlc-plugin-flac", "vlc-plugin-gnutls", "vlc-plugin-inflate", "vlc-plugin-jpeg", "vlc-plugin-matroska", "vlc-plugin-mpg123", "vlc-plugin-ogg", "vlc-plugin-opus", "vlc-plugin-png", "vlc-plugin-shout", "vlc-plugin-speex", "vlc-plugin-tag", "vlc-plugin-theora", "vlc-plugin-twolame", "vlc-plugin-vorbis", "vlc-plugin-vpx", "vlc-plugin-xml", "zlib"],
     description = "Free and open source cross-platform multimedia player and framework - base plugins")
-artix("vlc-plugins-extra", "3.0.24-5", "71d4c31576945734052ec03e73600cedc5ab334edea9840fd137c3aaf2bf6dc8",
+artix("vlc-plugins-extra", "3.0.24-7", "b893e43d936f149d753d1ef6f82661b2daf5b10aeaaaf494c31c28ea05b9a898",
     needs = ["glibc", "libvlc", "libxcb", "vlc-plugin-aalib", "vlc-plugin-aom", "vlc-plugin-aribb24", "vlc-plugin-aribb25", "vlc-plugin-ass", "vlc-plugin-avahi", "vlc-plugin-bluray", "vlc-plugin-caca", "vlc-plugin-cddb", "vlc-plugin-chromecast", "vlc-plugin-dca", "vlc-plugin-dvb", "vlc-plugin-dvd", "vlc-plugin-ffmpeg", "vlc-plugin-freetype", "vlc-plugin-gme", "vlc-plugin-kate", "vlc-plugin-lirc", "vlc-plugin-live555", "vlc-plugin-mad", "vlc-plugin-mdns", "vlc-plugin-modplug", "vlc-plugin-mpeg2", "vlc-plugin-mtp", "vlc-plugin-musepack", "vlc-plugin-nfs", "vlc-plugin-samplerate", "vlc-plugin-sdl", "vlc-plugin-sftp", "vlc-plugin-soxr", "vlc-plugin-srt", "vlc-plugin-udev", "vlc-plugin-upnp", "vlc-plugin-zvbi", "vlc-plugins-base"],
     description = "Free and open source cross-platform multimedia player and framework - extra plugins")
-artix("vlc-plugins-video-output", "3.0.24-5", "de6bb4e661ab8ec31e57c2ba30b9f38c4e680e1447f5485ee5feeac7f51883d9",
+artix("vlc-plugins-video-output", "3.0.24-7", "3b4c0edb93f8db06c76f32cb6c01a7187a0629d7f9edf1d0a37df9d38a244229",
     needs = ["glibc", "libgcc", "libglvnd", "libva", "libvlc", "libx11", "libxcb", "wayland", "xcb-util-keysyms"],
     description = "Free and open source cross-platform multimedia player and framework - video output plugins")
-artix("vlc-plugins-visualization", "3.0.24-5", "95bc62cccec2f3fb225ec145dc8921a5972882b62b2f477514118789db708bac",
+artix("vlc-plugins-visualization", "3.0.24-7", "fda2b81b2af8265012fcf99541eccb809ead959716e48277b1ae7236c170aa9b",
     needs = ["glibc", "libgcc", "libglvnd", "libgoom2", "libstdc++", "libvlc", "projectm", "ttf-dejavu"],
     description = "Free and open source cross-platform multimedia player and framework - visualization plugins")
 artix("vmaf", "3.2.1-1", "63343aeca51c5892ab8848b64360607633b9a8277b4543783d5537ea135c1479",
@@ -19496,15 +19506,15 @@ artix("w3m", "0.5.6-2", "6abda398d5aea530a792bbc5ece6ac9300512f86d032c9c3de817df
 artix("waf", "2.1.9-2", "a5e8ef1bd169e5527beae28c8f41abdf6f2488c4d66e46e530aeeb5285601786", arch = "any",
     needs = ["python"],
     description = "General-purpose build system modelled after Scons")
-artix("wasi-compiler-rt", "23.1.7-1", "4ee589a23a44afde9b9dcfbfd77cbb96033ce0a249ce5e7286286b1ece1b8a53",
+artix("wasi-compiler-rt", "23.1.7-3", "44af1cba467d363701683defbaaeffc3a950f0151c259bf11f005ab044165e9b",
     needs = ["wasi-libc"],
     description = "Compiler runtime libraries for clang (WASI)")
 artix("wasi-libc", "1:0+703+1b72a152-1", "e0793772f30711684309004babfe994e01c5130d15c4a56b1cb7b36b9fc98eee", arch = "any",
     description = "WASI libc implementation for WebAssembly")
-artix("wasi-libc++", "23.1.7-1", "c092c349724cea6d8a70b6f213418888f0fef4c7d6ac24121fb763323869bcbb",
+artix("wasi-libc++", "23.1.7-3", "29be47799b9dda650ad3c64af408084ac8ed94873cfcbeed003e839cce55e571",
     needs = ["wasi-libc", "wasi-compiler-rt", "wasi-libc++abi"],
     description = "LLVM C++ standard library (WASI)")
-artix("wasi-libc++abi", "23.1.7-1", "3b10add7a714d7e7cd89a3ef3373581cd0009c1330eec075b72775287711cf02",
+artix("wasi-libc++abi", "23.1.7-3", "a337e1a121d36916829e1ea9b62a1efc113b9da7608ee9d02710c820beb49f49",
     needs = ["wasi-libc", "wasi-compiler-rt"],
     description = "Low level support for the LLVM C++ standard library (WASI)")
 artix("wasm-component-ld", "0.5.31-1", "5e1c43f494265082c92aaaddcb94ec2ccde4b005cf0a0a5b62c89f2fab2629c5",
@@ -19568,8 +19578,8 @@ artix("weston", "15.0.1-3", "aff3426ceaabebfa8021aff8063702f881b72b65973e8fe5b21
 artix("wf-config", "0.11.0-1", "15094d7f68aeafc62b2e97ee051f884cbfbbc66e1c3f64e3e5bc36bab25d3537",
     needs = ["glibc", "libevdev", "libgcc", "libstdc++", "libxml2"],
     description = "Library for managing configuration files, written for Wayfire")
-artix("wf-recorder", "0.6.0-2", "6e96bff435ae909c843bdd42cc8fc035844b6c9e862f0823b93a4315ccf4d1a0",
-    needs = ["ffmpeg", "libpulse", "wayland"],
+artix("wf-recorder", "0.6.0-3", "d2103670f8cb2a6461b37477ae36c5533e78ff6808eb0e4aa9211d0d5a787178",
+    needs = ["ffmpeg", "libpipewire", "libpulse", "wayland"],
     description = "Screen recorder for wlroots-based compositors such as sway")
 artix("wget", "1.25.0-6", "13daba00bd26837c02b6fe005a43127d1a5331c37a142ca39a545640ef11cc90",
     needs = ["glibc", "zlib", "gnutls", "libidn2", "util-linux-libs", "libpsl", "pcre2", "nettle"],
@@ -19670,9 +19680,6 @@ artix("wxwidgets-common", "3.4.0-2", "ae221df75952f2748d0bfbb84fafb83b20b8400349
 artix("wxwidgets-gtk3", "3.4.0-2", "1c47332d4ea8ab943acdd27174d44c1ae525fce8ac9554a761aaba0b7dac9037",
     needs = ["at-spi2-core", "bash", "cairo", "fontconfig", "gdk-pixbuf2", "glib2", "glibc", "gst-plugins-bad-libs", "gstreamer", "gtk3", "libgcc", "libglvnd", "libjpeg-turbo", "libnotify", "libmspack", "libpng", "libsm", "libstdc++", "libtiff", "libwebp", "libx11", "libxkbcommon", "libxtst", "nanosvg", "pango", "sdl3", "wayland", "wxwidgets-common"],
     description = "GTK+3 implementation of wxWidgets API for GUI")
-artix("wxwidgets-qt5", "3.2.12-1", "3840c74a91467da2ce1ab10c7249b0800d05a6662e9b794e80f8765a2f3dcc52",
-    needs = ["bash", "glibc", "libgcc", "libglvnd", "libjpeg-turbo", "libmspack", "libpng", "libstdc++", "libtiff", "qt5-base", "sdl2-compat", "wxwidgets-common"],
-    description = "Qt5 implementation of wxWidgets API for GUI")
 artix("x11-ssh-askpass", "1.2.4.1-8", "2f6906ae713a428687114f86f8e24c9927ec41a00a84b5af14fef31445dec76a",
     needs = ["libxt"],
     description = "Lightweight passphrase dialog for SSH")
@@ -19685,7 +19692,7 @@ artix("x264", "3:0.165.r3222.b35605a-2", "964b0b002d81890b38018869fddc8f40fef974
 artix("x265", "4.4-1", "a4bdeea67a13add9741c20ffc3559560df27705cb5307b422c27fe76e873903d",
     needs = ["glibc", "libgcc", "libstdc++"],
     description = "Open Source H265/HEVC video encoder")
-artix("x86_energy_perf_policy", "7.3.8-1", "0178b3ad234729a491b1aa93af00bd6beaac4a89efb1989afb134d0f7ae4a604",
+artix("x86_energy_perf_policy", "7.3.9-1", "cc80d7b3453f0c536e538d98881216716338441abc6c286a6ee69bfcb95f1d51",
     needs = ["glibc"],
     description = "Read or write MSR_IA32_ENERGY_PERF_BIAS")
 artix("xa", "2.4.1-2", "8cf43160d82847513282be0e8a6719088dbd18057870fc16f6c921952944f9a0",
@@ -19742,7 +19749,7 @@ artix("xclip", "0.13-6", "d92a438bf7056e134ecb291a777c7aa2aeec0423a11eeaa9002d8b
 artix("xcompmgr", "1.1.10-2", "e07eeed07ba722f5f6e0172af5e09e3e12f647149a45656f1bda7d414a258918",
     needs = ["libxcomposite", "libxdamage", "libxrender", "libxext", "libxfixes", "libx11", "glibc"],
     description = "Composite window effect manager for X.org")
-artix("xdelta3", "3.2.2-1", "fcf70156ad70cb8ae88788bb6e75854fd2602bc94220c53e2559e8147f2939ec",
+artix("xdelta3", "3.3.0-1", "465c52af78439a8f279d87ebb80dc15b95fdfc88d19d0b3251876c239f519ed2",
     needs = ["xz", "glibc"],
     description = "Diff utility for binary files")
 artix("xdg-dbus-proxy", "0.1.9-1", "9f7c769d821bcfdb05fbf5632723276a95067f74f588ea12ce3c02191c45e254",
@@ -20127,7 +20134,7 @@ artix("yad", "15.0-2", "acc7b08769690595037918e1dec593027bbc26eb48d388ce8934ba94
 artix("yajl", "2.1.0-7", "eb3efb2970381ee2a21e4236b6bf73232748c714460960388fb0c90580461ed9",
     needs = ["glibc"],
     description = "Yet Another JSON Library")
-artix("yakuake", "26.08.3-1", "99af14c71214756a3b5e195fd016fd633f0922cb394c9bbcd9a9c1931d71d90e",
+artix("yakuake", "26.12.0-1", "f21777ceb3136500f8d951391f2f0613dd401a0a844a5cf6d3bfa9082fcc501a",
     needs = ["glibc", "karchive", "kcolorscheme", "kconfig", "kconfigwidgets", "kcoreaddons", "kcrash", "kdbusaddons", "kglobalaccel", "ki18n", "kiconthemes", "kio", "knewstuff", "knotifications", "knotifyconfig", "konsole", "kparts", "kstatusnotifieritem", "kwayland", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libstdc++", "libx11", "libxcb", "qt6-base", "wayland"],
     description = "A drop-down terminal emulator based on KDE konsole technology")
 artix("yaml-cpp", "0.9.0-1", "fe21f27bd0d6d83740a44e857371894f9b2ed67a8e4afbe1f63f81e3bb09b537",
@@ -20212,7 +20219,7 @@ artix("zabbix-server", "8.0.0-1", "44f3962d66b31d30648c2d649223dd878dc2a1f7d5c9e
 artix("zabbix-web-service", "8.0.0-1", "387224e8a844d08a59ca964033ae84c29bf6656e2a301bc3cfd012a76dfad793",
     needs = ["zabbix-common", "helium-browser"],
     description = "Zabbix web service used to generate and send scheduled reports")
-artix("zanshin", "26.08.3-1", "57e650e319ed42f6fab99d8d1943e1d7a8dccc2399a70daebdea0a0e88d0dd92",
+artix("zanshin", "26.12.0-1", "b6a8c4ba3f445d5f29cbe996d3757f110c8a1d93d3c1d87d82c1d50361deb865",
     needs = ["akonadi", "glibc", "kcalendarcore", "kconfig", "kcoreaddons", "kcrash", "kdepim-runtime", "ki18n", "kitemmodels", "kontactinterface", "kparts", "krunner", "kwidgetsaddons", "kwindowsystem", "kxmlgui", "libgcc", "libstdc++", "qt6-base"],
     description = "To-do management application based on Akonadi")
 artix("zbar", "0.23.95-3", "eb05274465037cbe211bd8fc7336fdeebde086754c46cf7d17972ce60668442b",

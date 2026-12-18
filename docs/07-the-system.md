@@ -93,6 +93,23 @@ wpctl set-volume @DEFAULT_AUDIO_SINK@ 50%
 
 The screen locks first either way.
 
+## Battery
+
+With `power(saving = True)`, the default, lark-init watches the charger.
+On battery it asks the processor to favour its efficient cores and low
+clocks, and the firmware for its low-power profile (fans and power limits
+too, on a Framework); plugged in, it asks both to balance power with
+speed. It only uses what the machine offers, so on a machine without
+these it does nothing. To see what's in use now:
+
+```
+cat /sys/firmware/acpi/platform_profile
+cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference
+```
+
+The screen dims after `power(dim_after = …)`, five minutes unless
+changed, and locks after `lock_after`.
+
 ## Where things live
 
 | Where | What's there | Belongs to |

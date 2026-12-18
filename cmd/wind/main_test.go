@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/factionparadox/EscapementLinux/internal/generation"
+	"github.com/factionparadox/EscapementLinux/internal/recipe"
 )
 
 // A switch makes a fresh dataset, so the config has to be written into
@@ -29,6 +30,19 @@ func TestConfigTravelsWithTheGeneration(t *testing.T) {
 		t.Error("only .star files are the config")
 	}
 
+	// The system's own recipes travel too, every file in every folder,
+	// or aur2star's are lost at the next switch.
+	os.MkdirAll(filepath.Join(dir, "recipes", "aur"), 0o755)
+	os.WriteFile(filepath.Join(dir, "recipes", "aur", "ani-cli.star"), []byte("package()\n"), 0o644)
+	os.WriteFile(filepath.Join(dir, "recipes", "PROVIDES"), []byte("sh bash\n"), 0o644)
+	tree, err = withConfigFiles(generation.Tree{}, filepath.Join(dir, "config.star"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tree["etc/escapement/recipes/aur/ani-cli.star"].Contents != "package()\n" || tree["etc/escapement/recipes/PROVIDES"].Contents == "" {
+		t.Fatalf("recipes not carried: %v", tree)
+	}
+
 	// The live image's own config stays out of the generation.
 	live := filepath.Join(root, "live")
 	os.MkdirAll(live, 0o755)
@@ -49,5 +63,24 @@ func TestQuietRetargets(t *testing.T) {
 	kept, moved := quietRetargets(changes)
 	if moved != 1 || len(kept) != 2 || kept[0].Path != "etc/hostname" {
 		t.Fatalf("kept %v, moved %d", kept, moved)
+	}
+}
+
+// wind update lists what changed for the system's own packages only.
+func TestVersionChanges(t *testing.T) {
+	r := func(name, v string, in bool) recipe.Resolved {
+		return recipe.Resolved{Recipe: &recipe.Recipe{Name: name, Version: v}, InProfile: in}
+	}
+	before := []recipe.Resolved{r("firefox", "133.0-1", true), r("mpv", "0.39-1", true), r("gcc", "14-1", false), r("old", "1-1", true)}
+	after := []recipe.Resolved{r("firefox", "134.0-1", true), r("mpv", "0.39-1", true), r("gcc", "15-1", false), r("libnew", "2-1", true)}
+	got := versionChanges(before, after)
+	want := []versionChange{{"firefox", "133.0-1", "134.0-1"}, {"libnew", "", "2-1"}, {"old", "1-1", ""}}
+	if len(got) != len(want) {
+		t.Fatalf("got %v", got)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("%d: got %v, want %v", i, got[i], want[i])
+		}
 	}
 }

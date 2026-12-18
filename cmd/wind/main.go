@@ -19,6 +19,8 @@
 // Packages:
 //
 //	wind packages           every package the config comes to, and its status
+//	wind search WORDS       find packages to install
+//	wind update [-y]        newer versions of everything, then a new generation
 //	wind gc                 remove store entries no generation uses
 //	wind hash URL           print a download's SHA-256, for writing a recipe
 //	wind cache export DIR   pack the store's entries for publishing as a cache
@@ -38,6 +40,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -72,6 +75,8 @@ func main() {
 		err = cmdSwitch(args)
 	case "set":
 		err = cmdSet(args)
+	case "update":
+		err = cmdUpdate(args)
 	case "search":
 		err = cmdSearch(args)
 	case "list":
@@ -126,6 +131,7 @@ func usage() {
   current          the running generation and how many packages it has
 
   search WORDS     find packages by name or description
+  update [-y]      newer versions: Artix's and the AUR recipes, then a new generation
   packages         list the packages the config comes to
   gc               remove packages no generation uses
   hash URL         print a download's SHA-256, for writing a recipe
@@ -689,7 +695,7 @@ func sameInsideProfile(a, b string) bool {
 
 // withConfigFiles puts the system's config into the generation: config.star
 // and any other .star files beside it (ones it loads), at
-// etc/escapement/<name>. Each generation is a fresh dataset, so anything
+// etc/escapement/<name>, and everything in etc/escapement/recipes. Each generation is a fresh dataset, so anything
 // not written into it is gone after a switch; and this way every
 // generation carries the exact config it was made from. Only a config kept
 // in an etc/escapement folder (the system's own, or the new system's
@@ -712,6 +718,31 @@ func withConfigFiles(tree generation.Tree, path string) (generation.Tree, error)
 			return nil, err
 		}
 		tree["etc/escapement/"+e.Name()] = generation.File{Contents: string(b), Mode: 0o644}
+	}
+	// The system's own recipes (aur2star's and wind update's, and any
+	// written by hand) come too, every file, so the next switch finds
+	// them, and going back to this generation goes back to them.
+	recipes := filepath.Join(dir, "recipes")
+	err = filepath.WalkDir(recipes, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			if os.IsNotExist(err) && p == recipes {
+				return filepath.SkipAll // none written yet
+			}
+			return err
+		}
+		if !d.Type().IsRegular() {
+			return nil
+		}
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(dir, p)
+		tree["etc/escapement/"+filepath.ToSlash(rel)] = generation.File{Contents: string(b), Mode: 0o644}
+		return nil
+	})
+	if err != nil {
+		return nil, err
 	}
 	return tree, nil
 }

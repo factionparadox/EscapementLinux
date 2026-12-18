@@ -91,7 +91,9 @@ func main() {
 	outDef, archDef, recipesDef := "recipes/aur", "recipes/arch", "recipes"
 	if _, err := os.Stat("recipes/artix"); err != nil {
 		outDef, archDef = "/etc/escapement/recipes/aur", "/etc/escapement/recipes/arch"
-		recipesDef = "/usr/share/escapement/src/recipes:/etc/escapement/recipes"
+		// /etc first, as wind reads them: wind update's newer Artix
+		// recipes there win over the ones Escapement shipped with.
+		recipesDef = "/etc/escapement/recipes:/usr/share/escapement/src/recipes"
 	}
 	out := flag.String("out", outDef, "where to write the recipes")
 	recipes := flag.String("recipes", recipesDef, "the recipes dependencies are matched against, separated by ':'")
@@ -127,7 +129,15 @@ func main() {
 	if err != nil {
 		fatal(err)
 	}
-	m := &matcher{known: known, provides: readProvides(filepath.Join(have[0], "artix", "PROVIDES"))}
+	// PROVIDES from the first folder that has one: the newest Artix recipes.
+	var provides map[string]string
+	for _, d := range have {
+		if p := filepath.Join(d, "artix", "PROVIDES"); fileExists(p) {
+			provides = readProvides(p)
+			break
+		}
+	}
+	m := &matcher{known: known, provides: provides}
 
 	// The packages asked for, then any AUR dependencies they turn up, each
 	// once.
@@ -1009,4 +1019,10 @@ func needsSystemd(a *archRecord) bool {
 		}
 	}
 	return false
+}
+
+// fileExists reports whether path is there.
+func fileExists(path string) bool {
+	_, err := os.Stat(path)
+	return err == nil
 }

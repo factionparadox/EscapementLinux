@@ -1,6 +1,6 @@
 # Artix recipes
 
-9656 packages, written 17 December 2026 by tools/artix2star.
+9659 packages, written 18 December 2026 by tools/artix2star.
 
 ## Needs that nothing provides
 
@@ -23,10 +23,9 @@ These names appear in packages' dependencies, but no package in the repositories
 - `perl-dbd-mariadb`, wanted by mariadb-mytop, mytop
 - `python-bsddb`, wanted by exaile
 - `python-caja`, wanted by caja-admin
-- `python-looseversion`, wanted by salt
-- `python-m2crypto`, wanted by salt
 - `qt5-websockets`, wanted by qcoro-qt5
 - `qtkeychain-qt5`, wanted by ktextaddons5
+- `salt`, wanted by salt-dinit, salt-openrc, salt-runit
 - `slim`, wanted by slim-runit
 - `telepathy-kde-accounts-kcm`, wanted by telepathy-kde-meta
 - `telepathy-kde-approver`, wanted by telepathy-kde-meta

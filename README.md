@@ -23,7 +23,7 @@ that builds the system, after what winds a watch and what a lark flies on.
 `docs/` has the manuals, written for someone new to Linux, Starlark and
 Go: installing, the desktop, Scrape, config.star line by line, installing
 software (`wind search NAME`, then one line in config.star, or `aur2star`
-for the AUR), generations, the running system, reading Starlark, writing
+for the AUR; `wind update` for newer versions), generations, the running system, reading Starlark, writing
 recipes, reading Go, and a map of every file. On an installed system,
 type `manual` in Crystal to list them and `manual 4` or `manual config`
 to read one. [Start here](docs/README.md).
@@ -153,7 +153,9 @@ the system. Packages come from three places:
    written out by `tools/artix2star` from Artix's own indexes. Each
    downloads Artix's package, checks it against the SHA-256 Artix
    published, and unpacks it. Artix is Arch without systemd, so nothing
-   here is built against it.
+   here is built against it. On an installed system, `doas wind update`
+   runs artix2star for Artix's newest, into `/etc/escapement/recipes`,
+   and offers a new generation with them.
 2. **The AUR** (`recipes/aur/`): `tools/aur2star NAME` writes a recipe
    that keeps the package's PKGBUILD exactly as its maintainer wrote it and
    runs it as makepkg would. Vesktop comes this way.

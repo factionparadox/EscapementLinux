@@ -31,10 +31,10 @@ to read Go.
 
 | Program | What it is | Its files |
 |---|---|---|
-| `wind` | Builds generations and installs packages: every `wind …` command | `main.go` (the commands, switch, back, list), `packages.go` (search, gc, forget), `set.go` (wind set), `search.go`, `boot.go` (installing the Chronograph), `iso.go` (the live image), `current.go`, `term.go` (single-key y/n) |
+| `wind` | Builds generations and installs packages: every `wind …` command | `main.go` (the commands, switch, back, list), `packages.go` (search, gc, forget), `set.go` (wind set), `search.go`, `update.go` (wind update), `boot.go` (installing the Chronograph), `iso.go` (the live image), `current.go`, `term.go` (single-key y/n) |
 | `lark-init` | The init: process 1 at boot, and `lark-init status` and friends after | `main.go` only; the init itself is `internal/initd` |
 | `escapement-install` | The installer | `main.go` only; the pages are `internal/tui`, the work `internal/install` |
-| `titanium` | The desktop: manages windows, draws the bar, minimap, search, notifications, Settings and the overview | `main.go` (start, the main loop), `wm.go` (windows: manage and render), `keys.go` (every key), `float.go` (floating, fullscreen, dragging), `overview.go`, `search.go`, `notes.go` (notifications), `settings.go`, `scale.go`, `lock.go`, `companion.go`, `panel.go` (the companion's panel), `shell.go` (bar and minimap), `status.go`, `apps.go` (app keys, screenshots, media keys, sleep) |
+| `titanium` | The desktop: manages windows, draws the bar, minimap, search, notifications, Settings and the overview | `main.go` (start, the main loop), `wm.go` (windows: manage and render), `keys.go` (every key), `float.go` (floating, fullscreen, dragging), `overview.go`, `search.go`, `notes.go` (notifications), `settings.go`, `scale.go`, `look.go` (light or dark, and the portal), `dim.go` (dimming), `lock.go`, `companion.go`, `panel.go` (the companion's panel), `shell.go` (bar and minimap), `status.go`, `apps.go` (app keys, screenshots, media keys, sleep) |
 | `titanium-lock` | The lock screen | `main.go` |
 | `titanium-icons` | Writes Titanium's icon theme | `main.go`; the icons are `internal/titanium/icons` |
 | `scrape` | The file manager's window | `main.go` (the window, the loop), `state.go` (what's shown, every action), `input.go` (keys and the pointer) |
@@ -48,7 +48,7 @@ to read Go.
 | `zfsgen` | Generations on ZFS: making boot environments, snapshots, going back, listing |
 | `recipe` | Reads recipes, and works out what a list of packages comes to with everything they need |
 | `store` | `/store`: downloading and checking, building in a sealed build root, unpacking, profiles (a generation's merged `/usr`), binary caches, gc |
-| `initd` | The init: the boot steps (`boot.go`), services and restarting them (`supervisor.go`), the control socket (`control.go`), sleep and the lid (`power.go`), shutting down (`shutdown.go`) |
+| `initd` | The init: the boot steps (`boot.go`), services and restarting them (`supervisor.go`), the control socket (`control.go`), sleep and the lid (`power.go`), power saving on battery (`saving.go`), shutting down (`shutdown.go`) |
 | `install` | The installer's work: disks, partitions, ZFS, the hardware, the config it writes, the steps it runs (`plan.go`) |
 | `tui` | The installer's pages, in the terminal |
 | `scrape` | Scrape's knowledge of files: reading nests (`nest.go`), carrying, moving and Shells (`ops.go`), opening eggs (`open.go`), drawing the window (`view.go`) |
@@ -58,6 +58,7 @@ to read Go.
 | `titanium/notify` | The notification service programs talk to |
 | `titanium/launch` | Finding installed apps (their `.desktop` files), matching searches, opening files with them |
 | `titanium/sysinfo` | The battery, the network, the running generation, for the bar |
+| `titanium/portal` | Tells every program whether the desktop is light or dark, and its accent (the freedesktop portal's Settings), and lets Scrape and the lock screen follow it |
 | `titanium/icons` | The icon theme, drawn as SVG |
 | `titanium/wl` | Talking to the compositor (Wayland): the connection and the core protocol |
 | `titanium/river`, `wp`, `xdg` | Generated code for the other Wayland protocols used: river's window management, scaling, locking, idle, outputs, ordinary windows |
@@ -68,7 +69,7 @@ to read Go.
 
 | Tool | What it does |
 |---|---|
-| `artix2star` | Writes `recipes/artix/` from Artix's package indexes, and `PROVIDES` |
+| `artix2star` | Writes `recipes/artix/` from Artix's package indexes, and `PROVIDES` (installed; `wind update` runs it) |
 | `aur2star` | Writes recipes for AUR packages, and for Arch's packages Artix lacks (installed as `aur2star`) |
 | `wlgen` | Generates Go from a Wayland protocol's XML |
 | `keysyms` | Generates the table of keyboard symbols |
@@ -92,14 +93,16 @@ to read Go.
    and `/home`, makes home folders, turns on swap, sets the keyboard
    layout, starts the services in order (`supervisor.go`), clears the
    generation's "on trial" mark, and puts login prompts on the first three
-   consoles.
+   consoles. From then on it watches the lid (`power.go`) and the charger
+   (`saving.go`), and restarts services that stop.
 5. **You log in** on the first console. Your shell reads
    `/etc/profile.d/titanium.sh`, which starts `titanium-session`.
 6. **titanium-session** (`titanium/titanium-session`) sets the keyboard
    layout for the desktop, and starts a message bus for your session,
    PipeWire (sound), and river, the compositor, telling river to use
    `titanium` as its window manager.
-7. **Titanium** (`cmd/titanium/main.go`) connects to river, starts the
+7. **Titanium** (`cmd/titanium/main.go`) connects to river, sets its look
+   and starts telling programs about it (`look.go`), starts the
    notification service, the companion and its voice, and Crystal, and
    from then on decides where every window goes and draws everything
    that's its own.
@@ -112,7 +115,20 @@ to read Go.
 3. `internal/store` gets each one into `/store` (already there, from a
    cache, downloaded, or built), then makes the profile: the merged `/usr`.
 4. `internal/generation` writes the generation's files: users, groups,
-   `rc.conf`, services, timers, the desktop's settings.
+   `rc.conf`, services, timers, the desktop's settings; `wind` adds
+   config.star and everything in `/etc/escapement/recipes`, so the
+   generation carries what it was made from.
 5. `internal/zfsgen` makes the new boot environment, writes the files into
    it, snapshots `/var` and `/home`, and makes it the default for the
    next start; if anything failed, it removes the half-made one.
+
+## When you run `wind update`
+
+1. `artix2star` reads Artix's package indexes and writes recipes for all
+   of them into a hidden folder beside the system's own recipes.
+2. `wind` checks the config still resolves with them, and only then moves
+   them into `/etc/escapement/recipes/artix`, in place of the old ones.
+3. `aur2star` brings the AUR recipes in `/etc/escapement/recipes/aur` up
+   to date, matching their dependencies against the new Artix ones.
+4. `wind` compares the packages the config came to before and after, lists
+   what changed, and, if you say y, runs `wind switch`.

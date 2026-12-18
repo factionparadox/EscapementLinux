@@ -93,19 +93,51 @@ it couldn't find. Then add the name to `packages(…)` and switch as usual.
 AUR packages are built on your machine, which can take a while for big
 ones.
 
-Run `doas aur2star` with no name now and then to bring the AUR recipes
-up to date.
+`wind update` (below) brings these recipes up to date along with
+everything else.
+
+## Updating
+
+```
+doas wind update
+```
+
+A package's version is fixed by its recipe, so updating means newer
+recipes. `wind update` reads Artix's package lists and writes recipes
+for the newest of everything into `/etc/escapement/recipes/artix`, which
+`wind` reads before the recipes Escapement came with. It brings the AUR
+recipes `aur2star` wrote up to date too. Then it lists what's changed for
+your system, oldest version first:
+
+```
+4 of this system's packages have changed:
+
+  krb5        1.22.2-2   → 1.22.4-1
+  llvm-libs   23.1.7-1   → 23.1.7-3
+  nano        9.3-1      → 9.4-1
+  spandsp     3.1.1-1    → 3.1.2-1
+
+Make a generation with them now? [y/n]
+```
+
+**y** makes a new generation with them, as `wind switch` would; restart
+to use it. **n** leaves the new recipes in place for the next switch.
+Either way the system you're running isn't touched, and if an update
+breaks something, `doas wind back` starts the generation before it, with
+the versions it had (manual 6). `doas wind update -y` updates without
+asking.
+
+How often is up to you. Artix publishes changes every day; once a week
+is plenty for most people, and before installing something new is a good
+habit.
 
 ## What there isn't
 
 - **No Flatpak or Snap.** Everything is a package from a recipe.
 - **No pacman.** Escapement uses Artix's packages, but its own way:
   `wind` installs them into the store, where they can't be changed.
-- **No updates yet.** A package's version is fixed by its recipe, and the
-  recipes come with Escapement, so the versions you have are the ones
-  Escapement shipped with. Newer ones come with a newer Escapement, whose
-  recipes are made from Artix's latest by `tools/artix2star`. A `wind
-  update` that does this on your own machine is still to come.
+- **No updates behind your back.** Nothing changes until you run `wind
+  update` and say y.
 
 ## Two commands for looking around
 
