@@ -10,6 +10,7 @@ import (
 
 	"github.com/factionparadox/EscapementLinux/internal/config"
 	"github.com/factionparadox/EscapementLinux/internal/install"
+	"github.com/factionparadox/EscapementLinux/internal/recipe"
 )
 
 // The config the installer writes for a Framework, beside Windows, on
@@ -62,5 +63,41 @@ func TestLiveImageCarriesHardwarePackages(t *testing.T) {
 	}
 	if found == 0 {
 		t.Fatal("found no add(\"…\") calls in hardware.go")
+	}
+}
+
+// The installed system's config must resolve against the recipes that
+// ship: every package it comes to, essentials and the hardware's, has a
+// recipe, and every package the live image carries does too. (A name
+// renamed or dropped upstream would otherwise only show at install time.)
+func TestInstalledConfigResolves(t *testing.T) {
+	set, err := recipe.LoadDirs("../../recipes")
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := install.Choices{Username: "ada", Password: "pw", Hostname: "engine", Disk: install.Disk{Path: "/dev/vda"},
+		Companion: true, CompanionModel: "companion-8b"}
+	c.Hardware = install.Hardware{Machine: "Framework Laptop 13 Pro", Packages: []install.HardwarePackage{
+		{Name: "amd-ucode", Why: "microcode"}, {Name: "fprintd", Why: "fingerprint reader"}}}
+	src := install.RenderConfig(c, time.Date(2026, 12, 18, 0, 0, 0, 0, time.UTC))
+	path := filepath.Join(t.TempDir(), "config.star")
+	os.WriteFile(path, []byte(src), 0o644)
+	cfg, err := config.Load(path)
+	if err != nil {
+		t.Fatalf("%v\n%s", err, src)
+	}
+	wanted := append([]string{}, cfg.Packages...)
+	if cfg.Companion.Enable && cfg.Companion.Model != "" {
+		wanted = append(wanted, cfg.Companion.Model)
+	}
+	if _, err := set.ResolveWith(wanted, cfg.UseFor); err != nil {
+		t.Fatalf("the installed config doesn't resolve: %v", err)
+	}
+	live, err := config.Load("../../live/config.star")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := set.ResolveWith(append(live.Packages, live.Carry...), live.UseFor); err != nil {
+		t.Fatalf("the live image doesn't resolve: %v", err)
 	}
 }
