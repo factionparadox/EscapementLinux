@@ -405,7 +405,20 @@ func fetchGit(so recipe.Source, dir string) error {
 	if !haveTool("git") {
 		return fmt.Errorf("%s is a git source, and git isn't installed", so.Git)
 	}
-	if err := run(nil, "", "git", "clone", "--quiet", "--depth", "1", "--branch", so.Ref, so.Git, dir); err != nil {
+	if so.Ref == "" {
+		// No branch or tag: fetch the commit itself (GitHub, GitLab and
+		// Codeberg all allow fetching a commit by its hash).
+		for _, argv := range [][]string{
+			{"git", "init", "--quiet", dir},
+			{"git", "-C", dir, "fetch", "--quiet", "--depth", "1", so.Git, so.Commit},
+			{"git", "-C", dir, "checkout", "--quiet", "FETCH_HEAD"},
+		} {
+			if err := run(nil, "", argv...); err != nil {
+				os.RemoveAll(dir)
+				return fmt.Errorf("fetching %s at %s: %w", so.Git, so.Commit, err)
+			}
+		}
+	} else if err := run(nil, "", "git", "clone", "--quiet", "--depth", "1", "--branch", so.Ref, so.Git, dir); err != nil {
 		return fmt.Errorf("cloning %s at %s: %w", so.Git, so.Ref, err)
 	}
 	out, err := exec.Command("git", "-C", dir, "rev-parse", "HEAD").Output()

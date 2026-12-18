@@ -414,10 +414,13 @@ func buildFetch(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kw
 
 // git(url, ref = "v1.2", commit = "…"): a repository in sources = […],
 // cloned at ref and checked to be exactly commit (its full 40-character
-// hash), which is what pins it. Its history isn't kept.
+// hash), which is what pins it. Its history isn't kept. With no ref, the
+// commit itself is fetched (a PKGBUILD's #commit=). name is the folder it
+// lands in, when that isn't the repository's own name (a PKGBUILD's
+// "dir::git+…").
 func buildGit(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
-	var url, ref, commit string
-	if err := starlark.UnpackArgs(b.Name(), args, kwargs, "url", &url, "ref", &ref, "commit", &commit); err != nil {
+	var url, ref, commit, name string
+	if err := starlark.UnpackArgs(b.Name(), args, kwargs, "url", &url, "ref?", &ref, "commit", &commit, "name?", &name); err != nil {
 		return nil, err
 	}
 	if !commitRe.MatchString(commit) {
@@ -425,6 +428,7 @@ func buildGit(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwar
 	}
 	return starlarkstruct.FromStringDict(starlark.String("git"), starlark.StringDict{
 		"url": starlark.String(url), "ref": starlark.String(ref), "commit": starlark.String(commit),
+		"name": starlark.String(name),
 	}), nil
 }
 
@@ -465,7 +469,7 @@ func sourceOf(st *starlarkstruct.Struct) (Source, error) {
 	case starlark.String("file"):
 		return Source{Local: get("path"), LocalHash: get("hash")}, nil
 	case starlark.String("git"):
-		return Source{Git: get("url"), Ref: get("ref"), Commit: get("commit")}, nil
+		return Source{Git: get("url"), Ref: get("ref"), Commit: get("commit"), Name: get("name")}, nil
 	}
 	return Source{}, errors.New("sources must be fetch(…), file(…) or git(…)")
 }
@@ -528,11 +532,11 @@ cd "$SRC"
 // starting in $srcdir (check() is skipped, as makepkg --nocheck would),
 // then tidies $pkgdir as makepkg's default options do: no libtool
 // archives, no static libraries, no info index, and binaries stripped
-// unless options=(!strip). For a split PKGBUILD only package() is run;
-// the translator refuses split packages, so there is only ever one.
+// unless options=(!strip). For a split PKGBUILD, the recipe names which
+// package function to run (pkgbuild(…, package = "package_foo")).
 const makepkgEpilogue = `
 # ── makepkg's running and tidying up ──
-for f in prepare build package; do
+for f in prepare build ${MAKEPKG_PACKAGE:-package}; do
 	if declare -F "$f" >/dev/null; then (cd "$srcdir" && "$f"); fi
 done
 cd "$pkgdir"
@@ -559,13 +563,23 @@ fi
 // and archives unpacked there too unless fetch(…, extract = False).
 // PKGBUILDs expect to run inside an Arch-like system, so these recipes
 // only build inside an Escapement build root.
+//
+// One package of a split PKGBUILD (several pkgname=) is built by naming
+// its function: pkgbuild(r"""…""", package = "package_foo-cli").
 func buildPkgbuild(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
-	var body string
-	if err := starlark.UnpackPositionalArgs(b.Name(), args, kwargs, 1, &body); err != nil {
+	var body, pkgFunc string
+	if err := starlark.UnpackArgs(b.Name(), args, kwargs, "body", &body, "package?", &pkgFunc); err != nil {
 		return nil, err
 	}
+	preamble := makepkgPreamble
+	if pkgFunc != "" {
+		if !regexp.MustCompile(`^package_[A-Za-z0-9@._+-]+$`).MatchString(pkgFunc) {
+			return nil, fmt.Errorf("pkgbuild: package must name a package_… function, not %q", pkgFunc)
+		}
+		preamble = strings.Replace(preamble, "cd \"$SRC\"\n", "cd \"$SRC\"\nMAKEPKG_PACKAGE="+pkgFunc+"\n", 1)
+	}
 	return starlarkstruct.FromStringDict(starlark.String("build"), starlark.StringDict{
-		"script":     starlark.String(makepkgPreamble + strings.TrimLeft(body, "\n") + makepkgEpilogue),
+		"script":     starlark.String(preamble + strings.TrimLeft(body, "\n") + makepkgEpilogue),
 		"shell":      starlark.String("bash"),
 		"in_src":     starlark.True,
 		"build_root": starlark.True,

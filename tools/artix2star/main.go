@@ -189,6 +189,9 @@ func main() {
 			fatal(err)
 		}
 	}
+	if err := writeProvides(filepath.Join(*out, "PROVIDES"), providers, byName, prefer); err != nil {
+		fatal(err)
+	}
 	if err := writeReport(filepath.Join(*out, "REPORT.md"), len(all), unmatched, chosen, keys(initNeeds)); err != nil {
 		fatal(err)
 	}
@@ -441,4 +444,28 @@ func keys[V any](m map[string]V) []string {
 func fatal(err error) {
 	fmt.Fprintln(os.Stderr, "artix2star:", err)
 	os.Exit(1)
+}
+
+// writeProvides writes PROVIDES: every name an Artix package answers to
+// without being called it (pacman's provides=), and the package that
+// answers, one "name package" per line. aur2star reads it to match the
+// AUR's dependencies, which use Arch's names for things (dbus-python is
+// Artix's python-dbus, org.freedesktop.secrets is gnome-keyring, …).
+// Where several packages answer, the preferred one or the first (in
+// repository order) is written, as for Artix's own packages.
+func writeProvides(path string, providers map[string][]*Package, byName map[string]*Package, prefer map[string]string) error {
+	var b strings.Builder
+	b.WriteString("# Names Artix packages provide, and the package that provides each.\n")
+	b.WriteString("# Written by tools/artix2star; read by tools/aur2star.\n")
+	for _, n := range keys(providers) {
+		if byName[n] != nil {
+			continue // a package's own name
+		}
+		target := providers[n][0].Name
+		if want, ok := prefer[n]; ok && byName[want] != nil {
+			target = want
+		}
+		fmt.Fprintf(&b, "%s %s\n", n, target)
+	}
+	return os.WriteFile(path, []byte(b.String()), 0o644)
 }
