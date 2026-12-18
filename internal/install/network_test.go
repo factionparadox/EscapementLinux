@@ -5,7 +5,6 @@ import (
 	"testing"
 )
 
-
 // The installed system's NetworkManager gets the network the installer
 // joined, its odd characters kept as NetworkManager reads them back.
 func TestNetworkManagerFile(t *testing.T) {

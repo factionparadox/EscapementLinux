@@ -35,7 +35,7 @@ var (
 	appDiscord = appKey{"Discord", []string{"discord", "vesktop"}, false, "vesktop-bin"}
 	appVLC     = appKey{"VLC", []string{"vlc"}, false, "vlc"}
 	// Scrape, Escapement's own file manager (or another, if Scrape's gone).
-	appFiles = appKey{"Scrape", []string{"scrape", "thunar", "pcmanfm", "nemo", "dolphin", "yazi"}, false, "escapement"}
+	appFiles  = appKey{"Scrape", []string{"scrape", "thunar", "pcmanfm", "nemo", "dolphin", "yazi"}, false, "escapement"}
 	appAniCLI = appKey{"ani-cli", []string{"ani-cli"}, true, "ani-cli"}
 	appProton = appKey{"Proton VPN", []string{"protonvpn-app"}, false, "proton-vpn-gtk-app"}
 )
