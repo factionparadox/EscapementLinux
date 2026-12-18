@@ -81,6 +81,7 @@ var Dirs = map[string]os.FileMode{
 	"dev":   0o755,
 	"etc":   0o755,
 	"home":  0o755,
+	"mnt":   0o755, // for mounting something by hand (an old generation, a disk)
 	"proc":  0o555,
 	"root":  0o700, // root's home: private
 	"run":   0o755,
@@ -293,16 +294,22 @@ func (t Tree) WithInit(bin string) Tree {
 //     link per program instead: /sbin/modprobe, which the kernel runs to
 //     load a module, /sbin/mount.vfat and the rest all work.
 //
-// Anything the generation writes itself (etc/hostname, sbin/init) wins.
-func (t Tree) WithProfileFiles(profile string, etcNames, binNames []string) Tree {
+// Anything the generation writes itself (etc/hostname, sbin/init, your
+// own files from /etc/escapement/etc) wins. Where it writes something
+// inside a folder the packages also fill (a file of yours in
+// /etc/sysctl.d), that folder is made for real and the packages' files in
+// it are linked one by one beside yours, so neither hides the other.
+//
+// list gives the names in one of the profile's folders ("etc",
+// "etc/sysctl.d"); entries that are folders in the profile are told by
+// isDir.
+func (t Tree) WithProfileFiles(profile string, list func(sub string) []string, isDir func(sub string) bool, binNames []string) Tree {
 	out := Tree{}
 	for p, f := range t {
 		out[p] = f
 	}
-	taken := func(p string) bool {
-		if _, ok := out[p]; ok {
-			return true
-		}
+	// inside reports whether the tree writes something under p/.
+	inside := func(p string) bool {
 		for q := range out {
 			if strings.HasPrefix(q, p+"/") {
 				return true
@@ -310,13 +317,27 @@ func (t Tree) WithProfileFiles(profile string, etcNames, binNames []string) Tree
 		}
 		return false
 	}
-	for _, n := range etcNames {
-		if p := "etc/" + n; !taken(p) {
-			out[p] = File{Mode: 0o777, Link: profile + "/etc/" + n}
+	has := func(p string) bool { _, ok := out[p]; return ok }
+	var link func(sub string)
+	link = func(sub string) {
+		for _, n := range list(sub) {
+			p := sub + "/" + n
+			switch {
+			case has(p):
+				// The generation writes this itself.
+			case inside(p) && isDir(p):
+				link(p) // merge: the packages' files beside the generation's
+			case inside(p):
+				// A file in the profile where the generation has a folder:
+				// the generation's folder wins.
+			default:
+				out[p] = File{Mode: 0o777, Link: profile + "/" + p}
+			}
 		}
 	}
+	link("etc")
 	for _, n := range binNames {
-		if p := "sbin/" + n; !taken(p) {
+		if p := "sbin/" + n; !has(p) && !inside(p) {
 			out[p] = File{Mode: 0o777, Link: "/usr/bin/" + n}
 		}
 	}

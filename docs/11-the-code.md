@@ -31,7 +31,7 @@ to read Go.
 
 | Program | What it is | Its files |
 |---|---|---|
-| `wind` | Builds generations and installs packages: every `wind …` command | `main.go` (the commands, switch, back, list), `packages.go` (search, gc, forget), `set.go` (wind set), `search.go`, `update.go` (wind update), `boot.go` (installing the Chronograph), `iso.go` (the live image), `current.go`, `term.go` (single-key y/n) |
+| `wind` | Builds generations and installs packages: every `wind …` command | `main.go` (the commands, switch, back, list), `packages.go` (search, gc, forget), `set.go` (wind set), `search.go`, `update.go` (wind update), `password.go` (wind password), `boot.go` (installing the Chronograph), `iso.go` (the live image), `current.go`, `term.go` (single-key y/n) |
 | `lark-init` | The init: process 1 at boot, and `lark-init status` and friends after | `main.go` only; the init itself is `internal/initd` |
 | `escapement-install` | The installer | `main.go` only; the pages are `internal/tui`, the work `internal/install` |
 | `titanium` | The desktop: manages windows, draws the bar, minimap, search, notifications, Settings and the overview | `main.go` (start, the main loop), `wm.go` (windows: manage and render), `keys.go` (every key), `float.go` (floating, fullscreen, dragging), `overview.go`, `search.go`, `notes.go` (notifications), `settings.go`, `scale.go`, `look.go` (light or dark, and the portal), `dim.go` (dimming), `lock.go`, `companion.go`, `panel.go` (the companion's panel), `shell.go` (bar and minimap), `status.go`, `apps.go` (app keys, screenshots, media keys, sleep) |
@@ -48,7 +48,7 @@ to read Go.
 | `zfsgen` | Generations on ZFS: making boot environments, snapshots, going back, listing |
 | `recipe` | Reads recipes, and works out what a list of packages comes to with everything they need |
 | `store` | `/store`: downloading and checking, building in a sealed build root, unpacking, profiles (a generation's merged `/usr`, with Artix's own name, release files and debug server left out: `upstream.go`), binary caches, gc |
-| `initd` | The init: the boot steps (`boot.go`), services and restarting them (`supervisor.go`), the control socket (`control.go`), sleep and the lid (`power.go`), power saving on battery (`saving.go`), shutting down (`shutdown.go`) |
+| `initd` | The init: the boot steps (`boot.go`), services and restarting them (`supervisor.go`), the control socket (`control.go`), sleep and the lid (`power.go`), power saving on battery (`saving.go`), keeping logs small (`logs.go`), shutting down (`shutdown.go`) |
 | `install` | The installer's work: disks, partitions, ZFS, the hardware, the config it writes, the steps it runs (`plan.go`) |
 | `tui` | The installer's pages, in the terminal |
 | `scrape` | Scrape's knowledge of files: reading nests (`nest.go`), carrying, moving and Shells (`ops.go`), opening eggs (`open.go`), drawing the window (`view.go`) |
@@ -94,7 +94,8 @@ to read Go.
    layout, starts the services in order (`supervisor.go`), clears the
    generation's "on trial" mark, and puts login prompts on the first three
    consoles. From then on it watches the lid (`power.go`) and the charger
-   (`saving.go`), and restarts services that stop.
+   (`saving.go`), keeps the logs small (`logs.go`), and restarts services
+   that stop.
 5. **You log in** on the first console. Your shell reads
    `/etc/profile.d/titanium.sh`, which starts `titanium-session`.
 6. **titanium-session** (`titanium/titanium-session`) sets the keyboard
@@ -115,9 +116,10 @@ to read Go.
 3. `internal/store` gets each one into `/store` (already there, from a
    cache, downloaded, or built), then makes the profile: the merged `/usr`.
 4. `internal/generation` writes the generation's files: users, groups,
-   `rc.conf`, services, timers, the desktop's settings; `wind` adds
-   config.star and everything in `/etc/escapement/recipes`, so the
-   generation carries what it was made from.
+   `rc.conf`, services, timers (with the monthly disk check), the
+   desktop's settings; `wind` adds everything in `/etc/escapement`, and
+   puts its `etc/` folder into `/etc`, so the generation carries what it
+   was made from.
 5. `internal/zfsgen` makes the new boot environment, writes the files into
    it, snapshots `/var` and `/home`, and makes it the default for the
    next start; if anything failed, it removes the half-made one.

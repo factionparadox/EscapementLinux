@@ -30,3 +30,16 @@ if [[ -t 1 && ${TERM:-dumb} != dumb ]]; then
 else
     PS1='\u@\h \w \$ '
 fi
+
+# passwd on its own changes your own password, which on Escapement lives in
+# config.star (each generation's /etc/shadow is written from it): plain
+# passwd would come undone at the next switch. So it's wind password,
+# which keeps it there and sets it now. passwd with anything after it
+# (passwd -l guest) is the real one.
+passwd() {
+    if [[ $# -eq 0 ]]; then
+        doas wind password
+    else
+        command passwd "$@"
+    fi
+}

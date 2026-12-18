@@ -15,6 +15,7 @@
 //	wind back [N]           boot generation N (default: the one before) next time
 //	  --with-state         …and bring back /var as it was in generation N
 //	wind forget N           delete an old generation for good
+//	wind password [USER]    change a password, in config.star and now
 //
 // Packages:
 //
@@ -75,6 +76,8 @@ func main() {
 		err = cmdSwitch(args)
 	case "set":
 		err = cmdSet(args)
+	case "password":
+		err = cmdPassword(args)
 	case "update":
 		err = cmdUpdate(args)
 	case "search":
@@ -128,10 +131,11 @@ func usage() {
   back [N]         start generation N at the next boot (default: the previous one)
                    --with-state  also bring back /var as it was then
   forget N         delete an old generation for good
+  password [USER]  change a password, in config.star and now
   current          the running generation and how many packages it has
 
   search WORDS     find packages by name or description
-  update [-y]      newer versions: Artix's and the AUR recipes, then a new generation
+  update [-y]      newer versions of every package, then a new generation
   packages         list the packages the config comes to
   gc               remove packages no generation uses
   hash URL         print a download's SHA-256, for writing a recipe
@@ -693,52 +697,70 @@ func sameInsideProfile(a, b string) bool {
 	return okA && okB && pa == pb
 }
 
-// withConfigFiles puts the system's config into the generation: config.star
-// and any other .star files beside it (ones it loads), at
-// etc/escapement/<name>, and everything in etc/escapement/recipes. Each generation is a fresh dataset, so anything
-// not written into it is gone after a switch; and this way every
-// generation carries the exact config it was made from. Only a config kept
-// in an etc/escapement folder (the system's own, or the new system's
-// during install) is copied: the live image's live/config.star isn't.
+// withConfigFiles puts the system's config into the generation: everything
+// in its folder, /etc/escapement (config.star, files it loads, recipes,
+// notes), at the same place, except the files wind writes there itself
+// from it (rc.conf, desktop.json, …). Each generation is a fresh dataset,
+// so anything not written into it is gone after a switch; this way every
+// generation carries the exact config it was made from.
+//
+// The folder's etc/ is also put into the generation's /etc:
+// /etc/escapement/etc/hosts becomes /etc/hosts, and
+// /etc/escapement/etc/sysctl.d/99-mine.conf sits beside the packages'
+// files in /etc/sysctl.d. That's how a file in /etc is changed for good:
+// copy it there and edit it. Files wind writes from config.star (the
+// accounts, the hostname, …) can't be replaced that way; config.star
+// says what they hold.
+//
+// Hidden files and folders (wind update's work in progress, editors'
+// swap files) stay out. Only a config kept in an etc/escapement folder
+// (the system's own, or the new system's during install) is copied: the
+// live image's live/config.star isn't.
 func withConfigFiles(tree generation.Tree, path string) (generation.Tree, error) {
 	dir := filepath.Dir(path)
 	if filepath.Base(dir) != "escapement" || filepath.Base(filepath.Dir(dir)) != "etc" {
 		return tree, nil
 	}
-	entries, err := os.ReadDir(dir)
-	if err != nil {
-		return nil, err
+	// What wind writes itself, before anything of the folder's is added.
+	written := map[string]bool{}
+	for p := range tree {
+		written[p] = true
 	}
-	for _, e := range entries {
-		if !e.Type().IsRegular() || !strings.HasSuffix(e.Name(), ".star") {
-			continue
-		}
-		b, err := os.ReadFile(filepath.Join(dir, e.Name()))
+	err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
-			return nil, err
-		}
-		tree["etc/escapement/"+e.Name()] = generation.File{Contents: string(b), Mode: 0o644}
-	}
-	// The system's own recipes (aur2star's and wind update's, and any
-	// written by hand) come too, every file, so the next switch finds
-	// them, and going back to this generation goes back to them.
-	recipes := filepath.Join(dir, "recipes")
-	err = filepath.WalkDir(recipes, func(p string, d fs.DirEntry, err error) error {
-		if err != nil {
-			if os.IsNotExist(err) && p == recipes {
-				return filepath.SkipAll // none written yet
-			}
 			return err
+		}
+		if p != dir && strings.HasPrefix(d.Name(), ".") {
+			if d.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
 		}
 		if !d.Type().IsRegular() {
 			return nil
+		}
+		rel, _ := filepath.Rel(dir, p)
+		rel = filepath.ToSlash(rel)
+		at := "etc/escapement/" + rel
+		if written[at] {
+			return nil // wind's own (rc.conf, desktop.json, …): written afresh
 		}
 		b, err := os.ReadFile(p)
 		if err != nil {
 			return err
 		}
-		rel, _ := filepath.Rel(dir, p)
-		tree["etc/escapement/"+filepath.ToSlash(rel)] = generation.File{Contents: string(b), Mode: 0o644}
+		mode := uint32(0o644)
+		if fi, err := d.Info(); err == nil && fi.Mode()&0o111 != 0 {
+			mode = 0o755 // a script stays runnable
+		}
+		file := generation.File{Contents: string(b), Mode: mode}
+		tree[at] = file
+		if mine, ok := strings.CutPrefix(rel, "etc/"); ok {
+			if written["etc/"+mine] {
+				return fmt.Errorf("/etc/escapement/%s: wind writes /etc/%s from config.star, so it can't be replaced; change config.star instead (manual 4)", rel, mine)
+			}
+			tree["etc/"+mine] = file
+		}
 		return nil
 	})
 	if err != nil {

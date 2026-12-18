@@ -100,7 +100,7 @@ One `user(…)` for each person. The name comes first, without `=`.
 | (first) | (must be given) | The name you log in with: `user("stephen", …)` |
 | `full_name` | `""` | Your name, shown on the lock screen |
 | `groups` | `[]` | What you're allowed: `wheel` lets you use doas; `seat` lets you use the desktop; `audio`, `video` and `input` the sound, screen brightness and input devices |
-| `password_hash` | (must be given) | Your password, scrambled so it can't be read back. The installer writes it. `"!"` locks the account. To change your password, use `passwd`, then copy the new line's hash from `/etc/shadow` here, or the next generation brings the old one back |
+| `password_hash` | (must be given) | Your password, scrambled so it can't be read back. The installer writes it, and `passwd` (which runs `doas wind password`) changes it here and on the running system at once. `"!"` locks the account |
 | `shell` | `"/bin/bash"` | The program you type commands into |
 | `uid` | from 1000 | Your account's number. Leave it unless you remove or reorder users, then give each one its number so nobody's files change hands |
 
@@ -251,6 +251,14 @@ can't be undone (manual 6).
 
 ## Other files beside it
 
-Anything else in `/etc/escapement/` travels with the config into every
-generation: a folder of your own recipes (`/etc/escapement/recipes/`,
-manual 9), notes, anything.
+Everything in `/etc/escapement/` travels with the config into every
+generation: files config.star loads, a folder of your own recipes
+(`/etc/escapement/recipes/`, manual 9), notes, anything. Two folders in it
+are special:
+
+- **`recipes/`**: your own recipes, which `wind` reads before the ones
+  Escapement came with (manual 9).
+- **`etc/`**: files for `/etc`. `/etc/escapement/etc/hosts` becomes
+  `/etc/hosts`, and `/etc/escapement/etc/sysctl.d/99-mine.conf` sits in
+  `/etc/sysctl.d` beside the packages' files. It's how a file in `/etc`
+  that config.star has no setting for is changed for good (manual 12).

@@ -110,3 +110,25 @@ func TestSetRefusesCode(t *testing.T) {
 		t.Error("users.name accepted")
 	}
 }
+
+// A password change touches only that person's password_hash.
+func TestSetPassword(t *testing.T) {
+	src := []byte(`# people
+user("stephen", password_hash = "$6$old", groups = ["wheel"])  # me
+user("guest", password_hash = "$6$guest")
+`)
+	out, err := SetPassword("config.star", src, "stephen", "$6$new")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := `# people
+user("stephen", password_hash = "$6$new", groups = ["wheel"])  # me
+user("guest", password_hash = "$6$guest")
+`
+	if string(out) != want {
+		t.Fatalf("got\n%s", out)
+	}
+	if _, err := SetPassword("config.star", src, "nobody", "$6$x"); err == nil {
+		t.Fatal("set a password for someone not in the config")
+	}
+}

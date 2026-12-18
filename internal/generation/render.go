@@ -159,7 +159,11 @@ func Render(c *config.Config, created time.Time) (Tree, error) {
 	text("etc/escapement/rc.conf", rc.String())
 
 	// ── Timers ──────────────────────────────────────────────────────────
-	text("etc/crontab", renderCrontab(c.Timers))
+	crontab := renderCrontab(c.Timers)
+	if !c.System.Live {
+		crontab += scrubJob
+	}
+	text("etc/crontab", crontab)
 
 	// ── Desktop and companion ───────────────────────────────────────────
 	// These are read by Go programs, so they're JSON rather than shell.
@@ -236,6 +240,16 @@ func renderCrontab(timers []config.Timer) string {
 	}
 	return b.String()
 }
+
+// scrubJob is Escapement's own timer on an installed system: once a
+// month, ZFS reads every block on the disk and checks it against its
+// checksum (a scrub), finding damage while the copies that can mend it
+// are still good. Laptops are often off at any set time and cron doesn't
+// catch up, so it asks every hour whether a month has passed since the
+// last one; a scrub runs in the background and gives way to other work.
+const scrubJob = `# checking the disk once a month (zpool scrub), Escapement's own
+@hourly                   root   [ -n "$(find /var/lib/escapement/scrubbed -mtime -30 2>/dev/null)" ] || { zpool scrub rpool && mkdir -p /var/lib/escapement && touch /var/lib/escapement/scrubbed; }
+`
 
 // shq quotes a value for the shell using single quotes, inside which
 // nothing is special except the closing quote itself. A ' inside the value

@@ -80,6 +80,7 @@ func RunPID1() {
 	}()
 	go in.WatchLid(LidGlob)
 	go in.WatchSaving()
+	go in.KeepLogsSmall()
 
 	in.Shutdown(<-shutdown)
 }

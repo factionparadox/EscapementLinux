@@ -393,7 +393,11 @@ func profileFiles(tree generation.Tree, dir, logical string, physical func(strin
 		}
 		return out
 	}
-	tree = tree.WithProfileFiles(logical, names("etc"), names("usr/bin"))
+	isDir := func(sub string) bool {
+		fi, err := os.Stat(filepath.Join(dir, sub))
+		return err == nil && fi.IsDir()
+	}
+	tree = tree.WithProfileFiles(logical, names, isDir, names("usr/bin"))
 
 	// The system accounts the packages declare (dbus, polkitd, …).
 	sysusers := map[string]string{}

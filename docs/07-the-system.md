@@ -57,7 +57,8 @@ Each service writes to its own log:
 ```
 
 `less /var/log/services/networkmanager.log` reads one (q leaves; G jumps
-to the end, where the newest lines are). Titanium's own log is
+to the end, where the newest lines are). A log past 4 MB is moved to
+`NAME.log.1`, replacing the one before, and started again. Titanium's own log is
 `~/.local/state/titanium/log`.
 
 ## The network
@@ -117,7 +118,8 @@ changed, and locks after `lock_after`.
 | `/home/you` | Your files | You; never touched by generations |
 | `/etc/escapement/config.star` | Your system's description (manual 4) | You, through doas |
 | `/etc/escapement/recipes/` | Your own recipes (manual 9) | You |
-| `/etc` | The rest of the system's settings | The generation: written from your config, so changes made here by hand are gone at the next switch. Change config.star instead |
+| `/etc/escapement/etc/` | Your own files for `/etc` (manual 12) | You |
+| `/etc` | The rest of the system's settings | The generation: written from `/etc/escapement`, so changes made here by hand are gone at the next switch |
 | `/usr` | The programs, as links into the store | The generation |
 | `/store` | Every package, each in its own read-only folder | wind |
 | `/var` | The system's state: logs, services' data | The system; snapshotted with each generation |
@@ -125,8 +127,9 @@ changed, and locks after `lock_after`.
 | `/usr/share/doc/escapement` | These manuals | The generation |
 
 The one rule worth remembering: **to change the system, change
-config.star**. Anything changed by hand in `/etc` or `/usr` is replaced
-at the next switch.
+`/etc/escapement`**: config.star, or your own copy of a file in its
+`etc/` folder. Anything changed by hand elsewhere in `/etc`, or in
+`/usr`, is replaced at the next switch (manual 12).
 
 ## When something goes wrong
 

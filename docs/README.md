@@ -7,6 +7,7 @@ list, and `manual config` (or any word from a title) to read one. In the
 source they're the `docs/` folder.
 
 Read them in order if you're new; each assumes only the ones before it.
+Manual 12, on looking after the system, is worth reading after 7.
 
 | | Manual | What's in it |
 |---|---|---|
@@ -21,6 +22,7 @@ Read them in order if you're new; each assumes only the ones before it.
 | 9 | [Recipes](09-recipes.md) | How a package is described, and writing one (or having aur2star write it) |
 | 10 | [Reading Go](10-reading-go.md) | The language everything that runs is written in, from nothing, using Escapement's own code |
 | 11 | [A map of the code](11-the-code.md) | Every folder and file in the source, and what happens when, from power on to the desktop |
+| 12 | [Looking after the system](12-maintenance.md) | Changing config.star safely, files in /etc, passwords, updating and tidying, space, getting things back, when something's wrong |
 
 ## Words Escapement uses
 

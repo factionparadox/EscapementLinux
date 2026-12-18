@@ -221,3 +221,43 @@ func splice(src []byte, start, end int, s string) []byte {
 	out = append(out, s...)
 	return append(out, src[end:]...)
 }
+
+// SetPassword sets one person's password_hash in config.star's source: in
+// the user(…) call whose first argument is their name, replacing the value
+// if it's there and adding it if not. The rest of the file is untouched.
+// The hash is written as a string, so nothing else can be slipped in.
+func SetPassword(name string, src []byte, user, hash string) ([]byte, error) {
+	f, err := syntax.Parse(name, src, syntax.RetainComments)
+	if err != nil {
+		return nil, err
+	}
+	var call *syntax.CallExpr
+	syntax.Walk(f, func(n syntax.Node) bool {
+		c, ok := n.(*syntax.CallExpr)
+		if call != nil || !ok {
+			return call == nil
+		}
+		if id, ok := c.Fn.(*syntax.Ident); ok && id.Name == "user" && len(c.Args) > 0 {
+			if lit, ok := c.Args[0].(*syntax.Literal); ok && lit.Value == user {
+				call = c
+			}
+		}
+		return true
+	})
+	if call == nil {
+		return nil, fmt.Errorf("config.star has no user(%q)", user)
+	}
+	value := strconv.Quote(hash)
+	lines := lineStarts(src)
+	for _, a := range call.Args {
+		b, ok := a.(*syntax.BinaryExpr)
+		if !ok || b.Op != syntax.EQ {
+			continue
+		}
+		if id, ok := b.X.(*syntax.Ident); ok && id.Name == "password_hash" {
+			start, end := b.Y.Span()
+			return splice(src, offset(src, lines, start), offset(src, lines, end), value), nil
+		}
+	}
+	return addArg(src, offset(src, lines, call.Rparen), true, "password_hash = "+value), nil
+}
