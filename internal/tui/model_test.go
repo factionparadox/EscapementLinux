@@ -168,7 +168,7 @@ func TestWholeWalkthrough(t *testing.T) {
 	}
 	m = press(m, "s", "enter")
 	v = snap(t, "4b-disk-mode", m)
-	if !m.askMode || !strings.Contains(v, "Install beside what's there") {
+	if !m.askMode || !strings.Contains(v, "Use the 600 GB free") || !strings.Contains(v, "Choose which partitions") {
 		t.Fatalf("mode question:\n%s", v)
 	}
 	m = press(m, "b")
@@ -395,5 +395,68 @@ func TestDefaultKeyboard(t *testing.T) {
 		if got := defaultKeyboard(lang, opts); got != want {
 			t.Errorf("%s: got %s, want %s", lang, got, want)
 		}
+	}
+}
+
+// Choosing partitions on a disk with no free space, like the Framework's:
+// each list in turn, esc stepping back one list, and the confirmation
+// showing what happens to every partition before y.
+func TestChoosePartitions(t *testing.T) {
+	var log bytes.Buffer
+	m := newTest(&log)
+	m.opt.Disks = []install.Disk{{Path: "/dev/nvme0n1", Model: "WD_BLACK SN7100 2TB", Size: 2000e9, Systems: 2, Table: "gpt",
+		Parts: []install.Part{
+			{Path: "/dev/nvme0n1p1", Num: 1, Size: 1e9, FSType: "vfat", ESP: true},
+			{Path: "/dev/nvme0n1p2", Num: 2, Size: 217e9, FSType: "btrfs", Label: "DreamOS"},
+			{Path: "/dev/nvme0n1p3", Num: 3, Size: 1700e9, FSType: "btrfs", Label: "armatos-home"},
+			{Path: "/dev/nvme0n1p4", Num: 4, Size: 34e9, FSType: "swap", UUID: "1111-2222"},
+		}}}
+	m.screen = scDisk
+	m = press(m, "enter")
+	v := snap(t, "4p-disk-mode", m)
+	if !m.askMode || strings.Contains(v, "free, keeping") || !strings.Contains(v, "Choose which partitions") {
+		t.Fatalf("mode question:\n%s", v)
+	}
+	m = press(m, "p")
+	if m.pickStage != pickPool {
+		t.Fatal("p didn't start choosing")
+	}
+	// The EFI partition is far too small for Escapement.
+	m = press(m, "enter")
+	if m.pickStage != pickPool || !strings.Contains(plain(m.View()), "too small for Escapement") {
+		t.Fatalf("small partition accepted:\n%s", plain(m.View()))
+	}
+	m = press(m, "down", "down", "enter") // p3
+	v = snap(t, "4q-disk-boot", m)
+	if m.pickStage != pickBoot || m.pick.Pool.Num != 3 || !strings.Contains(v, "shared, nothing removed") {
+		t.Fatalf("boot list:\n%s", v)
+	}
+	// esc goes back one list, and forward again keeps working.
+	m = press(m, "esc")
+	if m.pickStage != pickPool {
+		t.Fatal("esc didn't go back a list")
+	}
+	m = press(m, "down", "down", "enter", "enter") // p3, then the EFI partition it starts on
+	if m.pickStage != pickSwap || m.pick.Boot.Num != 1 {
+		t.Fatalf("stage %d boot %+v", m.pickStage, m.pick.Boot)
+	}
+	v = snap(t, "4r-disk-swap", m)
+	if !strings.Contains(v, "No swap") || strings.Contains(v, "armatos-home") {
+		t.Fatalf("swap list:\n%s", v)
+	}
+	m = press(m, "enter") // starts on the existing swap, p4
+	v = snap(t, "4s-disk-pick-confirm", m)
+	for _, want := range []string{"Erase nvme0n1p3 and install there?", "ERASE", "share", "keep     nvme0n1p2", "DreamOS"} {
+		if !strings.Contains(v, want) {
+			t.Fatalf("confirm missing %q:\n%s", want, v)
+		}
+	}
+	m = press(m, "n")
+	if m.pickStage != pickSwap {
+		t.Fatal("n didn't go back to the swap list")
+	}
+	m = press(m, "enter", "y")
+	if m.screen != scEncryption || m.c.Picked == nil || m.c.Picked.Pool.Num != 3 || m.c.Picked.Swap.Num != 4 || m.c.SwapGB != 31 {
+		t.Fatalf("after y: screen %d picked %+v swap %d", m.screen, m.c.Picked, m.c.SwapGB)
 	}
 }

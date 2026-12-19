@@ -268,9 +268,12 @@ Pantheon is elementary OS's. The pages:
    with signal bars and a passphrase. The network is saved into the new
    system. It can be skipped: the install itself needs no network.
 4. **Disk** lists each disk's partitions and what is on them (Windows,
-   Linux, another system's boot files). When there are 24 GB or more free
-   on a GPT disk, it offers to install **beside** what's there, using only
-   the free space, or to erase the whole disk. **s** halves the swap to 4 GB
+   Linux, another system's boot files). On a GPT disk you can **choose the
+   partitions**: one for Escapement (erased), one to start from (an
+   existing EFI partition is shared, not erased) and one for swap, or
+   none; everything else is kept. When there are 24 GB or more free, it
+   also offers to install **beside** what's there, using only the free
+   space. Or it erases the whole disk. **s** halves the swap to 4 GB
    for anyone who never hibernates.
 5. **Encryption**, 6. **You**, 7. **Companion**, 8. **Summary**.
 

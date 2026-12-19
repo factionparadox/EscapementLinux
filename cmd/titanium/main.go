@@ -26,6 +26,7 @@ import (
 
 	"github.com/factionparadox/EscapementLinux/internal/titanium/draw"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/river"
+	"github.com/factionparadox/EscapementLinux/internal/titanium/shm"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/wl"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/wp"
 )
@@ -91,6 +92,7 @@ func (t *Titanium) bindGlobals() error {
 		case "wl_shm":
 			t.shm = wl.NewShm(ctx)
 			reg.Bind(e.Name, e.Interface, 1, t.shm)
+			shm.Watch(t.shm) // which pixel layouts it takes (shm.Show)
 		case "river_window_manager_v1":
 			t.wm = river.NewWindowManager(ctx)
 			reg.Bind(e.Name, e.Interface, min(e.Version, 3), t.wm)

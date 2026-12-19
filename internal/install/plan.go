@@ -101,6 +101,14 @@ func Plan(c Choices, now time.Time) ([]Step, error) {
 		nums = d.NextNumbers
 	}
 	boot, swap, zfsPart := d.Partition(nums[0]), d.Partition(nums[1]), d.Partition(nums[2])
+	bootNum := nums[0]
+	// On partitions the person chose, those are the paths, whatever their
+	// numbers; swap may be none at all.
+	pick := c.Picked
+	if pick != nil {
+		boot, swap, zfsPart, bootNum = pick.Boot.Path, pick.Swap.Path, pick.Pool.Path, pick.Boot.Num
+	}
+	sharedBoot := pick != nil && pick.SharedBoot()
 
 	// Swap is sized to hold all of RAM so the laptop can hibernate. The
 	// installer fills SwapGB from /proc/meminfo; 8 GB is only a fallback for
@@ -115,35 +123,58 @@ func Plan(c Choices, now time.Time) ([]Step, error) {
 
 	// ── 1. The disk ──────────────────────────────────────────────────────
 	//
-	// wipefs removes filesystem, RAID and ZFS labels first. Without it, an
-	// old ZFS label at the end of the disk can make the new pool's import
-	// ambiguous later.
 	// ZFS's kernel module, which nothing has needed until now. (modprobe
 	// does nothing if it is already loaded.)
 	add("Loading ZFS", "modprobe", "zfs")
-	// Three partitions, in one sgdisk call so the table is written once:
-	//   boot  512 MB  EFI system partition (type EF00), holds the boot menu
-	//   swap          Linux swap (8200), sized for hibernation
-	//   zfs   rest    Solaris/ZFS (BF00), the whole pool
-	// Installing beside other systems, Escapement still gets an EFI
-	// partition of its own: Windows' is usually 100 MB, too small for the
-	// Chronograph, and nothing of theirs is touched.
-	if c.Alongside {
-		// sgdisk's default start (0) is the start of the largest free
-		// block, and its default end (0) that block's end: so the three go
-		// one after another into the free space the disk page measured.
+	switch {
+	case pick != nil:
+		// Only the chosen partitions are touched. wipefs clears each one's
+		// old filesystem signature (an old Btrfs or ZFS label left behind
+		// can confuse whatever reads the partition later); a shared EFI
+		// partition is left alone.
+		add("Clearing "+zfsPart+" for Escapement", "wipefs", "--all", zfsPart)
+		if !sharedBoot {
+			add("Clearing "+boot+" for the boot menu", "wipefs", "--all", boot)
+		}
+		if swap != "" {
+			add("Clearing "+swap+" for swap", "wipefs", "--all", swap)
+		}
+		// Then their types and names in the partition table, in one sgdisk
+		// call: the pool's as Solaris/ZFS, swap's named escapement-swap
+		// (how lark-init finds it at boot). Other partitions' entries are
+		// left exactly as they are.
+		args := []string{"sgdisk", fmt.Sprintf("-t%d:BF00", pick.Pool.Num), fmt.Sprintf("-c%d:escapement", pick.Pool.Num)}
+		if !sharedBoot {
+			args = append(args, fmt.Sprintf("-t%d:EF00", bootNum), fmt.Sprintf("-c%d:Escapement boot", bootNum))
+		}
+		if swap != "" {
+			args = append(args, fmt.Sprintf("-t%d:8200", pick.Swap.Num), fmt.Sprintf("-c%d:%s", pick.Swap.Num, SwapLabel))
+		}
+		add("Marking the chosen partitions as Escapement's", append(args, d.Path)...)
+	case c.Alongside:
+		// Three partitions, in one sgdisk call so the table is written
+		// once. Escapement still gets an EFI partition of its own:
+		// Windows' is usually 100 MB, too small for the Chronograph, and
+		// nothing of theirs is touched. sgdisk's default start (0) is the
+		// start of the largest free block, and its default end (0) that
+		// block's end: so the three go one after another into the free
+		// space the disk page measured.
 		add(fmt.Sprintf("Making Escapement's partitions in the free space on %s", d.Path), "sgdisk",
 			fmt.Sprintf("-n%d:0:+512M", nums[0]), fmt.Sprintf("-t%d:EF00", nums[0]), fmt.Sprintf("-c%d:Escapement boot", nums[0]),
 			fmt.Sprintf("-n%d:0:+%dG", nums[1], swapGB), fmt.Sprintf("-t%d:8200", nums[1]), fmt.Sprintf("-c%d:%s", nums[1], SwapLabel),
 			fmt.Sprintf("-n%d:0:0", nums[2]), fmt.Sprintf("-t%d:BF00", nums[2]), fmt.Sprintf("-c%d:escapement", nums[2]),
 			d.Path)
-	} else {
+	default:
 		// wipefs removes filesystem, RAID and ZFS labels first. Without
 		// it, an old ZFS label at the end of the disk can make the new
 		// pool's import ambiguous later.
 		add("Clearing old signatures from "+d.Path, "wipefs", "--all", d.Path)
 		// --zap-all destroys both the main and backup GPT and any MBR.
 		add("Removing the old partition table", "sgdisk", "--zap-all", d.Path)
+		// Three partitions:
+		//   boot  512 MB  EFI system partition (type EF00), holds the boot menu
+		//   swap          Linux swap (8200), sized for hibernation
+		//   zfs   rest    Solaris/ZFS (BF00), the whole pool
 		// "1M" as the first start aligns everything to 1 MiB, which suits
 		// both 4K-sector and SSD erase blocks.
 		add("Making the boot, swap and ZFS partitions", "sgdisk",
@@ -152,11 +183,13 @@ func Plan(c Choices, now time.Time) ([]Step, error) {
 			"-n3:0:0", "-t3:BF00", "-c3:escapement",
 			d.Path)
 	}
-	// partx re-reads the table so /dev/…p1 etc. exist before we use them.
-	// (partprobe would also do, but partx is in util-linux, which is
-	// already needed for wipefs and mount.)
-	add("Telling the kernel about the new partitions", "partx", "--update", d.Path)
-	add("Formatting the boot partition", "mkfs.vfat", "-F", "32", "-n", "BOOT", boot)
+	// partx re-reads the table so /dev/…p1 etc. exist (and have their new
+	// names) before we use them. (partprobe would also do, but partx is in
+	// util-linux, which is already needed for wipefs and mount.)
+	add("Telling the kernel about the partitions", "partx", "--update", d.Path)
+	if !sharedBoot {
+		add("Formatting the boot partition", "mkfs.vfat", "-F", "32", "-n", "BOOT", boot)
+	}
 
 	// ── 2. Swap ──────────────────────────────────────────────────────────
 	//
@@ -166,15 +199,25 @@ func Plan(c Choices, now time.Time) ([]Step, error) {
 	// passphrase. --key-file=- makes cryptsetup read the key from stdin
 	// exactly as given (no trailing newline), which matches what the person
 	// will type at boot.
+	//
+	// A swap partition another system already uses keeps its UUID when it
+	// isn't encrypted, so that system (which finds it by UUID) goes on
+	// using it too.
 	swapDev := swap
-	if c.Encrypt {
+	if swap != "" && c.Encrypt {
 		s = append(s,
 			Step{Title: "Encrypting swap", Args: []string{"cryptsetup", "luksFormat", "--batch-mode", "--key-file=-", swap}, Stdin: c.Passphrase, Secret: true},
 			Step{Title: "Unlocking swap", Args: []string{"cryptsetup", "open", "--key-file=-", swap, "swap"}, Stdin: c.Passphrase, Secret: true},
 		)
 		swapDev = "/dev/mapper/swap"
 	}
-	add("Preparing swap for hibernation", "mkswap", "--label", "swap", swapDev)
+	if swap != "" {
+		mk := []string{"mkswap", "--label", "swap"}
+		if pick != nil && !c.Encrypt && pick.Swap.FSType == "swap" && pick.Swap.UUID != "" {
+			mk = append(mk, "--uuid", pick.Swap.UUID)
+		}
+		add("Preparing swap for hibernation", append(mk, swapDev)...)
+	}
 
 	// ── 3. The pool ──────────────────────────────────────────────────────
 	//
@@ -271,8 +314,14 @@ func Plan(c Choices, now time.Time) ([]Step, error) {
 	add("Building generation 1 from your config", "wind", "install", "--root", Root, "--config", Root+"/etc/escapement/config.star", "--seed", SeedStore)
 	// --disk and --part also give the firmware a boot entry for it, first
 	// in its boot order.
-	add("Installing the boot menu", "wind", "boot", "install", "--esp", Root+"/boot/efi",
-		"--disk", d.Path, "--part", fmt.Sprint(nums[0]))
+	// On a shared EFI partition, --keep-fallback leaves the other
+	// system's EFI/BOOT/BOOTX64.EFI where it is; the firmware entry
+	// starts Escapement instead.
+	bootArgs := []string{"wind", "boot", "install", "--esp", Root + "/boot/efi", "--disk", d.Path, "--part", fmt.Sprint(bootNum)}
+	if sharedBoot {
+		bootArgs = append(bootArgs, "--keep-fallback")
+	}
+	add("Installing the boot menu", bootArgs...)
 
 	// ── 7. Pair state with the first generation ──────────────────────────
 	//
@@ -287,7 +336,7 @@ func Plan(c Choices, now time.Time) ([]Step, error) {
 	// exported looks "in use by another system" on first boot and would
 	// need a forced import.
 	add("Unmounting", "umount", "--recursive", Root)
-	if c.Encrypt {
+	if c.Encrypt && swap != "" {
 		add("Locking swap", "cryptsetup", "close", "swap")
 	}
 	add("Exporting the pool", "zpool", "export", Pool)

@@ -34,8 +34,15 @@ type lsblkDev struct {
 	Label      *string    `json:"label"`
 	PartLabel  *string    `json:"partlabel"`
 	PTType     *string    `json:"pttype"`
+	PartN      *int       `json:"partn"`    // the partition's number
+	PartType   *string    `json:"parttype"` // its GPT type GUID
+	UUID       *string    `json:"uuid"`     // its filesystem's UUID
 	Children   []lsblkDev `json:"children"`
 }
+
+// espType is the GPT type GUID of an EFI system partition: the one the
+// firmware starts systems from, which several systems can share.
+const espType = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
 
 // str reads one of lsblk's maybe-null strings.
 func str(p *string) string {
@@ -49,7 +56,7 @@ func str(p *string) string {
 // RAM devices, optical drives, and the disk the installer itself runs from.
 func ListDisks() ([]Disk, error) {
 	out, err := exec.Command("lsblk", "--json", "--bytes", "--output",
-		"NAME,PATH,TYPE,SIZE,MODEL,RM,FSTYPE,MOUNTPOINT,LABEL,PARTLABEL,PTTYPE").Output()
+		"NAME,PATH,TYPE,SIZE,MODEL,RM,FSTYPE,MOUNTPOINT,LABEL,PARTLABEL,PTTYPE,PARTN,PARTTYPE,UUID").Output()
 	if err != nil {
 		return nil, fmt.Errorf("listing disks: %w", err)
 	}
@@ -145,7 +152,12 @@ func parseLsblk(raw []byte) ([]Disk, error) {
 			if label == "" {
 				label = str(c.PartLabel)
 			}
-			parts = append(parts, Part{Path: c.Path, Size: c.Size, FSType: str(c.FSType), Label: label})
+			n := 0
+			if c.PartN != nil {
+				n = *c.PartN
+			}
+			parts = append(parts, Part{Path: c.Path, Size: c.Size, FSType: str(c.FSType), Label: label,
+				Num: n, ESP: strings.EqualFold(str(c.PartType), espType), UUID: str(c.UUID)})
 		}
 		disks = append(disks, Disk{
 			Path:      d.Path,

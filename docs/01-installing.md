@@ -88,6 +88,23 @@ written to any disk until you press **y** on the last page.
    Skipped if a cable's plugged in. You can skip it: installing needs no
    network.
 4. **Disk**: each disk and what's on it (Windows, another Linux, …).
+   Press **enter** on a disk to say how Escapement goes on it:
+   - **p** lets you choose the partitions, one at a time, and keeps
+     every other partition exactly as it is:
+     1. the partition for Escapement (20 GB or more). It is erased; it
+        holds the system and your files.
+     2. the partition it starts from. Choose your existing EFI partition
+        (the small FAT one) to share it: the boot menu is added beside
+        the other systems' boot files and nothing there is removed.
+     3. swap: an existing swap partition, another partition, or none.
+        A swap partition another system uses keeps working for it too,
+        unless you encrypt.
+
+     Before anything happens it lists every partition with **ERASE**,
+     **share** or **keep** beside it, and waits for **y**. If another
+     system mounts the partition you give Escapement (look in its
+     `/etc/fstab`), remove that line first, or that system may stop at
+     start-up looking for it.
    - **e** erases a whole disk for Escapement.
    - **b** installs *beside* what's there, using only free space (24 GB
      or more), and leaves Windows or anything else as it was. To make

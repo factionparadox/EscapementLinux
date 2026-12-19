@@ -115,7 +115,7 @@ func (in *Init) Boot() error {
 		// shared by every generation, so the links are made here.
 		{"Linking /var/run to /run", false, varRunLinks},
 		{"Turning on swap", false, func() error {
-			if rc["live"] == "yes" {
+			if rc["live"] == "yes" || rc["swap"] == "no" {
 				return nil
 			}
 			return in.swapOn(rc["swap_encrypted"] == "yes")

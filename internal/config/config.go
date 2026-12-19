@@ -97,7 +97,7 @@ type User struct {
 type Storage struct {
 	Pool      string // always "rpool" from the installer
 	Encrypted bool
-	Swap      string // size, e.g. "32G"; informational, set at install
+	Swap      string // size, e.g. "32G", set at install; "none" for no swap
 	// Caches are binary caches to fetch prebuilt packages from before
 	// building them, e.g. "https://github.com/me/cache/releases/download/v1".
 	Caches []string

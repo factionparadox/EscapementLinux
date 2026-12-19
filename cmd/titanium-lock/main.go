@@ -149,6 +149,7 @@ func (l *locker) bind() {
 		case "wl_shm":
 			l.shm = wl.NewShm(ctx)
 			reg.Bind(e.Name, e.Interface, 1, l.shm)
+			shm.Watch(l.shm) // which pixel layouts it takes (shm.Show)
 		case "wl_output":
 			if l.output == nil { // one screen
 				l.output = wl.NewOutput(ctx)

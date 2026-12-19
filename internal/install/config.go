@@ -100,7 +100,11 @@ func RenderConfig(c Choices, now time.Time) string {
 	w("storage(\n")
 	w("    pool = %s,\n", q(Pool))
 	w("    encrypted = %s,\n", pyBool(c.Encrypt))
-	w("    swap = %s,\n", q(fmt.Sprintf("%dG", swapOr(c.SwapGB))))
+	if c.HasSwap() {
+		w("    swap = %s,\n", q(fmt.Sprintf("%dG", swapOr(c.SwapGB))))
+	} else {
+		w("    swap = \"none\",\n")
+	}
 	w(")\n\n")
 
 	// The sections below aren't asked about in the installer. They are

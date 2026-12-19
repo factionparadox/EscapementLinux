@@ -262,3 +262,102 @@ func TestPlanAlongside(t *testing.T) {
 		}
 	}
 }
+
+// stephensDisk is a disk like the one on the Framework this was written
+// for: a shared EFI partition, a system, a big home partition and swap.
+func stephensDisk() Disk {
+	return Disk{Path: "/dev/nvme0n1", Model: "WD_BLACK SN7100 2TB", Size: 2000e9, Table: "gpt", Parts: []Part{
+		{Path: "/dev/nvme0n1p1", Num: 1, Size: 1e9, FSType: "vfat", ESP: true},
+		{Path: "/dev/nvme0n1p2", Num: 2, Size: 217e9, FSType: "btrfs", Label: "DreamOS"},
+		{Path: "/dev/nvme0n1p3", Num: 3, Size: 1700e9, FSType: "btrfs", Label: "armatos-home"},
+		{Path: "/dev/nvme0n1p4", Num: 4, Size: 34e9, FSType: "swap", UUID: "1111-2222"},
+	}}
+}
+
+// On chosen partitions only those are touched: the pool's partition is
+// wiped, the shared EFI partition is neither wiped nor formatted, the
+// other system's fallback loader is kept, and an unencrypted shared swap
+// keeps its UUID.
+func TestPlanPicked(t *testing.T) {
+	c := sample()
+	c.Encrypt, c.Passphrase = false, ""
+	c.Disk = stephensDisk()
+	p := c.Disk.Parts
+	c.Picked = &Picked{Pool: p[2], Boot: p[0], Swap: p[3]}
+	steps, err := Plan(c, when)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var all []string
+	for _, s := range steps {
+		all = append(all, s.Command())
+	}
+	joined := strings.Join(all, "\n")
+	for _, bad := range []string{"--zap-all", "wipefs --all /dev/nvme0n1\n", "nvme0n1p2", "mkfs.vfat", "wipefs --all /dev/nvme0n1p1", "-n"} {
+		if strings.Contains(joined+"\n", bad) {
+			t.Errorf("picked install does %q:\n%s", bad, joined)
+		}
+	}
+	for _, want := range []string{"wipefs --all /dev/nvme0n1p3", "sgdisk -t3:BF00 -c3:escapement -t4:8200 -c4:escapement-swap /dev/nvme0n1",
+		"mkswap --label swap --uuid 1111-2222 /dev/nvme0n1p4", "rpool /dev/nvme0n1p3", "mount /dev/nvme0n1p1 /mnt/boot/efi",
+		"--disk /dev/nvme0n1 --part 1 --keep-fallback"} {
+		if !strings.Contains(joined, want) {
+			t.Errorf("missing %q:\n%s", want, joined)
+		}
+	}
+
+	// No swap: none made, none turned on, and the config says so.
+	c.Picked.Swap = Part{}
+	steps, err = Plan(c, when)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range steps {
+		if strings.Contains(s.Command(), "mkswap") || strings.Contains(s.Command(), "p4") {
+			t.Errorf("no-swap install runs %q", s.Command())
+		}
+		if s.File == "/etc/escapement/config.star" && !strings.Contains(s.Contents, `swap = "none"`) {
+			t.Error("config doesn't say there's no swap")
+		}
+	}
+}
+
+func TestCheckPick(t *testing.T) {
+	d := stephensDisk()
+	p := d.Parts
+	if err := d.CheckPick(Picked{Pool: p[2], Boot: p[0]}); err != nil {
+		t.Errorf("good pick refused: %v", err)
+	}
+	bad := map[string]Picked{
+		"pool too small":   {Pool: p[0], Boot: p[0]},
+		"boot is the pool": {Pool: p[2], Boot: p[2]},
+		"swap is the pool": {Pool: p[2], Boot: p[0], Swap: p[2]},
+		"no boot":          {Pool: p[2]},
+	}
+	for why, pick := range bad {
+		if d.CheckPick(pick) == nil {
+			t.Errorf("%s accepted", why)
+		}
+	}
+	d.Table = "dos"
+	if d.CheckPick(Picked{Pool: p[2], Boot: p[0]}) == nil {
+		t.Error("MBR disk accepted")
+	}
+}
+
+// lsblk's partition numbers, GPT types and UUIDs reach the disk page.
+func TestLsblkPartitionDetails(t *testing.T) {
+	raw := []byte(`{"blockdevices":[
+ {"name":"nvme0n1","path":"/dev/nvme0n1","type":"disk","size":2000000000000,"model":"WD_BLACK","rm":false,"pttype":"gpt",
+  "children":[{"name":"nvme0n1p1","path":"/dev/nvme0n1p1","type":"part","size":1000000000,"fstype":"vfat","partn":1,"parttype":"C12A7328-F81F-11D2-BA4B-00A0C93EC93B","uuid":"AB12-CD34"},
+              {"name":"nvme0n1p4","path":"/dev/nvme0n1p4","type":"part","size":34000000000,"fstype":"swap","partn":4,"parttype":"0657fd6d-a4ab-43c4-84e5-0933c84b4f4f","uuid":"1111-2222"}]}
+]}`)
+	disks, err := parseLsblk(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := disks[0].Parts
+	if !p[0].ESP || p[0].Num != 1 || p[1].ESP || p[1].Num != 4 || p[1].UUID != "1111-2222" {
+		t.Fatalf("got %+v", p)
+	}
+}

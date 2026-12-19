@@ -45,6 +45,9 @@ func bootInstall(args []string) error {
 	dry := fs.Bool("dry-run", false, "show what would happen, change nothing")
 	disk := fs.String("disk", "", "the disk the EFI partition is on, for the firmware boot entry")
 	part := fs.Int("part", 0, "the EFI partition's number on that disk")
+	// On an EFI partition shared with another system, its fallback loader
+	// (EFI/BOOT/BOOTX64.EFI) may be what starts that system: leave it.
+	keepFallback := fs.Bool("keep-fallback", false, "don't replace an existing EFI/BOOT/BOOTX64.EFI")
 	fs.Parse(args)
 
 	src := *efi
@@ -60,9 +63,10 @@ func bootInstall(args []string) error {
 		return errors.New("couldn't find the Chronograph (the boot menu's EFI image); give one with --efi")
 	}
 
-	targets := []string{
-		filepath.Join(*esp, "EFI", "BOOT", "BOOTX64.EFI"),
-		filepath.Join(*esp, "EFI", "escapement", "chronograph.efi"),
+	fallback := filepath.Join(*esp, "EFI", "BOOT", "BOOTX64.EFI")
+	targets := []string{filepath.Join(*esp, "EFI", "escapement", "chronograph.efi")}
+	if _, err := os.Stat(fallback); !*keepFallback || err != nil {
+		targets = append([]string{fallback}, targets...)
 	}
 	var actions []zfsgen.Action
 	for _, dst := range targets {

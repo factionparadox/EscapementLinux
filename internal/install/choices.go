@@ -47,6 +47,63 @@ type Part struct {
 	Size   uint64
 	FSType string // as blkid names it: "ntfs", "vfat", "ext4", …
 	Label  string // the filesystem's label, or the partition's name
+	Num    int    // its number on the disk (the 3 of nvme0n1p3)
+	ESP    bool   // an EFI system partition, where systems' boot files go
+	UUID   string // its filesystem's UUID, kept when it is reused as swap
+}
+
+// Picked is an install onto partitions the person chose, one by one, on a
+// disk they want to keep the rest of. Nothing else on the disk is touched.
+type Picked struct {
+	// Pool is erased and becomes the ZFS pool: the system, the store and
+	// the person's files.
+	Pool Part
+	// Boot is where the boot menu goes. An EFI system partition is shared:
+	// the Chronograph is added beside what's there and nothing is removed.
+	// Any other partition is erased and made into one.
+	Boot Part
+	// Swap is erased and used as swap; a Path of "" means no swap.
+	Swap Part
+}
+
+// SharedBoot reports whether the boot partition is an existing EFI system
+// partition, kept as it is, rather than one made fresh.
+func (p Picked) SharedBoot() bool { return p.Boot.ESP && p.Boot.FSType == "vfat" }
+
+// HasSwap reports whether the install makes swap: always, except on
+// chosen partitions where the person picked none.
+func (c Choices) HasSwap() bool { return c.Picked == nil || c.Picked.Swap.Path != "" }
+
+// MinPoolBytes is the least a picked partition for the pool can be: room
+// for the store and a few generations, and some for the person's files.
+const MinPoolBytes = 20 * 1000 * 1000 * 1000
+
+// MinBootBytes is the least an EFI partition needs for the boot menu,
+// with room for whatever another system keeps there too.
+const MinBootBytes = 200 * 1000 * 1000
+
+// CheckPick says what's wrong, if anything, with using pool, boot and
+// swap (which may be zero) on a disk. Its messages are shown as they are.
+func (d Disk) CheckPick(p Picked) error {
+	switch {
+	case d.Table != "gpt":
+		return fmt.Errorf("%s has an old-style (MBR) partition table; choosing partitions needs GPT", d.Path)
+	case p.Pool.Path == "":
+		return fmt.Errorf("choose a partition for Escapement")
+	case p.Pool.Size < MinPoolBytes:
+		return fmt.Errorf("%s is too small for Escapement: it needs at least %s", strings.TrimPrefix(p.Pool.Path, "/dev/"), HumanSize(MinPoolBytes))
+	case p.Boot.Path == "":
+		return fmt.Errorf("choose a partition to start from")
+	case p.Boot.Path == p.Pool.Path:
+		return fmt.Errorf("the boot partition can't also be Escapement's")
+	case p.Boot.Size < MinBootBytes:
+		return fmt.Errorf("%s is too small to start from: it needs at least %s", strings.TrimPrefix(p.Boot.Path, "/dev/"), HumanSize(MinBootBytes))
+	case p.Swap.Path != "" && (p.Swap.Path == p.Pool.Path || p.Swap.Path == p.Boot.Path):
+		return fmt.Errorf("swap needs a partition of its own")
+	case p.Pool.Num == 0 || p.Boot.Num == 0 || (p.Swap.Path != "" && p.Swap.Num == 0):
+		return fmt.Errorf("couldn't tell the partitions' numbers on %s", d.Path)
+	}
+	return nil
 }
 
 // What describes a partition in a few words, for the disk page.
@@ -138,6 +195,9 @@ type Choices struct {
 	// Alongside installs into the disk's free space and keeps what's
 	// there, rather than erasing the whole disk.
 	Alongside bool
+	// Picked, when set, installs onto partitions the person chose on the
+	// disk, and keeps every other partition as it is.
+	Picked *Picked
 
 	// Encrypt turns on ZFS native encryption for the pool, and LUKS for
 	// swap, both unlocked by the same Passphrase at boot.
@@ -235,6 +295,10 @@ func (c Choices) Check() error {
 		return fmt.Errorf("no disk chosen")
 	case c.Alongside && !c.Disk.CanGoAlongside():
 		return fmt.Errorf("%s hasn't enough free space to install beside what's on it", c.Disk.Path)
+	case c.Picked != nil && c.Alongside:
+		return fmt.Errorf("choose partitions or free space, not both")
+	case c.Picked != nil && c.Disk.CheckPick(*c.Picked) != nil:
+		return c.Disk.CheckPick(*c.Picked)
 	case c.Encrypt && len(c.Passphrase) < 8:
 		return fmt.Errorf("the encryption passphrase needs at least 8 characters")
 	case c.Password == "":

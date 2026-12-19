@@ -126,9 +126,14 @@ type Model struct {
 
 	// Disk page.
 	diskIdx      int  // highlighted disk
-	askMode      bool // the "erase or beside?" question is open
+	askMode      bool // the "which partitions, beside, or erase?" question is open
 	confirmErase bool // the "Erase …? y/n" box is open
 	smallSwap    bool // s on the disk page: 4 GB swap rather than hibernation-sized
+	// Choosing partitions (diskpick.go): which list is showing, the row
+	// highlighted in it, and what's been chosen so far.
+	pickStage pickStage
+	pickIdx   int
+	pick      install.Picked
 
 	// Encryption page: first the y/n question, then two passphrase fields.
 	encAsked bool // y was pressed, so the fields are showing
@@ -367,18 +372,31 @@ func (m Model) key(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m.networkKey(k)
 
 	case scDisk:
-		// Enter on a disk opens a question: on a disk with room beside
-		// what's there, whether to erase it or keep it; then the y/n
-		// confirmation. The disk is recorded as chosen only on y, and n
-		// closes the box without moving on.
+		// Enter on a disk with anything on it opens a question: choose
+		// which partitions to use, install into its free space (when there
+		// is room), or erase it all; then a y/n confirmation. The disk is
+		// recorded as chosen only on y, and n closes the box without
+		// moving on.
+		if m.pickStage != pickNone {
+			return m.pickKey(key)
+		}
 		if m.askMode {
+			d := m.opt.Disks[m.diskIdx]
 			switch key {
+			case "p", "P":
+				if canPick(d) {
+					m.askMode = false
+					m.c.Picked = nil
+					m.startPick()
+				}
 			case "e", "E":
-				m.c.Alongside = false
+				m.c.Alongside, m.c.Picked = false, nil
 				m.askMode, m.confirmErase = false, true
 			case "b", "B":
-				m.c.Alongside = true
-				m.askMode, m.confirmErase = false, true
+				if d.CanGoAlongside() {
+					m.c.Alongside, m.c.Picked = true, nil
+					m.askMode, m.confirmErase = false, true
+				}
 			}
 			return m, nil
 		}
@@ -407,10 +425,10 @@ func (m Model) key(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 			}
 		case "enter":
 			if len(m.opt.Disks) > 0 {
-				if m.opt.Disks[m.diskIdx].CanGoAlongside() {
+				if d := m.opt.Disks[m.diskIdx]; canPick(d) || d.CanGoAlongside() {
 					m.askMode = true
 				} else {
-					m.c.Alongside = false
+					m.c.Alongside, m.c.Picked = false, nil
 					m.confirmErase = true
 				}
 			}
@@ -580,6 +598,8 @@ func (m Model) back() (tea.Model, tea.Cmd) {
 		return m, m.region[m.regionIdx].focus()
 	case scDisk:
 		switch {
+		case m.pickStage != pickNone:
+			m.pickBack()
 		case m.askMode:
 			m.askMode = false
 		case m.confirmErase:
@@ -893,8 +913,22 @@ func (m Model) helpKeys() [][2]string {
 		}
 		return [][2]string{{"enter", "continue"}, {"esc", "back"}}
 	case scDisk:
+		if m.pickStage == pickConfirm {
+			return [][2]string{{"y", "yes"}, {"n", "go back"}}
+		}
+		if m.pickStage != pickNone {
+			return [][2]string{{"↑↓", "move"}, {"enter", "choose"}, {"esc", "back"}}
+		}
 		if m.askMode {
-			return [][2]string{{"b", "install beside"}, {"e", "erase it all"}, {"esc", "back"}}
+			keys := [][2]string{}
+			d := m.opt.Disks[m.diskIdx]
+			if canPick(d) {
+				keys = append(keys, [2]string{"p", "choose partitions"})
+			}
+			if d.CanGoAlongside() {
+				keys = append(keys, [2]string{"b", "free space"})
+			}
+			return append(keys, [2]string{"e", "erase it all"}, [2]string{"esc", "back"})
 		}
 		if m.confirmErase {
 			return [][2]string{{"y", "yes"}, {"n", "keep looking"}}
@@ -1033,8 +1067,13 @@ func (m Model) viewDisk(w int) string {
 		}
 	}
 
-	// What's on the highlighted disk now, so nothing is erased unseen.
+	// Choosing partitions takes over the rest of the page.
 	d := m.opt.Disks[m.diskIdx]
+	if m.pickStage != pickNone {
+		return strings.Join(append(append(lines, ""), m.viewPick(w)...), "\n")
+	}
+
+	// What's on the highlighted disk now, so nothing is erased unseen.
 	lines = append(lines, "", sHeading.Render("On "+strings.TrimPrefix(d.Path, "/dev/")+" now"))
 	if len(d.Parts) == 0 {
 		lines = append(lines, sMuted.Render("Nothing: no partitions."))
@@ -1059,9 +1098,15 @@ func (m Model) viewDisk(w int) string {
 	name := strings.TrimPrefix(d.Path, "/dev/")
 	switch {
 	case m.askMode:
-		q := sHeading.Render(fmt.Sprintf("%s has %s free.", name, install.HumanSize(d.FreeBytes))) + "\n\n" +
-			sKey.Render("b") + "  " + sText.Render("Install beside what's there, keeping it") + "\n" +
-			sKey.Render("e") + "  " + sText.Render("Erase the whole disk")
+		q := sHeading.Render("How should it go on " + name + "?")
+		q += "\n"
+		if canPick(d) {
+			q += "\n" + sKey.Render("p") + "  " + sText.Render("Choose which partitions to use, keeping the rest")
+		}
+		if d.CanGoAlongside() {
+			q += "\n" + sKey.Render("b") + "  " + sText.Render(fmt.Sprintf("Use the %s free, keeping everything", install.HumanSize(d.FreeBytes)))
+		}
+		q += "\n" + sKey.Render("e") + "  " + sText.Render("Erase the whole disk")
 		lines = append(lines, "", sWarnBox.Width(w-2).Render(q))
 	case m.confirmErase:
 		q := fmt.Sprintf("Erase %s and continue?", name)
@@ -1199,9 +1244,24 @@ func (m Model) viewSummary(w int) string {
 	if c.Alongside {
 		disk = fmt.Sprintf("%s · %s · %s free used, the rest kept", strings.TrimPrefix(c.Disk.Path, "/dev/"), c.Disk.Model, install.HumanSize(c.Disk.FreeBytes))
 	}
+	if p := c.Picked; p != nil {
+		boot := short(p.Boot.Path) + " erased for boot"
+		if p.SharedBoot() {
+			boot = "starts from " + short(p.Boot.Path) + ", shared"
+		}
+		disk = fmt.Sprintf("%s erased for Escapement · %s · the rest kept", short(p.Pool.Path), boot)
+	}
 	swap := fmt.Sprintf("%d GB, enough to hibernate", c.SwapGB)
 	if c.SwapGB < install.SwapForHibernation(m.opt.RAMGB) {
 		swap = fmt.Sprintf("%d GB, no hibernation", c.SwapGB)
+	}
+	if !c.HasSwap() {
+		swap = "none, so no hibernation"
+	} else if p := c.Picked; p != nil {
+		swap = short(p.Swap.Path) + " · " + swap
+		if p.Swap.FSType == "swap" && c.Encrypt {
+			swap += " · encrypted, so other systems can't use it"
+		}
 	}
 	network := "none; everything comes from the stick"
 	if m.netVia != "" {

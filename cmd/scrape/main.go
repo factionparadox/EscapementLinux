@@ -133,6 +133,7 @@ func (a *app) bind() {
 		case "wl_shm":
 			a.shm = wl.NewShm(ctx)
 			reg.Bind(e.Name, e.Interface, 1, a.shm)
+			shm.Watch(a.shm) // which pixel layouts it takes (shm.Show)
 		case "wl_seat":
 			seat := wl.NewSeat(ctx)
 			reg.Bind(e.Name, e.Interface, min(e.Version, 5), seat)

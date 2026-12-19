@@ -157,6 +157,8 @@ func Render(c *config.Config, created time.Time) (Tree, error) {
 	// The init needs to know whether swap is inside LUKS (and so must be
 	// unlocked before swapon) or plain.
 	fmt.Fprintf(&rc, "swap_encrypted=%s\n", yesNo(c.Storage.Encrypted))
+	// swap=no: installed with no swap partition, so there's none to turn on.
+	fmt.Fprintf(&rc, "swap=%s\n", yesNo(c.Storage.Swap != "none"))
 	fmt.Fprintf(&rc, "services=%s\n", shq(strings.Join(names, " ")))
 	text("etc/escapement/rc.conf", rc.String())
 
