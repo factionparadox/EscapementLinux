@@ -121,7 +121,7 @@ type seat struct {
 func newTitanium(d *wl.Display, cfg desktopConfig, fonts *draw.Fonts) *Titanium {
 	return &Titanium{
 		display: d, cfg: cfg, fonts: fonts,
-		plane:    plane.New(cfg.Plane.RowWidth),
+		plane:    newPlane(cfg),
 		settings: newSettings(),
 		scale:    1,
 		windows:  map[uint32]*window{},
@@ -433,3 +433,11 @@ func (t *Titanium) drawTitle(w *window, cell string, focused bool) {
 
 // full widens an 8-bit colour channel to the protocol's 32 bits.
 func full(v uint8) uint32 { return uint32(v) * 0x01010101 }
+
+// newPlane makes the plane config.star describes: how wide rows fill, and
+// the names of its ranks and columns.
+func newPlane(cfg desktopConfig) *plane.Plane {
+	p := plane.New(cfg.Plane.RowWidth)
+	p.Ranks, p.Columns = cfg.Plane.Ranks, cfg.Plane.Columns
+	return p
+}

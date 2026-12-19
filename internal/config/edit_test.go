@@ -132,3 +132,23 @@ user("guest", password_hash = "$6$guest")
 		t.Fatal("set a password for someone not in the config")
 	}
 }
+
+// Named ranks and columns load, and Settings changing row_width leaves them
+// alone.
+func TestPlaneNames(t *testing.T) {
+	src := strings.Replace(installed, "plane(row_width = 5, gap = 40, centre_focus = False)",
+		`plane(row_width = 5, gap = 40, centre_focus = False, ranks = ["Escapement", "Writing"], columns = ["Code", "", "Docs"])`, 1)
+	out := set(t, src, "plane.row_width=4")
+	c, err := LoadSource("config.star", []byte(out))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := c.Desktop.Plane
+	if p.RowWidth != 4 || strings.Join(p.Ranks, ",") != "Escapement,Writing" || strings.Join(p.Columns, ",") != "Code,,Docs" {
+		t.Errorf("plane %+v from:\n%s", p, out)
+	}
+	bad := strings.Replace(installed, "centre_focus = False)", "centre_focus = False, ranks = [1])", 1)
+	if _, err := LoadSource("config.star", []byte(bad)); err == nil || !strings.Contains(err.Error(), "ranks") {
+		t.Errorf("a number as a rank name: %v", err)
+	}
+}

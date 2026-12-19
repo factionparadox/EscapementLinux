@@ -17,23 +17,48 @@ The **Super** key is the one with the Windows logo (or ⌘) on it.
 
 ## The plane
 
-The screen shows two cells side by side. New windows open in the first
-free cell after the one you're in, along the row, and on to the next row
-when a row's full (5 cells by default; see `plane(row_width = …)` in
-manual 4, or Settings).
+The plane has no edge: it goes on to the right and down as far as you
+take it. The screen shows two cells side by side. New windows open in the
+first free cell after the one you're in, along the row, and on to the
+next row after the first 5 cells (see `plane(row_width = …)` in manual 4,
+or Settings). That's only where new windows *fill*: carry a window right
+with Super+Shift+Right and the row grows to hold it, and new windows
+opened from out there stay along that row.
 
-The **bar** along the top shows the cell you're in (A1, B1, … columns
-are letters, rows numbers), the focused window's title, the network, the
-date and time, and the companion. The **minimap** in the bottom right
-shows the whole plane: a cell with a window is labelled with its app, the
-red one is where you are.
+Cells are named like a spreadsheet's: columns are letters (A, B, … Z,
+AA), rows numbers, so A1 is the top left.
+
+**Ranks and columns.** Give the rows and columns names and they become
+places for your ideas: a rank for each project, a column for each part
+of it. In config.star:
+
+```python
+plane = plane(
+    ranks = ["Escapement", "Writing", "Russian"],
+    columns = ["Code", "Docs", "Build"],
+),
+```
+
+Then the bar says *Escapement · Docs* rather than B1, the overview puts
+the names in its margins, and Search everything finds them: type "writ"
+and Enter goes to the Writing rank. A name left as `""` stays a number or
+letter. This is the plane's answer to workspaces: nothing is hidden on
+another desktop, everything is in one place you can see the whole of
+with Super+Tab.
+
+The **bar** along the top shows where you are, the focused window's
+title, the network, the date and time, and the companion. The
+**minimap** in the bottom right shows the part of the plane around you:
+a cell with a window is labelled with its app, the red one is where you
+are, and a short red mark at an edge says the plane goes on that way.
 
 | Keys | What they do |
 |---|---|
 | Super+arrows | Move to the window that way |
 | Super+Shift+arrows | Take the focused window a cell that way (it swaps with whatever's there) |
-| Super+1 … 9 | Go to row 1 … 9. An empty row too: new windows then open there |
-| Super+Shift+1 … 9 | Take the focused window to that row |
+| Super+1 … 9 | Go to rank (row) 1 … 9. An empty one too: new windows then open there |
+| Super+Shift+1 … 9 | Take the focused window to that rank |
+| Super+Alt+1 … 9 | Go to column 1 … 9 (A … I), staying in your rank |
 | Super+Tab | The overview: the whole plane at once. Arrows choose, Enter goes, Tab steps through windows, Esc closes; or click |
 | Super+R | Make the window two cells wide (the whole screen), or one again |
 | Super+F | Fullscreen, and back. Videos ask for it themselves |

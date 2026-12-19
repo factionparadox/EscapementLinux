@@ -18,6 +18,17 @@ type OverviewState struct {
 	Cols, Rows int
 	Windows    []OverviewWindow
 	Sel        [2]int // the chosen cell
+	// The ranks' and columns' names, from the first ("" unnamed): shown in
+	// the margins in place of the rows' numbers and columns' letters.
+	RankNames, ColumnNames []string
+}
+
+// nameAt is the ith name, or "".
+func nameAt(names []string, i int) string {
+	if i < len(names) {
+		return names[i]
+	}
+	return ""
 }
 
 // OverviewHit is a cell a click goes to.
@@ -36,10 +47,24 @@ func Overview(w, h int, scale float64, f *Fonts, st OverviewState, cellAspect fl
 	c.Text(W-56-c.Measure(count, false, 15), 88, count, false, 15, Muted)
 	c.Rect(56, 100, W-112, 3, Ink)
 
-	// The cells: as big as fit, the screen's shape, with the row numbers
-	// in a margin on the left.
-	const gap, numW = 12.0, 40.0
+	// The cells: as big as fit, the screen's shape, with the ranks' names
+	// (or the rows' numbers) in a margin on the left, and the columns'
+	// names above, when they have them.
+	const gap = 12.0
+	numW := 40.0
+	for r := 0; r < st.Rows; r++ {
+		if n := nameAt(st.RankNames, r); n != "" {
+			numW = max(numW, min(200, c.Measure(n, true, 15)+24))
+		}
+	}
 	areaX, areaY := 56+numW, 136.0
+	named := false
+	for col := 0; col < st.Cols; col++ {
+		named = named || nameAt(st.ColumnNames, col) != ""
+	}
+	if named {
+		areaY += 26
+	}
 	areaW, areaH := W-112-numW, H-136-88
 	cw := (areaW - gap*float64(st.Cols-1)) / float64(st.Cols)
 	ch := cw / cellAspect
@@ -50,10 +75,22 @@ func Overview(w, h int, scale float64, f *Fonts, st OverviewState, cellAspect fl
 		return areaX + float64(col)*(cw+gap), areaY + float64(row)*(ch+gap)
 	}
 	var hits []OverviewHit
+	if named {
+		for col := 0; col < st.Cols; col++ {
+			x, _ := at(col, 0)
+			if n := nameAt(st.ColumnNames, col); n != "" {
+				c.Text(x, areaY-12, c.Fit(n, true, 13, cw), true, 13, Ink)
+			}
+		}
+	}
 	for r := 0; r < st.Rows; r++ {
 		_, y := at(0, r)
 		n := fmt.Sprint(r + 1)
-		c.Text(56, y+22, n, true, 15, Muted)
+		col := Muted
+		if name := nameAt(st.RankNames, r); name != "" {
+			n, col = c.Fit(name, true, 15, numW-16), Ink
+		}
+		c.Text(56, y+22, n, true, 15, col)
 		for col := 0; col < st.Cols; col++ {
 			x, y := at(col, r)
 			c.Rect(x, y, cw, ch, Rule)

@@ -41,7 +41,8 @@ func (t *Titanium) overviewKey(key uint32) {
 	case symLeft:
 		o.sel.Col = max(0, o.sel.Col-1)
 	case symRight:
-		o.sel.Col = min(t.plane.RowWidth-1, o.sel.Col+1)
+		// As far as one column past the last in use: the plane goes on.
+		o.sel.Col = min(t.plane.Cols(), o.sel.Col+1)
 	case symUp:
 		o.sel.Row = max(0, o.sel.Row-1)
 	case symDown:
@@ -101,7 +102,8 @@ func (t *Titanium) placeOverview() {
 	if o.dirty {
 		o.dirty = false
 		if o.open {
-			st := draw.OverviewState{Cols: t.plane.RowWidth, Rows: t.overviewRows(), Sel: [2]int{o.sel.Col, o.sel.Row}}
+			st := draw.OverviewState{Cols: max(t.plane.Cols()+1, o.sel.Col+1), Rows: t.overviewRows(), Sel: [2]int{o.sel.Col, o.sel.Row},
+				RankNames: t.plane.Ranks, ColumnNames: t.plane.Columns}
 			focused := t.plane.Focused()
 			for _, p := range t.plane.Windows() {
 				if w := t.windows[p.ID]; w != nil {

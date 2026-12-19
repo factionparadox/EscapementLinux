@@ -241,23 +241,34 @@ func (l *loader) power(t *starlark.Thread, b *starlark.Builtin, args starlark.Tu
 // in the config, the way the person reads them:
 //
 //	desktop(
-//	    plane = plane(row_width = 4),
+//	    plane = plane(row_width = 4, ranks = ["Escapement", "Writing"]),
 //	    look = look(mode = "dark"),
 //	)
 
 func (l *loader) plane(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	p := Plane{RowWidth: 5, Gap: 40, CentreFocus: false}
+	ranks, columns := starlark.NewList(nil), starlark.NewList(nil)
 	if err := starlark.UnpackArgs(b.Name(), args, kwargs,
 		"row_width?", &p.RowWidth,
 		"gap?", &p.Gap,
 		"centre_focus?", &p.CentreFocus,
+		"ranks?", &ranks,
+		"columns?", &columns,
 	); err != nil {
 		return nil, err
+	}
+	// The names must be text; they're checked here, where the line is.
+	for _, l := range []*starlark.List{ranks, columns} {
+		if _, err := strings_(l, "plane: ranks and columns"); err != nil {
+			return nil, err
+		}
 	}
 	return starlarkstruct.FromStringDict(starlark.String("plane"), starlark.StringDict{
 		"row_width":    starlark.MakeInt(p.RowWidth),
 		"gap":          starlark.MakeInt(p.Gap),
 		"centre_focus": starlark.Bool(p.CentreFocus),
+		"ranks":        ranks,
+		"columns":      columns,
 	}), nil
 }
 
@@ -317,6 +328,8 @@ func (l *loader) desktop(t *starlark.Thread, b *starlark.Builtin, args starlark.
 		d.Plane.RowWidth = attrInt(plane, "row_width")
 		d.Plane.Gap = attrInt(plane, "gap")
 		d.Plane.CentreFocus = attrBool(plane, "centre_focus")
+		d.Plane.Ranks = attrStrings(plane, "ranks")
+		d.Plane.Columns = attrStrings(plane, "columns")
 	}
 	if look != nil {
 		if look.Constructor() != starlark.String("look") {
@@ -584,6 +597,14 @@ func attrInt(s *starlarkstruct.Struct, name string) int {
 func attrBool(s *starlarkstruct.Struct, name string) bool {
 	v, _ := s.Attr(name)
 	return bool(v.Truth())
+}
+
+// attrStrings reads a list of names plane() checked.
+func attrStrings(s *starlarkstruct.Struct, name string) []string {
+	v, _ := s.Attr(name)
+	l, _ := v.(*starlark.List)
+	out, _ := strings_(l, name)
+	return out
 }
 
 func attrString(s *starlarkstruct.Struct, name string) string {

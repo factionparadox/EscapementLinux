@@ -82,8 +82,8 @@ func newSettings() settingsPanel {
 			values: []string{"light", "dark"},
 			use:    func(t *Titanium, v string) { t.setLook(v) }},
 
-		{section: "Plane", label: "Cells in a row", kind: draw.Stepper,
-			help:  "New windows fill a row this long before starting the next. Windows already open stay where they are.",
+		{section: "Plane", label: "Row fill", kind: draw.Stepper,
+			help:  "New windows fill this many cells of a row before starting the next. The plane itself has no edge; windows already open stay where they are.",
 			key:   "plane.row_width",
 			names: rowWidths, values: rowWidths,
 			use: func(t *Titanium, v string) {

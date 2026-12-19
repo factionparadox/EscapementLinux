@@ -68,6 +68,7 @@ tried on real hardware.
 ```
 Super+1 … 9             go to row 1 … 9 of the plane (an empty one too: new windows open there)
 Super+Shift+1 … 9       take the focused window to that row
+Super+Alt+1 … 9         go to column A … I, staying in the row
 Super+Tab               the whole plane at once; arrows choose, Enter goes
 Super+arrows            focus the window that way on the plane
 Super+Shift+arrows      move the focused window a cell that way (swapping)
@@ -105,7 +106,9 @@ password is right, checked by PAM's unix_chkpwd; it locks by itself
 after `power(lock_after = "10m")`.
 
 New windows open in the first free cell after the focused one, along the
-row, then on to the next (rows are `plane(row_width = 5)` cells wide).
+row, then on to the next (they fill `plane(row_width = 5)` cells of a row;
+the plane itself has no edge). Rows and columns can be named — ranks for
+projects, columns for their parts — with `plane(ranks = […], columns = […])`.
 Clicking a window focuses it. Ctrl+Alt+F2 and F3 are plain consoles.
 
 ## wind

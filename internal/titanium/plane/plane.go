@@ -1,5 +1,10 @@
 // Package plane is Titanium's desktop model: one flat grid of cells,
 // scrolled like a sheet of paper under the screen, with no workspaces.
+// The grid has no edge to the right or below: moving a window past the
+// last column makes a new one, as moving down makes a new row, and the
+// minimap and overview show only as much as is in use. Its rows (ranks)
+// and columns can be named, so a rank can be a project and a column a
+// part of it: "Escapement · Docs" rather than "B3".
 // Every window sits in one cell, or across two side by side (Super+R). Cells are named like a spreadsheet's:
 // columns A, B, C… and rows 1, 2, 3…, so "B3" is the second column of the
 // third row, and that name is what the bar and the minimap show.
@@ -13,30 +18,26 @@ package plane
 import (
 	"fmt"
 	"sort"
+	"strings"
 )
 
 // Cell is a place on the plane: Col 0 is column A, Row 0 is row 1.
 type Cell struct{ Col, Row int }
 
-// Name is the cell's spreadsheet name: {1, 2} is "B3".
-func (c Cell) Name() string {
-	col, n := "", c.Col
-	for {
-		col = string(rune('A'+n%26)) + col
-		n = n/26 - 1
-		if n < 0 {
-			break
-		}
-	}
-	return fmt.Sprintf("%s%d", col, c.Row+1)
-}
+// Name is the cell's spreadsheet name: {1, 2} is "B3", {26, 0} "AA1".
+func (c Cell) Name() string { return fmt.Sprintf("%s%d", ColumnLetters(c.Col), c.Row+1) }
 
 // Plane is the grid and what is on it. Windows are identified by an ID
 // the caller chooses (cmd/titanium uses river's object IDs).
 type Plane struct {
-	// RowWidth is how many columns a row has before new windows go on to
-	// the next row (config.star's plane(row_width = …)).
+	// RowWidth is how many columns new windows fill along a row before
+	// going on to the next (config.star's plane(row_width = …)). Windows
+	// can still be moved into columns beyond it: the plane has no edge.
 	RowWidth int
+
+	// Ranks and Columns name rows and columns (config.star's plane(ranks =
+	// …, columns = …)): Ranks[0] is row 1's name. "" or none: unnamed.
+	Ranks, Columns []string
 
 	at    map[Cell]uint32 // which window is in each occupied cell
 	cell  map[uint32]Cell // and the other way round: a window's first cell
@@ -67,20 +68,42 @@ func (p *Plane) Add(id uint32) Cell {
 
 // start is where looking for a free cell begins: after the focused window,
 // or at the place jumped to when nothing is focused.
-func (p *Plane) start() int {
+func (p *Plane) start() Cell {
 	if c, ok := p.cell[p.focus]; ok {
-		return p.index(c) + p.Span(p.focus)
+		return Cell{c.Col + p.Span(p.focus), c.Row}
 	}
-	return p.index(p.here)
+	return p.here
 }
 
 // NextFree is the cell Add would put a new window in now, so the search
 // can say where an app will open ("Open at D3").
 func (p *Plane) NextFree() Cell {
-	for i := p.start(); ; i++ {
-		if c := p.cellAt(i); p.at[c] == 0 {
-			return c
+	beyond := false
+	if c, ok := p.cell[p.focus]; ok {
+		beyond = c.Col >= p.RowWidth
+	} else {
+		beyond = p.here.Col >= p.RowWidth
+	}
+	return p.freeFrom(p.start(), beyond)
+}
+
+// freeFrom is the first empty cell from c on, reading like a page: along
+// the row to its width, then the next rows. Out beyond the width (where a
+// window was moved), it's the first empty cell further along that row.
+func (p *Plane) freeFrom(c Cell, beyond bool) Cell {
+	if beyond {
+		for p.at[c] != 0 {
+			c.Col++
 		}
+		return c
+	}
+	for {
+		for ; c.Col < p.RowWidth; c.Col++ {
+			if p.at[c] == 0 {
+				return c
+			}
+		}
+		c = Cell{0, c.Row + 1}
 	}
 }
 
@@ -125,9 +148,9 @@ func (p *Plane) footprint(id uint32) []Cell {
 }
 
 // SetWide makes a window two cells wide, or one again. Widening takes the
-// cell to its right (or, at the end of a row, the one to its left); a
-// window there moves to the next free cell. It reports whether anything
-// changed: a row one cell wide has no room for it.
+// cell to its right, or, at the end of a row's width, the one to its left
+// (so rows stay tidy; out beyond the width it's always the right). A window
+// there moves to the next free cell. It reports whether anything changed.
 func (p *Plane) SetWide(id uint32, wide bool) bool {
 	c, ok := p.cell[id]
 	if !ok || wide == (p.Span(id) == 2) {
@@ -138,11 +161,8 @@ func (p *Plane) SetWide(id uint32, wide bool) bool {
 		delete(p.span, id)
 		return true
 	}
-	if p.RowWidth < 2 {
-		return false
-	}
 	other := Cell{c.Col + 1, c.Row}
-	if other.Col >= p.RowWidth {
+	if other.Col == p.RowWidth && c.Col > 0 {
 		other = Cell{c.Col - 1, c.Row}
 	}
 	displaced := p.at[other]
@@ -165,12 +185,8 @@ func (p *Plane) SetWide(id uint32, wide bool) bool {
 	p.at[c], p.at[Cell{c.Col + 1, c.Row}] = id, id
 	if displaced != 0 {
 		// It goes to the first free cell after the widened window.
-		for i := p.index(c) + 2; ; i++ {
-			if f := p.cellAt(i); p.at[f] == 0 {
-				p.at[f], p.cell[displaced] = displaced, f
-				break
-			}
-		}
+		f := p.freeFrom(Cell{c.Col + 2, c.Row}, c.Col+2 > p.RowWidth)
+		p.at[f], p.cell[displaced] = displaced, f
 	}
 	return true
 }
@@ -197,7 +213,8 @@ func (p *Plane) GoToRow(row int) {
 }
 
 // SendToRow moves the focused window to the first place in a row with room
-// for it, and goes with it. It reports whether there was room.
+// for it, and goes with it. There's always room (the plane has no edge); it
+// reports false only when there's no window to send, or it's there already.
 func (p *Plane) SendToRow(row int) bool {
 	id := p.focus
 	from, ok := p.cell[id]
@@ -205,7 +222,7 @@ func (p *Plane) SendToRow(row int) bool {
 		return false
 	}
 	w := p.Span(id)
-	for col := 0; col+w <= p.RowWidth; col++ {
+	for col := 0; ; col++ { // the plane has no edge: there's always room
 		free := true
 		for k := 0; k < w; k++ {
 			if p.at[Cell{col + k, row}] != 0 {
@@ -223,7 +240,6 @@ func (p *Plane) SendToRow(row int) bool {
 			return true
 		}
 	}
-	return false
 }
 
 // Focused is the focused window, 0 if there are none.
@@ -251,7 +267,7 @@ func (p *Plane) Windows() []Placed {
 	for id, c := range p.cell {
 		out = append(out, Placed{id, c})
 	}
-	sort.Slice(out, func(i, j int) bool { return p.index(out[i].Cell) < p.index(out[j].Cell) })
+	sort.Slice(out, func(i, j int) bool { return out[i].Cell.Before(out[j].Cell) })
 	return out
 }
 
@@ -261,13 +277,95 @@ type Placed struct {
 	Cell Cell
 }
 
-// Rows is how many rows the plane has in use (at least 1), for the minimap.
+// Before reports whether c comes before d in page order: row by row, and
+// along each row.
+func (c Cell) Before(d Cell) bool { return c.Row < d.Row || (c.Row == d.Row && c.Col < d.Col) }
+
+// Rows is how many rows the plane has in use (at least 1), for the minimap
+// and the overview: empty rows past the last window fold away.
 func (p *Plane) Rows() int {
-	rows := 1
+	rows := max(1, p.here.Row+1)
 	for c := range p.at {
 		rows = max(rows, c.Row+1)
 	}
 	return rows
+}
+
+// Cols is how many columns the plane has in use: at least the row width,
+// and as far as any window has been moved beyond it.
+func (p *Plane) Cols() int {
+	cols := max(1, p.RowWidth, p.here.Col+1)
+	for c := range p.at {
+		cols = max(cols, c.Col+1)
+	}
+	return cols
+}
+
+// RankName and ColumnName are a row's and a column's names, "" if unnamed.
+func (p *Plane) RankName(row int) string {
+	if row >= 0 && row < len(p.Ranks) {
+		return p.Ranks[row]
+	}
+	return ""
+}
+
+func (p *Plane) ColumnName(col int) string {
+	if col >= 0 && col < len(p.Columns) {
+		return p.Columns[col]
+	}
+	return ""
+}
+
+// Label is how the bar and the minimap name a cell: its spreadsheet name
+// ("B3"), or, where its rank or column has a name, the names, with the
+// row's number or column's letter standing in for whichever hasn't
+// ("Escapement · Docs", "Escapement · B", "Docs · 3").
+func (p *Plane) Label(c Cell) string {
+	rank, col := p.RankName(c.Row), p.ColumnName(c.Col)
+	if rank == "" && col == "" {
+		return c.Name()
+	}
+	if rank == "" {
+		rank = fmt.Sprint(c.Row + 1)
+		return col + " · " + rank
+	}
+	if col == "" {
+		col = ColumnLetters(c.Col)
+	}
+	return rank + " · " + col
+}
+
+// ColumnLetters is a column's letters: 0 is A, 26 is AA.
+func ColumnLetters(n int) string {
+	col := ""
+	for {
+		col = string(rune('A'+n%26)) + col
+		n = n/26 - 1
+		if n < 0 {
+			return col
+		}
+	}
+}
+
+// FindRank and FindColumn are the rank and column with a name (case
+// ignored), for search; -1 if there's none.
+func (p *Plane) FindRank(name string) int   { return find(p.Ranks, name) }
+func (p *Plane) FindColumn(name string) int { return find(p.Columns, name) }
+
+func find(names []string, name string) int {
+	for i, n := range names {
+		if n != "" && strings.EqualFold(n, name) {
+			return i
+		}
+	}
+	return -1
+}
+
+// GoToColumn goes to a column in the current rank (Super+Alt+number): the
+// window in that cell, or the cell itself, empty, for new windows to open
+// in.
+func (p *Plane) GoToColumn(col int) {
+	p.GoTo(Cell{col, p.Here().Row})
 }
 
 // Direction is one of the four ways to move on the plane.
@@ -322,8 +420,9 @@ func (p *Plane) MoveFocus(d Direction) bool {
 // MoveWindow moves the focused window one cell in a direction, trading
 // places with whatever is there. Along a row, a neighbour trades places
 // whole (a two-cell window passes a one-cell one in one move); up or down,
-// the windows above or below must fit in the cells it leaves. Columns stop
-// at the row's width and rows at 1; going further down makes a new row.
+// the windows above or below must fit in the cells it leaves. Columns and
+// rows stop at A and 1; going further right or down makes a new column or
+// row.
 func (p *Plane) MoveWindow(d Direction) bool {
 	id := p.focus
 	from, ok := p.cell[id]
@@ -340,7 +439,7 @@ func (p *Plane) MoveWindow(d Direction) bool {
 		} else {
 			n = Cell{from.Col - 1, from.Row}
 		}
-		if n.Col < 0 || n.Col >= p.RowWidth {
+		if n.Col < 0 {
 			return false
 		}
 		other := p.at[n]
@@ -418,10 +517,6 @@ func (p *Plane) placeAll(moves map[uint32]Cell) {
 		}
 	}
 }
-
-// index is a cell's place in page order; cellAt is the reverse.
-func (p *Plane) index(c Cell) int  { return c.Row*p.RowWidth + c.Col }
-func (p *Plane) cellAt(i int) Cell { return Cell{i % p.RowWidth, i / p.RowWidth} }
 
 // nearest is the window closest to a cell (ties going to the earlier one
 // in page order), or 0 if the plane is empty.

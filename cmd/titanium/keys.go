@@ -135,12 +135,17 @@ var keyBindings = func() []binding {
 		{0, keyBrightnessUp, func(t *Titanium) { t.media(brightnessUp) }},
 		{0, keyBrightnessDown, func(t *Titanium) { t.media(brightnessDown) }},
 	}
-	// Super+1…9 and Super+Shift+1…9: rows. (river matches Super+Shift+1
-	// against the 1 key as well as against "!", so this works on any
-	// layout.)
+	// Super+1…9 and Super+Shift+1…9: rows (ranks). Super+Alt+1…9: columns,
+	// staying in the rank. (river matches Super+Shift+1 against the 1 key as
+	// well as against "!", so this works on any layout.)
 	for n := 0; n < 9; n++ {
-		row := n
+		row, col := n, n
 		b = append(b,
+			binding{modSuper | modAlt, key1 + uint32(n), func(t *Titanium) {
+				t.floatFocus = 0
+				t.plane.GoToColumn(col)
+				t.focusChanged = true
+			}},
 			binding{modSuper, key1 + uint32(n), func(t *Titanium) {
 				t.floatFocus = 0
 				t.plane.GoToRow(row)

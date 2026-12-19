@@ -152,9 +152,11 @@ Both Wi-Fi and wired networking are on unless this says otherwise.
 
 | Setting | Default | What it is |
 |---|---|---|
-| `row_width` | `5` | Cells in a row before new windows start the next row |
+| `row_width` | `5` | Cells new windows fill along a row before starting the next. The plane itself has no edge |
 | `gap` | `40` | Space around windows, in points |
 | `centre_focus` | `False` | Keep the focused window in the middle of the screen as you move |
+| `ranks` | `[]` | Names for the rows, from the top: `["Escapement", "Writing"]`. `""` leaves one unnamed |
+| `columns` | `[]` | Names for the columns, from the left: `["Code", "Docs"]` |
 
 `look(…)`, written inside `desktop(…)`:
 

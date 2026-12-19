@@ -125,9 +125,13 @@ type Desktop struct {
 
 // Plane is the scrollable grid windows sit on.
 type Plane struct {
-	RowWidth    int  // cells per row before new windows wrap to the next row
+	RowWidth    int  // cells new windows fill along a row before the next (the plane itself has no edge)
 	Gap         int  // pixels between cells
 	CentreFocus bool // keep the focused window centred as you move
+	// Ranks and Columns name the plane's rows and columns, from the first:
+	// a rank for a project, a column for a part of it. "" leaves one
+	// unnamed.
+	Ranks, Columns []string
 }
 
 // Look is colour and mode.

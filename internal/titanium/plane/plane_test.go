@@ -120,3 +120,81 @@ func TestLayoutMatchesDesign(t *testing.T) {
 		t.Errorf("a narrow screen: %+v", small)
 	}
 }
+
+// The plane has no edge on the right: moving past the last column makes a
+// new one, and the plane's size follows what's in use.
+func TestUnbounded(t *testing.T) {
+	p := New(2)
+	p.Add(1)
+	p.Add(2) // A1 B1
+	if p.Cols() != 2 || p.Rows() != 1 {
+		t.Fatalf("size %d×%d", p.Cols(), p.Rows())
+	}
+	for i := 0; i < 3; i++ {
+		if !p.MoveWindow(Right) {
+			t.Fatalf("move %d right refused", i+1)
+		}
+	}
+	if c, _ := p.CellOf(2); c.Name() != "E1" || p.Cols() != 5 {
+		t.Fatalf("window 2 at %s, %d columns", c.Name(), p.Cols())
+	}
+	// A new window beside one out there goes beside it, not back to row 2.
+	if c := p.Add(3); c.Name() != "F1" {
+		t.Fatalf("new window beside E1 went to %s", c.Name())
+	}
+	// Back within the width, new windows wrap as before.
+	p.Focus(1)
+	if c := p.Add(4); c.Name() != "B1" {
+		t.Fatalf("new window went to %s", c.Name())
+	}
+	if c := p.Add(5); c.Name() != "A2" {
+		t.Fatalf("after B1, a new window went to %s, want A2", c.Name())
+	}
+	// When windows leave, the far columns fold away.
+	p.Remove(2)
+	p.Remove(3)
+	if p.Cols() != 2 {
+		t.Fatalf("%d columns after the far ones emptied", p.Cols())
+	}
+	// Sending to a full row finds room further along it.
+	q := New(2)
+	q.Add(1)
+	q.Add(2)
+	q.Add(3) // A2
+	if !q.SendToRow(0) {
+		t.Fatal("no room in a full row")
+	}
+	if c, _ := q.CellOf(3); c.Name() != "C1" {
+		t.Fatalf("sent to %s", c.Name())
+	}
+}
+
+func TestNames(t *testing.T) {
+	p := New(3)
+	p.Ranks = []string{"Escapement", "", "Uni"}
+	p.Columns = []string{"Code", "Docs"}
+	cases := map[Cell]string{
+		{0, 0}: "Escapement · Code",
+		{2, 0}: "Escapement · C",
+		{1, 1}: "Docs · 2",
+		{2, 1}: "C2",
+		{0, 2}: "Uni · Code",
+	}
+	for c, want := range cases {
+		if got := p.Label(c); got != want {
+			t.Errorf("%s: %q, want %q", c.Name(), got, want)
+		}
+	}
+	if p.FindRank("uni") != 2 || p.FindColumn("docs") != 1 || p.FindRank("nothing") != -1 {
+		t.Error("finding by name")
+	}
+	p.Add(1)
+	p.GoToRow(2)
+	p.GoToColumn(1)
+	if p.Here() != (Cell{1, 2}) || p.Focused() != 0 {
+		t.Fatalf("GoToColumn: here %s", p.Here().Name())
+	}
+	if c := p.Add(2); c != (Cell{1, 2}) {
+		t.Fatalf("opened at %s", c.Name())
+	}
+}

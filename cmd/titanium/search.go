@@ -11,6 +11,7 @@ import (
 
 	"github.com/factionparadox/EscapementLinux/internal/titanium/draw"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/launch"
+	"github.com/factionparadox/EscapementLinux/internal/titanium/plane"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/wl"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/xkb"
 )
@@ -39,7 +40,8 @@ type result struct {
 	row      draw.SearchRow
 	app      *launch.App // open this app…
 	settings bool        // …or Settings…
-	window   uint32      // …or go to this window
+	window   uint32      // …or go to this window…
+	place    *plane.Cell // …or go to this rank or column
 }
 
 // watchSeat waits for a wl_seat to have a keyboard (asking for one before
@@ -113,6 +115,8 @@ func (t *Titanium) openSearch() {
 		return
 	}
 	s.open, s.query, s.sel, s.dirty = true, "", 0, true
+	// One full-screen view at a time: search replaces the overview.
+	t.overview.open, t.overview.dirty = false, true
 	s.apps = launch.Apps(launch.AppDirs()) // read afresh: apps come and go with generations
 	t.refreshResults()
 }
@@ -181,6 +185,10 @@ func (t *Titanium) choose(r result) {
 	case r.window != 0:
 		t.plane.Focus(r.window)
 		t.focusChanged = true
+	case r.place != nil:
+		t.floatFocus = 0
+		t.plane.GoTo(*r.place)
+		t.focusChanged = true
 	}
 }
 
@@ -218,6 +226,23 @@ func (t *Titanium) refreshResults() {
 			break
 		}
 	}
+	// Named ranks and columns: going to a rank keeps your column, and to a
+	// column keeps your rank, as Super+number and Super+Alt+number do.
+	here := t.plane.Here()
+	for i, name := range t.plane.Ranks {
+		if m := launch.MatchText(q, name); name != "" && m.Score > 0 {
+			c := plane.Cell{Col: here.Col, Row: i}
+			s.results = append(s.results, result{section: "Places",
+				row: draw.SearchRow{Text: name, Start: m.Start, End: m.End, Note: fmt.Sprintf("Rank %d · Super+%d", i+1, i+1)}, place: &c})
+		}
+	}
+	for i, name := range t.plane.Columns {
+		if m := launch.MatchText(q, name); name != "" && m.Score > 0 {
+			c := plane.Cell{Col: i, Row: here.Row}
+			s.results = append(s.results, result{section: "Places",
+				row: draw.SearchRow{Text: name, Start: m.Start, End: m.End, Note: fmt.Sprintf("Column %s · Super+Alt+%d", plane.ColumnLetters(i), i+1)}, place: &c})
+		}
+	}
 	for _, p := range t.plane.Windows() {
 		w := t.windows[p.ID]
 		if w == nil {
@@ -229,7 +254,7 @@ func (t *Titanium) refreshResults() {
 		}
 		if m := launch.MatchText(q, text); m.Score > 0 {
 			s.results = append(s.results, result{section: "On the plane",
-				row: draw.SearchRow{Text: text, Start: m.Start, End: m.End, Note: "Window at " + p.Cell.Name()}, window: p.ID})
+				row: draw.SearchRow{Text: text, Start: m.Start, End: m.End, Note: "Window at " + t.plane.Label(p.Cell)}, window: p.ID})
 		}
 	}
 }
@@ -254,10 +279,12 @@ func (t *Titanium) searchState() draw.SearchState {
 		case r.settings:
 			st.SelectedNote = "Open Settings · Enter"
 		case r.app != nil:
-			st.SelectedNote = "Open at " + t.plane.NextFree().Name() + " · Enter"
+			st.SelectedNote = "Open at " + t.plane.Label(t.plane.NextFree()) + " · Enter"
+		case r.place != nil:
+			st.SelectedNote = "Go to " + t.plane.Label(*r.place) + " · Enter"
 		default:
 			c, _ := t.plane.CellOf(r.window)
-			st.SelectedNote = "Go to " + c.Name() + " · Enter"
+			st.SelectedNote = "Go to " + t.plane.Label(c) + " · Enter"
 		}
 	}
 	return st

@@ -177,6 +177,8 @@ func Render(c *config.Config, created time.Time) (Tree, error) {
 			"row_width":    c.Desktop.Plane.RowWidth,
 			"gap":          c.Desktop.Plane.Gap,
 			"centre_focus": c.Desktop.Plane.CentreFocus,
+			"ranks":        c.Desktop.Plane.Ranks,
+			"columns":      c.Desktop.Plane.Columns,
 		},
 		"look": map[string]any{
 			"mode":   c.Desktop.Look.Mode,

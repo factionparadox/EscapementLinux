@@ -58,11 +58,20 @@ func (s *shell) update(t *Titanium, status, under bool) {
 	s.background.node.PlaceBottom() // last, so it's under everything
 }
 
-// mapState is the minimap's view of the plane.
+// The most of the plane the minimap shows at once.
+const mapCols, mapRows = 5, 6
+
+// mapState is the minimap's view of the plane: the part around where you
+// are, at most mapCols by mapRows.
 func (t *Titanium) mapState() draw.MapState {
+	here := t.plane.Here()
+	allCols := t.plane.Cols() + 1 // and one to grow into
+	allRows := max(t.plane.Rows()+1, 3)
 	st := draw.MapState{
-		Cols:     t.plane.RowWidth,
-		Rows:     min(max(t.plane.Rows()+1, 3), 6), // the rows in use, and one to grow into
+		Cols:     min(allCols, mapCols),
+		Rows:     min(allRows, mapRows),
+		AllCols:  allCols,
+		AllRows:  allRows,
 		Pet:      t.petForm(),
 		Said:     t.pet.Said,
 		Labels:   map[[2]int]string{},
@@ -78,6 +87,17 @@ func (t *Titanium) mapState() draw.MapState {
 	}
 	if c, ok := t.plane.CellOf(t.plane.Focused()); ok {
 		st.Focus, st.HasFocus = [2]int{c.Col, c.Row}, true
+	}
+	// Scroll the minimap so where you are is in it, keeping it at the
+	// plane's top left while that's enough.
+	if here.Col >= st.Cols {
+		st.FirstCol = min(here.Col-st.Cols/2, allCols-st.Cols)
+	}
+	if here.Row >= st.Rows {
+		st.FirstRow = min(here.Row-st.Rows/2, allRows-st.Rows)
+	}
+	if len(t.plane.Ranks) > 0 || len(t.plane.Columns) > 0 {
+		st.Title = t.plane.Label(here)
 	}
 	if t.layout.CellW > 0 {
 		first := t.view.X / (t.layout.CellW + t.layout.Gap)

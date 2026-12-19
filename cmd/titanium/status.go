@@ -13,9 +13,11 @@ import (
 // config.star's desktop(…) (see internal/generation/render.go).
 type desktopConfig struct {
 	Plane struct {
-		RowWidth    int  `json:"row_width"`
-		Gap         int  `json:"gap"`
-		CentreFocus bool `json:"centre_focus"`
+		RowWidth    int      `json:"row_width"`
+		Gap         int      `json:"gap"`
+		CentreFocus bool     `json:"centre_focus"`
+		Ranks       []string `json:"ranks"`   // the rows' names
+		Columns     []string `json:"columns"` // the columns' names
 	} `json:"plane"`
 	Look struct {
 		Mode   string `json:"mode"`
@@ -56,7 +58,7 @@ func (t *Titanium) barState() draw.BarState {
 	}
 	if w := t.focusedWindow(); w != nil {
 		if c, ok := t.plane.CellOf(w.id); ok {
-			st.Cell = c.Name()
+			st.Cell = t.plane.Label(c)
 		} else if w.floating {
 			st.Cell = "Float"
 		}
@@ -66,7 +68,7 @@ func (t *Titanium) barState() draw.BarState {
 		// An empty plane: say how to start.
 		st.Title = "Super+T opens Crystal"
 		if t.plane.Focused() == 0 {
-			st.Cell = t.plane.Here().Name() // an empty row gone to
+			st.Cell = t.plane.Label(t.plane.Here()) // an empty row gone to
 		}
 	}
 	return st

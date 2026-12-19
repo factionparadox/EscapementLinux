@@ -100,16 +100,21 @@ func meter(c *Canvas, x, y, w, h float64, pct int) {
 
 // ── The minimap ─────────────────────────────────────────────────────────
 
-// MapState is what the minimap shows: the plane's grid and what is in it.
+// MapState is what the minimap shows: the part of the plane around where
+// you are (the plane has no edge, so the minimap is a window onto it), and
+// what's in it.
 type MapState struct {
-	Cols, Rows int
-	Labels     map[[2]int]string // cell (col, row) → the program in it
-	Focus      [2]int            // the focused cell
-	HasFocus   bool
-	OnScreen   map[[2]int]bool // cells the screen shows now
-	Windows    int
-	Pet        string // the companion's form, "" for none
-	Said       string // what it's saying
+	Cols, Rows         int               // the cells shown
+	FirstCol, FirstRow int               // the top-left cell shown
+	AllCols, AllRows   int               // the plane in use, for the count
+	Title              string            // where you are, when ranks or columns are named; else "Plane"
+	Labels             map[[2]int]string // cell (col, row) → the program in it
+	Focus              [2]int            // the focused cell
+	HasFocus           bool
+	OnScreen           map[[2]int]bool // cells the screen shows now
+	Windows            int
+	Pet                string // the companion's form, "" for none
+	Said               string // what it's saying
 }
 
 // MinimapWidth is the minimap card's width. It sits MinimapMargin in from
@@ -135,16 +140,35 @@ func Minimap(scale float64, f *Fonts, st MapState) *Canvas {
 	c := NewCanvas(MinimapWidth, h+2, scale, f)
 	c.Pressed(0, 0, MinimapWidth, float64(h), 20, 4)
 
-	c.Text(16, 28, "Plane", true, 12, Ink)
-	count := fmt.Sprintf("%d × %d · %d %s", st.Cols, st.Rows, st.Windows, plural(st.Windows, "window", "windows"))
-	c.Text(MinimapWidth-16-c.Measure(count, false, 12), 28, count, false, 12, Muted)
+	count := fmt.Sprintf("%d × %d · %d %s", max(st.AllCols, st.Cols), max(st.AllRows, st.Rows), st.Windows, plural(st.Windows, "window", "windows"))
+	cw0 := c.Measure(count, false, 12)
+	c.Text(MinimapWidth-16-cw0, 28, count, false, 12, Muted)
+	title := st.Title
+	if title == "" {
+		title = "Plane"
+	}
+	c.Text(16, 28, c.Fit(title, true, 12, MinimapWidth-48-cw0), true, 12, Ink)
 
 	inner := float64(MinimapWidth - 32)
 	cw := (inner - float64(st.Cols-1)*3) / float64(st.Cols)
+	// Short red ticks at an edge say the plane goes on that way.
+	gridH := float64(st.Rows)*29 - 3
+	if st.FirstCol > 0 {
+		c.Rect(10, 42+gridH/2-8, 2, 16, Red)
+	}
+	if st.FirstCol+st.Cols < st.AllCols {
+		c.Rect(MinimapWidth-12, 42+gridH/2-8, 2, 16, Red)
+	}
+	if st.FirstRow > 0 {
+		c.Rect(MinimapWidth/2-8, 37, 16, 2, Red)
+	}
+	if st.FirstRow+st.Rows < st.AllRows {
+		c.Rect(MinimapWidth/2-8, 42+gridH+2, 16, 2, Red)
+	}
 	for row := 0; row < st.Rows; row++ {
 		for col := 0; col < st.Cols; col++ {
 			x, y := 16+float64(col)*(cw+3), 42+float64(row)*29
-			k := [2]int{col, row}
+			k := [2]int{st.FirstCol + col, st.FirstRow + row}
 			label := st.Labels[k]
 			switch {
 			case st.HasFocus && k == st.Focus:
