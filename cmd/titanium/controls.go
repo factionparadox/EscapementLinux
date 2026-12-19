@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 	"unicode/utf8"
 
@@ -45,8 +46,16 @@ type reading struct {
 	muted  bool
 	// The machine can hibernate and come back (Hibernate is offered).
 	hibernate bool
-	read      bool // read at least once
+	// How the machine is connected, as sysinfo.Network says it: asked off
+	// the main loop, because asking NetworkManager can take a moment and
+	// the bar is drawn often.
+	net  string
+	read bool // read at least once
 }
+
+// controlsOpen mirrors controls.open for watchControls, which runs off
+// the main loop and only uses it to set its pace.
+var controlsOpen atomic.Bool
 
 // readMu keeps two readings from running at once (the slow tick and one
 // asked for after a change can cross).
@@ -65,8 +74,8 @@ type ctl struct {
 func (t *Titanium) watchControls() {
 	for {
 		t.readControls(false)
-		wait := 20 * time.Second
-		if t.controls.open { // a stale read is harmless: it only sets the pace
+		wait := 10 * time.Second
+		if controlsOpen.Load() {
 			wait = 3 * time.Second
 		}
 		time.Sleep(wait)
@@ -79,7 +88,7 @@ func (t *Titanium) watchControls() {
 func (t *Titanium) readControls(scan bool) {
 	readMu.Lock()
 	defer readMu.Unlock()
-	r := reading{power: sysinfo.Power(), saving: -1, wifiOn: -1, read: true}
+	r := reading{power: sysinfo.Power(), saving: -1, wifiOn: -1, read: true, net: sysinfo.Network()}
 	if reply, err := askPower("saving"); err == nil {
 		switch strings.TrimSpace(reply) {
 		case "on":
@@ -139,8 +148,12 @@ func (t *Titanium) wifiClient() (*wifi.Client, error) {
 // barControls is what the bar's control block shows.
 func (t *Titanium) barControls() draw.BarControls {
 	c := &t.controls
-	st := draw.BarControls{Battery: sysinfo.Battery(), Open: c.open, Charging: c.power.State != "" && c.power.State != "discharging"}
-	net := sysinfo.Network()
+	// From the last reading: nothing here waits on the machine.
+	st := draw.BarControls{Battery: c.power.Percent, Open: c.open, Charging: c.power.State != "" && c.power.State != "discharging"}
+	if !c.read {
+		st.Battery = -1 // the first reading is moments away
+	}
+	net := c.net
 	switch {
 	case strings.HasPrefix(net, "Wi-Fi"):
 		st.Net, st.Bars = "wifi", 4
@@ -162,6 +175,7 @@ func (t *Titanium) toggleControls() {
 		return
 	}
 	c.open, c.dirty, c.asking, c.question, c.message = true, true, -1, "", ""
+	controlsOpen.Store(true)
 	t.search.open, t.search.dirty = false, true
 	t.overview.open, t.overview.dirty = false, true
 	t.settings.open, t.settings.dirty = false, true
@@ -173,6 +187,7 @@ func (t *Titanium) toggleControls() {
 func (t *Titanium) closeControls() {
 	c := &t.controls
 	c.open, c.dirty, c.asking, c.pass, c.question = false, true, -1, "", ""
+	controlsOpen.Store(false)
 	t.statusChanged = true
 }
 

@@ -126,15 +126,16 @@ func (c *Client) nmConnect(n Network, passphrase string) error {
 		return root.Call(nmService+".ActivateConnection", 0, conn, dev, n.path).Err
 	}
 	// A new one: NetworkManager fills in the rest from the access point,
-	// given the passphrase for a secured one.
+	// given the passphrase for a secured one. The kind of security
+	// (WPA2's wpa-psk, WPA3's sae) is left for it to choose from what the
+	// access point offers.
 	settings := map[string]map[string]dbus.Variant{}
 	if n.Secured {
 		if passphrase == "" {
 			return errors.New("this network needs its passphrase")
 		}
 		settings["802-11-wireless-security"] = map[string]dbus.Variant{
-			"key-mgmt": dbus.MakeVariant("wpa-psk"),
-			"psk":      dbus.MakeVariant(passphrase),
+			"psk": dbus.MakeVariant(passphrase),
 		}
 	}
 	return root.Call(nmService+".AddAndActivateConnection", 0, settings, dev, n.path).Err

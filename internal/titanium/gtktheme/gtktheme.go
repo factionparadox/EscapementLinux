@@ -295,7 +295,7 @@ button.titlebutton:hover, windowcontrols button:hover {
 }
 
 /* ── Text boxes: white, ruled; red round the one being typed in ── */
-entry, spinbutton:not(.vertical), searchbar entry, .entry {
+entry, spinbutton:not(.vertical), searchbar entry {
   background: {field};
   color: {ink};
   border: 1px solid {rule};
@@ -451,11 +451,11 @@ scrollbar {
   border: none;
 }
 scrollbar slider {
+  /* Colour and corners only: each GTK sizes its own scrollbars, with
+     negative margins balanced by a transparent border, so a size or a
+     border set here would drive them below nothing. */
   background-color: {rule};
   border-radius: 2px;
-  border: none;
-  min-width: 6px;
-  min-height: 6px;
 }
 scrollbar slider:hover { background-color: {muted}; }
 scrollbar slider:active { background-color: {ink}; }

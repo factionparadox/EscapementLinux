@@ -126,15 +126,6 @@ func render(cu cursor, size, frame int) xcursor.Image {
 // arrowPts is the pointer: a narrow arrowhead with its tail, the tip at 4,3.
 var arrowPts = []float64{4, 3, 4, 25.5, 9.5, 20.5, 13.2, 28.5, 16.8, 26.9, 13.2, 19, 20.5, 19}
 
-// at moves and scales a shape's points: (x, y) → (ox + x·k, oy + y·k).
-func at(pts []float64, ox, oy, k float64) []float64 {
-	out := make([]float64, len(pts))
-	for i := 0; i < len(pts); i += 2 {
-		out[i], out[i+1] = ox+pts[i]*k, oy+pts[i+1]*k
-	}
-	return out
-}
-
 // turn rotates points by deg about cx, cy.
 func turn(pts []float64, cx, cy, deg float64) []float64 {
 	a := deg * math.Pi / 180

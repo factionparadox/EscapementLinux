@@ -154,7 +154,6 @@ func barControls(c *Canvas, x float64, st BarControls) float64 {
 		ink, ground = Paper, Ink
 	} else {
 		c.Pressed(x, y, w, h, 4, 3)
-		ground = Panel
 	}
 	cy := y + h/2 - 1
 	if st.Open {
