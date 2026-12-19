@@ -52,3 +52,21 @@ func TestTileInitials(t *testing.T) {
 		}
 	}
 }
+
+// Every alias names an icon that's drawn, and doesn't hide one.
+func TestAliases(t *testing.T) {
+	drawn := map[string]bool{}
+	for _, list := range [][]Icon{Full, Symbolic} {
+		for _, i := range list {
+			drawn[i.Dir()+"/"+strings.TrimSuffix(i.FileName(), ".svg")] = true
+		}
+	}
+	for alias, target := range Aliases {
+		if !drawn[target] {
+			t.Errorf("%s points at %s, which isn't drawn", alias, target)
+		}
+		if drawn[alias] {
+			t.Errorf("%s is drawn as well as aliased", alias)
+		}
+	}
+}

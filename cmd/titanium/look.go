@@ -16,6 +16,7 @@ import (
 // startLook sets the palette from the config and starts serving it.
 func (t *Titanium) startLook() {
 	draw.ApplyLook(t.cfg.Look.Mode, t.cfg.Look.Accent)
+	keepAppLook(t.cfg.Look.Mode)
 	p, err := portal.Serve(t.lookNow())
 	if err != nil {
 		// Programs then just keep their own default (light).
@@ -39,6 +40,7 @@ func (t *Titanium) lookNow() portal.Look {
 func (t *Titanium) setLook(mode string) {
 	t.cfg.Look.Mode = mode
 	draw.ApplyLook(mode, t.cfg.Look.Accent)
+	keepAppLook(mode)
 	if t.portal != nil {
 		t.portal.Set(t.lookNow())
 	}

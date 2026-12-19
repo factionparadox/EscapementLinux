@@ -64,9 +64,13 @@ func Render(c *config.Config, created time.Time) (Tree, error) {
 	// Arch's logo among them. LOGO names the skylark's icon.
 	t["etc/os-release"] = File{Link: "../usr/lib/os-release"}
 	text("etc/issue", "Escapement \\l\n\n")
-	// GTK's defaults for everyone: Titanium's icons, the system typeface.
-	// (Each person's own settings, written by Titanium, come first.)
-	gtk := "[Settings]\ngtk-icon-theme-name=Titanium\ngtk-font-name=TeX Gyre Heros 10\n"
+	// GTK's defaults for everyone: Titanium's theme, icons and cursors,
+	// the system typeface, and only a close button on header bars (the
+	// plane has nothing to minimise to, and a window's size is its cell).
+	// (Each person's own settings come first.)
+	gtk := "[Settings]\ngtk-theme-name=Titanium\ngtk-icon-theme-name=Titanium\n" +
+		"gtk-cursor-theme-name=Titanium\ngtk-cursor-theme-size=24\n" +
+		"gtk-font-name=TeX Gyre Heros 10\ngtk-decoration-layout=:close\n"
 	if c.Desktop.Look.Mode == "dark" {
 		// GTK 3 programs, which don't ask the portal (newer ones do, and
 		// follow Settings at once; these follow the next generation).

@@ -158,6 +158,36 @@ goes dark with it at once: Crystal, Scrape, the lock screen, and most
 programs (GTK and Qt ones, Firefox). Titanium tells them through the
 freedesktop "appearance" setting, the same way GNOME and KDE do.
 
+### Other people's programs
+
+Programs that aren't Titanium's own are dressed in Titanium too, from the
+same palette the desktop is drawn with, so a window reads as part of the
+plane rather than a visitor from GNOME:
+
+- **GTK 3 and GTK 4** programs use the Titanium theme: buttons are keys
+  (a face with a darker lower edge, pressed in dark when on), switches
+  are slide switches with a square ridged knob, progress is a meter of
+  segments, corners are square. Red only marks where the keyboard is (the
+  focus, the chosen row in a sidebar or menu, the open tab) and the one
+  thing to do (a Save, say).
+- **libadwaita** programs (most new GNOME apps) take no theme, but read
+  your own `~/.config/gtk-4.0/gtk.css`: Titanium writes one that loads
+  Titanium's colours and widgets, and keeps it up to date. Delete its
+  first lines and write your own, and it's left alone.
+- **Qt** programs use Titanium's colours, icons and typeface through
+  qt6ct (`~/.config/qt6ct/qt6ct.conf`, kept the same way).
+- **Icons**: Titanium's own, flat and Swiss, for folders, devices, file
+  types and the small symbolic ones programs draw their buttons with;
+  Adwaita's for anything it doesn't draw; a titanium tile with the app's
+  initials for any app it has no icon for.
+- **Cursors**: Titanium's, in ink with a paper edge, red only for what
+  matters (the spinner while you wait, the bar across what you can't
+  do), drawn at every size a scaled screen wants.
+
+Header bars get only a close button: there's nothing to minimise to on
+the plane, and a window's size is its cell. Programs that ask the window
+manager to draw their title bar get Titanium's instead.
+
 Arrows choose, Left and Right change, Tab moves between sections, Esc
 closes; or click. A change is used straight away and lasts until you log
 out. To keep it, press **G** (Make generation): it writes the change into

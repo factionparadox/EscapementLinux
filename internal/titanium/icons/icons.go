@@ -418,15 +418,17 @@ func escape(s string) string {
 	return r.Replace(s)
 }
 
-// IndexTheme is the theme's index.theme. Titanium inherits hicolor, the
-// theme every app installs its own icons into, for anything it doesn't
-// draw (tiles cover apps; this is for the rest).
+// IndexTheme is the theme's index.theme. Titanium inherits Adwaita, for
+// any symbolic icon a program asks for that it doesn't draw, then hicolor,
+// the theme every app installs its own icons into (tiles cover apps; this
+// is for the rest). The cursors (internal/titanium/cursors) live in the
+// same folder, and fall back the same way.
 const IndexTheme = `[Icon Theme]
 Name=Titanium
 Comment=Escapement's icons: Swiss style, titanium and one red
-Inherits=hicolor
+Inherits=Adwaita,hicolor
 Example=folder
-Directories=scalable/apps,scalable/places,scalable/devices,scalable/mimetypes,symbolic/actions,symbolic/status
+Directories=scalable/apps,scalable/places,scalable/devices,scalable/mimetypes,scalable/status,symbolic/actions,symbolic/status,symbolic/places,symbolic/devices,symbolic/mimetypes
 
 [scalable/apps]
 Size=48
@@ -452,6 +454,34 @@ Type=Scalable
 [scalable/mimetypes]
 Size=48
 MinSize=16
+MaxSize=512
+Context=MimeTypes
+Type=Scalable
+
+[scalable/status]
+Size=48
+MinSize=16
+MaxSize=512
+Context=Status
+Type=Scalable
+
+[symbolic/places]
+Size=16
+MinSize=8
+MaxSize=512
+Context=Places
+Type=Scalable
+
+[symbolic/devices]
+Size=16
+MinSize=8
+MaxSize=512
+Context=Devices
+Type=Scalable
+
+[symbolic/mimetypes]
+Size=16
+MinSize=8
 MaxSize=512
 Context=MimeTypes
 Type=Scalable

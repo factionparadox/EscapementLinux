@@ -36,7 +36,7 @@ to read Go.
 | `escapement-install` | The installer | `main.go` only; the pages are `internal/tui`, the work `internal/install` |
 | `titanium` | The desktop: manages windows, draws the bar, minimap, search, notifications, Settings and the overview | `main.go` (start, the main loop), `wm.go` (windows: manage and render), `keys.go` (every key), `float.go` (floating, fullscreen, dragging), `overview.go`, `search.go`, `notes.go` (notifications), `settings.go`, `scale.go`, `look.go` (light or dark, and the portal), `keyboard.go` (changing layout while running), `live.go` (the live image), `dim.go` (dimming), `lock.go`, `companion.go`, `panel.go` (the companion's panel), `shell.go` (bar and minimap), `status.go`, `apps.go` (app keys, screenshots, media keys, sleep) |
 | `titanium-lock` | The lock screen | `main.go` |
-| `titanium-icons` | Writes Titanium's icon theme | `main.go`; the icons are `internal/titanium/icons` |
+| `titanium-icons` | Writes Titanium's look for other programs: icons, cursors, the GTK and Qt themes | `main.go`; the drawings are `internal/titanium/icons`, `cursors` and `gtktheme` |
 | `scrape` | The file manager's window | `main.go` (the window, the loop), `state.go` (what's shown, every action), `input.go` (keys and the pointer) |
 
 ## The shared code (`internal/`)
@@ -57,9 +57,12 @@ to read Go.
 | `titanium/companion` | The companion's life: its forms, growing, its diary, its voice |
 | `titanium/notify` | The notification service programs talk to |
 | `titanium/launch` | Finding installed apps (their `.desktop` files), matching searches, opening files with them |
-| `titanium/sysinfo` | The battery, the network, the running generation, for the bar |
+| `titanium/sysinfo` | The battery (and how long it has), the network, brightness, volume, the running generation, for the bar and Controls |
+| `titanium/wifi` | Wi-Fi for Controls: lists, joins and switches networks through NetworkManager or iwd, over D-Bus |
 | `titanium/portal` | Tells every program whether the desktop is light or dark, and its accent (the freedesktop portal's Settings), and lets Scrape and the lock screen follow it |
 | `titanium/icons` | The icon theme, drawn as SVG |
+| `titanium/cursors`, `xcursor` | The cursor theme, drawn with `draw`, and the XCursor files it's written as |
+| `titanium/gtktheme` | The GTK 3, GTK 4, libadwaita and Qt themes, from the palette |
 | `titanium/wl` | Talking to the compositor (Wayland): the connection and the core protocol |
 | `titanium/river`, `wp`, `xdg` | Generated code for the other Wayland protocols used: river's window management, scaling, locking, idle, outputs, ordinary windows |
 | `titanium/xkb` | Reading the keyboard layout river sends, to turn keys into letters |

@@ -142,6 +142,13 @@ func (t *Titanium) listen() {
 	t.wm.SetSeatHandler(func(e river.WindowManagerSeatEvent) {
 		s := &seat{s: e.Id}
 		t.seats = append(t.seats, s)
+		// The pointer river draws itself (over Titanium's own surfaces,
+		// and for programs that ask for a cursor by name) in Titanium's
+		// cursors; programs drawing their own read XCURSOR_THEME, which
+		// titanium-session sets to the same.
+		if err := e.Id.SetXcursorTheme("Titanium", 24); err != nil {
+			log.Print(err)
+		}
 		t.watchClicks(e.Id)
 		t.watchPointer(e.Id)
 		// Clicking a window focuses it (and raises it, if it floats).

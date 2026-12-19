@@ -1,8 +1,16 @@
-// Command titanium-icons writes Titanium, Escapement's icon theme, and the
-// tiles for apps it has no icon for.
+// Command titanium-icons writes Titanium's look for other people's
+// programs: the icon theme, and the tiles for apps it has no icon for, the
+// cursors, and the GTK and Qt themes.
 //
-//	titanium-icons theme DIR    write the theme into DIR (the escapement
+//	titanium-icons theme DIR    write the icon theme into DIR (the escapement
 //	                            package does this into usr/share/icons/Titanium)
+//	titanium-icons cursors DIR  write the cursors into DIR/cursors (the same
+//	                            usr/share/icons/Titanium)
+//	titanium-icons gtk DIR      write the GTK 3, GTK 4 and libadwaita theme
+//	                            into DIR (usr/share/themes/Titanium)
+//	titanium-icons qt DIR       write qt6ct's colour schemes, Titanium-light
+//	                            and Titanium-dark, into DIR
+//	                            (usr/share/qt6ct/colors)
 //	titanium-icons tiles [ROOT] give every app under ROOT (default /) that
 //	                            Titanium has no icon for a tile, written into
 //	                            the theme (each generation's caches do this,
@@ -18,8 +26,38 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/factionparadox/EscapementLinux/internal/titanium/cursors"
+	"github.com/factionparadox/EscapementLinux/internal/titanium/draw"
+	"github.com/factionparadox/EscapementLinux/internal/titanium/gtktheme"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/icons"
 )
+
+// palette is the desktop's palette in a look ("light" or "dark"), with
+// Titanium's own red: an accent chosen in config.star reaches libadwaita
+// apps through the portal, and the rest keep the red.
+func palette(mode string) gtktheme.Palette {
+	draw.ApplyLook(mode, "")
+	h := gtktheme.Hex
+	return gtktheme.Palette{
+		Plane: h(draw.Plane), Panel: h(draw.Panel), PanelEdge: h(draw.PanelEdge), PanelRule: h(draw.PanelRule),
+		Cellbg: h(draw.Cellbg), Face: h(draw.Face), Field: h(draw.Field), Rule: h(draw.Rule),
+		Ink: h(draw.Ink), Muted: h(draw.Muted), Paper: h(draw.Paper), Red: h(draw.Red), MarkRed: h(draw.MarkRed),
+		Dark: mode == "dark",
+	}
+}
+
+// writeQt writes the two colour schemes.
+func writeQt(dir string) error {
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	for _, mode := range []string{"light", "dark"} {
+		if err := os.WriteFile(filepath.Join(dir, "Titanium-"+mode+".conf"), []byte(gtktheme.QtScheme(palette(mode))), 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
 
 func main() {
 	if len(os.Args) < 2 {
@@ -32,6 +70,21 @@ func main() {
 			usage()
 		}
 		err = writeTheme(os.Args[2])
+	case "gtk":
+		if len(os.Args) != 3 {
+			usage()
+		}
+		err = gtktheme.Write(os.Args[2], palette("light"), palette("dark"))
+	case "qt":
+		if len(os.Args) != 3 {
+			usage()
+		}
+		err = writeQt(os.Args[2])
+	case "cursors":
+		if len(os.Args) != 3 {
+			usage()
+		}
+		err = cursors.Write(os.Args[2])
 	case "tiles":
 		root := "/"
 		if len(os.Args) == 3 {
@@ -53,7 +106,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: titanium-icons theme DIR | tiles [ROOT] | sheet FILE")
+	fmt.Fprintln(os.Stderr, "usage: titanium-icons theme DIR | cursors DIR | gtk DIR | qt DIR | tiles [ROOT] | sheet FILE")
 	os.Exit(2)
 }
 
@@ -74,6 +127,21 @@ func writeTheme(dir string) error {
 			if err := os.WriteFile(filepath.Join(d, i.FileName()), i.SVG(), 0o644); err != nil {
 				return err
 			}
+		}
+	}
+	// The other names, as links to the drawings they name.
+	for alias, target := range icons.Aliases {
+		p := filepath.Join(dir, alias+".svg")
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(filepath.Dir(p), filepath.Join(dir, target+".svg"))
+		if err != nil {
+			return err
+		}
+		os.Remove(p)
+		if err := os.Symlink(rel, p); err != nil {
+			return err
 		}
 	}
 	return nil

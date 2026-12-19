@@ -16,6 +16,12 @@ export LIBSEAT_BACKEND=seatd
 # Firefox and Qt programs draw for Wayland directly, not through Xwayland.
 export MOZ_ENABLE_WAYLAND=1
 export QT_QPA_PLATFORM="wayland;xcb"
+# Titanium's look in everyone else's programs: its cursors (for those that
+# draw their own pointer), and Qt's colours and icons through qt6ct, whose
+# settings Titanium keeps (GTK's are in /etc/gtk-3.0 and gtk-4.0).
+export XCURSOR_THEME=Titanium
+export XCURSOR_SIZE=24
+export QT_QPA_PLATFORMTHEME=qt6ct
 
 # With no GPU acceleration (no render node: a virtual machine, or a card
 # with no driver yet), let river draw with OpenGL on the CPU (Mesa's

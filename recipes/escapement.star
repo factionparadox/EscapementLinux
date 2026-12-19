@@ -69,6 +69,10 @@ package(
         "grim",
         "slurp",
         "wl-clipboard",
+        # Titanium's look in other programs: Qt's through qt6ct, and
+        # Adwaita's icons for any symbolic one Titanium doesn't draw
+        "qt6ct",
+        "adwaita-icon-theme",
         # fastfetch, with the skylark (its config is installed below)
         "fastfetch",
         # Crystal, Titanium's terminal (crystal/): kitty underneath, set in
@@ -147,8 +151,12 @@ install -Dm644 titanium/titanium.sh "$OUT/etc/profile.d/titanium.sh"
 install -Dm644 brand/fonts/Silkscreen-Regular.ttf "$OUT/usr/share/fonts/silkscreen/Silkscreen-Regular.ttf"
 install -Dm644 brand/fonts/Silkscreen-OFL.txt "$OUT/usr/share/licenses/silkscreen/OFL.txt"
 # Titanium, the icon theme (drawn by titanium-icons; each generation adds
-# tiles for its apps)
+# tiles for its apps), its cursors in the same folder, and the GTK and Qt
+# themes, all from the desktop's own palette
 "$OUT/usr/bin/titanium-icons" theme "$OUT/usr/share/icons/Titanium"
+"$OUT/usr/bin/titanium-icons" cursors "$OUT/usr/share/icons/Titanium"
+"$OUT/usr/bin/titanium-icons" gtk "$OUT/usr/share/themes/Titanium"
+"$OUT/usr/bin/titanium-icons" qt "$OUT/usr/share/qt6ct/colors"
 # The source travels with the system (recipes included, in src/recipes,
 # which is where wind reads them from), so a running machine can build and
 # switch generations without a copy of the repository, and this recipe,
