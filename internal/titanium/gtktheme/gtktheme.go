@@ -482,6 +482,89 @@ notebook > header.left > tabs > tab:hover:not(:checked), notebook > header.right
 }
 notebook > stack:not(:only-child) { background: {field}; }
 
+/* ── An unfocused window ("backdrop"): the same, quieter, never GTK's
+   own blue. GTK's own rules for it are more particular than the ones
+   above, so each is matched here. ── */
+button:backdrop, headerbar button:backdrop, .titlebar button:backdrop {
+  background: {panel};
+  color: {muted};
+  border-color: {rule};
+  box-shadow: inset 0 -3px {edge};
+}
+button:checked:backdrop, button:active:backdrop {
+  background: {muted};
+  color: {paper};
+  border-color: {muted};
+  box-shadow: none;
+}
+button.flat:backdrop, headerbar button.flat:backdrop, button.titlebutton:backdrop,
+windowcontrols button:backdrop {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+button:disabled:backdrop {
+  background: {cell};
+  color: {rule};
+  box-shadow: none;
+}
+button.suggested-action:backdrop, headerbar button.suggested-action:backdrop,
+.titlebar button.suggested-action:backdrop, button.default:backdrop {
+  background: {red};
+  color: #ffffff;
+  border-color: {markred};
+  box-shadow: inset 0 -3px {markred};
+}
+button.destructive-action:backdrop, headerbar button.destructive-action:backdrop {
+  background: {ink};
+  color: {paper};
+  border-color: {ink};
+  box-shadow: inset 0 -3px {markred};
+}
+entry:backdrop, spinbutton:backdrop {
+  background: {field};
+  color: {muted};
+  border-color: {rule};
+  box-shadow: none;
+}
+switch:backdrop {
+  background: {cell};
+  border-color: {rule};
+}
+switch:checked:backdrop {
+  background: {muted};
+  border-color: {muted};
+}
+switch:backdrop slider, switch slider:backdrop {
+  background-color: {panel};
+  border-color: {rule};
+}
+switch:checked:backdrop slider, switch:checked slider:backdrop {
+  border-color: {muted};
+}
+check:backdrop, radio:backdrop {
+  background: {field};
+  background-image: none;
+  border-color: {rule};
+}
+check:checked:backdrop, radio:checked:backdrop, check:indeterminate:backdrop {
+  background: {muted};
+  border-color: {muted};
+  color: {paper};
+}
+scale highlight:backdrop, scale trough highlight:backdrop {
+  background-color: {muted};
+  background-image: none;
+}
+progressbar progress:backdrop {
+  background-color: transparent;
+  background-image: repeating-linear-gradient(to right, {muted} 0px, {muted} 10px, transparent 10px, transparent 13px);
+}
+*:selected:backdrop, selection:backdrop, entry selection:backdrop, textview text selection:backdrop {
+  background-color: {muted};
+  color: {paper};
+}
+
 /* ── Frames and cards ── */
 frame > border, .frame, .card, list.boxed-list, .boxed-list {
   border: 1px solid {rule};
