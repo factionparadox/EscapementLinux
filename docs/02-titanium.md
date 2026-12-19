@@ -73,6 +73,40 @@ stay there while the plane slides underneath. Dialogs (a "Save as" box,
 a file picker) always float, over the window they belong to. Super+arrows
 from a floating window go back to the plane.
 
+## The wallpaper
+
+Under the plane lies a watch's movement, drawn as a technical plan in
+Titanium's greys: the barrel, the train of wheels, the escapement and
+the balance, held by striped bridges and set with ruby jewels. It runs.
+The balance swings once a second and its hairspring breathes; on each
+beat the pallet fork flicks, the escape wheel steps half a tooth and the
+fourth wheel moves on a second, as in a regulator clock. The fourth
+wheel goes round once a minute, the third once every eight.
+
+The movement lies deeper than the windows: it slides a third as far as
+the plane, so moving down a rank or along a row pans across the works.
+Dark mode draws it in the dark greys.
+
+It's careful with the battery:
+
+| | |
+|---|---|
+| Plugged in | 30 frames a second |
+| On battery | 20 frames a second |
+| Power saving on | It ticks: one frame a second, the balance caught at each end of its swing |
+| Out of sight | It stops: under windows, under a fullscreen window or the overview, behind the lock, and when the machine's been left for `dim_after` |
+
+Only the parts that moved are drawn again, and only where they can be
+seen: with windows open, a frame costs just the gaps between them.
+
+In Settings (Screen), **Wallpaper** chooses the movement or the plain
+grey, and **Movement runs** stops it, leaving it still. A picture of your
+own goes in config.star, and fills the screen:
+
+```python
+desktop(look = look(wallpaper = "~/Pictures/sea.jpg"))
+```
+
 ## Controls
 
 The block at the bar's left end shows the battery, the network (Wi-Fi's
@@ -150,7 +184,8 @@ locks. Settings, or `power(dim_after = …, lock_after = …)`, changes both.
 
 ## Settings
 
-**Super+,** opens Settings: the screen's scale and look (light or dark),
+**Super+,** opens Settings: the screen's scale, look (light or dark) and
+wallpaper,
 the plane (cells in a row, the space between them, keeping the focused
 window centred), power (dimming, locking, what the lid does, saving power
 on battery), and the companion.

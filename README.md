@@ -30,7 +30,9 @@ No systemd. One config file. Every change a generation you can boot back into.</
   style. Instead of workspaces there's one plane of cells with no edge,
   whose rows and columns you can name: a rank for each project, a column
   for each part of it. There's a minimap, an overview of everything, and
-  battery, Wi-Fi and power in the bar's corner.
+  battery, Wi-Fi and power in the bar's corner. Underneath lies a watch's
+  movement, drawn as a technical plan with ruby jewels, beating once a
+  second (and stopping when it's out of sight, for the battery).
 - **Its own apps.** Crystal (the terminal), Scrape (the file manager),
   Jewel (a Neovim-style editor that looks native), and the companion: a
   small pixel creature that grows from how the machine is used, and can
@@ -49,6 +51,14 @@ No systemd. One config file. Every change a generation you can boot back into.</
 <tr>
 <td align="center">Dark</td>
 <td align="center">The whole plane at once (Super+Tab), ranks and columns named</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/movement-light.png" alt="An empty rank: the watch movement under the plane, its balance, hairspring, pallet fork and escape wheel, with ruby jewels"></td>
+<td width="50%"><img src="docs/images/movement-dark.png" alt="The same movement, dark"></td>
+</tr>
+<tr>
+<td align="center">Under the plane, a movement beating once a second</td>
+<td align="center">Dark</td>
 </tr>
 <tr>
 <td colspan="2"><img src="docs/images/controls.png" alt="Controls: the battery, power saving, Wi-Fi networks, brightness, volume, and Lock, Sleep, Hibernate, Restart, Shut down"></td>

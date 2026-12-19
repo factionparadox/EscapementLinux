@@ -33,6 +33,7 @@ companion(enable = True, model = "companion-8b")
 		"companion.model": "companion-8b", "companion.loading": "on_demand",
 		"companion.unload_after": "5m",
 		"look.mode":              "light", "power.dim_after": "5m", "power.saving": "True", // defaults
+		"look.wallpaper": "movement", "look.motion": "True",
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("read\n%v\nwant\n%v", got, want)
@@ -47,5 +48,38 @@ companion(enable = True, model = "companion-8b")
 	}
 	if got := p.pending(); !reflect.DeepEqual(got, []string{"power.lock_after="}) {
 		t.Errorf("pending %q", got)
+	}
+}
+
+// A picture named in config.star is offered as a third wallpaper, by its
+// path, so choosing it again writes the same path back.
+func TestSettingsOwnPicture(t *testing.T) {
+	p := newSettings()
+	c, err := config.LoadSource("config.star", []byte(`system(hostname = "x", timezone = "UTC", keyboard = "us")
+user("x", password_hash = "!")
+desktop(look = look(wallpaper = "~/Pictures/sea.jpg", motion = False))
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.readConfig(c)
+	for _, s := range p.list {
+		switch s.key {
+		case "look.wallpaper":
+			if len(s.names) != 3 || s.values[s.saved] != "~/Pictures/sea.jpg" {
+				t.Errorf("wallpaper %q %q at %d", s.names, s.values, s.saved)
+			}
+		case "look.motion":
+			if s.values[s.saved] != "False" {
+				t.Errorf("motion %q", s.values[s.saved])
+			}
+		}
+	}
+	// Read again with the default: the picture's gone from the choices.
+	p.readConfig(nil)
+	for _, s := range p.list {
+		if s.key == "look.wallpaper" && len(s.values) != 2 {
+			t.Errorf("after default: %q", s.values)
+		}
 	}
 }

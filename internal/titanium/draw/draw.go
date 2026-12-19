@@ -395,3 +395,10 @@ func (c *Canvas) wrap(s string, w float64, max int, measure func(string) float64
 	}
 	return lines
 }
+
+// Wrap makes a canvas over an image that already exists (scale pixels to
+// the point), so other packages can write on it in Titanium's typefaces.
+func Wrap(img *image.RGBA, scale float64, fonts *Fonts) *Canvas {
+	b := img.Bounds()
+	return &Canvas{img, scale, int(float64(b.Dx()) / scale), int(float64(b.Dy()) / scale), fonts}
+}

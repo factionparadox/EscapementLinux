@@ -19,8 +19,10 @@ type desktopConfig struct {
 		Columns     []string `json:"columns"` // the columns' names
 	} `json:"plane"`
 	Look struct {
-		Mode   string `json:"mode"`
-		Accent string `json:"accent"`
+		Mode      string `json:"mode"`
+		Accent    string `json:"accent"`
+		Wallpaper string `json:"wallpaper"` // "movement", "plain" or a picture
+		Motion    *bool  `json:"motion"`    // nil (an older desktop.json): on
 	} `json:"look"`
 	Scale     float64 `json:"scale"`      // 0: chosen from the screen
 	LockAfter string  `json:"lock_after"` // "": never by itself

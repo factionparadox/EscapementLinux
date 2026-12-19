@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"path/filepath"
 	"regexp"
 	"strings"
 
@@ -68,6 +69,15 @@ func (c *Config) Check() error {
 	}
 	if !hexColourRe.MatchString(c.Desktop.Look.Accent) {
 		return fmt.Errorf("%slook(): accent %q should be a colour like \"#E2231A\"", c.at("desktop"), c.Desktop.Look.Accent)
+	}
+	switch w := c.Desktop.Look.Wallpaper; {
+	case w == "movement", w == "plain":
+	case strings.HasPrefix(w, "/") || strings.HasPrefix(w, "~/"):
+		if ext := strings.ToLower(filepath.Ext(w)); ext != ".png" && ext != ".jpg" && ext != ".jpeg" {
+			return fmt.Errorf("%slook(): a wallpaper picture should be a PNG or JPEG, not %q", c.at("desktop"), w)
+		}
+	default:
+		return fmt.Errorf("%slook(): wallpaper is \"movement\", \"plain\" or a picture's path (\"~/Pictures/sea.jpg\"), not %q", c.at("desktop"), w)
 	}
 
 	if c.Companion.Load != "on_demand" && c.Companion.Load != "always" {

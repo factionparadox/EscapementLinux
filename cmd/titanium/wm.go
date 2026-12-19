@@ -81,6 +81,7 @@ type Titanium struct {
 	portal   *portal.Service      // light or dark, for every program (look.go)
 	lockIdle *wp.IdleNotification // the one that locks, remade when lock_after changes
 	dim      dimmer               // dimming when idle (dim.go)
+	wall     wallpaper            // under the windows (wallpaper.go)
 	kbd      keyboards            // river's keyboards, for changing layout (keyboard.go)
 	quit     bool
 }

@@ -164,6 +164,8 @@ Both Wi-Fi and wired networking are on unless this says otherwise.
 |---|---|---|
 | `mode` | `"light"` | `"light"` or `"dark"`. Programs that follow the desktop (Crystal, Scrape, GTK, Qt, Firefox) follow it |
 | `accent` | `"#E2231A"` | Titanium's one colour: focus, the cursor, marks. Any `"#RRGGBB"`; programs that use an accent colour are told it too |
+| `wallpaper` | `"movement"` | Under the plane: `"movement"` (a watch's works, running; see manual 2), `"plain"` (the grey), or a PNG or JPEG's path, `"~/Pictures/sea.jpg"`, which fills the screen |
+| `motion` | `True` | Whether the movement runs. `False` leaves it still |
 
 ### companion(…): the creature
 

@@ -89,7 +89,7 @@ func newLoader() *loader {
 	l.cfg.Desktop = Desktop{
 		Compositor: "river",
 		Plane:      Plane{RowWidth: 5, Gap: 40, CentreFocus: false},
-		Look:       Look{Mode: "light", Accent: "#E2231A"},
+		Look:       Look{Mode: "light", Accent: "#E2231A", Wallpaper: "movement", Motion: true},
 	}
 	l.cfg.Companion = Companion{Load: "on_demand", UnloadAfter: "5m", Diary: true}
 	l.cfg.Network = Network{Wifi: true, Wired: true}
@@ -273,16 +273,20 @@ func (l *loader) plane(t *starlark.Thread, b *starlark.Builtin, args starlark.Tu
 }
 
 func (l *loader) look(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
-	k := Look{Mode: "light", Accent: "#E2231A"}
+	k := Look{Mode: "light", Accent: "#E2231A", Wallpaper: "movement", Motion: true}
 	if err := starlark.UnpackArgs(b.Name(), args, kwargs,
 		"mode?", &k.Mode,
 		"accent?", &k.Accent,
+		"wallpaper?", &k.Wallpaper,
+		"motion?", &k.Motion,
 	); err != nil {
 		return nil, err
 	}
 	return starlarkstruct.FromStringDict(starlark.String("look"), starlark.StringDict{
-		"mode":   starlark.String(k.Mode),
-		"accent": starlark.String(k.Accent),
+		"mode":      starlark.String(k.Mode),
+		"accent":    starlark.String(k.Accent),
+		"wallpaper": starlark.String(k.Wallpaper),
+		"motion":    starlark.Bool(k.Motion),
 	}), nil
 }
 
@@ -337,6 +341,8 @@ func (l *loader) desktop(t *starlark.Thread, b *starlark.Builtin, args starlark.
 		}
 		d.Look.Mode = attrString(look, "mode")
 		d.Look.Accent = attrString(look, "accent")
+		d.Look.Wallpaper = attrString(look, "wallpaper")
+		d.Look.Motion = attrBool(look, "motion")
 	}
 	l.cfg.Desktop = d
 	return starlark.None, nil

@@ -105,6 +105,8 @@ func TestErrorsNameTheLine(t *testing.T) {
 		{minimal + "service(\"a\", \"a\", after = [\"ghost\"])\n", "\"ghost\", which isn't declared"},
 		{minimal + "timer(\"t\", \"every tuesday\", \"x\")\n", "five cron fields"},
 		{minimal + "desktop(look = look(mode = \"beige\"))\n", "mode must be"},
+		{minimal + "desktop(look = look(wallpaper = \"clouds\"))\n", "wallpaper is \"movement\""},
+		{minimal + "desktop(look = look(wallpaper = \"~/notes.txt\"))\n", "PNG or JPEG"},
 		{"user(\"ada\", password_hash = \"!\")\n", "system() is never called"},
 		{"system(hostname = \"engine\")\n", "nobody would be able to log in"},
 		{minimal + "companion(model = 5)\n", "model must be a package name or None"},

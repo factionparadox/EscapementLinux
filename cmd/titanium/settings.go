@@ -81,6 +81,25 @@ func newSettings() settingsPanel {
 			names:  []string{"Light", "Dark"},
 			values: []string{"light", "dark"},
 			use:    func(t *Titanium, v string) { t.setLook(v) }},
+		{section: "Screen", label: "Wallpaper",
+			help: "The movement is a watch's works under the plane, beating once a second. A picture of your own is set in config.star: look(wallpaper = \"~/Pictures/sea.jpg\").",
+			key:  "look.wallpaper",
+			// readConfig adds "Your picture" when config.star names one.
+			names:  []string{"The movement", "Plain"},
+			values: []string{"movement", "plain"},
+			use: func(t *Titanium, v string) {
+				t.cfg.Look.Wallpaper = v
+				t.wm.ManageDirty()
+			}},
+		{section: "Screen", label: "Movement runs", kind: draw.Switch,
+			help:  "Off, the movement stands still. On, it runs only while it can be seen, and only ticks with power saving on.",
+			key:   "look.motion",
+			names: []string{"Off", "On"}, values: []string{"False", "True"},
+			use: func(t *Titanium, v string) {
+				on := v == "True"
+				t.cfg.Look.Motion = &on
+				t.wm.ManageDirty()
+			}},
 
 		{section: "Plane", label: "Row fill", kind: draw.Stepper,
 			help:  "New windows fill this many cells of a row before starting the next. The plane itself has no edge; windows already open stay where they are.",
@@ -197,6 +216,8 @@ func (p *settingsPanel) readConfig(c *config.Config) {
 	value := map[string]string{
 		"desktop.scale":          strconv.FormatFloat(c.Desktop.Scale, 'g', -1, 64),
 		"look.mode":              c.Desktop.Look.Mode,
+		"look.wallpaper":         c.Desktop.Look.Wallpaper,
+		"look.motion":            map[bool]string{true: "True", false: "False"}[c.Desktop.Look.Motion],
 		"plane.row_width":        strconv.Itoa(c.Desktop.Plane.RowWidth),
 		"plane.gap":              strconv.Itoa(c.Desktop.Plane.Gap),
 		"plane.centre_focus":     map[bool]string{true: "True", false: "False"}[c.Desktop.Plane.CentreFocus],
@@ -216,6 +237,14 @@ func (p *settingsPanel) readConfig(c *config.Config) {
 		value["companion.model"] = "None"
 	}
 	for _, s := range p.list {
+		// A picture of one's own is a third choice, by its path.
+		if s.key == "look.wallpaper" {
+			s.names, s.values = s.names[:2], s.values[:2]
+			if w := value[s.key]; w != "movement" && w != "plain" && w != "" {
+				s.names = append(s.names, "Your picture")
+				s.values = append(s.values, w)
+			}
+		}
 		s.saved = nearest(s, value[s.key])
 	}
 }

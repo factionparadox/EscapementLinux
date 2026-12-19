@@ -17,7 +17,7 @@ import (
 // memory buffer.
 type shell struct {
 	background, bar, minimap *surface
-	bgW, bgH                 int     // the size the background was drawn at
+	bgW, bgH                 int     // the screen's size when last placed
 	controlsW                float64 // how far the bar's control block reaches, for clicks
 }
 
@@ -34,12 +34,12 @@ func newShell(t *Titanium) *shell {
 // With a window fullscreen, the bar and minimap go under the windows.
 func (s *shell) update(t *Titanium, status, under bool) {
 	if s.bgW != t.outW || s.bgH != t.outH {
-		bg := draw.NewCanvas(t.outW, t.outH, t.scale, t.fonts)
-		bg.Rect(0, 0, float64(t.outW), float64(t.outH), draw.Plane)
-		s.background.paint(t, bg)
 		s.bgW, s.bgH = t.outW, t.outH
 		status = true
 	}
+	// The wallpaper is drawn off the main loop and shown when it's ready
+	// (wallpaper.go); this asks for a new one if anything it shows changed.
+	t.updateWallpaper()
 	s.background.node.SetPosition(0, 0)
 
 	if status || s.bar.buf == nil {

@@ -138,6 +138,13 @@ type Plane struct {
 type Look struct {
 	Mode   string // "light" or "dark"
 	Accent string // hex colour, e.g. "#E2231A"
+	// Wallpaper is what lies under the plane: "movement" (the inside of a
+	// watch, drawn by Titanium), "plain" (the titanium grey alone), or a
+	// picture's path (PNG or JPEG), filled to the screen.
+	Wallpaper string
+	// Motion lets the movement run: the balance swinging, a beat a second.
+	// Off, it stands still.
+	Motion bool
 }
 
 // Companion is the desktop creature and its voice.

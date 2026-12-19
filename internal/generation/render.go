@@ -185,8 +185,10 @@ func Render(c *config.Config, created time.Time) (Tree, error) {
 			"columns":      c.Desktop.Plane.Columns,
 		},
 		"look": map[string]any{
-			"mode":   c.Desktop.Look.Mode,
-			"accent": c.Desktop.Look.Accent,
+			"mode":      c.Desktop.Look.Mode,
+			"accent":    c.Desktop.Look.Accent,
+			"wallpaper": c.Desktop.Look.Wallpaper,
+			"motion":    c.Desktop.Look.Motion,
 		},
 		"scale":      c.Desktop.Scale,   // 0: Titanium chooses
 		"lock_after": c.Power.LockAfter, // "": never by itself

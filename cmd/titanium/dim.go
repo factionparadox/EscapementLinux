@@ -26,8 +26,9 @@ import (
 type dimmer struct {
 	idle     *wp.IdleNotification // remade when dim_after changes
 	dimmed   bool
-	before   int // the brightness before dimming, to go back to
-	dimmedTo int // what dimming set, to tell whether someone changed it since
+	away     bool // idle for dim_after (whether or not anything dimmed)
+	before   int  // the brightness before dimming, to go back to
+	dimmedTo int  // what dimming set, to tell whether someone changed it since
 }
 
 // dimWhenIdle asks river to say when the seat has been idle for dim_after,
@@ -38,7 +39,7 @@ func (t *Titanium) dimWhenIdle() {
 	}
 	if t.dim.idle != nil {
 		t.dim.idle.Destroy()
-		t.dim.idle = nil
+		t.dim.idle, t.dim.away = nil, false
 	}
 	d, err := time.ParseDuration(t.cfg.DimAfter)
 	if err != nil || d <= 0 {
@@ -49,8 +50,17 @@ func (t *Titanium) dimWhenIdle() {
 		log.Print(err)
 		return
 	}
-	idle.SetIdledHandler(func(wp.IdleNotificationIdledEvent) { t.dimNow() })
-	idle.SetResumedHandler(func(wp.IdleNotificationResumedEvent) { t.undim() })
+	// Away, the wallpaper stops too (even where there's no backlight).
+	idle.SetIdledHandler(func(wp.IdleNotificationIdledEvent) {
+		t.dim.away = true
+		t.dimNow()
+		t.paceWallpaper()
+	})
+	idle.SetResumedHandler(func(wp.IdleNotificationResumedEvent) {
+		t.dim.away = false
+		t.undim()
+		t.paceWallpaper()
+	})
 	t.dim.idle = idle
 }
 

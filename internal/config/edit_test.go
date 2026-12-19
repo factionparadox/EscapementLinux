@@ -152,3 +152,16 @@ func TestPlaneNames(t *testing.T) {
 		t.Errorf("a number as a rank name: %v", err)
 	}
 }
+
+// The wallpaper and its motion can be set, a picture by its path.
+func TestSetWallpaper(t *testing.T) {
+	out := set(t, installed, "look.wallpaper=~/Pictures/sea.jpg", "look.motion=False")
+	c, _ := LoadSource("config.star", []byte(out))
+	if c.Desktop.Look.Wallpaper != "~/Pictures/sea.jpg" || c.Desktop.Look.Motion {
+		t.Errorf("loaded %+v from:\n%s", c.Desktop.Look, out)
+	}
+	c, _ = LoadSource("config.star", []byte(installed))
+	if c.Desktop.Look.Wallpaper != "movement" || !c.Desktop.Look.Motion {
+		t.Errorf("defaults %+v", c.Desktop.Look)
+	}
+}

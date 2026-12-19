@@ -26,8 +26,10 @@ func lockScreen() {
 	if !lockRunning.TryLock() {
 		return
 	}
+	screenLocked.Store(true) // the wallpaper stops behind the lock
 	go func() {
 		defer lockRunning.Unlock()
+		defer screenLocked.Store(false)
 		for tries := 0; tries < 5; tries++ {
 			err := exec.Command("titanium-lock").Run()
 			if err == nil {

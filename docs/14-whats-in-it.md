@@ -23,7 +23,7 @@ lets its person log in. The first install on real hardware, a Framework
 | The Chronograph | The boot menu (ZFSBootMenu, renamed), listing every generation |
 | The installer | A text installer, run in a window on the live desktop: erases a disk, goes beside another system, or uses partitions you choose; encryption; detects the hardware and what it needs; needs no network |
 | The live image | Starts into Titanium with the installer open, so everything can be tried first; carries every package the installer needs |
-| Titanium | The desktop: a window manager in Go for river 0.5, with its own Wayland client. One plane of cells with no edge, rows and columns that can be named, a minimap, an overview, search, notifications, a lock screen, Settings, HiDPI scaling |
+| Titanium | The desktop: a window manager in Go for river 0.5, with its own Wayland client. One plane of cells with no edge, rows and columns that can be named, a minimap, an overview, search, notifications, a lock screen, Settings, HiDPI scaling, and a wallpaper of a watch's movement that runs, beat by beat, under the plane |
 | Controls | The bar's top-left corner (Super+B): the battery and time left, power saving, Wi-Fi (through NetworkManager or iwd), brightness, volume, Lock, Sleep, Hibernate, Restart, Shut down |
 | The theme | GTK 3, GTK 4, libadwaita and Qt (qt6ct) themes, the Titanium icons (with a tile for any app without one) and cursors, all from the desktop's palette, light and dark |
 | Crystal | The terminal: kitty underneath, IBM Plex Mono, Titanium's light and dark themes |
