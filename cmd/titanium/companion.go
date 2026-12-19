@@ -2,6 +2,8 @@ package main
 
 import (
 	"encoding/json"
+
+	"github.com/godbus/dbus/v5"
 	"log"
 	"os"
 	"time"
@@ -40,6 +42,37 @@ func (t *Titanium) startCompanion() {
 	t.petOn = true
 	t.pet, _ = companion.Load()
 	t.companionTick()
+	t.serveNotices()
+}
+
+// serveNotices answers programs telling the companion about a moment (see
+// companion.Notice): Jewel's saves, for now. It's on the session bus; with
+// no bus, the companion just doesn't hear about them.
+func (t *Titanium) serveNotices() {
+	conn, err := dbus.ConnectSessionBus()
+	if err != nil {
+		return
+	}
+	if r, err := conn.RequestName(companion.BusName, dbus.NameFlagDoNotQueue); err != nil || r != dbus.RequestNameReplyPrimaryOwner {
+		conn.Close()
+		return
+	}
+	notice := func(event, detail string) *dbus.Error {
+		// Handled on the main loop, where the companion's state lives.
+		t.later(func() {
+			if t.pet.Notice(time.Now(), event, detail) {
+				t.statusChanged = true
+				if err := t.pet.Save(); err != nil {
+					log.Printf("can't save the companion: %v", err)
+				}
+				t.wm.ManageDirty()
+			}
+		})
+		return nil
+	}
+	if err := conn.ExportMethodTable(map[string]any{"Notice": notice}, companion.BusPath, companion.BusIface); err != nil {
+		log.Printf("the companion can't take notices: %v", err)
+	}
 }
 
 // companionTick gives the companion this minute, saves its life, and

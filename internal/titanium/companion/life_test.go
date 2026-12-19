@@ -96,3 +96,20 @@ func TestSystemPrompt(t *testing.T) {
 		}
 	}
 }
+
+func TestNotice(t *testing.T) {
+	var s State
+	now := time.Date(2026, 12, 19, 14, 0, 0, 0, time.UTC)
+	if !s.Notice(now, "jewel.problem", "31") || !strings.Contains(s.Said, "31") {
+		t.Fatalf("said %q", s.Said)
+	}
+	if s.Notice(now.Add(time.Minute), "jewel.fixed", "") {
+		t.Fatal("a second remark a minute later")
+	}
+	if !s.Notice(now.Add(2*time.Minute), "jewel.fixed", "") {
+		t.Fatal("no remark after the gap")
+	}
+	if s.Notice(now.Add(10*time.Minute), "something.else", "") {
+		t.Fatal("a remark about an unknown moment")
+	}
+}

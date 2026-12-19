@@ -115,3 +115,7 @@ func SetDark(dark bool) {
 	lipgloss.SetHasDarkBackground(dark)
 	makeStyles()
 }
+
+// LookMsg switches the terminal between the light and dark look while
+// Jewel is running (the desktop's look changed).
+type LookMsg struct{ Dark bool }

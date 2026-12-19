@@ -49,8 +49,8 @@ wind diff
 doas wind switch
 ```
 
-1. **Edit it.** In Jewel (manual 13), F2 saves and F10 leaves; saving
-   checks it too, and marks a line with a problem. Keep the
+1. **Edit it.** In Jewel (manual 13), Ctrl+S saves and Ctrl+Q leaves;
+   saving checks it too, and marks a line with a problem. Keep the
    comments: a line starting `#` is for you, and a note saying *why*
    something's there ("# the printer at work needs this") saves
    wondering in a year.

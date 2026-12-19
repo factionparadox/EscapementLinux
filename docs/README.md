@@ -23,7 +23,7 @@ Manual 12, on looking after the system, is worth reading after 7.
 | 10 | [Reading Go](10-reading-go.md) | The language everything that runs is written in, from nothing, using Escapement's own code |
 | 11 | [A map of the code](11-the-code.md) | Every folder and file in the source, and what happens when, from power on to the desktop |
 | 12 | [Looking after the system](12-maintenance.md) | Changing config.star safely, files in /etc, passwords, updating and tidying, space, getting things back, when something's wrong |
-| 13 | [Jewel, the text editor](13-jewel.md) | Opening and saving files, every key, marking blocks, search and replace, the checks when you save |
+| 13 | [Jewel, the text editor](13-jewel.md) | Neovim's way of editing, taught from the start: modes, operators and motions, panes, the palette, search and replace, the checks on saving, gopls |
 
 ## Words Escapement uses
 
