@@ -19,12 +19,12 @@ lets its person log in. The first install on real hardware, a Framework
 | The package store | Starlark recipes, verified downloads, a read-only `/store`, one merged profile per generation, binary caches, garbage collection. Builds run in a jail of their dependencies with the network cut off |
 | Recipes | All of Artix's ~9,700 packages as prebuilt binaries; AUR packages through `aur2star`; Escapement's own: the kernel, OpenZFS and the Chronograph |
 | The kernel | CachyOS's BORE kernel (7.3.9, 1000 Hz, full preemption), built generic for any x86-64 PC; ZFS's module is rebuilt to match each new version |
-| `lark-init` | Process 1: boots, mounts, unlocks swap, starts and supervises services, gives login prompts, shuts down cleanly; sleeps, restarts and shuts down for the desktop |
+| `lark-init` | Process 1: boots, mounts, unlocks swap, starts and supervises services, gives login prompts, shuts down cleanly; sleeps, hibernates, restarts and shuts down for the desktop |
 | The Chronograph | The boot menu (ZFSBootMenu, renamed), listing every generation |
 | The installer | A text installer, run in a window on the live desktop: erases a disk, goes beside another system, or uses partitions you choose; encryption; detects the hardware and what it needs; needs no network |
 | The live image | Starts into Titanium with the installer open, so everything can be tried first; carries every package the installer needs |
 | Titanium | The desktop: a window manager in Go for river 0.5, with its own Wayland client. One plane of cells with no edge, rows and columns that can be named, a minimap, an overview, search, notifications, a lock screen, Settings, HiDPI scaling |
-| Controls | The bar's top-left corner (Super+B): the battery and time left, power saving, Wi-Fi (through NetworkManager or iwd), brightness, volume, Lock, Sleep, Restart, Shut down |
+| Controls | The bar's top-left corner (Super+B): the battery and time left, power saving, Wi-Fi (through NetworkManager or iwd), brightness, volume, Lock, Sleep, Hibernate, Restart, Shut down |
 | The theme | GTK 3, GTK 4, libadwaita and Qt (qt6ct) themes, the Titanium icons (with a tile for any app without one) and cursors, all from the desktop's palette, light and dark |
 | Crystal | The terminal: kitty underneath, IBM Plex Mono, Titanium's light and dark themes |
 | Scrape | The file manager (Super+E): folders are nests, files are eggs, what you pick out is a clutch, the bin is Shells. Keyboard first, drawn by Titanium's own code |
@@ -60,6 +60,7 @@ Super+Space             search everything: apps to open, windows to go to, Setti
 
 Super+X, Super+L        lock the screen
 Super+Z                 lock, and sleep
+Super+Shift+Z           lock, and hibernate
 Super+B                 Controls: battery, Wi-Fi, brightness, volume, lock/sleep/restart/shut down
 Super+Shift+S           screenshot a region: saved in Pictures/Screenshots and copied
 Super+N                 dismiss the newest notification

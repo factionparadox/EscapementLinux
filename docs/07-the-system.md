@@ -88,9 +88,15 @@ wpctl set-volume @DEFAULT_AUDIO_SINK@ 50%
 - **Sleep** keeps everything in memory, using a little battery: Super+Z,
   Sleep in Controls (Super+B), or closing the lid.
 - **Hibernation** saves everything to the disk and turns off, so nothing
-  is lost even if the battery runs flat: `power(lid = "hibernate")` makes
-  the lid do that. It needs swap as big as your memory, which the
-  installer makes unless you chose the small swap.
+  is lost even if the battery runs flat: Super+Shift+Z, Hibernate in
+  Controls (Super+B), or `power(lid = "hibernate")` for the lid. It needs
+  swap as big as your memory, which the installer makes unless you chose
+  the small swap. When the machine starts again, the boot image finds
+  the saved memory in swap before anything else touches the disk, and
+  you're back at the lock screen with everything as it was. (Encrypted
+  swap asks for its passphrase first.) With no swap, there'd be nothing
+  to come back from, so Escapement won't hibernate: Hibernate isn't
+  offered, and a lid set to hibernate sleeps instead.
 
 The screen locks first either way.
 

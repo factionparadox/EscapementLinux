@@ -90,8 +90,9 @@ bars, or a socket for a cable) and the power symbol. Click it, or press
   straight away. Choosing the connected one asks whether to leave it.
 - **Brightness** and **Volume**: Left and Right in steps of 5, or click
   along the meter. Enter on Volume mutes it.
-- **Lock**, **Sleep**, **Restart**, **Shut down**. Restart and Shut down
-  ask first: Y or N.
+- **Lock**, **Sleep**, **Hibernate**, **Restart**, **Shut down**.
+  Restart and Shut down ask first: Y or N. Hibernate is there when the
+  machine can come back from it (manual 7).
 
 Up and Down go through them, Enter or Space uses one, Esc closes.
 Restart and Shut down go to lark-init the same tidy way `doas reboot`
@@ -121,6 +122,7 @@ to add (manual 5).
 |---|---|
 | Super+X, Super+L | Lock the screen |
 | Super+Z | Lock, and sleep |
+| Super+Shift+Z | Lock, and hibernate: everything is saved to swap and the machine turns off, coming back exactly as it was |
 | Super+B | Controls: battery, Wi-Fi, brightness, volume, power |
 | Super+Shift+S | Screenshot: drag over a part of the screen. It's saved in Pictures/Screenshots and copied, ready to paste; clicking the notification opens it in swappy, if installed, to draw on |
 | Super+N | Dismiss the newest notification |

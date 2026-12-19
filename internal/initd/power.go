@@ -37,8 +37,27 @@ const SeatGID = 14
 // LidGlob finds the lid's state on machines whose firmware reports one.
 const LidGlob = "/proc/acpi/button/lid/*/state"
 
-// powerStateFile is where the kernel is told to sleep; a test changes it.
-var powerStateFile = "/sys/power/state"
+// powerStateFile is where the kernel is told to sleep, and resumeFile says
+// which swap the boot image resumes from ("0:0" for none); a test changes
+// them.
+var (
+	powerStateFile = "/sys/power/state"
+	resumeFile     = "/sys/power/resume"
+)
+
+// CanResume reports whether a hibernated system would come back: the
+// boot image was told which swap to resume from (resume= on the kernel
+// command line, which wind boot install sets) and found it. Hibernating
+// without that would write memory to swap and then start afresh, losing
+// everything that was open, so it's refused.
+func CanResume() bool {
+	b, err := os.ReadFile(resumeFile)
+	if err != nil {
+		return false
+	}
+	r := strings.TrimSpace(string(b))
+	return r != "" && r != "0:0"
+}
 
 var sleeping sync.Mutex // one sleep at a time
 
@@ -108,6 +127,10 @@ func (in *Init) HandlePower(req string, w io.Writer) {
 		fmt.Fprintf(w, "error: this machine can't %s\n", req)
 		return
 	}
+	if state == "disk" && !CanResume() {
+		fmt.Fprintln(w, "error: there's no swap to come back from, so hibernating would lose what's open")
+		return
+	}
 	fmt.Fprintf(w, "Going to %s.\n", req)
 	if c, ok := w.(net.Conn); ok {
 		c.Close()
@@ -161,6 +184,12 @@ func (in *Init) WatchLid(glob string) {
 	files, _ := filepath.Glob(glob)
 	if len(files) == 0 {
 		return // no lid: a desktop machine
+	}
+	if state == "disk" && !CanResume() {
+		// Hibernating couldn't come back (no swap to resume from): sleep
+		// instead, which keeps everything, rather than lose it.
+		fmt.Fprintln(in.Console, "  ✗ the lid can't hibernate (no swap to resume from); it'll sleep instead")
+		state = "mem"
 	}
 	wasOpen := true
 	for range time.Tick(2 * time.Second) {

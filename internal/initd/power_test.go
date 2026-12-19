@@ -28,6 +28,22 @@ func TestHandlePower(t *testing.T) {
 	if !strings.Contains(w.String(), "can't hibernate") {
 		t.Errorf("hibernate without disk: %q", w.String())
 	}
+	// The kernel can hibernate, but nothing would resume: refused.
+	resumeFile = filepath.Join(dir, "resume")
+	defer func() { resumeFile = "/sys/power/resume" }()
+	os.WriteFile(resumeFile, []byte("0:0\n"), 0o644)
+	os.WriteFile(powerStateFile, []byte("freeze mem disk\n"), 0o644)
+	w.Reset()
+	in.HandlePower("hibernate", &w)
+	if !strings.Contains(w.String(), "no swap to come back from") {
+		t.Errorf("hibernate with nothing to resume from: %q", w.String())
+	}
+	os.WriteFile(resumeFile, []byte("259:2\n"), 0o644)
+	w.Reset()
+	in.HandlePower("hibernate", &w)
+	if b, _ := os.ReadFile(powerStateFile); string(b) != "disk" {
+		t.Errorf("hibernate: wrote %q, said %q", b, w.String())
+	}
 	w.Reset()
 	in.HandlePower("reboot now", &w)
 	if !strings.HasPrefix(w.String(), "error") {

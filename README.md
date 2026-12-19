@@ -51,7 +51,7 @@ No systemd. One config file. Every change a generation you can boot back into.</
 <td align="center">The whole plane at once (Super+Tab), ranks and columns named</td>
 </tr>
 <tr>
-<td colspan="2"><img src="docs/images/controls.png" alt="Controls: the battery, power saving, Wi-Fi networks, brightness, volume, and Lock, Sleep, Restart, Shut down"></td>
+<td colspan="2"><img src="docs/images/controls.png" alt="Controls: the battery, power saving, Wi-Fi networks, brightness, volume, and Lock, Sleep, Hibernate, Restart, Shut down"></td>
 </tr>
 <tr>
 <td colspan="2" align="center">Controls (Super+B): the battery, Wi-Fi, brightness, volume and power</td>

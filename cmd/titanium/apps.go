@@ -189,6 +189,23 @@ func (t *Titanium) sleepNow() {
 	}()
 }
 
+// hibernateNow is Super+Shift+Z, and Hibernate in Controls: lock, then
+// ask the init to save everything to swap and turn the machine off. It
+// comes back as it was, the lock screen first.
+func (t *Titanium) hibernateNow() {
+	lockScreen()
+	go func() {
+		time.Sleep(time.Second) // the lock screen up first
+		reply, err := askPower("hibernate")
+		if err == nil && strings.HasPrefix(reply, "error") {
+			err = fmt.Errorf("%s", strings.TrimPrefix(strings.TrimSpace(reply), "error: "))
+		}
+		if err != nil {
+			t.later(func() { t.note("Can't hibernate", err.Error(), nil) })
+		}
+	}()
+}
+
 // askPower sends one request to the init's power socket.
 func askPower(req string) (string, error) {
 	c, err := net.DialTimeout("unix", powerSocket, 2*time.Second)

@@ -62,7 +62,7 @@ func TestDrawControls(t *testing.T) {
 		{Section: "Wi-Fi", Kind: CtlNetwork, Label: "Cafe Rosa", Bars: 3, Secured: true},
 		{Section: "Screen and sound", Kind: CtlLevel, Label: "Brightness", Value: 60},
 		{Section: "Screen and sound", Kind: CtlLevel, Label: "Volume", Value: 35},
-		{Kind: CtlPower, Label: "Lock"}, {Kind: CtlPower, Label: "Sleep"},
+		{Kind: CtlPower, Label: "Lock"}, {Kind: CtlPower, Label: "Sleep"}, {Kind: CtlPower, Label: "Hibernate"},
 		{Kind: CtlPower, Label: "Restart"}, {Kind: CtlPower, Label: "Shut down"},
 	}
 	c, hits := Controls(1, f, ControlsState{Battery: 78, BatteryLine: "On battery · 4 h 12 min left",
@@ -74,7 +74,7 @@ func TestDrawControls(t *testing.T) {
 		t.Errorf("the panel is %d tall", c.H)
 	}
 	save(t, "controls", c)
-	q, _ := Controls(1, f, ControlsState{Battery: -1, Items: items[1:], Sel: 9, Asking: -1, Question: "Shut down now?"})
+	q, _ := Controls(1, f, ControlsState{Battery: -1, Items: items[1:], Sel: 10, Asking: -1, Question: "Shut down now?"})
 	save(t, "controls-ask", q)
 }
 

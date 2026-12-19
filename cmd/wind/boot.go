@@ -91,6 +91,7 @@ func bootInstall(args []string) error {
 			cmdline += " spl_hostid=0x" + id
 		}
 	}
+	cmdline += resumeArgs()
 	actions = append(actions, zfsgen.Action{
 		Title: "Setting how generations are started",
 		Args:  []string{"zfs", "set", "org.zfsbootmenu:commandline=" + cmdline, zfsgen.Pool + "/ROOT"},
@@ -179,4 +180,47 @@ func copyFile(src, dst string) error {
 		return err
 	}
 	return os.Rename(tmp, dst)
+}
+
+// swapLabel is the swap partition's GPT name (internal/install.SwapLabel),
+// which the boot image finds it by.
+const swapLabel = "escapement-swap"
+
+// resumeArgs are the kernel options that bring a hibernated system back:
+// which swap holds the saved memory. Without them the boot image never
+// looks, and a hibernated machine starts afresh, losing everything that
+// was open. Plain swap is named by its partition's label; encrypted swap
+// is unlocked by the boot image first (asking for the passphrase), then
+// resumed from as dracut names it, luks-UUID. No swap partition, no
+// options (and Titanium offers no Hibernate).
+func resumeArgs() string {
+	dev := "/dev/disk/by-partlabel/" + swapLabel
+	if _, err := os.Stat(dev); err != nil {
+		return ""
+	}
+	out, err := exec.Command("blkid", "-o", "export", dev).Output()
+	if err != nil {
+		return ""
+	}
+	return resumeFor(string(out))
+}
+
+// resumeFor turns blkid's description of the swap partition into the
+// options (split out to be tested without a disk).
+func resumeFor(blkid string) string {
+	fields := map[string]string{}
+	for _, line := range strings.Split(blkid, "\n") {
+		if k, v, ok := strings.Cut(line, "="); ok {
+			fields[k] = v
+		}
+	}
+	switch fields["TYPE"] {
+	case "swap":
+		return " resume=PARTLABEL=" + swapLabel
+	case "crypto_LUKS":
+		if u := fields["UUID"]; u != "" {
+			return " rd.luks.uuid=" + u + " resume=/dev/mapper/luks-" + u
+		}
+	}
+	return ""
 }

@@ -43,7 +43,9 @@ type reading struct {
 	bright int // -1: no backlight
 	vol    int // -1: no PipeWire
 	muted  bool
-	read   bool // read at least once
+	// The machine can hibernate and come back (Hibernate is offered).
+	hibernate bool
+	read      bool // read at least once
 }
 
 // readMu keeps two readings from running at once (the slow tick and one
@@ -86,6 +88,7 @@ func (t *Titanium) readControls(scan bool) {
 			r.saving = 0
 		}
 	}
+	r.hibernate = sysinfo.CanHibernate()
 	r.bright = sysinfo.Brightness()
 	r.vol, r.muted = sysinfo.Volume()
 
@@ -203,7 +206,12 @@ func (t *Titanium) controlItems() []ctl {
 	if c.vol >= 0 {
 		items = append(items, ctl{ControlItem: draw.ControlItem{Section: "Screen and sound", Kind: draw.CtlLevel, Label: "Volume", Value: c.vol, On: c.muted}, do: "vol"})
 	}
-	for _, p := range [][2]string{{"Lock", "lock"}, {"Sleep", "sleep"}, {"Restart", "restart"}, {"Shut down", "poweroff"}} {
+	keys := [][2]string{{"Lock", "lock"}, {"Sleep", "sleep"}}
+	if c.hibernate {
+		keys = append(keys, [2]string{"Hibernate", "hibernate"})
+	}
+	keys = append(keys, [2]string{"Restart", "restart"}, [2]string{"Shut down", "poweroff"})
+	for _, p := range keys {
 		items = append(items, ctl{ControlItem: draw.ControlItem{Kind: draw.CtlPower, Label: p[0]}, do: p[1]})
 	}
 	return items
@@ -448,6 +456,9 @@ func (t *Titanium) useControl(it ctl) {
 	case "sleep":
 		t.closeControls()
 		t.sleepNow()
+	case "hibernate":
+		t.closeControls()
+		t.hibernateNow()
 	case "restart":
 		c.question, c.onYes = "Restart now?", func() { t.shutDown("restart") }
 	case "poweroff":

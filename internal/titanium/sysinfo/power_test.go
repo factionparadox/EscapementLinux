@@ -58,3 +58,24 @@ func TestParse(t *testing.T) {
 		t.Errorf("volume %d %v", v, m)
 	}
 }
+
+func TestCanHibernate(t *testing.T) {
+	root := t.TempDir()
+	sysRoot = root
+	defer func() { sysRoot = "/sys" }()
+	os.MkdirAll(filepath.Join(root, "power"), 0o755)
+	put := func(name, v string) { os.WriteFile(filepath.Join(root, "power", name), []byte(v+"\n"), 0o644) }
+	put("state", "freeze mem disk")
+	put("resume", "0:0")
+	if CanHibernate() {
+		t.Error("nothing to resume from, but offered")
+	}
+	put("resume", "259:2")
+	if !CanHibernate() {
+		t.Error("should hibernate")
+	}
+	put("state", "freeze mem")
+	if CanHibernate() {
+		t.Error("the kernel can't, but offered")
+	}
+}

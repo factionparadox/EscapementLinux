@@ -111,13 +111,20 @@ fi
 # boot/, named so the Chronograph pairs the two. Not host-only: the same
 # generation must boot on any machine its pool is moved to. Only inside
 # the profile, since dracut reads the system it is run on.
+#
+# resume wakes a hibernated system: it finds the swap the kernel command
+# line's resume= names (wind boot install sets it) and loads the saved
+# memory from it, before ZFS's hooks import the pool. crypt unlocks
+# encrypted swap first, so there's something to resume from.
 if [ -z "$P" ] && command -v dracut >/dev/null; then
+	mods="zfs resume"
+	command -v cryptsetup >/dev/null && mods="$mods crypt"
 	for d in /usr/lib/modules/*/; do
 		[ -f "$d/vmlinuz" ] || continue   # a kernel, not just headers
 		v=$(basename "$d")
 		rm -f "/boot/initramfs-$v.img"
 		dracut --quiet --force --no-hostonly --no-hostonly-cmdline \
-			--add zfs --omit "plymouth network" --compress zstd \
+			--add "$mods" --omit "plymouth network" --compress zstd \
 			--kver "$v" "/boot/initramfs-$v.img" || fail "initramfs for $v"
 	done
 fi

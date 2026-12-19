@@ -116,3 +116,12 @@ func parseVolume(s string) (int, bool) {
 	}
 	return int(v*100 + 0.5), strings.Contains(s, "[MUTED]")
 }
+
+// CanHibernate reports whether hibernating would work and come back: the
+// kernel offers it, and the boot image knows which swap to resume from
+// (lark-init refuses it otherwise, so Controls doesn't offer it).
+func CanHibernate() bool {
+	state := read(filepath.Join(sysRoot, "power/state"))
+	resume := read(filepath.Join(sysRoot, "power/resume"))
+	return strings.Contains(" "+state+" ", " disk ") && resume != "" && resume != "0:0"
+}

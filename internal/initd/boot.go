@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"github.com/factionparadox/EscapementLinux/internal/zfsgen"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -256,19 +257,37 @@ func swapPartition() string {
 	return swapPartitions[0]
 }
 
-// swapOn turns swap on. Encrypted swap is unlocked first: cryptsetup asks
-// for the passphrase on the console, the same one typed in the boot menu.
-// (Asking twice is the price of keeping swap separate from the pool; a
-// later version can hand the key over instead.)
+// swapOn turns swap on. Encrypted swap is normally unlocked already, by
+// the boot image (which needs it open to resume from hibernation, and
+// names it luks-UUID); only if it isn't does cryptsetup ask for the
+// passphrase here, on the console.
 func (in *Init) swapOn(encrypted bool) error {
 	dev := swapPartition()
 	if encrypted {
-		if err := in.runInteractive("cryptsetup", "open", dev, "swap"); err != nil {
-			return err
+		if open := unlockedAs(dev); open != "" {
+			dev = open
+		} else {
+			if err := in.runInteractive("cryptsetup", "open", dev, "swap"); err != nil {
+				return err
+			}
+			dev = "/dev/mapper/swap"
 		}
-		dev = "/dev/mapper/swap"
 	}
 	return in.run("swapon", dev)
+}
+
+// unlockedAs is where an encrypted partition is already open, by the
+// name the boot image gives it (/dev/mapper/luks-UUID), or "".
+func unlockedAs(dev string) string {
+	out, err := exec.Command("blkid", "-s", "UUID", "-o", "value", dev).Output()
+	if err != nil {
+		return ""
+	}
+	m := "/dev/mapper/luks-" + strings.TrimSpace(string(out))
+	if _, err := os.Stat(m); err != nil {
+		return ""
+	}
+	return m
 }
 
 // runInteractive runs a command with the console as its stdin too, for the

@@ -8,6 +8,7 @@ import (
 
 	"github.com/factionparadox/EscapementLinux/internal/titanium/plane"
 	"github.com/factionparadox/EscapementLinux/internal/titanium/river"
+	"github.com/factionparadox/EscapementLinux/internal/titanium/sysinfo"
 )
 
 // Modifiers, as river numbers them (river_seat_v1.modifiers).
@@ -107,6 +108,13 @@ var keyBindings = func() []binding {
 		{modSuper, letter('x'), func(t *Titanium) { lockScreen() }},
 		{modSuper, letter('l'), func(t *Titanium) { lockScreen() }},
 		{modSuper, letter('z'), func(t *Titanium) { t.sleepNow() }},
+		{modSuper | modShift, letter('z'), func(t *Titanium) {
+			if sysinfo.CanHibernate() {
+				t.hibernateNow()
+			} else {
+				t.note("Can't hibernate", "There's no swap to come back from, so hibernating would lose what's open. Super+Z sleeps instead.", nil)
+			}
+		}},
 		{modSuper | modShift, letter('s'), func(t *Titanium) { t.screenshot() }},
 		{modSuper | modShift, keyEsc, func(t *Titanium) { t.wm.ExitSession() }},
 
