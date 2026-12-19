@@ -73,6 +73,30 @@ stay there while the plane slides underneath. Dialogs (a "Save as" box,
 a file picker) always float, over the window they belong to. Super+arrows
 from a floating window go back to the plane.
 
+## Controls
+
+The block at the bar's left end shows the battery, the network (Wi-Fi's
+bars, or a socket for a cable) and the power symbol. Click it, or press
+**Super+B**, and Controls drop from it:
+
+- **The battery**: its charge, and how long it has left (or how long to
+  full, charging). **Power saving** switches lark-init's power saving
+  (manual 7) on or off until you restart; `power(saving = …)` in
+  config.star is what it starts as.
+- **Wi-Fi**: on or off, and the networks in range, the strongest first.
+  Choose one to join it. A new network with a lock asks for its
+  passphrase there and then (it shows as squares, never the letters);
+  NetworkManager keeps it, so next time it's marked *Saved* and joins
+  straight away. Choosing the connected one asks whether to leave it.
+- **Brightness** and **Volume**: Left and Right in steps of 5, or click
+  along the meter. Enter on Volume mutes it.
+- **Lock**, **Sleep**, **Restart**, **Shut down**. Restart and Shut down
+  ask first: Y or N.
+
+Up and Down go through them, Enter or Space uses one, Esc closes.
+Restart and Shut down go to lark-init the same tidy way `doas reboot`
+does: services stopped in order, disks synced.
+
 ## Starting things
 
 | Keys | What they start |
@@ -97,6 +121,7 @@ to add (manual 5).
 |---|---|
 | Super+X, Super+L | Lock the screen |
 | Super+Z | Lock, and sleep |
+| Super+B | Controls: battery, Wi-Fi, brightness, volume, power |
 | Super+Shift+S | Screenshot: drag over a part of the screen. It's saved in Pictures/Screenshots and copied, ready to paste; clicking the notification opens it in swappy, if installed, to draw on |
 | Super+N | Dismiss the newest notification |
 | Super+Shift+Esc | Log out |

@@ -53,6 +53,7 @@ type Titanium struct {
 	notes    notes         // the notification stack
 	panel    panel         // the companion's panel (Super+C)
 	settings settingsPanel // Super+,
+	controls controls      // the bar's top-left: battery, Wi-Fi, power (Super+B)
 
 	wakeR, wakeW int // a pipe other goroutines wake the main loop with
 
@@ -122,6 +123,7 @@ func newTitanium(d *wl.Display, cfg desktopConfig, fonts *draw.Fonts) *Titanium 
 	return &Titanium{
 		display: d, cfg: cfg, fonts: fonts,
 		plane:    newPlane(cfg),
+		controls: controls{asking: -1},
 		settings: newSettings(),
 		scale:    1,
 		windows:  map[uint32]*window{},
@@ -312,6 +314,10 @@ func (t *Titanium) manage() {
 		for _, s := range t.seats {
 			s.s.FocusShellSurface(t.search.column.shell)
 		}
+	} else if t.controls.open && t.controls.surface != nil {
+		for _, s := range t.seats {
+			s.s.FocusShellSurface(t.controls.surface.shell)
+		}
 	} else if t.settings.open && t.settings.surface != nil {
 		for _, s := range t.seats {
 			s.s.FocusShellSurface(t.settings.surface.shell)
@@ -403,6 +409,7 @@ func (t *Titanium) render() {
 		t.placeNotes()
 		t.placePanel()
 		t.placeSettings()
+		t.placeControls()
 		t.placeOverview()
 		t.placeSearch() // over the notifications and the panel
 	}

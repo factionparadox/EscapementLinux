@@ -11,14 +11,14 @@ import (
 
 // BarState is what the bar shows.
 type BarState struct {
-	Cell    string // the focused window's cell, "B3"
-	App     string // its program, "Crystal"
-	Title   string // its title
-	Battery int    // percent, or -1 for a machine with no battery
-	Network string // "Wi-Fi Home", "Wired", "Offline"
-	Date    string // "Wed 16 Dec"
-	Time    string // "16:47"
-	Pet     string // the companion's form, at the bar's end; "" for none
+	Cell  string // the focused window's cell, "B3"
+	App   string // its program, "Crystal"
+	Title string // its title
+	Date  string // "Wed 16 Dec"
+	Time  string // "16:47"
+	Pet   string // the companion's form, at the bar's end; "" for none
+	// The control block at the left end: battery, Wi-Fi, power.
+	Controls BarControls
 }
 
 // BarHeight is the bar's height; it is drawn BarInset in from the screen's
@@ -30,14 +30,17 @@ const (
 )
 
 // Bar draws the bar for a screen w wide. The canvas is the bar's own size
-// plus the 1px rule under it.
-func Bar(w int, scale float64, f *Fonts, st BarState) *Canvas {
+// plus the 1px rule under it. controls is how far the control block at its
+// left end reaches, for clicks.
+func Bar(w int, scale float64, f *Fonts, st BarState) (c *Canvas, controls float64) {
 	bw := float64(w - 2*BarInset)
-	c := NewCanvas(int(bw), BarHeight+1, scale, f)
+	c = NewCanvas(int(bw), BarHeight+1, scale, f)
 	c.Pressed(0, 0, bw, BarHeight, 12, 3)
 
 	const size, base = 14.0, 29.0 // type size, and its baseline in the bar
-	x := 20.0
+	// Left: the controls, then where you are and what's there.
+	controls = 8 + barControls(c, 8, st.Controls)
+	x := controls + 16
 
 	// Left: where you are and what's there.
 	if st.Cell != "" {
@@ -48,7 +51,7 @@ func Bar(w int, scale float64, f *Fonts, st BarState) *Canvas {
 	}
 
 	// Right, laid out from the right edge inwards: the companion, the time
-	// in its block, the date, the network, the battery meter.
+	// in its block, the date.
 	r := bw - 8
 	if st.Pet != "" {
 		r -= PetSize(2)
@@ -62,17 +65,9 @@ func Bar(w int, scale float64, f *Fonts, st BarState) *Canvas {
 		c.Text(r+12, base, st.Time, true, size, Paper)
 		r -= 20
 	}
-	for _, s := range []string{st.Date, st.Network} {
-		if s == "" {
-			continue
-		}
-		r -= c.Measure(s, false, size)
-		c.Text(r, base, s, false, size, Ink)
-		r -= 20
-	}
-	if st.Battery >= 0 {
-		r -= 120
-		meter(c, r, 16, 120, 16, st.Battery)
+	if st.Date != "" {
+		r -= c.Measure(st.Date, false, size)
+		c.Text(r, base, st.Date, false, size, Ink)
 		r -= 20
 	}
 
@@ -80,7 +75,7 @@ func Bar(w int, scale float64, f *Fonts, st BarState) *Canvas {
 	if st.Title != "" && r-x > 40 {
 		c.Text(x, base, c.Fit(st.Title, true, size, r-x), true, size, Ink)
 	}
-	return c
+	return c, controls
 }
 
 // meter draws ten segments in a track, lit from the left in proportion to

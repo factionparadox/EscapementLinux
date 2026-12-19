@@ -16,11 +16,17 @@ import (
 // when the lid closes (power(lid = …) in config.star, through rc.conf).
 //
 // The desktop runs as the person, who can't write /sys/power/state, so it
-// asks the init on a socket of its own. That socket takes only two
-// requests, sleep and hibernate, and only from people in the "seat" group:
-// those allowed to sit at the screen and keyboard, who could put the
-// machine to sleep by closing the lid anyway. Everything else stays on the
-// root-only control socket.
+// asks the init on a socket of its own. That socket takes only what the
+// person at the machine could do with its own buttons anyway, and only from
+// people in the "seat" group (those allowed to sit at the screen and
+// keyboard):
+//
+//	sleep, hibernate   what closing the lid does
+//	restart, poweroff  what holding the power button does, but tidily
+//	saving on|off      power saving, switched until the next boot
+//	saving             is power saving on? ("on" or "off")
+//
+// Everything else stays on the root-only control socket.
 
 // PowerSocket is where the init listens for sleep and hibernate.
 const PowerSocket = "/run/escapement/power.sock"
@@ -36,9 +42,10 @@ var powerStateFile = "/sys/power/state"
 
 var sleeping sync.Mutex // one sleep at a time
 
-// ServePower answers sleep and hibernate requests on path, which only the
-// seat group may use.
-func (in *Init) ServePower(path string, gid int) error {
+// ServePower answers the seat's power requests on path, which only the
+// seat group may use. Restart and power-off requests go to shutdown.
+func (in *Init) ServePower(path string, gid int, shutdown chan<- string) error {
+	in.shutdown = shutdown
 	_ = os.Remove(path)
 	if err := os.MkdirAll(dirOf(path), 0o755); err != nil {
 		return err
@@ -72,9 +79,29 @@ func (in *Init) ServePower(path string, gid int) error {
 // HandlePower carries out one power request, answering first: the answer
 // has to be sent before the machine stops.
 func (in *Init) HandlePower(req string, w io.Writer) {
+	switch req {
+	case "restart", "poweroff":
+		if in.shutdown == nil {
+			fmt.Fprintf(w, "error: can't %s from here\n", req)
+			return
+		}
+		fmt.Fprintf(w, "Shutting down (%s).\n", req)
+		if c, ok := w.(net.Conn); ok {
+			c.Close()
+		}
+		in.shutdown <- map[string]string{"restart": Reboot, "poweroff": PowerOff}[req]
+		return
+	case "saving":
+		fmt.Fprintln(w, onOff(in.savingNow.Load()))
+		return
+	case "saving on", "saving off":
+		in.SetSaving(req == "saving on")
+		fmt.Fprintln(w, onOff(in.savingNow.Load()))
+		return
+	}
 	state := map[string]string{"sleep": "mem", "hibernate": "disk"}[req]
 	if state == "" {
-		fmt.Fprintf(w, "error: only sleep and hibernate are asked for here, not %q\n", req)
+		fmt.Fprintf(w, "error: %q isn't asked for here\n", req)
 		return
 	}
 	if !canSleep(state) {
@@ -88,6 +115,13 @@ func (in *Init) HandlePower(req string, w io.Writer) {
 	if err := sleep(state); err != nil {
 		fmt.Fprintf(in.Console, "  ✗ %s: %v\n", req, err)
 	}
+}
+
+func onOff(b bool) string {
+	if b {
+		return "on"
+	}
+	return "off"
 }
 
 // canSleep reports whether the kernel offers a sleep state ("mem", "disk").

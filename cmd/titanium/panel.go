@@ -61,6 +61,9 @@ func (t *Titanium) togglePanel() {
 		t.search.open = false
 		t.search.dirty = true
 		t.settings.open, t.settings.dirty = false, true
+		if t.controls.open {
+			t.closeControls()
+		}
 	}
 }
 

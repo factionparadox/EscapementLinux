@@ -100,6 +100,8 @@ func (t *Titanium) bindKeyboard(seat *wl.Seat) {
 			t.overviewKey(e.Key)
 		case t.settings.open:
 			t.settingsKey(e.Key)
+		case t.controls.open:
+			t.controlsKey(e.Key)
 		case t.panel.open:
 			t.panelKey(e.Key)
 		}
@@ -117,6 +119,9 @@ func (t *Titanium) openSearch() {
 	s.open, s.query, s.sel, s.dirty = true, "", 0, true
 	// One full-screen view at a time: search replaces the overview.
 	t.overview.open, t.overview.dirty = false, true
+	if t.controls.open {
+		t.closeControls()
+	}
 	s.apps = launch.Apps(launch.AppDirs()) // read afresh: apps come and go with generations
 	t.refreshResults()
 }

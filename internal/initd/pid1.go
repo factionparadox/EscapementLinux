@@ -74,7 +74,7 @@ func RunPID1() {
 		}
 	}()
 	go func() {
-		if err := in.ServePower(PowerSocket, SeatGID); err != nil {
+		if err := in.ServePower(PowerSocket, SeatGID, shutdown); err != nil {
 			fmt.Fprintf(console, "  ✗ power socket: %v (the desktop can't sleep the machine)\n", err)
 		}
 	}()

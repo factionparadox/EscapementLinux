@@ -89,6 +89,7 @@ Super+Space             search everything: apps to open, windows to go to, Setti
 
 Super+X, Super+L        lock the screen
 Super+Z                 lock, and sleep
+Super+B                 Controls: battery, Wi-Fi, brightness, volume, lock/sleep/restart/shut down
 Super+Shift+S           screenshot a region: saved in Pictures/Screenshots and copied
 Super+N                 dismiss the newest notification
 Super+C                 the companion: its life, its diary, and talking to it

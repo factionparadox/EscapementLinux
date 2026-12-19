@@ -166,6 +166,18 @@ func (t *Titanium) watchClicks(s *river.Seat) {
 			t.clickOverview(t.pointerX, t.pointerY)
 			return
 		}
+		if t.controls.surface != nil && t.controls.open && e.ShellSurface == t.controls.surface.shell {
+			t.clickControls(t.pointerX, t.pointerY)
+			return
+		}
+		// The bar's control block opens and shuts the panel.
+		if t.shell != nil && e.ShellSurface == t.shell.bar.shell {
+			if float64(t.pointerX-draw.BarInset) < t.shell.controlsW {
+				t.toggleControls()
+				t.wm.ManageDirty()
+			}
+			return
+		}
 		if t.notes.surface != nil && e.ShellSurface == t.notes.surface.shell {
 			t.clickNotes(t.pointerY)
 		}

@@ -86,7 +86,7 @@ wpctl set-volume @DEFAULT_AUDIO_SINK@ 50%
 ## Sleep and hibernation
 
 - **Sleep** keeps everything in memory, using a little battery: Super+Z,
-  or closing the lid.
+  Sleep in Controls (Super+B), or closing the lid.
 - **Hibernation** saves everything to the disk and turns off, so nothing
   is lost even if the battery runs flat: `power(lid = "hibernate")` makes
   the lid do that. It needs swap as big as your memory, which the
@@ -107,6 +107,9 @@ these it does nothing. To see what's in use now:
 cat /sys/firmware/acpi/platform_profile
 cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference
 ```
+
+Controls (Super+B, manual 2) has a switch for it, which holds until
+the next boot; config.star says what each boot starts with.
 
 The screen dims after `power(dim_after = …)`, five minutes unless
 changed, and locks after `lock_after`.

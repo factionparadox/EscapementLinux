@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"sync"
+	"sync/atomic"
 )
 
 // Init is the running init: its reaper and every service it manages, in
@@ -15,6 +16,17 @@ type Init struct {
 	LogDir  string    // where service logs go, normally /var/log/services
 	Lid     string    // rc.conf's lid: "sleep", "hibernate" or "nothing"
 	Saving  bool      // rc.conf's power_saving: lean on battery (saving.go)
+
+	// savingNow is whether power saving is on now: Saving at boot, then
+	// as the desktop's Controls switch it (power.go).
+	savingNow atomic.Bool
+	// shutdown takes reboot and poweroff requests from the power socket,
+	// as it does from the control socket (pid1.go makes it).
+	shutdown chan<- string
+	// What checkSaving last applied (saving.go).
+	savingMu      sync.Mutex
+	savingApplied bool
+	savingMains   bool
 
 	mu       sync.Mutex
 	services []*Service

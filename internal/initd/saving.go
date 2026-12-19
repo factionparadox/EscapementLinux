@@ -38,27 +38,50 @@ var (
 type profile struct{ epp, platform string }
 
 // WatchSaving applies the battery or mains profile, and again whenever the
-// machine is plugged in or out. It does nothing if saving is off.
+// machine is plugged in or out, while saving is on. Saving starts as
+// rc.conf says and the desktop can switch it (SetSaving).
 func (in *Init) WatchSaving() {
-	if !in.Saving {
-		return
-	}
-	first := true
-	var wasMains bool
+	in.savingNow.Store(in.Saving)
 	for {
-		mains := onMains()
-		if first || mains != wasMains {
-			p := batteryProfile
-			if mains {
-				p = mainsProfile
-			}
-			if err := applyProfile(p); err != nil {
-				fmt.Fprintf(in.Console, "  ✗ power saving: %v\n", err)
-			}
-			first, wasMains = false, mains
-		}
+		in.checkSaving(false)
 		time.Sleep(5 * time.Second)
 	}
+}
+
+// SetSaving switches power saving on or off until the next boot, and
+// applies it at once. Switched off, the machine goes back to the mains
+// profile, the usual balance (the kernel's own setting on most laptops).
+func (in *Init) SetSaving(on bool) {
+	was := in.savingNow.Swap(on)
+	if was && !on {
+		if err := applyProfile(mainsProfile); err != nil {
+			fmt.Fprintf(in.Console, "  ✗ power saving: %v\n", err)
+		}
+	}
+	in.checkSaving(on && !was)
+}
+
+// checkSaving applies the profile for the power supply if saving is on and
+// it has changed since last time (or force).
+func (in *Init) checkSaving(force bool) {
+	in.savingMu.Lock()
+	defer in.savingMu.Unlock()
+	if !in.savingNow.Load() {
+		in.savingApplied = false
+		return
+	}
+	mains := onMains()
+	if !force && in.savingApplied && mains == in.savingMains {
+		return
+	}
+	p := batteryProfile
+	if mains {
+		p = mainsProfile
+	}
+	if err := applyProfile(p); err != nil {
+		fmt.Fprintf(in.Console, "  ✗ power saving: %v\n", err)
+	}
+	in.savingApplied, in.savingMains = true, mains
 }
 
 // onMains reports whether the machine is plugged in: any "Mains" supply

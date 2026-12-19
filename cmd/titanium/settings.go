@@ -280,6 +280,9 @@ func (t *Titanium) openSettings() {
 	p.open, p.dirty = true, true
 	t.search.open, t.search.dirty = false, true
 	t.panel.open, t.panel.dirty = false, true
+	if t.controls.open {
+		t.closeControls()
+	}
 }
 
 // shown is the settings of the section on show.

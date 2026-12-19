@@ -33,12 +33,14 @@ func save(t *testing.T, name string, c *Canvas) {
 // The board's bar and minimap, drawn for a 1440-wide screen.
 func TestDrawBoard(t *testing.T) {
 	f := fontsForTest(t)
-	bar := Bar(1440, 1, f, BarState{Cell: "B3", App: "Writing", Title: "Draft — chapter-two.md",
-		Battery: 60, Network: "Wi-Fi Home", Date: "Wed 16 Dec", Time: "16:47"})
-	if bar.Bounds().Dx() != 1416 || bar.Bounds().Dy() != 49 {
-		t.Errorf("bar is %v", bar.Bounds())
+	bar, ctl := Bar(1440, 1, f, BarState{Cell: "Escapement · Docs", App: "Writing", Title: "Draft — chapter-two.md",
+		Date: "Wed 16 Dec", Time: "16:47", Controls: BarControls{Battery: 60, Charging: true, Net: "wifi", Bars: 3}})
+	if bar.Bounds().Dx() != 1416 || bar.Bounds().Dy() != 49 || ctl < 100 || ctl > 200 {
+		t.Errorf("bar is %v, its controls %v wide", bar.Bounds(), ctl)
 	}
 	save(t, "bar", bar)
+	open, _ := Bar(1440, 1, f, BarState{Cell: "A1", Controls: BarControls{Battery: 100, Net: "wired", Open: true}})
+	save(t, "bar-open", open)
 	labels := map[[2]int]string{{1, 0}: "Mail", {2, 0}: "Notes", {0, 1}: "Chat", {1, 1}: "Steam", {2, 1}: "Docs",
 		{0, 2}: "Ref", {1, 2}: "Editor", {2, 2}: "Term", {3, 2}: "Firefox", {1, 3}: "Music", {2, 3}: "Files"}
 	m := Minimap(1, f, MapState{Cols: 5, Rows: 4, Labels: labels, Focus: [2]int{1, 2}, HasFocus: true,
@@ -47,6 +49,33 @@ func TestDrawBoard(t *testing.T) {
 	if AppName("org.mozilla.firefox") != "Firefox" || AppName("crystal") != "Crystal" {
 		t.Error("AppName")
 	}
+}
+
+// Controls, with a network's passphrase being typed, and with a question.
+func TestDrawControls(t *testing.T) {
+	f := fontsForTest(t)
+	items := []ControlItem{
+		{Kind: CtlSwitch, Label: "Power saving", On: true},
+		{Section: "Wi-Fi", Kind: CtlSwitch, Label: "Wi-Fi", On: true},
+		{Section: "Wi-Fi", Kind: CtlNetwork, Label: "Home", Bars: 4, Secured: true, Note: "Connected", Strong: true},
+		{Section: "Wi-Fi", Kind: CtlNetwork, Label: "Library Guest", Bars: 2},
+		{Section: "Wi-Fi", Kind: CtlNetwork, Label: "Cafe Rosa", Bars: 3, Secured: true},
+		{Section: "Screen and sound", Kind: CtlLevel, Label: "Brightness", Value: 60},
+		{Section: "Screen and sound", Kind: CtlLevel, Label: "Volume", Value: 35},
+		{Kind: CtlPower, Label: "Lock"}, {Kind: CtlPower, Label: "Sleep"},
+		{Kind: CtlPower, Label: "Restart"}, {Kind: CtlPower, Label: "Shut down"},
+	}
+	c, hits := Controls(1, f, ControlsState{Battery: 78, BatteryLine: "On battery · 4 h 12 min left",
+		Items: items, Sel: 4, Asking: 4, Typed: 6})
+	if len(hits) < len(items) {
+		t.Errorf("%d hits for %d items", len(hits), len(items))
+	}
+	if c.H > 760 {
+		t.Errorf("the panel is %d tall", c.H)
+	}
+	save(t, "controls", c)
+	q, _ := Controls(1, f, ControlsState{Battery: -1, Items: items[1:], Sel: 9, Asking: -1, Question: "Shut down now?"})
+	save(t, "controls-ask", q)
 }
 
 // The board's search, as far as the first version goes (apps and windows).

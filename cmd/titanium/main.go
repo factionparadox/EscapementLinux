@@ -61,6 +61,7 @@ func main() {
 	t.startCompanion()
 	t.startVoice()
 	go lockOnLid()
+	go t.watchControls() // the battery, Wi-Fi and the rest, for the bar and Controls
 	// A new session starts with a terminal open rather than a bare plane;
 	// on the live image, with the installer (live.go).
 	if t.cfg.Live {

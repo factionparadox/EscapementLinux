@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/factionparadox/EscapementLinux/internal/titanium/draw"
-	"github.com/factionparadox/EscapementLinux/internal/titanium/sysinfo"
 )
 
 // desktopConfig is /etc/escapement/desktop.json, which wind writes from
@@ -50,11 +49,10 @@ func readDesktopConfig(path string) desktopConfig {
 func (t *Titanium) barState() draw.BarState {
 	now := time.Now()
 	st := draw.BarState{
-		Battery: sysinfo.Battery(),
-		Network: sysinfo.Network(),
-		Date:    now.Format("Mon 2 Jan"),
-		Time:    now.Format("15:04"),
-		Pet:     t.petForm(),
+		Date:     now.Format("Mon 2 Jan"),
+		Time:     now.Format("15:04"),
+		Pet:      t.petForm(),
+		Controls: t.barControls(),
 	}
 	if w := t.focusedWindow(); w != nil {
 		if c, ok := t.plane.CellOf(w.id); ok {

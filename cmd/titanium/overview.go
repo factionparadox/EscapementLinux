@@ -27,6 +27,9 @@ func (t *Titanium) toggleOverview() {
 		return
 	}
 	o.open, o.dirty, o.sel = true, true, t.plane.Here()
+	if t.controls.open {
+		t.closeControls()
+	}
 	t.search.open, t.search.dirty = false, true
 	t.panel.open, t.panel.dirty = false, true
 	t.settings.open, t.settings.dirty = false, true

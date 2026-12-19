@@ -89,6 +89,7 @@ var keyBindings = func() []binding {
 			}
 		}},
 		{modSuper, keyTab, func(t *Titanium) { t.toggleOverview() }},
+		{modSuper, letter('b'), func(t *Titanium) { t.toggleControls() }},
 		{modSuper, letter('f'), func(t *Titanium) {
 			if w := t.focusedWindow(); w != nil {
 				t.setFullscreen(w, !w.fullscreen)

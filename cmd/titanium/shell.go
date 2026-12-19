@@ -17,7 +17,8 @@ import (
 // memory buffer.
 type shell struct {
 	background, bar, minimap *surface
-	bgW, bgH                 int // the size the background was drawn at
+	bgW, bgH                 int     // the size the background was drawn at
+	controlsW                float64 // how far the bar's control block reaches, for clicks
 }
 
 func newShell(t *Titanium) *shell {
@@ -42,7 +43,9 @@ func (s *shell) update(t *Titanium, status, under bool) {
 	s.background.node.SetPosition(0, 0)
 
 	if status || s.bar.buf == nil {
-		s.bar.paint(t, draw.Bar(t.outW, t.scale, t.fonts, t.barState()))
+		bar, w := draw.Bar(t.outW, t.scale, t.fonts, t.barState())
+		s.bar.paint(t, bar)
+		s.controlsW = w
 		s.minimap.paint(t, draw.Minimap(t.scale, t.fonts, t.mapState()))
 	}
 	s.bar.node.SetPosition(draw.BarInset, draw.BarTop)

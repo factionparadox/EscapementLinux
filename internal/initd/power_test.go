@@ -29,9 +29,34 @@ func TestHandlePower(t *testing.T) {
 		t.Errorf("hibernate without disk: %q", w.String())
 	}
 	w.Reset()
-	in.HandlePower("poweroff", &w)
+	in.HandlePower("reboot now", &w)
 	if !strings.HasPrefix(w.String(), "error") {
-		t.Errorf("poweroff accepted: %q", w.String())
+		t.Errorf("an unknown request accepted: %q", w.String())
+	}
+
+	// Restart and power off go to the shutdown channel, as from the
+	// control socket.
+	down := make(chan string, 1)
+	in.shutdown = down
+	w.Reset()
+	in.HandlePower("poweroff", &w)
+	if got := <-down; got != PowerOff || !strings.Contains(w.String(), "Shutting down") {
+		t.Errorf("poweroff: sent %q, said %q", got, w.String())
+	}
+	in.HandlePower("restart", &w)
+	if got := <-down; got != Reboot {
+		t.Errorf("restart: sent %q", got)
+	}
+
+	// Power saving: asked about, and switched.
+	sysRoot = dir
+	defer func() { sysRoot = "/sys" }()
+	for _, c := range []struct{ req, want string }{{"saving", "off"}, {"saving on", "on"}, {"saving", "on"}, {"saving off", "off"}} {
+		w.Reset()
+		in.HandlePower(c.req, &w)
+		if strings.TrimSpace(w.String()) != c.want {
+			t.Errorf("%s: said %q, want %q", c.req, w.String(), c.want)
+		}
 	}
 }
 
