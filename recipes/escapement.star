@@ -27,7 +27,6 @@ package(
         "cronie",        # crond, for config.star's timers
         "procps-ng",
         "less",          # a pager: reading manuals (manual), long output
-        "nano",          # a plain text editor, for config.star (EDITOR)
         "git",           # fetching git sources (recipes pinned to a commit)
         "opendoas",      # doas, for people in wheel to act as root
         "iwd",           # Wi-Fi
@@ -93,7 +92,7 @@ package(
 # different machines. So: none.
 export GOFLAGS=-buildvcs=false
 mkdir -p "$OUT/usr/bin" "$OUT/usr/share/escapement"
-CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$OUT/usr/bin/" ./cmd/wind ./cmd/lark-init ./cmd/escapement-install ./cmd/titanium-icons ./cmd/titanium ./cmd/titanium-lock ./cmd/scrape ./tools/aur2star
+CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$OUT/usr/bin/" ./cmd/wind ./cmd/lark-init ./cmd/escapement-install ./cmd/titanium-icons ./cmd/titanium ./cmd/titanium-lock ./cmd/scrape ./cmd/jewel ./tools/aur2star
 # reboot, poweroff and halt are lark-init itself, which acts on its
 # name; dracut and other tools look for them in /usr/bin.
 for n in reboot poweroff halt; do ln -s lark-init "$OUT/usr/bin/$n"; done
@@ -137,7 +136,8 @@ for f in docs/*.md; do
     install -Dm644 "$f" "$OUT/usr/share/doc/escapement/$(basename "$f")"
 done
 install -Dm755 docs/manual "$OUT/usr/bin/manual"
-# nano is the editor for config.star unless the person has chosen another.
+# Jewel (built above) is the editor for config.star, and what EDITOR
+# opens, unless the person has chosen another.
 install -Dm644 docs/editor.sh "$OUT/etc/profile.d/editor.sh"
 # Scrape, the file manager (built above): its entry, which also makes it
 # what opens folders (inode/directory).

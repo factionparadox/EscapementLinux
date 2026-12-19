@@ -84,6 +84,15 @@ func (s Step) Command() string {
 	return line
 }
 
+// configText is the config to install: the person's own edit of it, or
+// the one made from their answers.
+func configText(c Choices, now time.Time) string {
+	if c.ConfigText != "" {
+		return c.ConfigText
+	}
+	return RenderConfig(c, now)
+}
+
 // Plan builds the ordered list of steps for an install. It changes nothing
 // itself: Runner.Do carries the steps out one at a time, and a dry run only
 // prints them. now is passed in (rather than read here) so tests get the
@@ -305,7 +314,7 @@ func Plan(c Choices, now time.Time) ([]Step, error) {
 	s = append(s, Step{
 		Title:    "Writing your config",
 		File:     "/etc/escapement/config.star",
-		Contents: RenderConfig(c, now),
+		Contents: configText(c, now),
 		Mode:     0o644,
 	})
 	// --seed /store: every package the live image itself runs from is

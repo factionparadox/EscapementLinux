@@ -208,7 +208,7 @@ func AppFor(typ string) (launch.App, bool) {
 
 // OpenWith is the command that opens path in the right app, and the app's
 // name; if nothing opens that kind of file, text opens in Crystal with the
-// editor $EDITOR names (or nano), and anything else gets nil.
+// editor $EDITOR names (or Jewel), and anything else gets nil.
 func OpenWith(path string) (argv []string, app string) {
 	typ := MimeType(path)
 	if a, ok := AppFor(typ); ok {
@@ -217,7 +217,7 @@ func OpenWith(path string) (argv []string, app string) {
 	if strings.HasPrefix(typ, "text/") {
 		editor := os.Getenv("EDITOR")
 		if editor == "" {
-			editor = "nano"
+			editor = "jewel"
 		}
 		return []string{"crystal", "-e", editor, path}, "Crystal"
 	}

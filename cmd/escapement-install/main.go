@@ -10,12 +10,23 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"os/exec"
 
 	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/factionparadox/EscapementLinux/internal/install"
 	"github.com/factionparadox/EscapementLinux/internal/tui"
 )
+
+// checkConfig is the summary page's check of an edited config.star: wind
+// check, when wind is here (it always is on the stick).
+func checkConfig() func(string) error {
+	wind, err := exec.LookPath("wind")
+	if err != nil {
+		return nil
+	}
+	return tui.CheckConfigWith(wind)
+}
 
 func main() {
 	dry := flag.Bool("dry-run", false, "show every step without changing anything")
@@ -96,6 +107,9 @@ func main() {
 		WifiDevice:    install.WifiDevice(),
 		Scan:          install.Scan,
 		Connect:       install.Connect,
+		// config.star as edited on the summary page is checked by wind,
+		// as a switch would read it, before anything is installed.
+		CheckConfig: checkConfig(),
 	})
 	// The alternate screen keeps the installer from scribbling over the
 	// console's scrollback, and puts it back as it was on exit.

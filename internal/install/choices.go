@@ -221,6 +221,10 @@ type Choices struct {
 	// this one is written into config.star ready to switch to once online.
 	CompanionLater string
 
+	// ConfigText, when set, is config.star as the person edited it on the
+	// summary page, installed as it is instead of one made from the rest.
+	ConfigText string
+
 	// DesktopLine is the desktop(…) line as the person wrote it on the
 	// "Have a go" page, checked; "" keeps the installer's own.
 	DesktopLine string

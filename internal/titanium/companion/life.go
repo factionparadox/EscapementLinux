@@ -56,7 +56,7 @@ var lineWords = []struct {
 	{LineGaming, []string{"steam", "lutris", "heroic", "minecraft", "retroarch", "dolphin-emu", "pcsx2", "gamescope"}},
 	{LineMusic, []string{"spotify", "rhythmbox", "strawberry", "amberol", "lollypop", "elisa", "quodlibet", "deadbeef", "cmus", "ncmpcpp", "musikcube", "tauon", "audacious", "fooyin"}},
 	{LineTinkering, []string{"config.star", "wind ", "wind:", "nvim /etc", "vim /etc", "make", "cargo", "go build", "gcc", "debug"}},
-	{LineWriting, []string{"libreoffice", "writer", "abiword", "obsidian", "ghostwriter", "marktext", "apostrophe", "typora", "gedit", "gnome-text-editor", "kate", "zed", "code", "codium", "emacs", "neovide", "vim", "nvim", "nano", "helix", " hx", ".md", ".txt", ".tex"}},
+	{LineWriting, []string{"libreoffice", "writer", "abiword", "obsidian", "ghostwriter", "marktext", "apostrophe", "typora", "gedit", "gnome-text-editor", "kate", "zed", "code", "codium", "emacs", "neovide", "vim", "nvim", "nano", "jewel", "helix", " hx", ".md", ".txt", ".tex"}},
 }
 
 // classify is the line a minute counts towards ("" for none).

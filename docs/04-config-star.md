@@ -21,11 +21,13 @@ note to yourself, and text goes in quotes.
 ## Changing it
 
 ```
-doas nano /etc/escapement/config.star
+doas jewel /etc/escapement/config.star
 ```
 
 `doas` runs a command as root (manual 7), which you need to change the
-system; `nano` is the text editor. Ctrl+O saves, Ctrl+X leaves.
+system; `jewel` is the text editor (manual 13). F2 saves, F10 leaves, F1
+shows every key. Saving also checks the file, and marks any line that
+has a problem.
 
 Then:
 

@@ -67,8 +67,8 @@ Enter opens an egg in the app chosen for that kind of file. Scrape works
 out what kind of file it is from its name (or, if the name doesn't say,
 from what's in it), then uses the app you've chosen for that kind (in
 `~/.config/mimeapps.list`), or else an installed app that says it opens
-it. Text of any kind opens in a text editor, or in nano in Crystal if
-there's no other.
+it. Text of any kind opens in a text editor, or in Jewel (manual
+13) in Crystal if there's no other.
 
 If nothing opens it, the foot says so: install an app that does
 (manual 5).

@@ -201,7 +201,7 @@ func (m Model) viewConfig(w int) string {
 	}
 	lines = append(lines, "")
 	lines = append(lines,
-		para(w, "To change it later: doas nano /etc/escapement/config.star, change a line, then doas wind switch. Nothing changes until you switch, and the boot menu can always take you back. Type manual 4 in Crystal for every line explained."),
+		para(w, "To change it later: doas jewel /etc/escapement/config.star, change a line, then doas wind switch. Nothing changes until you switch, and the boot menu can always take you back. Type manual 4 in Crystal for every line explained."),
 	)
 	return strings.Join(lines, "\n")
 }

@@ -460,3 +460,69 @@ func TestChoosePartitions(t *testing.T) {
 		t.Fatalf("after y: screen %d picked %+v swap %d", m.screen, m.c.Picked, m.c.SwapGB)
 	}
 }
+
+// Editing config.star on the summary page: the edit is what gets
+// installed, a config that fails its check can't be installed until it's
+// fixed, and r starts it afresh from the pages.
+func TestEditConfig(t *testing.T) {
+	var log bytes.Buffer
+	m := newTest(&log)
+	m.c.Disk = m.opt.Disks[0]
+	m.c.Username, m.c.Password, m.c.Hostname = "stephen", "pw", "framework"
+	m.c.Passphrase = "correct horse"
+	m.screen = scSummary
+	checked := ""
+	m.opt.CheckConfig = func(path string) error {
+		b, _ := os.ReadFile(path)
+		checked = string(b)
+		if strings.Contains(checked, "audacty") {
+			return errors.New(`no package called "audacty"`)
+		}
+		return nil
+	}
+	// Pressing e writes the config out for the editor to open.
+	nm, cmd := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("e")})
+	m = nm.(Model)
+	if cmd == nil {
+		t.Fatal("e didn't open an editor")
+	}
+	b, err := os.ReadFile(configPath())
+	if err != nil || !strings.Contains(string(b), `user("stephen"`) {
+		t.Fatalf("config written for editing: %v\n%s", err, b)
+	}
+	// The person adds a package with a typo, saves and leaves the editor.
+	os.WriteFile(configPath(), append(b, []byte("packages(\"audacty\")\n")...), 0o600)
+	m = update(m, editedMsg{})
+	v := plain(m.View())
+	if m.configBad == "" || !strings.Contains(v, `no package called "audacty"`) || !strings.Contains(checked, "audacty") {
+		t.Fatalf("typo not caught:\n%s", v)
+	}
+	m = press(m, "y")
+	if m.screen != scSummary || !strings.Contains(m.err, "needs fixing") {
+		t.Fatal("installed a config that failed its check")
+	}
+	// Fixed: it's installed as edited.
+	os.WriteFile(configPath(), append(b, []byte("packages(\"audacity\")\n")...), 0o600)
+	m = update(m, editedMsg{})
+	if m.configBad != "" || !strings.Contains(plain(m.View()), "edited by you and checked") {
+		t.Fatalf("fixed config still refused: %s", m.configBad)
+	}
+	steps, err := install.Plan(m.c, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, s := range steps {
+		if s.File == "/etc/escapement/config.star" {
+			found = strings.Contains(s.Contents, `packages("audacity")`)
+		}
+	}
+	if !found {
+		t.Fatal("the edited config isn't what gets installed")
+	}
+	// r: back to the one made from the pages.
+	m = press(m, "r")
+	if m.configEdited || m.c.ConfigText != "" {
+		t.Fatal("r didn't start afresh")
+	}
+}

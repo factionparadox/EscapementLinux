@@ -101,6 +101,11 @@ type Options struct {
 
 	// LogFile is the install log, which the progress page can show.
 	LogFile string
+
+	// CheckConfig checks config.star as edited on the summary page (see
+	// editconfig.go): its Starlark, and that every package exists. Nil
+	// skips the check.
+	CheckConfig func(path string) error
 }
 
 // Model is the whole installer state. Bubble Tea passes it by value, so
@@ -149,6 +154,11 @@ type Model struct {
 
 	// Companion page: 0 = no companion; i > 0 = CompanionModels[i-1].
 	compIdx int
+
+	// config.star edited on the summary page (editconfig.go): whether it
+	// has been, and what the check found wrong with it, if anything.
+	configEdited bool
+	configBad    string
 
 	// "Have a go" and the Go pages (learn.go).
 	goTry    goState
@@ -307,6 +317,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.afterScan(msg)
 	case joinMsg:
 		return m.afterJoin(msg)
+	case editedMsg:
+		return m.afterEdit(msg)
 	case tea.KeyMsg:
 		// ctrl+c leaves from any page except mid-install, where quitting
 		// would leave a half-made disk. Failures stop the install instead,
@@ -490,7 +502,17 @@ func (m Model) key(k tea.KeyMsg) (tea.Model, tea.Cmd) {
 
 	case scSummary:
 		switch key {
+		case "e", "E":
+			return m.editConfig()
+		case "r", "R":
+			if m.configEdited {
+				m.freshConfig()
+			}
 		case "y", "Y":
+			if m.configBad != "" {
+				m.err = "config.star needs fixing first: e to open it, or r to start it afresh."
+				return m, nil
+			}
 			// This is the point of no return. The plan is built now, from
 			// the final choices, and the first step starts at once.
 			steps, err := install.Plan(m.c, m.opt.Now())
@@ -958,7 +980,10 @@ func (m Model) helpKeys() [][2]string {
 		}
 		return [][2]string{{"type", "edit"}, {"enter", "run it"}, {"ctrl+r", "start again"}, {"esc", "back"}}
 	case scSummary:
-		return [][2]string{{"y", "install"}, {"n", "go back"}}
+		if m.configEdited {
+			return [][2]string{{"y", "install"}, {"e", "edit config.star"}, {"r", "start it afresh"}, {"n", "go back"}}
+		}
+		return [][2]string{{"y", "install"}, {"e", "edit config.star"}, {"n", "go back"}}
 	case scInstalling:
 		l := "show the log"
 		if m.showLog {
@@ -1296,6 +1321,7 @@ func (m Model) viewSummary(w int) string {
 		{"Hardware", machine},
 		{"Companion", comp},
 		{"Swap", swap},
+		{"config.star", m.configRow()},
 	}
 	if len(extra) > 0 {
 		rows = append(rows, [2]string{"For it", strings.Join(extra, ", ")})
@@ -1309,6 +1335,9 @@ func (m Model) viewSummary(w int) string {
 		// column, so it never runs back under the labels.
 		value := sText.Width(max(10, w-16)).Render(r[1])
 		lines = append(lines, lipgloss.JoinHorizontal(lipgloss.Top, sMuted.Width(16).Render(r[0]), value))
+	}
+	if m.configBad != "" {
+		lines = append(lines, "", sErr.Render(trunc("config.star: "+m.configBad, w)))
 	}
 	q := "Install Escapement now?"
 	keys := sKey.Render("y") + " yes   " + sKey.Render("n") + " go back"
