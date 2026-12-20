@@ -116,7 +116,8 @@ change the disk.
 | `pool` | `"rpool"` | The ZFS pool's name |
 | `encrypted` | `False` | Whether the installer encrypted it |
 | `swap` | | The swap's size (a note, set when installing) |
-| `caches` | `[]` | Places to download ready-built packages from before building them (manual 9) |
+| `caches` | `[]` | Places to download ready-built packages from before building them (manual 9): web addresses, or folders |
+| `archive` | `""` | A folder, usually on an external drive, where every generation's packages and the config they were made from are kept, so any of them can be made again years later from it alone (manual 6) |
 
 ### power(…): battery and sleep
 

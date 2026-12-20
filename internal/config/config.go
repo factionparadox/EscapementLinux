@@ -99,8 +99,15 @@ type Storage struct {
 	Encrypted bool
 	Swap      string // size, e.g. "32G", set at install; "none" for no swap
 	// Caches are binary caches to fetch prebuilt packages from before
-	// building them, e.g. "https://github.com/me/cache/releases/download/v1".
+	// building them, e.g. "https://github.com/me/cache/releases/download/v1",
+	// or a folder ("/run/media/me/Backup/cache").
 	Caches []string
+	// Archive is a folder (an external drive's, usually) where every
+	// package each generation uses, and the config and recipes it was made
+	// from, are kept: wind switch adds to it, and any generation can be
+	// rebuilt from it alone, years later, whatever has gone from the
+	// internet by then. "" keeps none. It's a cache too, looked in first.
+	Archive string
 }
 
 // Power is how the laptop saves battery.

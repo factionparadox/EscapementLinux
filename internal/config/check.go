@@ -46,6 +46,15 @@ func (c *Config) Check() error {
 		return err
 	}
 
+	if a := c.Storage.Archive; a != "" && (!strings.HasPrefix(a, "/") || strings.Contains(a, "..")) {
+		return fmt.Errorf("%sstorage(): archive %q should be a folder's full path, like \"/run/media/you/Backup/escapement\"", c.at("storage"), a)
+	}
+	for _, cache := range c.Storage.Caches {
+		if !strings.HasPrefix(cache, "/") && !strings.HasPrefix(cache, "https://") && !strings.HasPrefix(cache, "http://") && !strings.HasPrefix(cache, "file://") {
+			return fmt.Errorf("%sstorage(): cache %q should be a web address or a folder's full path", c.at("storage"), cache)
+		}
+	}
+
 	if c.Power.DimAfter != "" && !durationRe.MatchString(c.Power.DimAfter) {
 		return fmt.Errorf("%spower(): dim_after %q should look like \"5m\" or \"30s\"", c.at("power"), c.Power.DimAfter)
 	}

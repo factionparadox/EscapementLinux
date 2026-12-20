@@ -138,7 +138,9 @@ func openStore(root, logical string, cfg *config.Config, seeds []string) (*store
 		return nil, err
 	}
 	s.Logical = logical
-	s.Caches = cfg.Storage.Caches
+	// The archive (if its drive is there) first, then config.star's
+	// caches (archive.go).
+	s.Caches = archiveCaches(cfg)
 	s.Seeds = seeds
 	s.Log = func(format string, args ...any) { fmt.Printf("  "+format+"\n", args...) }
 	// At a terminal, a build shows a line that changes as it goes: how
@@ -329,7 +331,7 @@ func cmdCache(args []string) error {
 			names = append(names, e.Name())
 		}
 	}
-	if err := s.Export(names, args[1]); err != nil {
+	if _, err := s.Export(names, args[1]); err != nil {
 		return err
 	}
 	fmt.Printf("Packed %d entries into %s. Upload its contents anywhere that serves files,\n", len(names), args[1])

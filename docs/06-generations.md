@@ -111,6 +111,55 @@ doas wind gc           remove packages no generation uses any more
 
 Both ask **y** or **n** first.
 
+## Keeping them for good: the archive
+
+Every generation is fixed by what it was made from: config.star, the
+recipes beside it, and the recipes Escapement came with. Each recipe names
+its package exactly (a version and a fingerprint), and Artix and Arch keep
+every version they've ever published, so a generation made today can be
+made again in years: the same packages, byte for byte.
+
+What a recipe can't fix is the internet. Chaotic-AUR keeps only its
+newest builds, and projects take old downloads down. NixOS and Guix
+answer that with servers that keep everything they've ever built.
+Escapement's answer is the **archive**, kept where you choose:
+
+```python
+storage(pool = "rpool", encrypted = True, swap = "32G",
+        archive = "/run/media/stephen/Backup/escapement")
+```
+
+From then on, `wind switch` keeps each new generation in it: every
+package the generation uses (packed once, with its fingerprint), and
+what it was made from (config.star, the recipes, everything kept beside
+them). It's also the first place wind looks for a package, before
+downloading or building anything.
+
+If the drive isn't plugged in, `wind switch` says so and carries on;
+plug it in later and
+
+```
+doas wind archive              add whatever it's missing
+wind archive list              the generations it can make again
+```
+
+To make a generation again, on this machine or a new one (after a dead
+disk, say: install, plug the drive in):
+
+```
+doas wind archive restore 12 --from /run/media/stephen/Backup/escapement
+```
+
+It shows what it will put back, asks **y** or **n**, puts generation 12's
+config.star and recipes in `/etc/escapement` (what was there is kept in a
+hidden folder beside them, `.before-restore-…`), and makes a new
+generation from them with the recipes Escapement shipped with then. Every
+package comes from the drive; nothing needs downloading. Restart, and
+it's generation 12 again.
+
+A damaged file on the drive is noticed by its fingerprint and not used:
+the package is downloaded or built from its recipe instead.
+
 ## How it works
 
 The disk is one ZFS pool, `rpool`. ZFS can make an instant copy of a

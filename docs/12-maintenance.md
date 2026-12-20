@@ -194,10 +194,11 @@ Generations protect against mistakes, not against the disk dying or the
 laptop being lost. Keep a copy of two things somewhere else (a USB disk,
 cloud storage):
 
-- **`/etc/escapement`**: config.star and everything beside it. With
-  these, a new disk and the installer give you the same system back; only
-  your files are missing. `cp -r /etc/escapement /run/media/…` or copy
-  the folder in Scrape.
+- **The system**: set `storage(archive = …)` to a folder on the drive
+  (manual 6) and every generation is kept there as it's made, packages
+  and all. After a dead disk, the installer and `doas wind archive
+  restore N` give you exactly that system back; only your files are
+  missing.
 - **Your files**: your home, or the folders in it that matter. Copy them
   in Scrape, or with `cp -a ~/Documents /run/media/…`.
 

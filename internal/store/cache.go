@@ -3,6 +3,8 @@ package store
 import (
 	"archive/tar"
 	"compress/gzip"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"io"
 	"io/fs"
@@ -25,6 +27,13 @@ import (
 // the entries a generation uses into DIR, ready to upload anywhere that
 // serves files (a GitHub release, a web server, a USB stick).
 //
+// A cache can also be a folder ("/run/media/me/Backup/escapement", or
+// file:///…): an archive (storage(archive = …)) is one, kept on a drive.
+//
+// Beside each entry is <entry name>.tar.gz.sha256, its SHA-256. When a
+// cache has it, a download that doesn't match (a damaged drive, a broken
+// transfer) is refused and the package is built or fetched another way.
+//
 // Caches are trusted: whatever a listed cache serves under a name is
 // installed as that package. Only list caches you control or trust.
 
@@ -42,21 +51,61 @@ func (s *Store) FromCache(r recipe.Resolved) bool {
 	return false
 }
 
-// fetchEntry downloads and unpacks one cached entry into the store.
-func (s *Store) fetchEntry(url string, r recipe.Resolved) error {
+// openCached opens a file of a cache: a web address, a folder path or a
+// file:// address.
+func openCached(url string) (io.ReadCloser, error) {
+	if path, ok := localCache(url); ok {
+		return os.Open(path)
+	}
 	resp, err := httpClient.Get(url)
+	if err != nil {
+		return nil, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		resp.Body.Close()
+		return nil, fmt.Errorf("%s: %s", url, resp.Status)
+	}
+	return resp.Body, nil
+}
+
+// localCache says whether a cache address is a folder, and its path.
+func localCache(url string) (string, bool) {
+	if p, ok := strings.CutPrefix(url, "file://"); ok {
+		return p, true
+	}
+	return url, strings.HasPrefix(url, "/")
+}
+
+// fetchEntry downloads and unpacks one cached entry into the store,
+// checking it against the cache's SHA-256 for it when there is one.
+func (s *Store) fetchEntry(url string, r recipe.Resolved) error {
+	want := ""
+	if sum, err := openCached(url + ".sha256"); err == nil {
+		b, _ := io.ReadAll(io.LimitReader(sum, 200))
+		sum.Close()
+		if f := strings.Fields(string(b)); len(f) > 0 {
+			want = f[0]
+		}
+	}
+	body, err := openCached(url)
 	if err != nil {
 		return err
 	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("%s: %s", url, resp.Status)
-	}
+	defer body.Close()
 	tmp, err := s.TempDir("cache-" + r.Recipe.Name)
 	if err != nil {
 		return err
 	}
-	if err := untarGz(resp.Body, tmp); err != nil {
+	h := sha256.New()
+	in := io.TeeReader(body, h)
+	err = untarGz(in, tmp)
+	if err == nil {
+		_, err = io.Copy(io.Discard, in) // the rest, so all of it is hashed
+	}
+	if err == nil && want != "" && hex.EncodeToString(h.Sum(nil)) != want {
+		err = fmt.Errorf("%s doesn't match its SHA-256: damaged, so not used", url)
+	}
+	if err != nil {
 		_ = makeWritable(tmp)
 		_ = os.RemoveAll(tmp)
 		return err
@@ -67,23 +116,54 @@ func (s *Store) fetchEntry(url string, r recipe.Resolved) error {
 	})
 }
 
-// Export writes each store entry as <name>.tar.gz into dir, for publishing
-// as a cache. Entries already exported are skipped.
-func (s *Store) Export(names []string, dir string) error {
+// Export writes each store entry as <name>.tar.gz into dir, with its
+// SHA-256 beside it, for publishing as a cache or keeping as an archive.
+// Entries already there are skipped (an older one without its SHA-256
+// gets it now). It returns how many it packed.
+func (s *Store) Export(names []string, dir string) (int, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return err
+		return 0, err
 	}
+	packed := 0
 	for _, name := range names {
 		dst := filepath.Join(dir, name+".tar.gz")
 		if _, err := os.Stat(dst); err == nil {
+			if _, err := os.Stat(dst + ".sha256"); err != nil {
+				if err := writeSum(dst); err != nil {
+					return packed, err
+				}
+			}
 			continue
+		}
+		if !s.Has(name) {
+			continue // collected since: nothing to pack
 		}
 		s.Log("Packing %s", name)
 		if err := tarGz(s.Path(name), dst); err != nil {
-			return fmt.Errorf("packing %s: %w", name, err)
+			return packed, fmt.Errorf("packing %s: %w", name, err)
 		}
+		if err := writeSum(dst); err != nil {
+			return packed, err
+		}
+		packed++
 	}
-	return nil
+	return packed, nil
+}
+
+// writeSum writes path's SHA-256 beside it, as path.sha256 ("<hex>  <name>",
+// the form sha256sum writes and checks).
+func writeSum(path string) error {
+	f, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		return err
+	}
+	line := hex.EncodeToString(h.Sum(nil)) + "  " + filepath.Base(path) + "\n"
+	return os.WriteFile(path+".sha256", []byte(line), 0o644)
 }
 
 // tarGz packs the contents of src (not src itself) into a .tar.gz at dst.
@@ -145,6 +225,10 @@ func tarGz(src, dst string) error {
 	}
 	return os.Rename(dst+".new", dst)
 }
+
+// UnpackTarGz unpacks a packed store entry (as Export writes them) into
+// dir: wind archive restore reads Escapement's own recipes out of one.
+func UnpackTarGz(r io.Reader, dir string) error { return untarGz(r, dir) }
 
 // untarGz unpacks a .tar.gz stream into dir, by the store's unpacking
 // rules (see unpack.go).

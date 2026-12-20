@@ -107,6 +107,8 @@ func main() {
 		err = cmdHash(args)
 	case "cache":
 		err = cmdCache(args)
+	case "archive":
+		err = cmdArchive(args)
 	case "install":
 		err = cmdInstall(args)
 	case "boot":
@@ -152,6 +154,9 @@ func usage() {
   prepare NAME...  download or build packages into the store, no generation
   hash URL         print a download's SHA-256, for writing a recipe
   cache export DIR pack the store for publishing as a binary cache
+  archive          keep every generation's packages and config in the
+                   archive (storage(archive = …)); also: archive list,
+                   archive restore N [--from DIR] to make one again
   iso              build the live image that installs Escapement
                    (--config live/config.star --out escapement.iso)
 
@@ -435,6 +440,9 @@ func cmdSwitch(args []string) error {
 		fmt.Printf("It starts on trial: if it doesn't start properly, the next boot is generation %d again.\n", from.Parent)
 		fmt.Printf("And if anything else is wrong, `wind back` returns to generation %d.\n", from.Parent)
 	}
+	// Into the archive, if config.star keeps one: its packages, and what
+	// it was made from (archive.go).
+	archiveAfterSwitch(cfg, st, n, plan.entries(), filepath.Dir(*path), tree)
 	return nil
 }
 

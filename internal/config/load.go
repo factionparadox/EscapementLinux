@@ -198,6 +198,7 @@ func (l *loader) storage(t *starlark.Thread, b *starlark.Builtin, args starlark.
 		"encrypted?", &s.Encrypted,
 		"swap?", &s.Swap,
 		"caches?", &caches,
+		"archive?", &s.Archive,
 	); err != nil {
 		return nil, err
 	}

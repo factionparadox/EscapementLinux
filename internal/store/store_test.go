@@ -250,7 +250,7 @@ func TestCacheRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	export := t.TempDir()
-	if err := f.store.Export([]string{order[0].Name}, export); err != nil {
+	if _, err := f.store.Export([]string{order[0].Name}, export); err != nil {
 		t.Fatal(err)
 	}
 	packed, _ := os.ReadFile(filepath.Join(export, order[0].Name+".tar.gz"))
@@ -268,6 +268,53 @@ func TestCacheRoundTrip(t *testing.T) {
 	info, _ := other.ReadInfo(order[0].Name)
 	if !strings.HasPrefix(info.From, "cache ") {
 		t.Errorf("from = %q", info.From)
+	}
+}
+
+// A cache can be a folder (an archive on a drive): an entry comes from it
+// checked against its SHA-256, and a damaged one is refused, the package
+// built from its recipe instead.
+func TestFolderCacheAndChecksum(t *testing.T) {
+	f := newFixture(t)
+	tgz := tarball(t, "q-1", map[string]string{"q": "#!/bin/sh\n"})
+	f.files["q.tar.gz"] = tgz
+	set := f.recipes(t, `package(name = "q", version = "1", source = "`+f.srv.URL+`/q.tar.gz", sha256 = "`+sum(tgz)+`", build = script("mkdir -p $OUT/usr/bin && cp q $OUT/usr/bin/"))`)
+	order, _ := set.Resolve([]string{"q"})
+	if _, err := f.store.Realise(order); err != nil {
+		t.Fatal(err)
+	}
+	archive := t.TempDir()
+	if n, err := f.store.Export([]string{order[0].Name}, archive); err != nil || n != 1 {
+		t.Fatalf("export: %d %v", n, err)
+	}
+	packed := filepath.Join(archive, order[0].Name+".tar.gz")
+	if _, err := os.Stat(packed + ".sha256"); err != nil {
+		t.Fatal("no SHA-256 beside the packed entry")
+	}
+	if n, _ := f.store.Export([]string{order[0].Name}, archive); n != 0 {
+		t.Errorf("packed again: %d", n)
+	}
+
+	// From the folder, without the source.
+	delete(f.files, "q.tar.gz")
+	other, _ := Open(t.TempDir())
+	other.Caches = []string{archive}
+	if _, err := other.Realise(order); err != nil {
+		t.Fatal(err)
+	}
+	if info, _ := other.ReadInfo(order[0].Name); !strings.HasPrefix(info.From, "cache "+archive) {
+		t.Errorf("from = %q", info.From)
+	}
+
+	// Damaged on the drive: refused, and built from source instead.
+	b, _ := os.ReadFile(packed)
+	b[len(b)/2] ^= 0xff
+	os.WriteFile(packed, b, 0o644)
+	f.files["q.tar.gz"] = tgz
+	third, _ := Open(t.TempDir())
+	third.Caches = []string{"file://" + archive}
+	if third.FromCache(order[0]) {
+		t.Fatal("a damaged entry was used")
 	}
 }
 

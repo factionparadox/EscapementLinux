@@ -33,6 +33,7 @@ lets its person log in. The first install on real hardware, a Framework
 | Networking | NetworkManager, with iwd for Wi-Fi; joined networks and VPNs are kept across generations. Proton VPN's app works, without systemd |
 | `aur2star` | Writes a recipe for an AUR package, its PKGBUILD unchanged, finding its dependencies in Artix, the AUR and Arch; picks variants without systemd |
 | `systemd-compat` | For packages built for systemd: `systemctl`, `journalctl`, `systemd-run` and the rest, answered by lark-init. Comes only with a package needing it |
+| The archive | `storage(archive = …)`: every generation's packages and config kept on a drive as it's made, fingerprinted; `wind archive restore N` makes any of them again, anywhere, from the drive alone |
 | Services from units | `service("x", unit = "x.service")` turns a package's systemd service file into a lark-init service; the folders such services and every package ask for (tmpfiles.d) are made at boot |
 | Not planned | More than one screen |
 

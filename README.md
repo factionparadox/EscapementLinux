@@ -21,6 +21,11 @@ No systemd. One config file. Every change a generation you can boot back into.</
   snapshot of system state, and every one is on the boot menu. A generation
   that fails to start falls back to the one before it by itself. Your home
   is never rolled back unless you ask.
+- **Reproducible.** Every recipe names its package by version and
+  fingerprint, and each generation keeps the recipes it was made from.
+  With `storage(archive = …)` on a drive, every generation's packages and
+  config are kept as it's made, and `wind archive restore N` makes it
+  again, years later, on any machine, from the drive alone.
 - **No systemd.** `lark-init` is process 1: plain rc scripts, supervised
   services, readable logs.
 - **No package manager on the system.** Artix's ~9,700 binary packages,
