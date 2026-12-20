@@ -75,14 +75,22 @@ kinds each is:
   - about 9,700 of Artix Linux's builds, never built against systemd.
     Almost everything is here, 32-bit games included (Steam, Wine,
     Proton);
-  - about 2,700 popular AUR packages that Chaotic-AUR has already built
-    (Brave, Spotify, Visual Studio Code, Heroic), so they don't compile
-    on your machine;
-  - the few 32-bit pieces Artix doesn't carry, from Arch's multilib
-    (MangoHud's 32-bit half, umu-launcher).
+  - about 7,500 more from Arch Linux's own repositories, everything
+    Artix doesn't carry, and the few 32-bit pieces its lib32 leaves out
+    (MangoHud's 32-bit half, umu-launcher);
+  - about 3,000 popular AUR packages that Chaotic-AUR has already built
+    (Brave, Spotify, Visual Studio Code, Heroic, Zen Browser), so they
+    don't compile on your machine.
 
-  Where Artix has a package, Artix's is used. Packages that need systemd
-  are left out of all of them: they wouldn't start here.
+  Where Artix has a package, Artix's is used, then Arch's, then
+  Chaotic-AUR's. Arch's packages are built for a system with systemd;
+  two things let them run here. Those linked against systemd's library
+  get it (`systemd-libs`, the library alone: no systemd ever runs). Those
+  that call systemd's commands get `systemd-compat`, which answers them
+  the Escapement way: `systemctl restart x` restarts lark-init's service,
+  `journalctl -u x` shows its log, and so on (manual 7). Both come along
+  by themselves when a package needs them. systemd itself, and its
+  parts, are never offered.
 - **AUR**: packages from the Arch User Repository, which anyone can add
   to, built on your machine from the instructions their maintainers
   wrote (Vesktop, ani-cli). These take longer.

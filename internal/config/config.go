@@ -181,7 +181,12 @@ type Service struct {
 	// After names services that must be started first.
 	After []string
 	// Env is extra environment, as NAME=value strings, sorted.
-	Env  []string
+	Env []string
+	// Unit, instead of Command, names a systemd unit file a package ships
+	// ("supergfxd.service"): wind writes the service's rc script from it
+	// (internal/generation/units.go). Settings given here win over the
+	// unit's; Restart and RestartDelay are "" until one of them sets them.
+	Unit string
 	Line string // where service() was called, for error messages
 }
 

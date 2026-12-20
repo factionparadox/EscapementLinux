@@ -1,5 +1,5 @@
 # Arch Linux's "multilib" repository: the 32-bit packages Artix's lib32 doesn't have.
-# 13 packages, as prebuilt binaries.
+# 17 packages, as prebuilt binaries.
 #
 # Written by tools/artix2star (go run ./tools/artix2star; on a running
 # system, doas wind update); edits here are lost the next time it runs.
@@ -7,9 +7,9 @@
 # /etc/escapement/recipes.
 #
 # Every recipe here is a fallback: a package of the same name from Artix,
-# or any recipe of your own, is used instead. Packages needing systemd,
-# kernels, and packages needing something that isn't here were left out
-# (REPORT.md says which). Each downloads the repository's own
+# or any recipe of your own, is used instead. A need on systemd is met by
+# Escapement's systemd-compat. systemd itself, kernels, and packages
+# needing something that isn't here were left out (REPORT.md says which). Each downloads the repository's own
 # .pkg.tar.zst, checks it against the SHA-256 the repository published,
 # and unpacks it into the store; pacman itself is never used.
 #
@@ -19,7 +19,7 @@
 FOLDERS = ["https://geo.mirror.pkgbuild.com/multilib/os/x86_64"]
 ARCHIVE = "https://archive.archlinux.org/packages"
 
-def multilib(name, version, sha256, arch = "x86_64", file = None, needs = [], description = ""):
+def multilib(name, version, sha256, arch = "x86_64", file = None, needs = [], description = "", extra = ""):
     """One package. file is only given where the repository's file name
     isn't the usual name-version-arch.pkg.tar.zst."""
     if file == None:
@@ -32,10 +32,13 @@ def multilib(name, version, sha256, arch = "x86_64", file = None, needs = [], de
         mirrors = ["%s/%s" % (f, file) for f in FOLDERS[1:]] + ["%s/%s/%s/%s" % (ARCHIVE, name[0], name, file)],
         sha256 = sha256,
         needs = needs,
-        build = pacman(),
+        build = pacman(extra = extra),
         fallback = True,
     )
 
+multilib("cmucl", "21e-1", "5486eb332588384b3ed61f55eda3ff7382062d7841fd126bcc68c7abd914fb18",
+    needs = ["lib32-glibc", "openmotif"],
+    description = "CMU Common Lisp")
 multilib("lib32-freeglut", "3.8.0-2", "c6097061a5c2bdabc6a3e86a905e72cecb42fed9b74e9012bd5271ee7ad9b35e",
     needs = ["freeglut", "lib32-glibc", "lib32-glu", "lib32-libglvnd", "lib32-libx11", "lib32-libxi", "lib32-libxrandr", "lib32-libxxf86vm"],
     description = "Free OpenGL Utility Toolkit (32-bit)")
@@ -48,12 +51,18 @@ multilib("lib32-libva-intel-driver", "2.4.5-1", "95c26aba8f86ca2fc88158c4c5da5c5
 multilib("lib32-mangohud", "0.8.4-1", "0418b5faf05b7e6aa6cb65251c53380b32717b8a29086eb6d1a811b1910361c1",
     needs = ["lib32-dbus", "lib32-gcc-libs", "lib32-glew", "lib32-libx11", "lib32-libxkbcommon", "lib32-vulkan-icd-loader", "lib32-wayland"],
     description = "32-bit libraries for MangoHud and MangoApp")
+multilib("lib32-mesa-amber", "21.3.9-8", "50f9a8f84ae5cc8fa7bdd3a2ddf837fbcab1f06ce08fd38d2dbc9c81a6199e5c",
+    needs = ["lib32-libdrm", "lib32-libglvnd", "lib32-libxfixes", "lib32-libxshmfence", "lib32-libxxf86vm", "lib32-wayland", "lib32-zstd", "mesa-amber"],
+    description = "classic OpenGL (non-Gallium3D) drivers (32-bit)")
 multilib("lib32-mesa-demos", "9.0.0-4", "6ff4debc5a14350b4ab4fc06e4a8445c2692e15072a02281006ff024fe6074fa",
     needs = ["lib32-libglvnd", "lib32-glew", "lib32-freeglut", "mesa-demos", "lib32-libdecor", "lib32-libxkbcommon-x11"],
     description = "Mesa demos (32-bit)")
 multilib("lib32-mesa-utils", "9.0.0-4", "0b0457ed2fcf5aef39423838d2217bb8e41b8948d5ddbb7f4686329ce931eb43",
     needs = ["lib32-libglvnd"],
     description = "Essential Mesa utilities (32-bit)")
+multilib("lib32-nvidia-cg-toolkit", "3.1-10", "474f597b6aedfcc26a1ab68d6801c1e3692e7c30dc0cbde504b3e2e452a018bb",
+    needs = ["lib32-glibc", "lib32-libglvnd", "nvidia-cg-toolkit"],
+    description = "NVIDIA Cg libraries")
 multilib("lib32-primus", "20151110-7", "f68235c5a3d9f0e3da162680124f34bae2aa6cb0347bb98509c9fb65d004dc44",
     needs = ["bumblebee", "lib32-mesa"],
     description = "Faster OpenGL offloading for Bumblebee (32-bit)")
@@ -63,6 +72,10 @@ multilib("lib32-primus_vk", "1.6.4-1", "63c60d15b228e66263f1066278d7b50bf87dc628
 multilib("lib32-renderdoc", "1.47-1", "8fb2674620fb270a082cd4bac78125cc9918cca58a23831a725199fd126847f4",
     needs = ["lib32-libx11", "lib32-libxcb", "lib32-mesa", "lib32-libglvnd", "lib32-xcb-util-keysyms"],
     description = "OpenGL and Vulkan debugging tool (capture-only, 32-bit)")
+multilib("lib32-systemd", "262.2-1", "f3631dfcc2981f611dc9dc2b96228195fb33f9a5c2e6af6348896617c3ea86c7",
+    needs = ["systemd-libs", "lib32-gcc-libs", "lib32-libgcrypt", "lib32-libxcrypt", "lib32-xz", "lib32-zstd"],
+    description = "system and service manager (32-bit)",
+    extra = "rm -rf usr/lib32/libudev.so* usr/lib32/libnss_* usr/lib32/pkgconfig/libudev.pc usr/share/man")
 multilib("lib32-virtualgl", "3.1.5-1", "ecba7421bf81dedfb75bb5bedf5025a24acff828f092dd3b921e0501df999e28",
     needs = ["virtualgl", "lib32-libxv", "lib32-glu", "lib32-libjpeg-turbo", "lib32-opencl-nvidia-390xx", "lib32-ocl-icd"],
     description = "32-bit serverside components for 64-bit VirtualGL servers")

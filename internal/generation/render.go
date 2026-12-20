@@ -144,6 +144,12 @@ func Render(c *config.Config, created time.Time) (Tree, error) {
 	var names []string
 	for _, s := range order {
 		names = append(names, s.Name)
+		if s.Unit != "" {
+			// Made from a package's unit once the packages are known
+			// (WithUnits, units.go); until then, a placeholder.
+			t["etc/escapement/services/"+s.Name] = File{Contents: renderUnitPlaceholder(s.Name, s.Unit, s.Line, s.User, s.Restart, s.RestartDelay, s.After, s.Env), Mode: 0o755}
+			continue
+		}
 		t["etc/escapement/services/"+s.Name] = File{Contents: renderService(s), Mode: 0o755}
 	}
 

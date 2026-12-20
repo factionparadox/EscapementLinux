@@ -147,8 +147,18 @@ func (c *Config) checkServices() error {
 		byName[s.Name] = s
 		switch s.Restart {
 		case RestartNo, RestartOnFailure, RestartAlways:
+		case "":
+			if s.Unit == "" {
+				return fmt.Errorf("%s: service %q has no restart policy", s.Line, s.Name)
+			}
 		default:
 			return fmt.Errorf("%s: service %q: restart must be \"no\", \"on-failure\" or \"always\"", s.Line, s.Name)
+		}
+		if s.Unit != "" && !unitRe.MatchString(s.Unit) {
+			return fmt.Errorf("%s: service %q: unit %q should be a service's file name, like \"supergfxd.service\"", s.Line, s.Name, s.Unit)
+		}
+		if s.RestartDelay == "" && s.Unit != "" {
+			continue // the unit's RestartSec=, or a second
 		}
 		if !durationRe.MatchString(s.RestartDelay) {
 			return fmt.Errorf("%s: service %q: restart_delay %q should look like \"1s\"", s.Line, s.Name, s.RestartDelay)
@@ -237,3 +247,7 @@ func (c *Config) checkTimers() error {
 	}
 	return nil
 }
+
+// unitRe is a systemd service unit's file name: NAME.service, or a
+// template's instance, NAME@INSTANCE.service.
+var unitRe = regexp.MustCompile(`^[A-Za-z0-9:_.\\-]+(@[A-Za-z0-9:_.\\-]*)?\.service$`)

@@ -17,7 +17,7 @@ lets its person log in. The first install on real hardware, a Framework
 |---|---|
 | `wind` | Builds generations from `config.star` as ZFS boot environments, switches, goes back, restores state; installs (`wind add`), removes, updates and searches for packages; builds the live image (`wind iso`). `wind set` changes values in config.star without touching anything else in it |
 | The package store | Starlark recipes, verified downloads, a read-only `/store`, one merged profile per generation, binary caches, garbage collection. Builds run in a jail of their dependencies with the network cut off |
-| Recipes | All of Artix's ~9,700 packages as prebuilt binaries; ~2,700 more from Chaotic-AUR and Arch's multilib, prebuilt; the rest of the AUR through `aur2star`; Escapement's own: the kernel, OpenZFS and the Chronograph |
+| Recipes | All of Artix's ~9,700 packages as prebuilt binaries; ~10,500 more from Arch's own repositories and Chaotic-AUR, prebuilt; the rest of the AUR through `aur2star`; Escapement's own: the kernel, OpenZFS and the Chronograph |
 | The kernel | CachyOS's BORE kernel (7.3.9, 1000 Hz, full preemption), built generic for any x86-64 PC; ZFS's module is rebuilt to match each new version |
 | `lark-init` | Process 1: boots, mounts, unlocks swap, starts and supervises services, gives login prompts, shuts down cleanly; sleeps, hibernates, restarts and shuts down for the desktop |
 | The Chronograph | The boot menu (ZFSBootMenu, renamed), listing every generation |
@@ -32,6 +32,8 @@ lets its person log in. The first install on real hardware, a Framework
 | The companion | A creature of 38 forms living in the bar and minimap, growing from how the machine is used, keeping a diary. It can talk through a model run on the machine by llama.cpp, listening only to Titanium |
 | Networking | NetworkManager, with iwd for Wi-Fi; joined networks and VPNs are kept across generations. Proton VPN's app works, without systemd |
 | `aur2star` | Writes a recipe for an AUR package, its PKGBUILD unchanged, finding its dependencies in Artix, the AUR and Arch; picks variants without systemd |
+| `systemd-compat` | For packages built for systemd: `systemctl`, `journalctl`, `systemd-run` and the rest, answered by lark-init. Comes only with a package needing it |
+| Services from units | `service("x", unit = "x.service")` turns a package's systemd service file into a lark-init service; the folders such services and every package ask for (tmpfiles.d) are made at boot |
 | Not planned | More than one screen |
 
 ## Titanium
@@ -134,13 +136,15 @@ the system. Packages come from four places:
    runs artix2star for Artix's newest, into `/etc/escapement/recipes`,
    and offers a new generation with them.
 2. **Beyond Artix, prebuilt** (`recipes/more/`): artix2star also reads
-   Arch's multilib (the 32-bit packages Artix's lib32 leaves out) and
-   Chaotic-AUR (AUR packages it has already built), and writes recipes for
-   what Artix doesn't have. They're fallbacks: Artix's package, or any
-   other recipe of the same name, comes first. Packages needing systemd,
-   kernels, and anything needing a package that isn't there are left out,
-   so everything offered installs; `recipes/more/REPORT.md` lists what
-   was left out and why.
+   Arch's own core, extra and multilib, and Chaotic-AUR (AUR packages it
+   has already built), and writes recipes for what Artix doesn't have.
+   They're fallbacks: Artix's package, or any other recipe of the same
+   name, comes first. A need on systemd's library gets Arch's
+   `systemd-libs` cut down to libsystemd alone; a need on systemd gets
+   Escapement's `systemd-compat`. systemd itself, kernels, and anything
+   needing a package that isn't there are left out, so everything
+   offered installs; `recipes/more/REPORT.md` lists what was left out
+   and why.
 3. **The AUR** (`recipes/aur/`): `tools/aur2star NAME` writes a recipe
    that keeps the package's PKGBUILD exactly as its maintainer wrote it and
    runs it as makepkg would. Vesktop comes this way.

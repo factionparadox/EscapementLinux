@@ -2,11 +2,13 @@ package main
 
 // more.go: ready-built packages from beyond Artix.
 //
-// Artix carries most of what anyone needs, but not all of it. Two other
-// repositories of ready-built packages fill gaps, and both are made the
+// Artix carries most of what anyone needs, but not all of it. Other
+// repositories of ready-built packages fill gaps, and all are made the
 // same way as Artix's (Arch's own build system, the same libraries), so
 // their packages install beside Artix's as they are:
 //
+//   - Arch Linux's own core and extra: Artix carries about half of extra,
+//     so some 7,000 more programs come from here.
 //   - Arch Linux's multilib: the 32-bit libraries and programs for running
 //     32-bit software (Steam, Wine, Proton games). Artix's lib32 already
 //     has nearly all of it; what it leaves out (MangoHud's 32-bit half,
@@ -16,12 +18,25 @@ package main
 //
 // Their recipes are fallbacks (package(…, fallback = True)): a package of
 // the same name from Artix, or an AUR recipe someone chose, comes first.
-// So does anything earlier in this list: multilib before Chaotic-AUR.
+// So does anything earlier in this list: Arch before Chaotic-AUR.
+//
+// Many of Arch's packages (and Chaotic-AUR's, built on Arch) expect
+// systemd. Two things stand in for it:
+//
+//   - systemd-libs: Arch's own, cut down to libsystemd alone (Artix's
+//     libudev stays). Programs linked against libsystemd start, and
+//     without systemd running its calls do nothing harm: logging to the
+//     journal and notifying the service manager just return.
+//   - systemd-compat, Escapement's own (cmd/systemd-compat): what a
+//     package needing "systemd" calls. systemctl and journalctl answer
+//     from lark-init, systemd-run runs the command, systemd-inhibit is
+//     elogind's, and so on. Every need on systemd goes to it.
 //
 // What's left out, and why, goes in REPORT.md beside the recipes:
 //
-//   - packages that need systemd, which Escapement doesn't have: a program
-//     linked against libsystemd won't start without it;
+//   - systemd itself, its parts (systemd-sysvcompat, systemd-ukify, …)
+//     and the packages that only add its service files: Escapement's init
+//     is lark-init;
 //   - kernels and their headers: Escapement's kernel comes with the ZFS
 //     module built to match it, which another kernel wouldn't have;
 //   - packages needing something nothing here provides (often a package
@@ -59,14 +74,31 @@ type moreRepo struct {
 
 var moreRepos = []moreRepo{
 	{
+		Name:    "arch-core",
+		Fn:      "arch",
+		Title:   `Arch Linux's "core" repository: the packages Artix doesn't carry`,
+		Index:   "https://geo.mirror.pkgbuild.com/core/os/x86_64/core.db",
+		Folder:  "https://geo.mirror.pkgbuild.com/core/os/x86_64",
+		Archive: "https://archive.archlinux.org/packages",
+		Keeps:   archKeeps,
+	},
+	{
+		Name:    "arch-extra",
+		Fn:      "arch",
+		Title:   `Arch Linux's "extra" repository: the packages Artix doesn't carry`,
+		Index:   "https://geo.mirror.pkgbuild.com/extra/os/x86_64/extra.db",
+		Folder:  "https://geo.mirror.pkgbuild.com/extra/os/x86_64",
+		Archive: "https://archive.archlinux.org/packages",
+		Keeps:   archKeeps,
+	},
+	{
 		Name:    "multilib",
 		Fn:      "multilib",
 		Title:   `Arch Linux's "multilib" repository: the 32-bit packages Artix's lib32 doesn't have`,
 		Index:   "https://geo.mirror.pkgbuild.com/multilib/os/x86_64/multilib.db",
 		Folder:  "https://geo.mirror.pkgbuild.com/multilib/os/x86_64",
 		Archive: "https://archive.archlinux.org/packages",
-		Keeps: `# Arch's archive keeps every version ever published, so these download
-# for as long as it exists, and an old generation can always be rebuilt.`,
+		Keeps:   archKeeps,
 	},
 	{
 		Name:   "chaotic-aur",
@@ -84,10 +116,44 @@ var moreRepos = []moreRepo{
 	},
 }
 
-// systemdNames are dependencies that mean a package needs systemd itself.
-var systemdNames = map[string]bool{
-	"systemd": true, "systemd-libs": true, "libsystemd": true,
-	"libsystemd.so": true, "lib32-systemd": true,
+// archKeeps is what Arch's repositories mean for rebuilding a generation.
+const archKeeps = `# Arch's archive keeps every version ever published, so these download
+# for as long as it exists, and an old generation can always be rebuilt.`
+
+// systemdCompat is the package that stands in for systemd: every need on
+// "systemd" goes to it. It's Escapement's own (recipes/systemd-compat.star).
+const systemdCompat = "systemd-compat"
+
+// isSystemd reports whether a package is systemd itself or one of its
+// parts, which Escapement never offers: systemd, systemd-sysvcompat
+// (which would replace the init), systemd-ukify and the rest, and the
+// packages that only add systemd's service files for D-Bus. Its library,
+// systemd-libs (and the 32-bit lib32-systemd), is offered, cut down.
+func isSystemd(name string) bool {
+	switch name {
+	case "systemd-libs", "lib32-systemd":
+		return false
+	case "dbus-units", "dbus-broker-units", "dbus-daemon-units":
+		return true
+	}
+	return name == "systemd" || strings.HasPrefix(name, "systemd-")
+}
+
+// trims cut a package down as it's unpacked (pacman(extra = …), run in
+// the package's files). systemd's library comes with libudev and the
+// name-service modules; Artix's own libudev is the one used, and the
+// modules need systemd's daemons, so only libsystemd is kept (and what
+// building against it needs: its headers and pkg-config file).
+var trims = map[string]string{
+	"systemd-libs":  "rm -rf usr/lib/libudev.so* usr/lib/libnss_* usr/lib/pkgconfig/libudev.pc usr/include/libudev.h usr/share/man",
+	"lib32-systemd": "rm -rf usr/lib32/libudev.so* usr/lib32/libnss_* usr/lib32/pkgconfig/libudev.pc usr/share/man",
+}
+
+// notProviders are Artix packages that claim to provide names they
+// don't: artix-archlinux-support (which only sets pacman up to use
+// Arch's repositories) says it provides systemd and libsystemd.
+var notProviders = map[string]bool{
+	"artix-archlinux-support": true, "lib32-artix-archlinux-support": true,
 }
 
 // moreLeft says why a package from beyond Artix was left out.
@@ -131,8 +197,8 @@ func writeMore(out string, artix []*Package, byName map[string]*Package, provide
 				continue
 			case isKernel(p):
 				left = append(left, moreLeft{mr.Name, p.Name, "a kernel, or a kernel's headers"})
-			case needsSystemdPkg(p):
-				left = append(left, moreLeft{mr.Name, p.Name, "needs systemd"})
+			case isSystemd(p.Name):
+				left = append(left, moreLeft{mr.Name, p.Name, "systemd or a part of it (Escapement's init is lark-init; systemd-compat stands in)"})
 			default:
 				taken = append(taken, p)
 				takenBy[p.Name] = p
@@ -147,7 +213,11 @@ func writeMore(out string, artix []*Package, byName map[string]*Package, provide
 	// name, Artix's package is used.
 	provs := map[string][]*Package{}
 	for n, ps := range providers {
-		provs[n] = append([]*Package(nil), ps...)
+		for _, p := range ps {
+			if !notProviders[p.Name] {
+				provs[n] = append(provs[n], p)
+			}
+		}
 	}
 	for _, p := range taken {
 		for _, v := range p.Provides {
@@ -166,6 +236,8 @@ func writeMore(out string, artix []*Package, byName map[string]*Package, provide
 			}
 			target := ""
 			switch {
+			case n == "systemd":
+				target = systemdCompat
 			case has(n):
 				target = n
 			case len(provs[n]) > 0:
@@ -246,16 +318,6 @@ func isKernel(p *Package) bool {
 	return false
 }
 
-// needsSystemdPkg reports whether a package needs systemd.
-func needsSystemdPkg(p *Package) bool {
-	for _, d := range p.Depends {
-		if systemdNames[bareName(d)] {
-			return true
-		}
-	}
-	return false
-}
-
 // renderMore writes one repository's recipes. Each package is one call to
 // the repository's helper, defined at the top of the file, which turns it
 // into a fallback package(…) downloading from the repository's servers
@@ -271,9 +333,9 @@ func renderMore(mr moreRepo, pkgs []*Package) string {
 # /etc/escapement/recipes.
 #
 # Every recipe here is a fallback: a package of the same name from Artix,
-# or any recipe of your own, is used instead. Packages needing systemd,
-# kernels, and packages needing something that isn't here were left out
-# (REPORT.md says which). Each downloads the repository's own
+# or any recipe of your own, is used instead. A need on systemd is met by
+# Escapement's systemd-compat. systemd itself, kernels, and packages
+# needing something that isn't here were left out (REPORT.md says which). Each downloads the repository's own
 # .pkg.tar.zst, checks it against the SHA-256 the repository published,
 # and unpacks it into the store; pacman itself is never used.
 #
@@ -292,7 +354,7 @@ func renderMore(mr moreRepo, pkgs []*Package) string {
 		archive = `["%s/%s/%s/%s" % (ARCHIVE, name[0], name, file)]`
 	}
 	fmt.Fprintf(&b, `
-def %s(name, version, sha256, arch = "x86_64", file = None, needs = [], description = ""):
+def %s(name, version, sha256, arch = "x86_64", file = None, needs = [], description = "", extra = ""):
     """One package. file is only given where the repository's file name
     isn't the usual name-version-arch.pkg.tar.zst."""
     if file == None:
@@ -305,7 +367,7 @@ def %s(name, version, sha256, arch = "x86_64", file = None, needs = [], descript
         mirrors = ["%%s/%%s" %% (f, file) for f in FOLDERS[1:]] + %s,
         sha256 = sha256,
         needs = needs,
-        build = pacman(),
+        build = pacman(extra = extra),
         fallback = True,
     )
 
@@ -327,6 +389,9 @@ def %s(name, version, sha256, arch = "x86_64", file = None, needs = [], descript
 		}
 		if p.Description != "" {
 			fmt.Fprintf(&b, ",\n    description = %s", q(p.Description))
+		}
+		if t, ok := trims[p.Name]; ok {
+			fmt.Fprintf(&b, ",\n    extra = %s", q(t))
 		}
 		b.WriteString(")\n")
 	}

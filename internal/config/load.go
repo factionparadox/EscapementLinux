@@ -483,13 +483,14 @@ func (l *loader) use(t *starlark.Thread, b *starlark.Builtin, args starlark.Tupl
 // ── service, timer ─────────────────────────────────────────────────────
 
 func (l *loader) service(t *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
-	s := Service{Restart: RestartOnFailure, RestartDelay: "1s"}
+	var s Service
 	var command starlark.Value
 	var after *starlark.List
 	var env *starlark.Dict
 	if err := starlark.UnpackArgs(b.Name(), args, kwargs,
 		"name", &s.Name,
-		"command", &command,
+		"command?", &command,
+		"unit?", &s.Unit,
 		"user?", &s.User,
 		"restart?", &s.Restart,
 		"restart_delay?", &s.RestartDelay,
@@ -499,8 +500,23 @@ func (l *loader) service(t *starlark.Thread, b *starlark.Builtin, args starlark.
 		return nil, err
 	}
 	var err error
-	if s.Command, err = commandOf(command); err != nil {
-		return nil, fmt.Errorf("service %q: %w", s.Name, err)
+	switch {
+	case command != nil && s.Unit != "":
+		return nil, fmt.Errorf("service %q: give a command or a unit, not both", s.Name)
+	case command == nil && s.Unit == "":
+		return nil, fmt.Errorf("service %q: what does it run? command = [\"program\", …], or unit = \"NAME.service\" for a package's own", s.Name)
+	case command != nil:
+		if s.Command, err = commandOf(command); err != nil {
+			return nil, fmt.Errorf("service %q: %w", s.Name, err)
+		}
+		// A command's service restarts when it fails, after a second,
+		// unless it says otherwise. A unit's takes the unit's own.
+		if s.Restart == "" {
+			s.Restart = RestartOnFailure
+		}
+		if s.RestartDelay == "" {
+			s.RestartDelay = "1s"
+		}
 	}
 	if s.After, err = strings_(after, "after"); err != nil {
 		return nil, err

@@ -15,6 +15,8 @@
 //	render.go  Config → Tree: hostname, users, services, desktop settings…
 //	accounts.go  passwd, group and shadow
 //	diff.go    what changed between two trees, in readable lines
+//	sysusers.go  system accounts from the packages' sysusers.d files
+//	units.go   rc scripts made from the packages' systemd units
 package generation
 
 import (

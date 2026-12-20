@@ -8,7 +8,8 @@ included, except anything in a `pending/` folder.
 | Where             | What                                                          |
 | ----------------- | ------------------------------------------------------------- |
 | `artix/`          | every Artix package, as prebuilt binaries (`tools/artix2star`) |
-| `more/`           | ready-built packages from beyond Artix: Arch's multilib and Chaotic-AUR (`tools/artix2star`); fallbacks |
+| `more/`           | ready-built packages from beyond Artix: Arch's core, extra and multilib, and Chaotic-AUR (`tools/artix2star`); fallbacks |
+| `systemd-compat.star` | systemd's commands on lark-init, for packages needing systemd |
 | `aur/`            | packages from the AUR, PKGBUILDs unchanged (`tools/aur2star`) |
 | `escapement.star` | Escapement itself, and the base every generation gets         |
 | `go.star`         | Go, from its official binary release                          |
@@ -27,13 +28,15 @@ packages left out (Escapement has its own init). Run it again to update.
 
 ## Beyond Artix
 
-The same run of `tools/artix2star` then reads Arch's multilib and
-Chaotic-AUR, and writes `more/multilib.star` and `more/chaotic-aur.star`
+The same run of `tools/artix2star` then reads Arch's core, extra and
+multilib, and Chaotic-AUR, and writes `more/arch-core.star`,
+`more/arch-extra.star`, `more/multilib.star` and `more/chaotic-aur.star`
 for the packages Artix doesn't have. They're fallbacks
 (`package(…, fallback = True)`): a package of the same name anywhere else,
-Artix's or an AUR recipe, is used instead. Packages that need systemd,
-kernels, and packages needing something nothing here provides are left
-out, so everything written installs; `more/REPORT.md` lists them. Arch's
+Artix's or an AUR recipe, is used instead. A need on systemd goes to
+`systemd-compat`; Arch's `systemd-libs` is cut down to libsystemd alone.
+systemd itself, kernels, and packages needing something nothing here
+provides are left out, so everything written installs; `more/REPORT.md` lists them. Arch's
 archive keeps every multilib version; Chaotic-AUR keeps only the newest,
 so its recipes need `wind update` to stay downloadable.
 

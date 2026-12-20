@@ -45,6 +45,40 @@ A service that keeps crashing (five times in a minute) is given up on
 rather than restarted forever; `doas lark-init status` shows it, and its log
 says why.
 
+A program from Arch's repositories usually comes with a systemd service
+file. `service("NAME", unit = "NAME.service")` in config.star makes a
+lark-init service from it (manual 4).
+
+### systemd's commands
+
+Escapement has no systemd, but programs from Arch and Chaotic-AUR may
+call its commands. When one of them needs systemd, `systemd-compat`
+comes with it and answers them on lark-init:
+
+| Command | Here |
+|---|---|
+| `systemctl start/stop/restart/status NAME` | lark-init's service of that name (`NetworkManager.service` is `networkmanager`) |
+| `systemctl enable/disable NAME` | Says where that's done: config.star's `service(…)`. Succeeds, so installers carry on |
+| `systemctl suspend/hibernate/reboot/poweroff` | The same as the desktop's Sleep, Hibernate, Restart and Shut down |
+| `systemctl cat NAME` | The package's service file |
+| `journalctl -u NAME` (`-f`, `-n 50`) | `/var/log/services/NAME.log`; `-k` is the kernel's messages |
+| `systemd-run COMMAND` | Runs it (no transient units); timers are refused, being config.star's |
+| `systemd-inhibit COMMAND` | Runs it (there are no inhibitor locks) |
+| `systemd-detect-virt` | Whether this is a virtual machine or container, and which |
+| `systemd-notify`, `systemd-cat`, `systemd-escape` | What they'd do, as far as it means anything here |
+| `systemd-tmpfiles` | Artix's `etmpfiles`, the same program alone |
+
+Anything else systemd does, they say they can't, on standard error.
+
+### Folders made at boot
+
+Packages say which folders their programs need (`/var/lib/NAME`,
+`/run/NAME`) in `tmpfiles.d` files. The init makes them at every boot,
+before any service starts, with `etmpfiles` (systemd-tmpfiles on its
+own). Nothing in `/etc`, `/usr` or `/boot` is touched: those are the
+generation's. Anything it couldn't make is listed in
+`/var/log/tmpfiles.log`.
+
 `reboot`, `poweroff` and `halt` do what they say, stopping the services
 in turn first.
 

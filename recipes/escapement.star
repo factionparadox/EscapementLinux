@@ -26,6 +26,7 @@ package(
         "cryptsetup",    # the encrypted swap
         "cronie",        # crond, for config.star's timers
         "procps-ng",
+        "etmpfiles",     # systemd-tmpfiles, alone: the init runs it at boot
         "less",          # a pager: reading manuals (manual), long output
         "git",           # fetching git sources (recipes pinned to a commit)
         "opendoas",      # doas, for people in wheel to act as root

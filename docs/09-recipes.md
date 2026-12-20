@@ -13,9 +13,9 @@ the lines that put it there.
 |---|---|
 | `recipes/artix/` | About 9,700 packages from Artix Linux, written by `tools/artix2star` |
 | `recipes/arch/` | Packages from Arch Linux that Artix doesn't carry, written by `tools/aur2star` |
-| `recipes/more/` | About 2,700 ready-built packages from beyond Artix: Chaotic-AUR's builds of AUR packages, and Arch's multilib's 32-bit extras. Written by `tools/artix2star`; fallbacks, so any other recipe of the same name wins |
+| `recipes/more/` | About 10,500 ready-built packages from beyond Artix: what Arch's core, extra and multilib have that Artix doesn't, and Chaotic-AUR's builds of AUR packages. Written by `tools/artix2star`; fallbacks, so any other recipe of the same name wins |
 | `recipes/aur/` | Packages from the AUR, written by `tools/aur2star` |
-| `recipes/*.star` | Escapement's own: Escapement itself, the kernel, OpenZFS, the Chronograph, Go, the companion |
+| `recipes/*.star` | Escapement's own: Escapement itself, the kernel, OpenZFS, the Chronograph, Go, the companion, systemd-compat |
 | `/etc/escapement/recipes/` | Your own, on your machine. They win over the system's: a recipe here called `vlc` replaces Escapement's `vlc` |
 
 `recipes/` here means `/usr/share/escapement/src/recipes` on an installed

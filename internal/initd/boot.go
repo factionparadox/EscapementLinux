@@ -115,6 +115,11 @@ func (in *Init) Boot() error {
 		// the system bus at /var/run/dbus). /var is its own dataset,
 		// shared by every generation, so the links are made here.
 		{"Linking /var/run to /run", false, varRunLinks},
+		// What packages ask to have in place at boot, in their tmpfiles.d
+		// files: folders under /var and /run their programs expect
+		// (/var/lib/NAME, /run/NAME), and /tmp's X11 folders. /var is
+		// mounted by now, and no service has started.
+		{"Making what packages ask for (tmpfiles.d)", false, in.makeTmpfiles},
 		{"Turning on swap", false, func() error {
 			if rc["live"] == "yes" || rc["swap"] == "no" {
 				return nil
@@ -553,6 +558,49 @@ func varRunLinks() error {
 		if err := os.Symlink(target, link); err != nil {
 			return err
 		}
+	}
+	return nil
+}
+
+// tmpfilesLog is where etmpfiles' complaints go: one line it can't carry
+// out is common (a package naming a group this system doesn't have), so
+// they're kept out of the boot screen and kept for reading.
+var tmpfilesLog = "/var/log/tmpfiles.log"
+
+// tmpfilesArgs are what etmpfiles is run with at boot. It's Artix's build
+// of systemd-tmpfiles: --create makes what the files ask for, --remove
+// empties what they mark for emptying at boot, --boot includes the lines
+// meant only for boot (marked "!"). Nothing in /etc, /usr, /boot or /dev
+// is touched: /etc and /usr are the generation's, written by wind and
+// read-only in the store, /boot is the boot menu's, and /dev is udev's.
+var tmpfilesArgs = []string{
+	"--create", "--remove", "--boot",
+	"--exclude-prefix=/etc", "--exclude-prefix=/usr", "--exclude-prefix=/boot",
+	"--exclude-prefix=/dev", "--exclude-prefix=/proc", "--exclude-prefix=/sys",
+}
+
+// makeTmpfiles runs etmpfiles over every package's tmpfiles.d files, if
+// it's installed (it comes with the escapement package). Lines it can't
+// carry out are written to tmpfilesLog and reported, but don't stop the
+// boot: the rest are still made.
+func (in *Init) makeTmpfiles() error {
+	path, err := lookPath("etmpfiles")
+	if err != nil {
+		return nil
+	}
+	log, err := os.OpenFile(tmpfilesLog, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644)
+	if err != nil {
+		log = nil // /var/log not writable: complaints go nowhere
+	}
+	if log != nil {
+		defer log.Close()
+	}
+	ws, err := in.Reaper.Run(append([]string{path}, tmpfilesArgs...), [3]*os.File{nil, log, log})
+	if err != nil {
+		return err
+	}
+	if !ws.Exited() || ws.ExitStatus() != 0 {
+		return fmt.Errorf("some couldn't be made (%s says which)", tmpfilesLog)
 	}
 	return nil
 }

@@ -450,7 +450,19 @@ func profileFiles(tree generation.Tree, dir, logical string, physical func(strin
 			sysusers[n] = string(b)
 		}
 	}
-	return tree.WithSysusers(sysusers)
+	tree = tree.WithSysusers(sysusers)
+
+	// Services made from a package's systemd unit (service(…, unit = …)):
+	// their rc scripts, from the units as the profile has them.
+	read := func(rel string) (string, bool) {
+		path := filepath.Join(dir, rel)
+		if target, err := os.Readlink(path); err == nil && filepath.IsAbs(target) {
+			path = physical(target)
+		}
+		b, err := os.ReadFile(path)
+		return string(b), err == nil
+	}
+	return tree.WithUnits(read, names)
 }
 
 // localePackage names the package holding the compiled locale config.star's

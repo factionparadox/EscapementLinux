@@ -106,6 +106,9 @@ func TestErrorsNameTheLine(t *testing.T) {
 		{minimal + "timer(\"t\", \"every tuesday\", \"x\")\n", "five cron fields"},
 		{minimal + "desktop(look = look(mode = \"beige\"))\n", "mode must be"},
 		{minimal + "desktop(look = look(wallpaper = \"clouds\"))\n", "wallpaper is \"movement\""},
+		{minimal + "service(\"x\")\n", "what does it run?"},
+		{minimal + "service(\"x\", command = \"x\", unit = \"x.service\")\n", "not both"},
+		{minimal + "service(\"x\", unit = \"x.timer\")\n", "a service's file name"},
 		{minimal + "desktop(look = look(wallpaper = \"~/notes.txt\"))\n", "PNG or JPEG"},
 		{"user(\"ada\", password_hash = \"!\")\n", "system() is never called"},
 		{"system(hostname = \"engine\")\n", "nobody would be able to log in"},
@@ -222,5 +225,24 @@ func TestDesktopScale(t *testing.T) {
 	}
 	if _, err := LoadSource("config.star", []byte(minimal+"desktop(scale = 9)\n")); err == nil {
 		t.Error("scale 9 was accepted")
+	}
+}
+
+// A service made from a package's unit keeps restart unset, for the
+// unit's own to fill in; one with a command gets the usual defaults.
+func TestServiceFromUnit(t *testing.T) {
+	c, err := LoadSource("config.star", []byte(minimal+"service(\"gfx\", unit = \"supergfxd.service\")\nservice(\"y\", command = \"y\")\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Check(); err != nil {
+		t.Fatal(err)
+	}
+	gfx, y := c.Services[0], c.Services[1]
+	if gfx.Unit != "supergfxd.service" || gfx.Restart != "" || len(gfx.Command) != 0 {
+		t.Errorf("unit service: %+v", gfx)
+	}
+	if y.Restart != RestartOnFailure || y.RestartDelay != "1s" {
+		t.Errorf("command service: %+v", y)
 	}
 }

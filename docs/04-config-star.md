@@ -222,12 +222,31 @@ commands for seeing and controlling them.
 | Setting | Default | What it is |
 |---|---|---|
 | (first) | (must be given) | Its name |
-| (second) | (must be given) | The command, as a list: `["program", "argument", …]`. One string, `"program argument"`, works too if no argument has a space in it |
+| (second), or `command` | (this or `unit`) | The command, as a list: `["program", "argument", …]`. One string, `"program argument"`, works too if no argument has a space in it |
+| `unit` | (this or a command) | A package's own systemd service file, `"supergfxd.service"`, to make the service from: below |
 | `user` | root | Whose account it runs as |
 | `restart` | `"on-failure"` | When it's restarted: `"on-failure"` (only if it went wrong), `"always"` or `"no"` |
 | `restart_delay` | `"1s"` | How long to wait first |
 | `after` | `[]` | Services that must start before it |
 | `env` | `{}` | Settings handed to it: `env = {"LANG": "en_GB.UTF-8"}` |
+
+Packages from Arch (and Chaotic-AUR) usually come with a systemd service
+file for their program and nothing else to start it. Name the file
+instead of a command and wind writes the service from it:
+
+```python
+packages("ollama")
+service("ollama", unit = "ollama.service")
+```
+
+The command, the account it runs as, its environment, its working
+folder, its restart policy and the folders it asks for are all taken from
+the file; anything set here (`user`, `restart`, `env`, …) wins. A program
+that puts itself in the background (`Type=forking`) can't be watched this
+way: the service says so when it starts, and the program's own
+foreground option, in `command`, is the way. The script it writes is
+`/etc/escapement/services/NAME`, and `systemctl cat NAME` shows the file
+it came from (manual 7).
 
 ### timer(…): things run on a schedule
 
