@@ -71,9 +71,18 @@ Every package comes from a **recipe**: a few lines saying where to get it
 and how to install it (manual 9). `wind search` says which of three
 kinds each is:
 
-- **ready**: about 9,700 ready-made packages, downloaded and unpacked,
-  never built against systemd. Almost everything is here. (They're Artix
-  Linux's builds, used Escapement's own way.)
+- **ready**: ready-made packages, downloaded and unpacked in seconds:
+  - about 9,700 of Artix Linux's builds, never built against systemd.
+    Almost everything is here, 32-bit games included (Steam, Wine,
+    Proton);
+  - about 2,700 popular AUR packages that Chaotic-AUR has already built
+    (Brave, Spotify, Visual Studio Code, Heroic), so they don't compile
+    on your machine;
+  - the few 32-bit pieces Artix doesn't carry, from Arch's multilib
+    (MangoHud's 32-bit half, umu-launcher).
+
+  Where Artix has a package, Artix's is used. Packages that need systemd
+  are left out of all of them: they wouldn't start here.
 - **AUR**: packages from the Arch User Repository, which anyone can add
   to, built on your machine from the instructions their maintainers
   wrote (Vesktop, ani-cli). These take longer.
@@ -85,7 +94,8 @@ its recipe, so a tampered download is refused.
 
 ## Something that isn't there
 
-If `wind search` finds nothing, the AUR may have it. Look on
+If `wind search` finds nothing, the AUR may have it (the ready-built
+ones from Chaotic-AUR are already in the search). Look on
 [aur.archlinux.org](https://aur.archlinux.org), then:
 
 ```
@@ -109,9 +119,15 @@ doas wind update
 ```
 
 A package's version is fixed by its recipe, so updating means newer
-recipes. `wind update` reads the package lists and writes recipes for
-the newest of everything into `/etc/escapement/recipes/binary`, which
-`wind` reads before the recipes Escapement came with. It brings the AUR
+recipes. `wind update` reads the package lists (Artix's, Arch's
+multilib and Chaotic-AUR's) and writes recipes for the newest of
+everything into `/etc/escapement/recipes/binary`, which `wind` reads
+before the recipes Escapement came with. If Chaotic-AUR's servers are
+down, its recipes stay as they were.
+
+Chaotic-AUR keeps only the newest build of each package, so its recipes
+go out of date faster than the others: if one fails to download, `doas
+wind update` and try again. Generations already made aren't affected. It brings the AUR
 recipes `aur2star` wrote up to date too. Then it lists what's changed for
 your system, oldest version first:
 

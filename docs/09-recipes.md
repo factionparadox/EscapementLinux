@@ -13,6 +13,7 @@ the lines that put it there.
 |---|---|
 | `recipes/artix/` | About 9,700 packages from Artix Linux, written by `tools/artix2star` |
 | `recipes/arch/` | Packages from Arch Linux that Artix doesn't carry, written by `tools/aur2star` |
+| `recipes/more/` | About 2,700 ready-built packages from beyond Artix: Chaotic-AUR's builds of AUR packages, and Arch's multilib's 32-bit extras. Written by `tools/artix2star`; fallbacks, so any other recipe of the same name wins |
 | `recipes/aur/` | Packages from the AUR, written by `tools/aur2star` |
 | `recipes/*.star` | Escapement's own: Escapement itself, the kernel, OpenZFS, the Chronograph, Go, the companion |
 | `/etc/escapement/recipes/` | Your own, on your machine. They win over the system's: a recipe here called `vlc` replaces Escapement's `vlc` |
@@ -73,6 +74,7 @@ it, unpack it into `/usr/lib/go`, and put `go` and `gofmt` in `/usr/bin`.
 | `build` | How to install it: one of the helpers below |
 | `flags` | Optional features it understands (`use(…)`, manual 4) |
 | `post_install` | Commands run once a generation's programs are all in place |
+| `fallback` | `True` makes it give way to any other recipe of the same name, wherever that's written, instead of clashing with it. The recipes in `recipes/more/` are fallbacks |
 
 Only one of `binary`, `source` and `sources`.
 

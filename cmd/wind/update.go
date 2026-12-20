@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"sort"
+	"strings"
 	"text/tabwriter"
 	"time"
 
@@ -18,9 +19,10 @@ import (
 //
 // A package's version is fixed by its recipe, so updating means newer
 // recipes. The ready-made packages' come from Artix's package indexes,
-// through artix2star (installed as /usr/lib/escapement/lists), written to
-// /etc/escapement/recipes/binary, which wind reads before the
-// recipes Escapement shipped with; the AUR recipes that aur2star wrote are
+// and Arch's multilib's and Chaotic-AUR's after them, through artix2star
+// (installed as /usr/lib/escapement/lists), written to
+// /etc/escapement/recipes/binary (those from beyond Artix in its more/
+// folder), which wind reads before the recipes Escapement shipped with; the AUR recipes that aur2star wrote are
 // brought up to date the same way. Then the changes to this system's
 // packages are listed, and a new generation can be made with them. The
 // running generation is untouched either way, and every generation carries
@@ -70,10 +72,15 @@ func cmdUpdate(args []string) error {
 	defer os.RemoveAll(fresh)
 	// Quietly: its own account of what it read is only worth seeing if it
 	// failed.
-	if out, err := exec.Command(lists, "-out", fresh).CombinedOutput(); err != nil {
+	freshMore := filepath.Join(fresh, "more")
+	if out, err := exec.Command(lists, "-out", fresh, "-more-out", freshMore).CombinedOutput(); err != nil {
 		os.Stderr.Write(out)
 		return fmt.Errorf("reading the package lists: %w", err)
 	}
+	// A repository beyond Artix that couldn't be read this time (its
+	// servers down) has no recipes file in the fresh set: keep the one
+	// from last time, so what it supplies doesn't vanish.
+	keepMore(filepath.Join(etcRecipes, "binary", "more"), freshMore)
 
 	// What the config comes to with them: the new Artix recipes first,
 	// then everything else as before.
@@ -176,4 +183,19 @@ func orDash(v string) string {
 		return "—"
 	}
 	return v
+}
+
+// keepMore copies into fresh each recipes file from old that fresh lacks:
+// those of repositories beyond Artix that couldn't be read this time.
+func keepMore(old, fresh string) {
+	files, _ := filepath.Glob(filepath.Join(old, "*.star"))
+	for _, f := range files {
+		to := filepath.Join(fresh, filepath.Base(f))
+		if _, err := os.Stat(to); err == nil {
+			continue
+		}
+		if b, err := os.ReadFile(f); err == nil && os.WriteFile(to, b, 0o644) == nil {
+			fmt.Printf("%s couldn't be read; its recipes are as they were\n", strings.TrimSuffix(filepath.Base(f), ".star"))
+		}
+	}
 }

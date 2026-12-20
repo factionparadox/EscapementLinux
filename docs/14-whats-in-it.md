@@ -17,7 +17,7 @@ lets its person log in. The first install on real hardware, a Framework
 |---|---|
 | `wind` | Builds generations from `config.star` as ZFS boot environments, switches, goes back, restores state; installs (`wind add`), removes, updates and searches for packages; builds the live image (`wind iso`). `wind set` changes values in config.star without touching anything else in it |
 | The package store | Starlark recipes, verified downloads, a read-only `/store`, one merged profile per generation, binary caches, garbage collection. Builds run in a jail of their dependencies with the network cut off |
-| Recipes | All of Artix's ~9,700 packages as prebuilt binaries; AUR packages through `aur2star`; Escapement's own: the kernel, OpenZFS and the Chronograph |
+| Recipes | All of Artix's ~9,700 packages as prebuilt binaries; ~2,700 more from Chaotic-AUR and Arch's multilib, prebuilt; the rest of the AUR through `aur2star`; Escapement's own: the kernel, OpenZFS and the Chronograph |
 | The kernel | CachyOS's BORE kernel (7.3.9, 1000 Hz, full preemption), built generic for any x86-64 PC; ZFS's module is rebuilt to match each new version |
 | `lark-init` | Process 1: boots, mounts, unlocks swap, starts and supervises services, gives login prompts, shuts down cleanly; sleeps, hibernates, restarts and shuts down for the desktop |
 | The Chronograph | The boot menu (ZFSBootMenu, renamed), listing every generation |
@@ -123,7 +123,7 @@ takes its place. Your home is never rolled back by `wind back`.
 
 Every package comes from a recipe in Starlark, in `recipes/`, and `wind`
 installs it into `/store` itself. pacman, makepkg and Flatpak are never on
-the system. Packages come from three places:
+the system. Packages come from four places:
 
 1. **Artix Linux's binaries** (`recipes/artix/`): every package in Artix's
    system, world, galaxy and lib32 repositories, about 9,700 of them,
@@ -133,10 +133,18 @@ the system. Packages come from three places:
    here is built against it. On an installed system, `doas wind update`
    runs artix2star for Artix's newest, into `/etc/escapement/recipes`,
    and offers a new generation with them.
-2. **The AUR** (`recipes/aur/`): `tools/aur2star NAME` writes a recipe
+2. **Beyond Artix, prebuilt** (`recipes/more/`): artix2star also reads
+   Arch's multilib (the 32-bit packages Artix's lib32 leaves out) and
+   Chaotic-AUR (AUR packages it has already built), and writes recipes for
+   what Artix doesn't have. They're fallbacks: Artix's package, or any
+   other recipe of the same name, comes first. Packages needing systemd,
+   kernels, and anything needing a package that isn't there are left out,
+   so everything offered installs; `recipes/more/REPORT.md` lists what
+   was left out and why.
+3. **The AUR** (`recipes/aur/`): `tools/aur2star NAME` writes a recipe
    that keeps the package's PKGBUILD exactly as its maintainer wrote it and
    runs it as makepkg would. Vesktop comes this way.
-3. **Our own recipes** (`recipes/`): Escapement itself, Go's official
+4. **Our own recipes** (`recipes/`): Escapement itself, Go's official
    release, and OpenZFS (programs and kernel module), which Artix doesn't
    carry.
 

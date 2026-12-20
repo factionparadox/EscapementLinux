@@ -21,11 +21,19 @@
 //
 // Only Artix's packages are used, never pacman: wind downloads, checks and
 // unpacks them into /store itself.
+//
+// Then, into recipes/more/, the ready-built packages Artix doesn't carry
+// from two repositories beyond it (see more.go): Arch's multilib (the
+// 32-bit pieces Artix's lib32 leaves out, MangoHud's and umu-launcher
+// among them) and Chaotic-AUR (thousands of AUR packages, built). Those
+// recipes are fallbacks: Artix's own package, or an AUR recipe someone
+// chose, always comes first.
 package main
 
 import (
 	"archive/tar"
 	"bufio"
+	"bytes"
 	"compress/gzip"
 	"flag"
 	"fmt"
@@ -39,6 +47,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/klauspost/compress/zstd"
 )
 
 // Package is one entry of a repository index (its "desc" file).
@@ -94,6 +104,7 @@ func main() {
 	archive := flag.String("archive", "https://archive.artixlinux.org/packages", "where the recipes download packages from")
 	out := flag.String("out", "recipes/artix", "where to write the recipes")
 	reposFlag := flag.String("repos", "system,world,galaxy,lib32", "repositories, highest priority first (as in Artix's pacman.conf)")
+	moreOut := flag.String("more-out", "recipes/more", "where to write the recipes from beyond Artix (multilib, Chaotic-AUR); \"\" for none")
 	flag.Parse()
 	repos := strings.Split(*reposFlag, ",")
 
@@ -196,12 +207,18 @@ func main() {
 		fatal(err)
 	}
 	fmt.Printf("%d recipes written to %s; %d names nothing provides (see REPORT.md)\n", len(all), *out, len(unmatched))
+
+	// ── Beyond Artix ───────────────────────────────────────────────────
+	if *moreOut != "" {
+		writeMore(*moreOut, all, byName, providers)
+	}
 }
 
 // ── Reading an index ───────────────────────────────────────────────────
 
-// readIndex downloads a repository's .db (a gzipped tar with a folder per
-// package, each holding a "desc" file) and reads every package from it.
+// readIndex downloads a repository's .db (a tar with a folder per
+// package, each holding a "desc" file, compressed with gzip or, as
+// Chaotic-AUR does, zstd) and reads every package from it.
 func readIndex(url, repo string) ([]*Package, error) {
 	client := &http.Client{Timeout: 5 * time.Minute}
 	resp, err := client.Get(url)
@@ -212,11 +229,29 @@ func readIndex(url, repo string) ([]*Package, error) {
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("%s: HTTP %d", url, resp.StatusCode)
 	}
-	gz, err := gzip.NewReader(resp.Body)
-	if err != nil {
-		return nil, fmt.Errorf("%s isn't gzipped: %w", url, err)
+	// Which compression: by the first bytes, not the name (both kinds are
+	// called .db).
+	body := bufio.NewReader(resp.Body)
+	magic, _ := body.Peek(4)
+	var rd io.Reader
+	switch {
+	case bytes.HasPrefix(magic, []byte{0x1f, 0x8b}):
+		gz, err := gzip.NewReader(body)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", url, err)
+		}
+		rd = gz
+	case bytes.Equal(magic, []byte{0x28, 0xb5, 0x2f, 0xfd}):
+		zr, err := zstd.NewReader(body)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", url, err)
+		}
+		defer zr.Close()
+		rd = zr
+	default:
+		return nil, fmt.Errorf("%s is neither gzip nor zstd", url)
 	}
-	tr := tar.NewReader(gz)
+	tr := tar.NewReader(rd)
 	var pkgs []*Package
 	for {
 		h, err := tr.Next()

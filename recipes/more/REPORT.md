@@ -1,0 +1,446 @@
+# Packages from beyond Artix
+
+Written 20 December 2026 by tools/artix2star.
+
+| Repository | Packages | Artix has its own | Left out | Written |
+|---|---|---|---|---|
+| multilib | 184 | 167 | 4 | 13 |
+| chaotic-aur | 3268 | 150 | 428 | 2690 |
+
+## Left out of multilib
+
+- `cmucl`: needs `openmotif`, which nothing here provides
+- `lib32-mesa-amber`: needs `mesa-amber`, which nothing here provides
+- `lib32-nvidia-cg-toolkit`: needs `nvidia-cg-toolkit`, which nothing here provides
+- `lib32-systemd`: needs systemd
+
+## Left out of chaotic-aur
+
+- `86box`: needs `libserialport`, which nothing here provides
+- `86box-git`: needs `libserialport`, which nothing here provides
+- `aegisub-arch1t3cht-git`: needs `ffms2`, which nothing here provides
+- `afdko`: needs `python-booleanoperations`, which nothing here provides
+- `ajantv2-tools`: needs `libajantv2`, which was left out
+- `akira`: needs `gtk-theme-elementary`, which nothing here provides
+- `all-repository-fonts`: needs `adobe-source-han-sans-cn-fonts`, which nothing here provides
+- `amethyst-mod-manager`: needs `python-rarfile`, which nothing here provides
+- `amiberry`: needs `sdl3_image`, which nothing here provides
+- `amitools`: needs `python-lhafile`, which nothing here provides
+- `ananicy-cpp-git`: needs systemd
+- `anydesk-bin`: needs systemd
+- `app2unit-git`: needs systemd
+- `aquamarine-git`: needs systemd
+- `arch-update`: needs systemd
+- `ares-emu-git`: needs `librashader`, which nothing here provides
+- `asbru-cm-git`: needs `pango-perl`, which nothing here provides
+- `ascii-draw`: needs `python-pyfiglet`, which nothing here provides
+- `audiorelay`: needs systemd
+- `auracle-git`: needs systemd
+- `aurum`: needs `git-delta`, which nothing here provides
+- `autokey-common`: needs `wmctrl`, which nothing here provides
+- `autokey-gtk`: needs `autokey-common`, which was left out
+- `baca-ereader-git`: needs `python-markdownify`, which nothing here provides
+- `balena-etcher`: needs `electron44`, which nothing here provides
+- `bazaar-git`: needs systemd
+- `bazarr`: needs `python-webrtcvad`, which nothing here provides
+- `bcompare-kde5`: needs `kinit5`, which nothing here provides
+- `beaver-notes`: needs systemd
+- `binsec`: needs `ocaml-zarith`, which nothing here provides
+- `bitwuzla`: needs `cryptominisat`, which nothing here provides
+- `blueberry`: needs `bluez-tools`, which nothing here provides
+- `bluespec-bdw-git`: needs `bluespec-git`, which was left out
+- `bluespec-contrib-git`: needs `bluespec-git`, which was left out
+- `bluespec-git`: needs `haskell-old-time`, which nothing here provides
+- `bluetooth-autoconnect`: needs `python-prctl`, which nothing here provides
+- `boca`: needs `smooth`, which was left out
+- `bootiso`: needs `wimlib`, which nothing here provides
+- `borked3ds-git`: needs `zydis`, which nothing here provides
+- `bottles`: needs `icoextract`, which nothing here provides
+- `boxtron`: needs `timidity++`, which nothing here provides
+- `bruno`: needs `electron43`, which nothing here provides
+- `btrfs-desktop-notification`: needs systemd
+- `cachyos-ananicy-rules-git`: needs `ananicy-cpp`, which nothing here provides
+- `caelestia-cli`: needs `swappy`, which nothing here provides
+- `caelestia-shell`: needs `swappy`, which nothing here provides
+- `caja-open-any-terminal`: needs `python-caja`, which nothing here provides
+- `catt`: needs `python-pychromecast`, which nothing here provides
+- `cemu-git`: needs `libzarchive.so`, which nothing here provides
+- `cfs-zen-tweaks`: needs systemd
+- `chaotic-neofetch-git`: needs `viu`, which nothing here provides
+- `chirp-next`: needs `python-suds`, which nothing here provides
+- `claude-desktop`: needs systemd
+- `clight`: needs `clightd`, which was left out
+- `clightd`: needs systemd
+- `cosmic-applets-git`: needs systemd
+- `cosmic-comp-git`: needs systemd
+- `cosmic-greeter-git`: needs `cosmic-comp-git`, which was left out
+- `cosmic-osd-git`: needs systemd
+- `cosmic-osk-git`: needs systemd
+- `cosmic-session-git`: needs `cosmic-applets-git`, which was left out
+- `cosmic-settings-daemon-git`: needs systemd
+- `cosmic-settings-git`: needs systemd
+- `cpu-x-git`: needs `libcpuid`, which nothing here provides
+- `cvc5`: needs `cadical`, which nothing here provides
+- `devbox`: needs `nix`, which nothing here provides
+- `docker-rootless-extras`: needs `rootlesskit`, which nothing here provides
+- `dosbox-x`: needs `physfs`, which nothing here provides
+- `dosbox-x-git`: needs `physfs`, which nothing here provides
+- `eruption`: needs systemd
+- `f3-qt-git`: needs `f3`, which nothing here provides
+- `faugus-launcher`: needs `icoextract`, which nothing here provides
+- `ferdium-bin`: needs `electron43`, which nothing here provides
+- `ferdium-nightly-bin`: needs `electron44`, which nothing here provides
+- `flashfocus-git`: needs `python-xcffib`, which nothing here provides
+- `fldigi`: needs `libgpiod`, which nothing here provides
+- `fldigi-git`: needs `hamlib`, which nothing here provides
+- `fluxer-bin`: needs systemd
+- `flycast`: needs systemd
+- `flycast-git`: needs systemd
+- `fotokilof`: needs `python-darkdetect`, which nothing here provides
+- `freac`: needs `boca`, which was left out
+- `freecad-git`: needs `python-lazy-loader`, which nothing here provides
+- `freeipa-client`: needs `authselect`, which nothing here provides
+- `freetube`: needs `electron44`, which nothing here provides
+- `gamescope-git`: needs systemd
+- `gdm-prime`: needs systemd
+- `genymotion`: needs systemd
+- `ghostty-nautilus-git`: needs `nautilus-python`, which nothing here provides
+- `giada-git`: needs `rtmidi`, which nothing here provides
+- `gitify-git`: needs `electron44`, which nothing here provides
+- `gnome-bluetooth`: needs systemd
+- `goldendict-ng`: needs `libzim`, which nothing here provides
+- `gr-foo-git`: needs `gnuradio`, which nothing here provides
+- `gr-ieee802-11-git`: needs `gnuradio`, which nothing here provides
+- `gr-limesdr-git`: needs `libgnuradio-pmt.so`, which nothing here provides
+- `gr-lora_sdr-git`: needs `gnuradio`, which nothing here provides
+- `grass`: needs `libsvm`, which nothing here provides
+- `hal-emsec-git`: needs `abc`, which nothing here provides
+- `haskell-strict-concurrency`: needs `ghc-libs`, which nothing here provides
+- `heroic-games-launcher-git`: needs `electron44`, which nothing here provides
+- `hidapi-hotplug`: needs systemd
+- `hidapi-hotplug-git`: needs systemd
+- `hypridle-git`: needs systemd
+- `hyprland-git`: needs systemd
+- `hyprland-guiutils-git`: needs `hyprtoolkit-git`, which was left out
+- `hyprpaper-git`: needs `hyprtoolkit-git`, which was left out
+- `hyprpm-git`: needs `hyprland-git`, which was left out
+- `hyprtoolkit-git`: needs `aquamarine-git`, which was left out
+- `hyprtoolkit-lua-git`: needs `hyprtoolkit-git`, which was left out
+- `icestorm-git`: needs `libftdi-compat`, which nothing here provides
+- `igsc-legacy`: needs systemd
+- `insync-caja`: needs `python-caja`, which nothing here provides
+- `insync-nautilus`: needs `python-nautilus`, which nothing here provides
+- `insync-nemo`: needs `nemo-python`, which nothing here provides
+- `ipfs-desktop`: needs `electron44`, which nothing here provides
+- `iriunwebcam-bin`: needs `v4l2loopback-dkms`, which nothing here provides
+- `jitsi-meet-desktop`: needs `electron44`, which nothing here provides
+- `jmencode`: needs `gpac`, which nothing here provides
+- `js8call`: needs `hamlib`, which nothing here provides
+- `jumpapp`: needs `wmctrl`, which nothing here provides
+- `kando-git`: needs `electron44`, which nothing here provides
+- `kernel-install-mkinitcpio`: needs systemd
+- `keyboard-visualizer-git`: needs `openrgb-git`, which was left out
+- `kubetail`: needs `kubectl`, which nothing here provides
+- `kwi-git`: needs `libghostty-vt`, which nothing here provides
+- `lean-git`: needs `cadical`, which nothing here provides
+- `leftwm-git`: needs systemd
+- `legcord`: needs `electron44`, which nothing here provides
+- `lemurs-git`: needs systemd
+- `lenovolegionlinux-git`: needs `python-darkdetect`, which nothing here provides
+- `lib32-primus-vk-git`: needs `primus-vk-git`, which was left out
+- `lib32-sdl2_image`: needs `lib32-sdl2`, which nothing here provides
+- `lib32-vulkan-nouveau-git`: needs systemd
+- `lib32-wivrn-server`: needs `wivrn-server`, which was left out
+- `libajantv2`: needs systemd
+- `libgdm-prime`: needs systemd
+- `liblogging`: needs systemd
+- `libnm-iwd`: needs systemd
+- `libreswan`: needs systemd
+- `librewolf-extension-gnome-shell-integration`: needs `gnome-browser-connector`, which nothing here provides
+- `libsigrok-git`: needs `libserialport`, which nothing here provides
+- `linux-cachyos`: a kernel, or a kernel's headers
+- `linux-cachyos-bore`: a kernel, or a kernel's headers
+- `linux-cachyos-bore-headers`: a kernel, or a kernel's headers
+- `linux-cachyos-headers`: a kernel, or a kernel's headers
+- `linux-cachyos-lts`: a kernel, or a kernel's headers
+- `linux-cachyos-lts-headers`: a kernel, or a kernel's headers
+- `linux-cachyos-rc`: a kernel, or a kernel's headers
+- `linux-cachyos-rc-headers`: a kernel, or a kernel's headers
+- `linux-cjktty`: a kernel, or a kernel's headers
+- `linux-cjktty-headers`: a kernel, or a kernel's headers
+- `linux-lqx`: a kernel, or a kernel's headers
+- `linux-lqx-headers`: a kernel, or a kernel's headers
+- `linux-lts61`: a kernel, or a kernel's headers
+- `linux-lts61-headers`: a kernel, or a kernel's headers
+- `linux-lts612`: a kernel, or a kernel's headers
+- `linux-lts612-headers`: a kernel, or a kernel's headers
+- `linux-lts66`: a kernel, or a kernel's headers
+- `linux-lts66-headers`: a kernel, or a kernel's headers
+- `linux-mainline`: a kernel, or a kernel's headers
+- `linux-mainline-headers`: a kernel, or a kernel's headers
+- `linux-nitrous`: a kernel, or a kernel's headers
+- `linux-nitrous-headers`: a kernel, or a kernel's headers
+- `linux-tachyon`: a kernel, or a kernel's headers
+- `linux-tachyon-headers`: a kernel, or a kernel's headers
+- `linux-vfio`: a kernel, or a kernel's headers
+- `linux-vfio-headers`: a kernel, or a kernel's headers
+- `linux-vfio-lts`: a kernel, or a kernel's headers
+- `linux-vfio-lts-headers`: a kernel, or a kernel's headers
+- `linux-x64v2`: a kernel, or a kernel's headers
+- `linux-x64v2-headers`: a kernel, or a kernel's headers
+- `linux-x64v3`: a kernel, or a kernel's headers
+- `linux-x64v3-headers`: a kernel, or a kernel's headers
+- `linux-x64v4`: a kernel, or a kernel's headers
+- `linux-x64v4-headers`: a kernel, or a kernel's headers
+- `linux-xanmod-edge-x64v3`: a kernel, or a kernel's headers
+- `linux-xanmod-edge-x64v3-headers`: a kernel, or a kernel's headers
+- `linux-xanmod-lts`: a kernel, or a kernel's headers
+- `linux-xanmod-lts-headers`: a kernel, or a kernel's headers
+- `linux-xanmod-rt`: a kernel, or a kernel's headers
+- `linux-xanmod-rt-headers`: a kernel, or a kernel's headers
+- `linux-xanmod-x64v2`: a kernel, or a kernel's headers
+- `linux-xanmod-x64v2-headers`: a kernel, or a kernel's headers
+- `linux-xanmod-x64v3`: a kernel, or a kernel's headers
+- `linux-xanmod-x64v3-headers`: a kernel, or a kernel's headers
+- `linux-znver2`: a kernel, or a kernel's headers
+- `linux-znver2-headers`: a kernel, or a kernel's headers
+- `linux-znver3`: a kernel, or a kernel's headers
+- `linux-znver3-headers`: a kernel, or a kernel's headers
+- `linux-znver4`: a kernel, or a kernel's headers
+- `linux-znver4-headers`: a kernel, or a kernel's headers
+- `linux-znver5`: a kernel, or a kernel's headers
+- `linux-znver5-headers`: a kernel, or a kernel's headers
+- `logiops`: needs systemd
+- `mangowm-git`: needs `scenefx`, which nothing here provides
+- `mastodon`: needs `libpqxx`, which nothing here provides
+- `matrix-registration`: needs systemd
+- `mcpelauncher-linux-git`: needs systemd
+- `mcpelauncher-ui-git`: needs `mcpelauncher-client`, which nothing here provides
+- `minq-ananicy-git`: needs systemd
+- `mintstick`: needs `python-pyparted`, which nothing here provides
+- `miraclecast-git`: needs systemd
+- `modsecurity-crs`: needs `libmodsecurity`, which nothing here provides
+- `mutter-performance`: needs systemd
+- `mysql`: needs systemd
+- `nautilus-code-git`: needs `python-nautilus`, which nothing here provides
+- `nautilus-open-any-terminal`: needs `python-nautilus`, which nothing here provides
+- `needrestart`: needs `perl-module-find`, which nothing here provides
+- `networkmanager-iwd`: needs systemd
+- `nghttp2`: needs systemd
+- `nginx-mainline-mod-auth_pam`: needs `nginx-mainline`, which nothing here provides
+- `nginx-mainline-mod-brotli`: needs `nginx-mainline`, which nothing here provides
+- `nginx-mainline-mod-dav-ext`: needs `nginx-mainline`, which nothing here provides
+- `nginx-mainline-mod-echo`: needs `nginx-mainline`, which nothing here provides
+- `nginx-mainline-mod-fancyindex`: needs `nginx-mainline`, which nothing here provides
+- `nginx-mainline-mod-headers-more`: needs `nginx-mainline`, which nothing here provides
+- `nginx-mainline-mod-lua`: needs `nginx-mainline`, which nothing here provides
+- `nginx-mainline-mod-ndk`: needs `nginx-mainline`, which nothing here provides
+- `nginx-mainline-mod-njs`: needs `nginx-mainline`, which nothing here provides
+- `niri-git`: needs systemd
+- `nm-iwd-cloud-setup`: needs `networkmanager-iwd`, which was left out
+- `nohang`: needs systemd
+- `normcap`: needs `python-pytesseract`, which nothing here provides
+- `nspawn`: needs systemd
+- `nspawn-git`: needs systemd
+- `nyrna`: needs `wmctrl`, which nothing here provides
+- `obs-backgroundremoval`: needs `onnxruntime`, which nothing here provides
+- `obs-studio-tytan652`: needs systemd
+- `ocrmypdf`: needs `unpaper`, which nothing here provides
+- `odr-dabmod-git`: needs `libuhd`, which nothing here provides
+- `ola`: needs `libftdi-compat`, which nothing here provides
+- `onboard-git`: needs systemd
+- `openfoam-org`: needs `paraview`, which nothing here provides
+- `openlinkhub`: needs systemd
+- `openlogi`: needs systemd
+- `openrgb-git`: needs `hidapi-hotplug`, which was left out
+- `openrgb-hotplug`: needs `hidapi-hotplug`, which was left out
+- `openrgb-plugin-e131-receiver-git`: needs `openrgb-git`, which was left out
+- `openrgb-plugin-effects-git`: needs `openrgb-git`, which was left out
+- `openrgb-plugin-hardware-sync-git`: needs `openrgb-git`, which was left out
+- `openrgb-plugin-visual-map-git`: needs `openrgb-git`, which was left out
+- `openscq30-cli`: needs systemd
+- `openscq30-gui`: needs systemd
+- `organize`: needs `python-pdfminer`, which nothing here provides
+- `pacdiff-pacman-hook-git`: needs `git-delta`, which nothing here provides
+- `pacman-hook-kernel-install`: needs systemd
+- `pacvis-git`: needs systemd
+- `pam-fprint-grosshack`: needs systemd
+- `path-of-building-community-git`: needs `lua51-utf8`, which nothing here provides
+- `photoqt`: needs `python-pychromecast`, which nothing here provides
+- `pipeline-gtk`: needs `clapper-enhancers`, which nothing here provides
+- `piper-tts-git`: needs `python-onnxruntime`, which nothing here provides
+- `piper-voices-common`: needs `piper-tts-git`, which was left out
+- `piper-voices-en-gb`: needs `piper-voices-en-gb-alan`, which was left out
+- `piper-voices-en-gb-alan`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-gb-alba`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-gb-aru`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-gb-cori`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-gb-jenny_dioco`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-gb-northern_english_male`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-gb-semaine`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-gb-southern_english_female`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-gb-vctk`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-us`: needs `piper-voices-en-us-amy`, which was left out
+- `piper-voices-en-us-amy`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-us-arctic`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-us-bryce`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-us-danny`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-us-hfc_female`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-us-hfc_male`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-us-joe`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-us-john`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-us-kathleen`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-us-kristin`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-us-kusal`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-us-l2arctic`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-us-lessac`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-us-libritts_r`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-us-ljspeech`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-us-norman`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-us-reza_ibrahim`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-us-ryan`: needs `piper-voices-common`, which was left out
+- `piper-voices-en-us-sam`: needs `piper-voices-common`, which was left out
+- `piper-voices-pt-br`: needs `piper-voices-pt-br-cadu`, which was left out
+- `piper-voices-pt-br-cadu`: needs `piper-voices-common`, which was left out
+- `piper-voices-pt-br-edresson`: needs `piper-voices-common`, which was left out
+- `piper-voices-pt-br-faber`: needs `piper-voices-common`, which was left out
+- `piper-voices-pt-br-jeff`: needs `piper-voices-common`, which was left out
+- `plasma6-applets-supergfxctl`: needs `supergfxctl`, which was left out
+- `plymouth-git`: needs systemd
+- `plzip`: needs `lzlib`, which nothing here provides
+- `polychromatic`: needs `python-openrazer`, which nothing here provides
+- `postman-bin`: needs systemd
+- `primus-vk-git`: needs `primus`, which nothing here provides
+- `profile-sync-daemon-git`: needs systemd
+- `proton-cachyos-slr`: needs systemd
+- `pulseview-qt6-git`: needs `libsigrok-git`, which was left out
+- `python-auditok`: needs `python-webrtcvad`, which nothing here provides
+- `python-fasm-git`: needs `antlr4-runtime`, which nothing here provides
+- `python-ffsubsync`: needs `python-webrtcvad`, which nothing here provides
+- `python-inquirerpy`: needs `python-pfzy`, which nothing here provides
+- `python-ipaclient`: needs `python-ipalib`, which was left out
+- `python-ipalib`: needs `python-yubico`, which nothing here provides
+- `python-knowit`: needs `python-babelfish`, which nothing here provides
+- `python-minny`: needs `ty`, which nothing here provides
+- `python-moviepy`: needs `python-imageio`, which nothing here provides
+- `python-nototools`: needs `python-booleanoperations`, which nothing here provides
+- `python-openai-whisper-git`: needs `python-pytorch`, which nothing here provides
+- `python-openrgb-git`: needs `openrgb-git`, which was left out
+- `python-prjxray-git`: needs `python-fasm-git`, which was left out
+- `python-scikit-commpy`: needs `python-nose`, which nothing here provides
+- `python-trakit`: needs `python-babelfish`, which nothing here provides
+- `python-xpybutil`: needs `python-xcffib`, which nothing here provides
+- `qemu-arch-extra-git`: needs systemd
+- `qemu-git`: needs systemd
+- `qemu-headless-arch-extra-git`: needs systemd
+- `qemu-headless-git`: needs systemd
+- `qlog-git`: needs `hamlib`, which nothing here provides
+- `qtile-extras-git`: needs `qtile-git`, which was left out
+- `qtile-git`: needs `python-xcffib`, which nothing here provides
+- `quartus-130`: needs `lib32-libpng12`, which nothing here provides
+- `quickemu-git`: needs `zsync`, which nothing here provides
+- `quickgui`: needs `quickemu-git`, which was left out
+- `rare`: needs `python-qtawesome`, which nothing here provides
+- `rare-git`: needs `python-pypresence`, which nothing here provides
+- `reaver-wps-fork-t6x-git`: needs `pixiewps`, which nothing here provides
+- `refind-btrfs`: needs `python-systemd`, which nothing here provides
+- `remmina-plugin-anydesk-git`: needs `anydesk`, which nothing here provides
+- `rmg`: needs `sdl3_net`, which nothing here provides
+- `rsyslog`: needs `liblogging`, which was left out
+- `ruby-fusuma-plugin-wmctrl`: needs `wmctrl`, which nothing here provides
+- `sabnzbd`: needs `apprise`, which nothing here provides
+- `sac-core`: needs `ccid`, which nothing here provides
+- `sac-gui`: needs `sac-core`, which was left out
+- `sane-git`: needs systemd
+- `satdump`: needs `hackrf`, which nothing here provides
+- `scribus-svn`: needs `qt-advanced-docking-system`, which nothing here provides
+- `scribus-unstable`: needs `qt-advanced-docking-system`, which nothing here provides
+- `sddm-git`: needs systemd
+- `sdrpp-git`: needs `libvolk`, which nothing here provides
+- `setzer-git`: needs `python-pdfminer`, which nothing here provides
+- `shadps4-qtlauncher-git`: needs `libzarchive.so`, which nothing here provides
+- `sigrok-cli-git`: needs `libsigrok-git`, which was left out
+- `siril-git`: needs `ffms2`, which nothing here provides
+- `slack-electron`: needs `electron44`, which nothing here provides
+- `smooth`: needs `libcpuid`, which nothing here provides
+- `sonarr`: needs `aspnet-runtime-6.0`, which nothing here provides
+- `soundcloud-dl-git`: needs `python-pathvalidate`, which nothing here provides
+- `split2flac`: needs `cuetools`, which nothing here provides
+- `steghide`: needs `libmcrypt`, which nothing here provides
+- `stoat-desktop-git`: needs `electron44`, which nothing here provides
+- `streamlink-twitch-gui-bin`: needs `streamlink`, which nothing here provides
+- `stumpwm-contrib-git`: needs `stumpwm`, which nothing here provides
+- `subliminal-git`: needs `python-guessit`, which nothing here provides
+- `supergfxctl`: needs systemd
+- `sway-audio-idle-inhibit-git`: needs systemd
+- `sway-git`: needs systemd
+- `sway-scroll`: needs systemd
+- `swayidle-git`: needs systemd
+- `swc-git`: needs systemd
+- `sysd-manager`: needs systemd
+- `sysd-manager-git`: needs systemd
+- `systemd-boot-pacman-hook`: needs systemd
+- `systemd-cron`: needs systemd
+- `systemd-cron-next-git`: needs systemd
+- `systemd-guest-user`: needs systemd
+- `systemd-oomd-defaults`: needs systemd
+- `tabby-bin`: needs systemd
+- `targetcli-fb`: needs `python-configshell-fb`, which nothing here provides
+- `thonny`: needs `esptool`, which nothing here provides
+- `thorium-reader-git`: needs `electron44`, which nothing here provides
+- `toilet-fonts`: needs `toilet`, which nothing here provides
+- `tor-router`: needs systemd
+- `touche`: needs `touchegg`, which nothing here provides
+- `trimage-git`: needs `jpegoptim`, which nothing here provides
+- `ttf-google-fonts-git`: needs `adobe-source-serif-fonts`, which nothing here provides
+- `ulauncher`: needs `wmctrl`, which nothing here provides
+- `ungoogled-chromium-bin`: needs systemd
+- `universe`: needs systemd
+- `universe-desktop`: needs `universe`, which was left out
+- `uresourced`: needs systemd
+- `vcmi-git`: needs `onnxruntime`, which nothing here provides
+- `velox-git`: needs `swc`, which nothing here provides
+- `vim-coc-go-git`: needs `gopls`, which nothing here provides
+- `vulkan-nouveau-git`: needs systemd
+- `waydroid-alt`: needs `python-gbinder`, which nothing here provides
+- `waydroid-git`: needs `python-gbinder`, which nothing here provides
+- `waydroid-helper`: needs `waydroid-alt`, which was left out
+- `waydroid-script-git`: needs `python-inquirerpy`, which was left out
+- `wayfire-git`: needs systemd
+- `waypaper-git`: needs `python-imageio`, which nothing here provides
+- `wayvr-git`: needs systemd
+- `webcord`: needs `electron43`, which nothing here provides
+- `webcord-git`: needs `electron44.4.3`, which nothing here provides
+- `wget2`: needs `lzlib`, which nothing here provides
+- `whalebird`: needs `electron44`, which nothing here provides
+- `wings3d`: needs `erlang-cl`, which nothing here provides
+- `wivrn-dashboard`: needs `wivrn-server`, which was left out
+- `wivrn-server`: needs systemd
+- `wl-gammactl`: needs `wlroots0.19`, which nothing here provides
+- `wluma`: needs systemd
+- `woeusb`: needs `wimlib`, which nothing here provides
+- `woof-doom-git`: needs `sdl3_net`, which nothing here provides
+- `wowup-cf-beta-bin`: needs systemd
+- `wowup-cf-bin`: needs systemd
+- `wsjtx-improved-al-qt6`: needs `hamlib`, which nothing here provides
+- `wsjtx-improved-qt6`: needs `hamlib`, which nothing here provides
+- `wsjtx-improved-widescreen-qt6`: needs `hamlib`, which nothing here provides
+- `wxmaxima`: needs `maxima`, which nothing here provides
+- `x2goserver`: needs `perl-dbd-sqlite`, which nothing here provides
+- `xdg-desktop-portal-hyprland-git`: needs `hyprtoolkit-git`, which was left out
+- `xfe`: needs `fox`, which nothing here provides
+- `xmm7360-pci-spat-utils-git`: needs `python-pyroute2`, which nothing here provides
+- `xorg-server-xephyr-git`: needs systemd
+- `xorg-server-xnest-git`: needs systemd
+- `xorg-server-xvfb-git`: needs systemd
+- `xp-pen-tablet`: needs systemd
+- `yin-yang-git`: needs `python-systemd`, which nothing here provides
+- `ymir-emu-git`: needs `librtmidi.so`, which nothing here provides
+- `yp-tools`: needs `libnss_nis`, which nothing here provides
+- `yt-dlg-git`: needs `python-pypubsub`, which nothing here provides
+- `yubico-authenticator-bin`: needs `ccid`, which nothing here provides
+- `zapret-git`: needs systemd
+- `zen-browser-bin`: needs systemd
+- `zluda`: needs `hipblaslt`, which nothing here provides
+- `zoltan`: needs `scotch`, which nothing here provides
+- `zrythm`: needs `libbacktrace`, which nothing here provides

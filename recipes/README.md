@@ -8,6 +8,7 @@ included, except anything in a `pending/` folder.
 | Where             | What                                                          |
 | ----------------- | ------------------------------------------------------------- |
 | `artix/`          | every Artix package, as prebuilt binaries (`tools/artix2star`) |
+| `more/`           | ready-built packages from beyond Artix: Arch's multilib and Chaotic-AUR (`tools/artix2star`); fallbacks |
 | `aur/`            | packages from the AUR, PKGBUILDs unchanged (`tools/aur2star`) |
 | `escapement.star` | Escapement itself, and the base every generation gets         |
 | `go.star`         | Go, from its official binary release                          |
@@ -23,6 +24,18 @@ Artix's archive once the mirrors have moved on, so an old generation can
 always be rebuilt. `artix/REPORT.md` lists dependencies nothing provides,
 which virtual names went to which package, and the init-specific service
 packages left out (Escapement has its own init). Run it again to update.
+
+## Beyond Artix
+
+The same run of `tools/artix2star` then reads Arch's multilib and
+Chaotic-AUR, and writes `more/multilib.star` and `more/chaotic-aur.star`
+for the packages Artix doesn't have. They're fallbacks
+(`package(…, fallback = True)`): a package of the same name anywhere else,
+Artix's or an AUR recipe, is used instead. Packages that need systemd,
+kernels, and packages needing something nothing here provides are left
+out, so everything written installs; `more/REPORT.md` lists them. Arch's
+archive keeps every multilib version; Chaotic-AUR keeps only the newest,
+so its recipes need `wind update` to stay downloadable.
 
 ## The AUR
 

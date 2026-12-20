@@ -24,8 +24,9 @@ No systemd. One config file. Every change a generation you can boot back into.</
 - **No systemd.** `lark-init` is process 1: plain rc scripts, supervised
   services, readable logs.
 - **No package manager on the system.** Artix's ~9,700 binary packages,
-  the AUR (through `aur2star`) and Escapement's own recipes are all
-  installed by `wind` into a read-only store. No pacman, no Flatpak.
+  ~2,700 AUR packages already built by Chaotic-AUR, Arch's 32-bit extras,
+  the rest of the AUR (through `aur2star`) and Escapement's own recipes are
+  all installed by `wind` into a read-only store. No pacman, no Flatpak.
 - **Titanium, its own desktop.** A window manager on river, in the Swiss
   style. Instead of workspaces there's one plane of cells with no edge,
   whose rows and columns you can name: a rank for each project, a column

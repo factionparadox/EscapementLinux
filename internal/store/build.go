@@ -177,6 +177,11 @@ func (s *Store) Build(r recipe.Resolved, depEntries map[string]string, root []st
 	default:
 		archive, err := s.FetchAny(append([]string{rec.URL}, rec.Mirrors...), rec.SHA256)
 		if err != nil {
+			if rec.Fallback {
+				// Chaotic-AUR keeps only each package's newest build, so an
+				// older recipe's download goes once it's replaced.
+				return fmt.Errorf("%s: %w (a newer build may have replaced this one: doas wind update fetches the current list)", rec.Name, err)
+			}
 			return fmt.Errorf("%s: %w", rec.Name, err)
 		}
 		if err := unpackInto(archive, rec.URL, src); err != nil {

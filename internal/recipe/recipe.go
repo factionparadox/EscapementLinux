@@ -120,6 +120,13 @@ type Recipe struct {
 	// them or not: the init, the shell, ZFS, the boot menu.
 	Essential bool
 
+	// Fallback recipes give way to any other recipe of the same name,
+	// wherever it's declared, rather than clashing with it. The ready-built
+	// packages from beyond Artix (Arch's multilib, Chaotic-AUR) are
+	// fallbacks: Artix's own package, or an AUR recipe someone chose, comes
+	// first. Not hashed: it changes which recipe is used, not what's built.
+	Fallback bool
+
 	// File is where the recipe was declared, for error messages.
 	File string
 }

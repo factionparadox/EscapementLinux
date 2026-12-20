@@ -127,6 +127,54 @@ func TestEarlierDirectoryWins(t *testing.T) {
 	}
 }
 
+// A fallback gives way to any other recipe of its name: in the same tree
+// (either order, no clash), and from a later tree too. Between fallbacks,
+// the earlier tree's wins as usual.
+func TestFallbackGivesWay(t *testing.T) {
+	rec := func(version string, fallback bool) string {
+		f := ""
+		if fallback {
+			f = ", fallback = True"
+		}
+		return `package(name = "x", version = "` + version + `", binary = "u", sha256 = "` + sha + `", build = pacman()` + f + ")\n"
+	}
+	// One tree, both orders: the files load in name order.
+	for _, files := range [][2]string{{"a.star", "b.star"}, {"b.star", "a.star"}} {
+		d := t.TempDir()
+		os.WriteFile(filepath.Join(d, files[0]), []byte(rec("chosen", false)), 0o644)
+		os.WriteFile(filepath.Join(d, files[1]), []byte(rec("ready-built", true)), 0o644)
+		set, err := LoadDirs(d)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if set["x"].Version != "chosen" {
+			t.Errorf("%v: version = %s", files, set["x"].Version)
+		}
+	}
+	// A fallback in an earlier tree gives way to a recipe in a later one.
+	mine, shipped := t.TempDir(), t.TempDir()
+	os.WriteFile(filepath.Join(mine, "x.star"), []byte(rec("newer ready-built", true)), 0o644)
+	os.WriteFile(filepath.Join(shipped, "x.star"), []byte(rec("chosen", false)), 0o644)
+	set, err := LoadDirs(mine, shipped)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if set["x"].Version != "chosen" {
+		t.Errorf("across trees: version = %s", set["x"].Version)
+	}
+	// Two fallbacks: the earlier tree's, as with any recipe.
+	os.WriteFile(filepath.Join(shipped, "x.star"), []byte(rec("older ready-built", true)), 0o644)
+	if set, _ = LoadDirs(mine, shipped); set["x"].Version != "newer ready-built" {
+		t.Errorf("two fallbacks: version = %s", set["x"].Version)
+	}
+	// Two fallbacks in one tree still clash.
+	d := t.TempDir()
+	os.WriteFile(filepath.Join(d, "x.star"), []byte(rec("1", true)+rec("2", true)), 0o644)
+	if _, err := LoadDirs(d); err == nil || !strings.Contains(err.Error(), "already declared") {
+		t.Errorf("two fallbacks in one tree: %v", err)
+	}
+}
+
 // Deps are for building only, needs come along into the generation, and
 // needs may loop where deps may not.
 func TestNeedsAndDeps(t *testing.T) {

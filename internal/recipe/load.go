@@ -46,7 +46,9 @@ type Set map[string]*Recipe
 // hidden ones. A package declared under an earlier directory wins over one
 // of the same name under a later one, which is how /etc/escapement/recipes
 // overrides the recipes that ship with the system. Within one directory
-// tree, the same name twice is an error.
+// tree, the same name twice is an error, unless one of them is a fallback
+// (package(…, fallback = True)): a fallback gives way to any other recipe
+// of its name, in whichever directory.
 func LoadDirs(dirs ...string) (Set, error) {
 	set := Set{}
 	for _, dir := range dirs {
@@ -77,7 +79,9 @@ func LoadDirs(dirs ...string) (Set, error) {
 			}
 		}
 		for name, r := range here {
-			if _, already := set[name]; !already {
+			// The first directory's wins, but never a fallback over a
+			// recipe that isn't one.
+			if prev, already := set[name]; !already || (prev.Fallback && !r.Fallback) {
 				set[name] = r
 			}
 		}
@@ -181,6 +185,7 @@ func (l *loader) pkg(t *starlark.Thread, b *starlark.Builtin, args starlark.Tupl
 		"build?", &build,
 		"post_install?", &r.PostInstall,
 		"essential?", &r.Essential,
+		"fallback?", &r.Fallback,
 	); err != nil {
 		return nil, err
 	}
@@ -194,7 +199,14 @@ func (l *loader) pkg(t *starlark.Thread, b *starlark.Builtin, args starlark.Tupl
 		return nil, fmt.Errorf("package %q has no version", r.Name)
 	}
 	if prev, ok := l.into[r.Name]; ok {
-		return nil, fmt.Errorf("package %q is already declared at %s", r.Name, prev.File)
+		switch {
+		case r.Fallback && !prev.Fallback:
+			return starlark.None, nil // the other recipe comes first
+		case prev.Fallback && !r.Fallback:
+			// This one comes first; it replaces the fallback below.
+		default:
+			return nil, fmt.Errorf("package %q is already declared at %s", r.Name, prev.File)
+		}
 	}
 
 	// Exactly one of source, binary and sources; source may be a URL or
