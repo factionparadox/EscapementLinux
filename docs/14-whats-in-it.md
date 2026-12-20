@@ -32,7 +32,7 @@ lets its person log in. The first install on real hardware, a Framework
 | The companion | A creature of 38 forms living in the bar and minimap, growing from how the machine is used, keeping a diary. It can talk through a model run on the machine by llama.cpp, listening only to Titanium |
 | Networking | NetworkManager, with iwd for Wi-Fi; joined networks and VPNs are kept across generations. Proton VPN's app works, without systemd |
 | `aur2star` | Writes a recipe for an AUR package, its PKGBUILD unchanged, finding its dependencies in Artix, the AUR and Arch; picks variants without systemd |
-| `systemd-compat` | For packages built for systemd: `systemctl`, `journalctl`, `systemd-run` and the rest, answered by lark-init. Comes only with a package needing it |
+| `systemd-compat` | For packages built for systemd: `systemctl`, `journalctl`, `systemd-run` and the rest, answered by lark-init. Comes only with a package needing it; `system(systemd_free = True)` leaves it, systemd's library and everything needing either out altogether |
 | The archive | `storage(archive = …)`: every generation's packages and config kept on a drive as it's made, fingerprinted; `wind archive restore N` makes any of them again, anywhere, from the drive alone |
 | Services from units | `service("x", unit = "x.service")` turns a package's systemd service file into a lark-init service; the folders such services and every package ask for (tmpfiles.d) are made at boot |
 | Not planned | More than one screen |

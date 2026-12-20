@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/factionparadox/EscapementLinux/internal/config"
-	"github.com/factionparadox/EscapementLinux/internal/recipe"
 )
 
 // wind add and wind remove: installing and uninstalling in one command.
@@ -44,7 +43,11 @@ func changePackages(verb string, args []string) error {
 	if os.Geteuid() != 0 {
 		return fmt.Errorf("wind %s changes config.star: run it with doas", verb)
 	}
-	set, err := recipe.LoadDirs(strings.Split(*sf.recipes, ":")...)
+	cfg, err := config.Load(*path)
+	if err != nil {
+		cfg = nil // config.star is wrong: wind switch will say so; every recipe counts
+	}
+	set, why, err := loadRecipes(*sf.recipes, cfg)
 	if err != nil {
 		return err
 	}
@@ -59,6 +62,9 @@ func changePackages(verb string, args []string) error {
 		// Every name must be a package, or nothing is added.
 		var unknown []string
 		for _, n := range names {
+			if chain, out := why[n]; out {
+				return fmt.Errorf("%v, so nothing was added", systemdLeftOut(n, chain))
+			}
 			if _, ok := set[n]; !ok {
 				unknown = append(unknown, n)
 			}

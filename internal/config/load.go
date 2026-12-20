@@ -124,6 +124,7 @@ func (l *loader) system(t *starlark.Thread, b *starlark.Builtin, args starlark.T
 		"keyboard?", &s.Keyboard,
 		"locale?", &s.Locale,
 		"live?", &s.Live,
+		"systemd_free?", &s.SystemdFree,
 	); err != nil {
 		return nil, err
 	}

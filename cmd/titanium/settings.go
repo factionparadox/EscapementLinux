@@ -159,6 +159,11 @@ func newSettings() settingsPanel {
 			key:   "power.saving",
 			names: []string{"Off", "On"}, values: []string{"False", "True"}},
 
+		{section: "Packages", label: "Leave out anything needing systemd", kind: draw.Switch, later: true,
+			help:  "Some programs from Arch and Chaotic-AUR need systemd's library or commands, which Escapement stands in for. On, they're left out, and the system has no systemd code at all.",
+			key:   "system.systemd_free",
+			names: []string{"Off", "On"}, values: []string{"False", "True"}},
+
 		{section: "Companion", label: "Companion", kind: draw.Switch,
 			help:  "Lives in the minimap and the bar and grows with how this machine is used. Off, it keeps its life for later.",
 			key:   "companion.enable",
@@ -225,6 +230,7 @@ func (p *settingsPanel) readConfig(c *config.Config) {
 		"power.lid":              c.Power.Lid,
 		"power.dim_after":        c.Power.DimAfter,
 		"power.saving":           map[bool]string{true: "True", false: "False"}[c.Power.Saving],
+		"system.systemd_free":    map[bool]string{true: "True", false: "False"}[c.System.SystemdFree],
 		"companion.enable":       map[bool]string{true: "True", false: "False"}[c.Companion.Enable],
 		"companion.model":        c.Companion.Model,
 		"companion.loading":      c.Companion.Load,

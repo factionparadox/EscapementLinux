@@ -69,6 +69,8 @@ comes with it and answers them on lark-init:
 | `systemd-tmpfiles` | Artix's `etmpfiles`, the same program alone |
 
 Anything else systemd does, they say they can't, on standard error.
+With `system(systemd_free = True)`, none of this is ever installed
+(manual 5).
 
 ### Folders made at boot
 

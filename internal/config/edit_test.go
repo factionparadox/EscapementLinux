@@ -165,3 +165,12 @@ func TestSetWallpaper(t *testing.T) {
 		t.Errorf("defaults %+v", c.Desktop.Look)
 	}
 }
+
+// The systemd switch can be set, and read back.
+func TestSetSystemdFree(t *testing.T) {
+	out := set(t, installed, "system.systemd_free=True")
+	c, err := LoadSource("config.star", []byte(out))
+	if err != nil || !c.System.SystemdFree {
+		t.Errorf("loaded %+v (%v) from:\n%s", c.System, err, out)
+	}
+}

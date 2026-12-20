@@ -213,3 +213,39 @@ func TestStoreNameHasNoColon(t *testing.T) {
 		t.Fatalf("StoreName = %q, want abc-rust-1_1.100.1-1", got)
 	}
 }
+
+// Leaving out systemd: its own recipes, and everything needing them, to
+// run or to build, however far down; each with the chain that led there.
+func TestWithoutSystemd(t *testing.T) {
+	rec := func(name string, needs, deps []string) *Recipe {
+		return &Recipe{Name: name, Needs: needs, Deps: deps}
+	}
+	set := Set{
+		"systemd-libs":   rec("systemd-libs", nil, nil),
+		"systemd-compat": rec("systemd-compat", []string{"systemd-libs"}, nil),
+		"electron":       rec("electron", []string{"systemd-libs", "glibc"}, nil),
+		"vesktop":        rec("vesktop", []string{"electron"}, nil),
+		"daemon":         rec("daemon", []string{"systemd-compat"}, nil),
+		"built":          rec("built", nil, []string{"systemd-libs"}),
+		"glibc":          rec("glibc", nil, nil),
+		"vlc":            rec("vlc", []string{"glibc"}, nil),
+	}
+	kept, why, err := set.WithoutSystemd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(kept) != 2 || kept["glibc"] == nil || kept["vlc"] == nil {
+		t.Errorf("kept %d: %v", len(kept), kept)
+	}
+	if why["vesktop"] != "vesktop → electron → systemd-libs" {
+		t.Errorf("why vesktop: %q", why["vesktop"])
+	}
+	if why["built"] != "built → systemd-libs" {
+		t.Errorf("why built: %q", why["built"])
+	}
+	// An essential one that needs systemd: no generation could be made.
+	set["glibc"] = &Recipe{Name: "glibc", Needs: []string{"systemd-libs"}, Essential: true}
+	if _, _, err := set.WithoutSystemd(); err == nil {
+		t.Error("an essential recipe needing systemd wasn't refused")
+	}
+}

@@ -93,15 +93,38 @@ func (p packagePlan) entries() []string {
 	return out
 }
 
+// loadRecipes reads the recipe directories (dirs, separated by ':'). When
+// config.star says system(systemd_free = True), everything needing
+// systemd's code is left out, and why says, for each, the chain of needs
+// that leads there; otherwise why is nil. A nil cfg leaves nothing out.
+func loadRecipes(dirs string, cfg *config.Config) (set recipe.Set, why map[string]string, err error) {
+	set, err = recipe.LoadDirs(strings.Split(dirs, ":")...)
+	if err != nil || cfg == nil || !cfg.System.SystemdFree {
+		return set, nil, err
+	}
+	return set.WithoutSystemd()
+}
+
+// systemdLeftOut is the explanation for asking for a package that
+// system(systemd_free = True) left out.
+func systemdLeftOut(name, chain string) error {
+	return fmt.Errorf("%s needs systemd (%s), and config.star's system(systemd_free = True) leaves out everything that does", name, chain)
+}
+
 // planPackages resolves config.star's packages (plus the essentials and all
 // dependencies) against the recipes. It builds nothing.
 func planPackages(cfg *config.Config, f storeFlags) (packagePlan, error) {
-	set, err := recipe.LoadDirs(strings.Split(*f.recipes, ":")...)
+	set, why, err := loadRecipes(*f.recipes, cfg)
 	if err != nil {
 		return packagePlan{}, err
 	}
 	if len(set) == 0 {
 		return packagePlan{}, fmt.Errorf("no recipes found in %s", *f.recipes)
+	}
+	for _, p := range cfg.Packages {
+		if chain, out := why[p]; out {
+			return packagePlan{}, systemdLeftOut(p, chain)
+		}
 	}
 	wanted := cfg.Packages
 	if lp := localePackage(cfg.System.Locale); lp != "" {

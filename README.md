@@ -35,7 +35,9 @@ No systemd. One config file. Every change a generation you can boot back into.</
   store. No pacman, no Flatpak. Programs built for systemd get its
   library and `systemd-compat`, which answers `systemctl` and the rest
   from lark-init; a package's systemd service becomes a lark-init one with
-  `service("x", unit = "x.service")`.
+  `service("x", unit = "x.service")`. Or `system(systemd_free = True)`
+  leaves out all of it, and the ~400 packages that need it: no systemd
+  code at all.
 - **Titanium, its own desktop.** A window manager on river, in the Swiss
   style. Instead of workspaces there's one plane of cells with no edge,
   whose rows and columns you can name: a rank for each project, a column

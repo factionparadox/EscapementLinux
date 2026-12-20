@@ -4,10 +4,8 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"strings"
 
 	"github.com/factionparadox/EscapementLinux/internal/config"
-	"github.com/factionparadox/EscapementLinux/internal/recipe"
 	"github.com/factionparadox/EscapementLinux/internal/store"
 )
 
@@ -29,9 +27,20 @@ func cmdPrepare(args []string) error {
 	if !store.CanJail() {
 		return errors.New("preparing packages needs root (builds run in a sealed room): run it with doas")
 	}
-	set, err := recipe.LoadDirs(strings.Split(*sf.recipes, ":")...)
+	// The running system's config.star decides whether packages needing
+	// systemd are left out, as for every other command.
+	cfg, err := config.Load(DefaultConfig)
+	if err != nil {
+		cfg = nil
+	}
+	set, why, err := loadRecipes(*sf.recipes, cfg)
 	if err != nil {
 		return err
+	}
+	for _, n := range fs.Args() {
+		if chain, out := why[n]; out {
+			return systemdLeftOut(n, chain)
+		}
 	}
 	order, err := set.ResolveExact(fs.Args())
 	if err != nil {

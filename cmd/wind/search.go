@@ -26,15 +26,18 @@ func cmdSearch(args []string) error {
 	}
 	words := strings.Fields(strings.ToLower(strings.Join(fs.Args(), " ")))
 
-	set, err := recipe.LoadDirs(strings.Split(*sf.recipes, ":")...)
-	if err != nil {
-		return err
-	}
 	listed := map[string]bool{}
-	if c, err := config.Load(*path); err == nil {
-		for _, p := range c.Packages {
+	cfg, err := config.Load(*path)
+	if err == nil {
+		for _, p := range cfg.Packages {
 			listed[p] = true
 		}
+	} else {
+		cfg = nil // no config to go by: every recipe is searched
+	}
+	set, leftOut, err := loadRecipes(*sf.recipes, cfg)
+	if err != nil {
+		return err
 	}
 
 	// A match's score: 3 for the exact name, 2 for every word in the name,
@@ -76,6 +79,9 @@ func cmdSearch(args []string) error {
 	})
 	if len(hits) == 0 {
 		fmt.Printf("Nothing called or about %q. The AUR may have it: doas aur2star NAME (manual 5).\n", strings.Join(words, " "))
+		if hidden := countMatches(leftOut, words); hidden > 0 {
+			fmt.Printf("(%d match but need systemd, which system(systemd_free = True) leaves out.)\n", hidden)
+		}
 		return nil
 	}
 	shown := hits
@@ -93,7 +99,29 @@ func cmdSearch(args []string) error {
 		fmt.Printf("\n…and %d more (--all shows them).\n", len(hits)-len(shown))
 	}
 	fmt.Println("\nTo add one: packages(\"NAME\") in config.star, then wind switch. ● is already there.")
+	if hidden := countMatches(leftOut, words); hidden > 0 {
+		fmt.Printf("(%d more match but need systemd, which system(systemd_free = True) leaves out.)\n", hidden)
+	}
 	return nil
+}
+
+// countMatches counts the names left out that the search words are all
+// in: what system(systemd_free = True) is hiding from a search.
+func countMatches(leftOut map[string]string, words []string) int {
+	n := 0
+	for name := range leftOut {
+		all := true
+		for _, w := range words {
+			if !strings.Contains(strings.ToLower(name), w) {
+				all = false
+				break
+			}
+		}
+		if all {
+			n++
+		}
+	}
+	return n
 }
 
 // origin says how a package arrives: "ready" (a ready-made binary,

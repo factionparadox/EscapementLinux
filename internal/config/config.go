@@ -72,6 +72,12 @@ type System struct {
 	// no pool, starts the installer on the first console instead of a
 	// login prompt, and needs no user() (nobody logs in to it).
 	Live bool
+	// SystemdFree leaves out every package needing systemd's code: its
+	// library (systemd-libs), the stand-in for its commands
+	// (systemd-compat), and whatever needs those, however indirectly
+	// (recipe.Set.WithoutSystemd). Off, they come along when a package
+	// needs them, and no systemd ever runs either way.
+	SystemdFree bool
 }
 
 // User is a person who logs in. System accounts (root, daemons) are not

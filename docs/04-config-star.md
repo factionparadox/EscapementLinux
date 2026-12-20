@@ -92,6 +92,7 @@ one left out takes its defaults. Each of `system`, `storage`, `power`,
 | `timezone` | `"UTC"` | Where you are, as a zone name: `"Europe/London"` |
 | `keyboard` | `"us"` | The keyboard layout: `"gb"`, `"fr"`, `"de"`… Two or more, `"gb,ru"`, are switched between with Alt+Shift on the desktop; the text consoles use the first |
 | `locale` | `"en_GB.UTF-8"` | Language and the way dates and numbers are written |
+| `systemd_free` | `False` | `True` leaves out every package needing systemd's library or commands (about 400 of some 20,000), so there's no systemd code on the machine at all. Off, they come with what needs them, and no systemd ever runs either way (manual 5) |
 
 ### user(…): someone who logs in
 

@@ -23,7 +23,7 @@ var fileOpts = &syntax.FileOptions{}
 // Setting is one change: a keyword argument of one of config.star's
 // functions, and its new value as Starlark source ("1.5", `"15m"`, "True").
 type Setting struct {
-	Func  string // "desktop", "plane", "look", "power" or "companion"
+	Func  string // "system", "desktop", "plane", "look", "power" or "companion"
 	Key   string // the keyword, e.g. "scale"
 	Value string // Starlark source for the value
 }
@@ -32,6 +32,7 @@ type Setting struct {
 // ever written as an argument of another (plane(…) and look(…) go inside
 // desktop(…)), where they go. The others are statements of their own.
 var settable = map[string]string{
+	"system":    "",
 	"desktop":   "",
 	"power":     "",
 	"companion": "",
@@ -51,7 +52,7 @@ func ParseSetting(arg string) (Setting, error) {
 		return Setting{}, fmt.Errorf("%q should look like desktop.scale=1.5", arg)
 	}
 	if _, ok := settable[fn]; !ok {
-		return Setting{}, fmt.Errorf("%s(…) can't be set this way (only desktop, plane, look, power and companion)", fn)
+		return Setting{}, fmt.Errorf("%s(…) can't be set this way (only system, desktop, plane, look, power and companion)", fn)
 	}
 	if !syntaxIdent(key) {
 		return Setting{}, fmt.Errorf("%q isn't a setting name", key)

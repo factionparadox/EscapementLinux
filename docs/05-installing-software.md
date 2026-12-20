@@ -91,6 +91,13 @@ kinds each is:
   `journalctl -u x` shows its log, and so on (manual 7). Both come along
   by themselves when a package needs them. systemd itself, and its
   parts, are never offered.
+
+  To have no systemd code at all, set `system(…, systemd_free = True)`
+  in config.star, or **Leave out anything needing systemd** in Settings.
+  Then `systemd-libs`, `systemd-compat` and everything that needs them
+  (about 400 packages, such as Chromium and Zen Browser) are left out:
+  `wind search` doesn't offer them, and asking for one says which need
+  leads to systemd.
 - **AUR**: packages from the Arch User Repository, which anyone can add
   to, built on your machine from the instructions their maintainers
   wrote (Vesktop, ani-cli). These take longer.
