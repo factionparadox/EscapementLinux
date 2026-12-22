@@ -109,6 +109,8 @@ func main() {
 		err = cmdCache(args)
 	case "archive":
 		err = cmdArchive(args)
+	case "verify":
+		err = cmdVerify(args)
 	case "install":
 		err = cmdInstall(args)
 	case "boot":
@@ -154,6 +156,7 @@ func usage() {
   prepare NAME...  download or build packages into the store, no generation
   hash URL         print a download's SHA-256, for writing a recipe
   cache export DIR pack the store for publishing as a binary cache
+  verify           check that nothing in the store is missing
   archive          keep every generation's packages and config in the
                    archive (storage(archive = …)); also: archive list,
                    archive restore N [--from DIR] to make one again

@@ -157,6 +157,12 @@ func cmdISO(args []string) error {
 		}
 	}
 
+	// Everything on the image must be whole by itself: a link to a package
+	// this machine has but the image doesn't works here, and nowhere else.
+	if err := checkStore(liveStore, "/store"); err != nil {
+		return fmt.Errorf("the image would be missing files, so it wasn't made: %w", err)
+	}
+
 	// ── The live initramfs, made by the live system's own dracut ───────
 	// dmsquash-live finds the device labelled ESCAPEMENT, mounts
 	// LiveOS/squashfs.img from it, puts an overlay in RAM on top and

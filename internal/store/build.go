@@ -251,6 +251,17 @@ func (s *Store) Build(r recipe.Resolved, depEntries map[string]string, root []st
 		return fmt.Errorf("%s built but installed nothing into $OUT; see %s", rec.Name, logPath)
 	}
 
+	// Files a build copied out of its build root as links become files.
+	if jailed {
+		n, err := s.copyBorrowed(out)
+		if err != nil {
+			return fmt.Errorf("%s: %w", rec.Name, err)
+		}
+		if n > 0 {
+			fmt.Fprintf(logf, "# %d links into the packages it was built with, replaced by the files\n", n)
+		}
+	}
+
 	var deps []string
 	for _, d := range rec.Deps {
 		deps = append(deps, depEntries[d])

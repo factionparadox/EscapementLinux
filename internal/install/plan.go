@@ -132,9 +132,13 @@ func Plan(c Choices, now time.Time) ([]Step, error) {
 
 	// ── 1. The disk ──────────────────────────────────────────────────────
 	//
-	// ZFS's kernel module, which nothing has needed until now. (modprobe
-	// does nothing if it is already loaded.)
-	add("Loading ZFS", "modprobe", "zfs")
+	// Before anything on the disk changes: is all that's needed to finish
+	// here? The live image's store has to be whole, since the new system
+	// is copied from it, and the drivers for the pool and the boot
+	// partition have to load. (An install once erased its partition and
+	// only then found the boot partition's driver missing.)
+	add("Checking nothing is missing from the stick", "wind", "verify", "--store", SeedStore)
+	add("Loading the disk's drivers", "modprobe", "--all", "zfs", "vfat")
 	switch {
 	case pick != nil:
 		// Only the chosen partitions are touched. wipefs clears each one's

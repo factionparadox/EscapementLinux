@@ -220,10 +220,14 @@ package() {
     local kver
     kver=$(cat /usr/lib/modules/*/build/version)
     mkdir -p "$pkgdir/usr/lib/modules" "$pkgdir/boot"
-    cp -a "/usr/lib/modules/$kver" "$pkgdir/usr/lib/modules/"
+    # In a build root every file under /usr is a link into its package's
+    # store entry. -L copies the files themselves: a plain cp -a copied
+    # the links, so this package held nothing but links into
+    # kernel-build, which no generation or live image has.
+    cp -aL "/usr/lib/modules/$kver" "$pkgdir/usr/lib/modules/"
     # ...minus the headers tree, which is kernel-headers'
     rm -rf "$pkgdir/usr/lib/modules/$kver/build"
-    cp -a "/boot/vmlinuz-$kver" "$pkgdir/boot/"
+    cp -aL "/boot/vmlinuz-$kver" "$pkgdir/boot/"
 }
 """),
 )
@@ -262,7 +266,8 @@ package() {
     kver=$(cat /usr/lib/modules/*/build/version)
     builddir="$pkgdir/usr/lib/modules/$kver/build"
     mkdir -p "$pkgdir/usr/lib/modules/$kver"
-    cp -a "/usr/lib/modules/$kver/build" "$pkgdir/usr/lib/modules/$kver/"
+    # -L: the files, not links to kernel-build's (see kernel, above)
+    cp -aL "/usr/lib/modules/$kver/build" "$pkgdir/usr/lib/modules/$kver/"
     install -Dt "$builddir/tools/bpf/resolve_btfids" "$srcdir/$_tree/tools/bpf/resolve_btfids/resolve_btfids"
 
     # Where CachyOS's own headers package keeps things: the Rust
